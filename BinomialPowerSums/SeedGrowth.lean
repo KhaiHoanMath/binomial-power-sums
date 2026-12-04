@@ -9,7 +9,7 @@ import Mathlib.Tactic.Positivity
 # Strict growth comparison for alternating seeds
 
 With `s = r - 1`, clearing the powers of two converts the endpoint coefficient
-in Lemma 8.3.1 into a sum of positive integers. The comparison below transfers
+in Lemma 8.2.1 into a sum of positive integers. The comparison below transfers
 the equality at `s = 2j` to the strict inequality at every larger exponent.
 -/
 

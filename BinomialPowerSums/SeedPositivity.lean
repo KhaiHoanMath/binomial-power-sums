@@ -25,7 +25,9 @@ theorem endpoint_coeff (s j : ℕ) :
   push_cast
   apply Finset.sum_congr rfl
   intro k _
-  simp only [coeff_geometric_pow, one_pow, one_mul, Nat.choose_symm_add]
+  simp only [coeff_geometric_pow, one_pow, one_mul]
+  rw [Nat.choose_symm_of_eq_add (a := s) (b := k) rfl,
+    Nat.choose_symm_of_eq_add (a := s) (b := 2*j-k) rfl]
 
 theorem seedSum_diagonal (j : ℕ) :
     seedSum (2*j) j = 2^(2*j+2*j) * (2*j+j).choose j := by
@@ -50,7 +52,8 @@ private theorem center_expansion :
       _ = _ := by rw [hp, hn, mul_one]
   have hb : b*c = 1 := by
     have h := congrArg (PowerSeries.expand (R := ℤ) 2 (by decide)) (geometric_mul_one_sub (4:ℤ))
-    simpa [b, c, PowerSeries.expand_C] using h
+    have hfour : (PowerSeries.expand (R := ℤ) 2 (by decide)) 4 = 4 := map_ofNat _ _
+    simpa [b, c, PowerSeries.expand_C, hfour] using h
   change a = b
   calc
     _ = a*(b*c) := by rw [hb, mul_one]
@@ -89,7 +92,7 @@ theorem seedNumerator_pos (s j : ℕ) (hj : 2*j < s) : 0 < seedNumerator (s+1) j
   have hh : (2:ℤ)^(s+1) * 4^j = 2 * 2^(s+2*j) := by
     rw [pow_succ, pow_add, pow_mul]
     norm_num
-    <;> ring
+    ring
   rw [seedNumerator_eq, hh]
   linarith
 

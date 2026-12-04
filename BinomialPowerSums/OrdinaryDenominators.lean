@@ -16,7 +16,7 @@ def denExponent (p : ℕ) (x : ℚ) : ℕ := x.den.factorization p
 def commonDenominator (u : ℕ → ℚ) (N₀ N : ℕ) : ℕ :=
   (Icc N₀ N).lcm (fun n ↦ (u n).den)
 
-private theorem ord_mono {d m : ℕ} (hd : d ≠ 0) (hm : m ≠ 0) (h : d ∣ m) (p : ℕ) :
+theorem ord_mono {d m : ℕ} (hd : d ≠ 0) (hm : m ≠ 0) (h : d ∣ m) (p : ℕ) :
     d.factorization p ≤ m.factorization p :=
   (Nat.factorization_le_iff_dvd hd hm).mpr h p
 
@@ -30,7 +30,7 @@ private theorem denExponent_sub_le (p : ℕ) (x y : ℚ) :
   simpa [denExponent, Nat.factorization_lcm x.den_nz y.den_nz] using
     ord_mono (x-y).den_nz (Nat.lcm_ne_zero x.den_nz y.den_nz) (Rat.sub_den_dvd_lcm x y) p
 
-private theorem denExponent_add_eq (p : ℕ) {x y : ℚ} (hxy : denExponent p x < denExponent p y) :
+theorem denExponent_add_eq (p : ℕ) {x y : ℚ} (hxy : denExponent p x < denExponent p y) :
     denExponent p (x+y) = denExponent p y := by
   have hu := denExponent_sub_le p x (-y)
   have hl := denExponent_sub_le p (x+y) x
@@ -95,7 +95,7 @@ private theorem denExponent_zero_of_lt {p : ℕ} {x : ℚ} (h : x.den < p) :
     denExponent p x = 0 :=
   Nat.factorization_eq_zero_of_not_dvd fun hd ↦ h.not_ge (Nat.le_of_dvd x.den_pos hd)
 
-private theorem denExponent_smul_of_unit {p : ℕ} {c : ℚ} (hc : c ≠ 0)
+theorem denExponent_smul_of_unit {p : ℕ} {c : ℚ} (hc : c ≠ 0)
     (hu : c.den < p) (hv : (c⁻¹).den < p) (x : ℚ) :
     denExponent p (c*x) = denExponent p x := by
   have ha := denExponent_mul_le p c x

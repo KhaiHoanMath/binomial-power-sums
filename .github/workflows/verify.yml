@@ -24,22 +24,6 @@ jobs:
           lake env true
           mapfile -t imports < <(rg --no-filename '^import Mathlib' BinomialPowerSums .lake/packages/laguerre/PrimeNumberTheoremAnd -g '*.lean' | sed -nE 's/^import (Mathlib([.][A-Za-z0-9_]+)*).*$/\1/p' | sort -u)
           lake exe cache get "${imports[@]}"
-      - name: Build the pinned prime number theorem
-        run: lake build +PrimeNumberTheoremAnd.MediumPNT
-      - name: Share the compiled proof dependency with the local checker
-        uses: actions/upload-artifact@v4
-        with:
-          name: pnt-objects
-          path: .lake/packages/laguerre/.lake/build/lib/lean/PrimeNumberTheoremAnd
-          include-hidden-files: true
-          retention-days: 1
-      - name: Share the pinned Mathlib objects with the local checker
-        uses: actions/upload-artifact@v4
-        with:
-          name: pnt-mathlib-dependencies
-          path: ~/.cache/mathlib/*.ltar
-          compression-level: 0
-          retention-days: 1
       - name: Build proof modules
         run: lake build
       - name: Audit declarations
