@@ -8,8 +8,8 @@ set_option maxHeartbeats 0 in
 run_cmd do
   let env ← getEnv
   let allowed := #[`propext, `Classical.choice, `Quot.sound]
-  let mut declarations := 0
-  let mut modules := 0
+  let mut declarations : Nat := 0
+  let mut modules : Nat := 0
   for mod in env.header.modules, data in env.header.moduleData do
     if `BinomialPowerSums |>.isPrefixOf mod.module then
       modules := modules + 1

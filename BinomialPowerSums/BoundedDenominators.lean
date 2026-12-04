@@ -70,7 +70,8 @@ theorem grade_zero_of_finite_denominatorPrimes {u : ℕ → ℚ} {s : ℕ}
     nlinarith
   · simp [Nat.factorization_eq_zero_of_not_dvd hd]
 
-private theorem finite_denominatorPrimes_of_bounded {u : ℕ → ℚ} (h : HasBoundedDenominators u) :
+/-- A uniform bound on denominators bounds every prime in their support. -/
+theorem finite_denominatorPrimes_of_bounded {u : ℕ → ℚ} (h : HasBoundedDenominators u) :
     (denominatorPrimes u).Finite := by
   obtain ⟨K, hK⟩ := h
   apply Set.finite_iff_bddAbove.mpr
@@ -78,7 +79,8 @@ private theorem finite_denominatorPrimes_of_bounded {u : ℕ → ℚ} (h : HasBo
   rintro p ⟨_, n, hp⟩
   exact (Nat.le_of_dvd (Rat.den_pos _) hp).trans (hK n)
 
-private theorem bounded_denominators_of_tail {u : ℕ → ℚ} {N B : ℕ}
+/-- A bound on a tail extends across the finite initial segment. -/
+theorem bounded_denominators_of_tail {u : ℕ → ℚ} {N B : ℕ}
     (h : ∀ n ≥ N, (u n).den ≤ B) : HasBoundedDenominators u := by
   refine ⟨max B ((range N).sup (fun n ↦ (u n).den)), fun n => ?_⟩
   by_cases hn : N ≤ n

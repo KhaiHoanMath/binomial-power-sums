@@ -28,14 +28,16 @@ def applyOp {k : ℕ} (Q : Fin (k+1) → RatFunc ℂ) (v : ℕ → ℂ) (n : ℕ
 def Ann {k : ℕ} (Q : Fin (k+1) → RatFunc ℂ) (v : ℕ → ℂ) : Prop :=
   ∀ᶠ n in atTop, applyOp Q v n = 0
 
-private theorem ann_of_eventuallyEq {k : ℕ} (Q : Fin (k+1) → RatFunc ℂ)
+/-- Changing a representative within its germ preserves annihilation. -/
+theorem ann_of_eventuallyEq {k : ℕ} (Q : Fin (k+1) → RatFunc ℂ)
     {v w : ℕ → ℂ} (h : v =ᶠ[atTop] w) (hv : Ann Q v) : Ann Q w := by
   obtain ⟨N,hN⟩ := eventually_atTop.1 h
   filter_upwards [hv, eventually_ge_atTop N] with n hn hge
   rw [← hn]
   exact sum_congr rfl (fun i _ => congrArg (_ * ·) (hN (n+i.val) (by omega)).symm)
 
-private theorem germ_combo {q : ℕ} (c : Fin q → ℂ) (u : Fin q → ℕ → ℚ) :
+/-- Forming a finite linear combination commutes with passing to germs. -/
+theorem germ_combo {q : ℕ} (c : Fin q → ℂ) (u : Fin q → ℕ → ℚ) :
     ∑ i, c i • ((fun n => (u i n:ℂ)) : Germ (atTop : Filter ℕ) ℂ) =
     Germ.ofFun (fun n => ∑ i, c i * (u i n : ℂ)) := by
   change ∑ i, (Germ.coeAddHom (atTop : Filter ℕ)) (c i • (fun n => (u i n:ℂ))) = _

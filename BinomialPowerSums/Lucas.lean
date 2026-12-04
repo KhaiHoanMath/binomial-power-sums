@@ -7,13 +7,15 @@ namespace BinomialPowerSums
 
 open Finset
 
-private theorem sum_blocks {R : Type*} [AddCommMonoid R] (f : ℕ → R) (p a : ℕ) :
+/-- Partition a finite range into consecutive blocks of equal length. -/
+theorem sum_blocks {R : Type*} [AddCommMonoid R] (f : ℕ → R) (p a : ℕ) :
     (∑ k ∈ range (p*a), f k) = ∑ i ∈ range a, ∑ j ∈ range p, f (p*i+j) := by
   induction a with
   | zero => simp
   | succ a ih => rw [Nat.mul_succ, sum_range_add, ih, sum_range_succ]
 
-private theorem sum_choose_extended (r n t : ℕ) (hr : 0 < r) (ht : n+1 ≤ t)
+/-- Pad a positive-power row with its zero coefficients past its endpoint. -/
+theorem sum_choose_extended (r n t : ℕ) (hr : 0 < r) (ht : n+1 ≤ t)
     (p : ℕ) : (∑ k ∈ range t, (n.choose k : ZMod p)^r) = (ordinary r n : ZMod p) := by
   rw [show ((ordinary r n : ℕ) : ZMod p) = ∑ k ∈ range (n+1), (n.choose k : ZMod p)^r by
     simp [ordinary]]

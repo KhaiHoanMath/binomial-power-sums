@@ -18,6 +18,11 @@ jobs:
           test: false
           lint: false
           use-mathlib-cache: false
+      - name: Check that the library imports every proof module
+        shell: bash
+        run: |
+          diff -u <(rg --files BinomialPowerSums -g '*.lean' | sed 's|/|.|g;s|[.]lean$||' | sort) \
+                  <(sed -n 's/^import //p' BinomialPowerSums.lean | sort)
       - name: Fetch compiled Mathlib dependencies
         shell: bash
         run: |

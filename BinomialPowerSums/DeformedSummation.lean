@@ -26,7 +26,7 @@ private theorem lower_symbol (e : ℤ) (r d N j : ℕ) (he : e^2=1) (hd : Even d
   obtain ⟨N,rfl⟩ := Nat.exists_eq_succ_of_ne_zero hpos.ne'
   change weighted e r d (N+1) (fun x => Polynomial.eval₂ PowerSeries.C x _) = _
   simp only [Polynomial.eval₂_mul, Polynomial.eval₂_pow, Polynomial.eval₂_add, Polynomial.eval₂_sub,
-    Polynomial.eval₂_X, Polynomial.eval₂_C, Nat.cast_add, Nat.cast_one]
+    Polynomial.eval₂_X, Polynomial.eval₂_C, Nat.cast_succ]
   rw [left_lower e r d N hr (fun x => x^j)]
   have hz := odd_monomial_zero e r d N j he (by simpa using hpar) hd
   change weighted e r d N (fun x => (X^j : Polynomial ℚ).eval₂ PowerSeries.C x) = 0 at hz
@@ -114,6 +114,7 @@ theorem alternating_common_recurrence {r : ℕ} (hr : 0 < r) :
       simp [hodd.neg_one_pow, heven.neg_one_pow])
   obtain ⟨P,hP,hrec⟩ := RowSummation.uniform_clear_row_denominators (q := 2) (r := r)
     (by decide) c hc
+  change Fin (r/2+1) → Polynomial ℚ at P
   let Q (i : Fin (r/2+1)) := C ((-1:ℚ)^i.val) * P i
   refine ⟨Q, ?_, ?_⟩
   · obtain ⟨i,hi⟩ := hP
@@ -131,12 +132,13 @@ theorem alternating_common_recurrence {r : ℕ} (hr : 0 < r) :
         rw [Finset.mul_sum]
         apply sum_congr rfl
         intro i _
-        rw [scale, Q, eval_mul, eval_C]
+        change ((C ((-1:ℚ)^i.val) * P i).eval (n:ℚ)) * _ = _
+        rw [scale, eval_mul, eval_C]
         have hle : i.val ≤ n := by have := i.isLt; omega
         have he : ((-1:ℚ)^i.val)*(-1:ℚ)^(n-i.val) = (-1:ℚ)^n := by
           rw [←pow_add, Nat.add_sub_of_le hle]
         linear_combination ((P i).eval (n:ℚ) * v (n-i.val)) * he
-      _ = 0 := by rw [hn, mul_zero]
+      _ = 0 := mul_eq_zero_of_right _ hn
 
 end
 end BinomialPowerSums.DeformationBridge
