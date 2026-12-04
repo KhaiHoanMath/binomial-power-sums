@@ -12,7 +12,8 @@ open scoped BigOperators
 
 noncomputable section
 
-private def phase (r : ℕ) : ℂ := exp (2 * Real.pi * I / (2 * r : ℕ))
+/-- The primitive complex root of order `2r` used for the spectral parametrization. -/
+def phase (r : ℕ) : ℂ := exp (2 * Real.pi * I / (2 * r : ℕ))
 
 private def halfPhase (r j : ℕ) : ℂ := exp ((angle r j : ℂ) * I)
 
@@ -62,7 +63,7 @@ private theorem ordinary_eval {r : ℕ} (hr : 0 < r) (k : ℕ) :
   push_cast
   ring
 
-private theorem alternating_eval {r : ℕ} (hr : 0 < r) (k : ℕ) :
+theorem alternating_eval {r : ℕ} (hr : 0 < r) (k : ℕ) :
     -((1 + phase r ^ (2*k+1)) ^ (2*r)) = (alternatingValue r k : ℂ) := by
   rw [halfAngle_sum hr, mul_pow, halfPhase_pow_twice hr, alternatingValue]
   push_cast

@@ -43,6 +43,38 @@ private theorem transfer_from_span {q k : ℕ} (f : ℕ → ℂ) (u : Fin q → 
       (v : Germ (atTop : Filter ℕ) ℂ) := (germ_combo c u).symm.trans hc
   exact ht c hne (ann_of_eventuallyEq Q (Germ.coe_eq.mp heq).symm hv)
 
+/-- Every complex solution germ of any least ordinary binomial-sum
+recurrence lies in the complex span of its admissible companions. -/
+theorem ordinary_mem_span {s d : ℕ} (M : Coefficients) (hlast : M d ≠ 0)
+    (hm : HasLeastRecurrenceOrder (fun n => (BinomialPowerSums.ordinary (s+1) n:ℂ)) d)
+    (hf : Vanishes d M (fun n => (BinomialPowerSums.ordinary (s+1) n:ℂ)))
+    {v : ℕ → ℂ} (hv : Vanishes d M v) :
+    (v : Germ (atTop : Filter ℕ) ℂ) ∈ Submodule.span ℂ (Set.range
+      (fun j : Fin (((s+1)+1)/2) =>
+        ((fun n => (ordinaryCompanion (s+1) j.val n : ℂ)) : Germ (atTop : Filter ℕ) ℂ))) := by
+  obtain ⟨P,_,hu,hspan⟩ := ordinary_common_basis s
+  let j0 : Fin (((s+1)+1)/2) := ⟨0,by omega⟩
+  have hp : SolvesBackward (fun i => (P i).map (Rat.castHom ℂ))
+      (fun n => (BinomialPowerSums.ordinary (s+1) n:ℂ)) := by
+    simpa [j0] using solves_cast (hu j0)
+  exact hspan v (inherits_common _ M hlast hm hf hv hp)
+
+/-- Every complex solution germ of any least alternating binomial-sum
+recurrence lies in the complex span of its admissible companions. -/
+theorem alternating_mem_span {s d : ℕ} (hs : 0 < s) (M : Coefficients) (hlast : M d ≠ 0)
+    (hm : HasLeastRecurrenceOrder (fun n => (BinomialPowerSums.alternating (s+1) n:ℂ)) d)
+    (hf : Vanishes d M (fun n => (BinomialPowerSums.alternating (s+1) n:ℂ)))
+    {v : ℕ → ℂ} (hv : Vanishes d M v) :
+    (v : Germ (atTop : Filter ℕ) ℂ) ∈ Submodule.span ℂ (Set.range
+      (fun j : Fin ((s+1)/2) =>
+        ((fun n => (alternatingCompanion (s+1) j.val n : ℂ)) : Germ (atTop : Filter ℕ) ℂ))) := by
+  obtain ⟨P,_,hu,hspan⟩ := alternating_common_basis s
+  let j0 : Fin ((s+1)/2) := ⟨0,by omega⟩
+  have hp : SolvesBackward (fun i => (P i).map (Rat.castHom ℂ))
+      (fun n => (BinomialPowerSums.alternating (s+1) n:ℂ)) := by
+    simpa [j0] using solves_cast (hu j0)
+  exact hspan v (inherits_common _ M hlast hm hf hv hp)
+
 /-- Any rational-function annihilator of any nonzero complex solution of a
 minimal recurrence of an ordinary binomial power sum annihilates the original
 binomial power sum. The assertion is uniform in the positive exponent. -/
@@ -52,12 +84,7 @@ theorem ordinary {s d k : ℕ} (M : Coefficients) (hlast : M d ≠ 0)
     {v : ℕ → ℂ} (hv : Vanishes d M v) (hn : (v : Germ (atTop : Filter ℕ) ℂ) ≠ 0)
     (Q : Fin (k+1) → RatFunc ℂ) (hQ : Ann Q v) :
     Ann Q (fun n => (BinomialPowerSums.ordinary (s+1) n:ℂ)) := by
-  obtain ⟨P,_,hu,hspan⟩ := ordinary_common_basis s
-  let j0 : Fin (((s+1)+1)/2) := ⟨0,by omega⟩
-  have hp : SolvesBackward (fun i => (P i).map (Rat.castHom ℂ))
-      (fun n => (BinomialPowerSums.ordinary (s+1) n:ℂ)) := by
-    simpa [j0] using solves_cast (hu j0)
-  exact transfer_from_span _ _ Q (hspan v (inherits_common _ M hlast hm hf hv hp)) hn hQ
+  exact transfer_from_span _ _ Q (ordinary_mem_span M hlast hm hf hv) hn hQ
     (fun c hc => ordinaryCompanion_annihilator_transfer s _ c hc Q Fin.val)
 
 /-- The corresponding assertion for normalized alternating binomial sums of
@@ -68,12 +95,7 @@ theorem alternating {s d k : ℕ} (hs : 0 < s) (M : Coefficients) (hlast : M d �
     {v : ℕ → ℂ} (hv : Vanishes d M v) (hn : (v : Germ (atTop : Filter ℕ) ℂ) ≠ 0)
     (Q : Fin (k+1) → RatFunc ℂ) (hQ : Ann Q v) :
     Ann Q (fun n => (BinomialPowerSums.alternating (s+1) n:ℂ)) := by
-  obtain ⟨P,_,hu,hspan⟩ := alternating_common_basis s
-  let j0 : Fin ((s+1)/2) := ⟨0,by omega⟩
-  have hp : SolvesBackward (fun i => (P i).map (Rat.castHom ℂ))
-      (fun n => (BinomialPowerSums.alternating (s+1) n:ℂ)) := by
-    simpa [j0] using solves_cast (hu j0)
-  exact transfer_from_span _ _ Q (hspan v (inherits_common _ M hlast hm hf hv hp)) hn hQ
+  exact transfer_from_span _ _ Q (alternating_mem_span hs M hlast hm hf hv) hn hQ
     (fun c hc => alternatingCompanion_annihilator_transfer s c hc Q Fin.val)
 
 /-- A rational-function shift operator can be represented on every solution

@@ -13,7 +13,8 @@ namespace BinomialPowerSums
 
 open Finset Filter Polynomial ArithmeticTransfer
 
-private theorem tracks_divided (x : ℕ → ℕ) (c : ℤ)
+/-- A prime-square congruence identifies the first divided prime-row sample. -/
+theorem tracks_divided (x : ℕ → ℕ) (c : ℤ)
     (h : ∀ᶠ p in atTop, p.Prime → (x p : ZMod (p^2)) = (p : ZMod (p^2))*(c : ZMod (p^2))) :
     Tracks (fun p => (x p : ℚ)/(p : ℚ)) (c : ℚ) := by
   filter_upwards [h] with p hp hprime

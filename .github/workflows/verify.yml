@@ -21,13 +21,13 @@ jobs:
       - name: Check that the library imports every proof module
         shell: bash
         run: |
-          diff -u <(rg --files BinomialPowerSums -g '*.lean' | sed 's|/|.|g;s|[.]lean$||' | sort) \
+          diff -u <(find BinomialPowerSums -type f -name '*.lean' | sed 's|/|.|g;s|[.]lean$||' | sort) \
                   <(sed -n 's/^import //p' BinomialPowerSums.lean | sort)
       - name: Fetch compiled Mathlib dependencies
         shell: bash
         run: |
           lake env true
-          mapfile -t imports < <(rg --no-filename '^import Mathlib' BinomialPowerSums .lake/packages/laguerre/PrimeNumberTheoremAnd -g '*.lean' | sed -nE 's/^import (Mathlib([.][A-Za-z0-9_]+)*).*$/\1/p' | sort -u)
+          mapfile -t imports < <(grep -rh --include='*.lean' '^import Mathlib' BinomialPowerSums .lake/packages/laguerre/PrimeNumberTheoremAnd | sed -nE 's/^import (Mathlib([.][A-Za-z0-9_]+)*).*$/\1/p' | sort -u)
           lake exe cache get "${imports[@]}"
       - name: Build proof modules
         run: lake build

@@ -127,6 +127,17 @@ theorem IsRationalDiagonalGerm.globallyBounded {u : ℕ → ℚ} (h : IsRational
   rw [coeff_map, coeff_C_mul, coeff_rescale_const, diagonalIndex_degree, pow_mul] at h'
   simpa [h n hn, mul_assoc] using h'.symm
 
+/-- Multiplication by a rational scalar and a finite change of coefficients
+preserve a rational diagonal presentation. -/
+theorem IsRationalDiagonalGerm.smul_of_tail {u v : ℕ → ℚ} (h : IsRationalDiagonalGerm u)
+    (c : ℚ) {N : ℕ} (hv : ∀ n ≥ N, v n = c * u n) : IsRationalDiagonalGerm v := by
+  obtain ⟨k, A, P, Q, F, hQ, hF, hu⟩ := h
+  refine ⟨k, max A N, MvPolynomial.C c * P, Q, C c * F, hQ, ?_, ?_⟩
+  · rw [mul_left_comm, hF, MvPolynomial.coe_mul, MvPolynomial.coe_C]
+  · intro n hn
+    rw [hv n (by omega), hu n (by omega), coeff_C_mul]
+
+
 end
 
 end BinomialPowerSums

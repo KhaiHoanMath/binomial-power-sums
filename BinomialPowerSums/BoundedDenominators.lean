@@ -137,7 +137,8 @@ theorem alternating_bounded_denominators_iff (r J : ℕ) (hr : 2*J+1 < r) (c : �
 /-- Integer-valued rational germs allow any finite initial segment. -/
 def EventuallyIntegral (u : ℕ → ℚ) : Prop := ∃ A, ∀ n ≥ A, ∃ z : ℤ, u n = z
 
-private theorem bounded_of_eventuallyIntegral {u : ℕ → ℚ} (hi : EventuallyIntegral u) :
+/-- An eventually integral sequence has bounded denominators. -/
+theorem bounded_of_eventuallyIntegral {u : ℕ → ℚ} (hi : EventuallyIntegral u) :
     HasBoundedDenominators u := by
   obtain ⟨A, ha⟩ := hi
   apply bounded_denominators_of_tail (N := A) (B := 1)
