@@ -2,13 +2,22 @@ import BinomialPowerSums
 
 /-! # Manuscript entry points
 
-These commands print the public Lean statements. The separate audit checks
+The examples check the unrestricted exponent ranges. The commands print
+the public statements. The separate audit checks
 the axiom dependencies of every declaration in every project module.
 -/
 
 open BinomialPowerSums
 
 /-! ## Theorem 1.1.1. Least orders and leading characteristic polynomials -/
+example (r : ℕ) (hr : 0 < r) :
+    HasLeastRecurrenceOrder (fun n ↦ (ordinary r n : ℂ)) ((r + 1) / 2) :=
+  ordinary_least_order r hr
+
+example (r : ℕ) (hr : 2 ≤ r) :
+    HasLeastRecurrenceOrder (fun n ↦ (alternating r n : ℂ)) (r / 2) :=
+  alternating_least_order hr
+
 #check ordinary_least_order
 #check alternating_least_order
 #check ordinary_characteristic_dvd
@@ -16,6 +25,8 @@ open BinomialPowerSums
 #check ordinary_minimal_characteristic
 #check alternating_minimal_characteristic
 #check Characteristic.integral_trigonometric_characteristics
+#check alternating_six_spectrum
+#check alternating_six_characteristic_dvd
 
 /-! ## Theorem 1.1.2. Monic irreducible generators -/
 #check PrincipalAnnihilator.ordinary
@@ -46,11 +57,13 @@ open BinomialPowerSums
 #check MinimalArithmetic.alternating_grade_and_growth
 #check AperySpace.ordinary_minimal_rational_differential_order
 #check AperySpace.alternating_minimal_rational_differential_order
+#check AperySpace.ordinary_least_rational_differential_order
+#check AperySpace.alternating_least_rational_differential_order
 #check HarmonicPeriods.companion_rational_periods
-
 #check HarmonicPeriods.ordinary_minimal_rational_periods
 #check HarmonicPeriods.alternating_minimal_rational_periods
 #check HarmonicPeriods.alternating_original_variable_period
+#check HarmonicPeriods.alternating_minimal_original_variable_periods
 
 /-! ## Appendix. An actual summation certificate for every minimal recurrence -/
 #check RationalCertificate.ordinary_certificate

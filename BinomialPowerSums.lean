@@ -25,6 +25,7 @@ import BinomialPowerSums.AlternatingRegularPeriod
 import BinomialPowerSums.AlternatingSeeds
 import BinomialPowerSums.AlternatingShiftedLifting
 import BinomialPowerSums.AlternatingShiftedRows
+import BinomialPowerSums.AlternatingSix
 import BinomialPowerSums.AperyConstants
 import BinomialPowerSums.AperyConvolution
 import BinomialPowerSums.AperyDegree
@@ -62,6 +63,7 @@ import BinomialPowerSums.CommonBasis
 import BinomialPowerSums.CompanionContourPeriods
 import BinomialPowerSums.CompanionGrade
 import BinomialPowerSums.CompanionHeight
+import BinomialPowerSums.CompanionOrder
 import BinomialPowerSums.CompanionPeriodAssembly
 import BinomialPowerSums.CompanionRationalPeriods
 import BinomialPowerSums.CompanionSolutionSpaces
@@ -137,6 +139,7 @@ import BinomialPowerSums.IntegerLattice
 import BinomialPowerSums.LeadingCertificate
 import BinomialPowerSums.LeadingNodes
 import BinomialPowerSums.LeadingSymbols
+import BinomialPowerSums.LeastDifferentialOrder
 import BinomialPowerSums.LindemannAlgebraic
 import BinomialPowerSums.LindemannCompat
 import BinomialPowerSums.LindemannQuotient
@@ -181,6 +184,7 @@ import BinomialPowerSums.OrdinaryOrders
 import BinomialPowerSums.OreDivision
 import BinomialPowerSums.OreProduct
 import BinomialPowerSums.OreSymbol
+import BinomialPowerSums.OriginalVariablePeriods
 import BinomialPowerSums.Pascal
 import BinomialPowerSums.PeriodCancellation
 import BinomialPowerSums.PeriodCubeChain
