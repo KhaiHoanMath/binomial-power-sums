@@ -59,6 +59,9 @@ example (r : ℕ) (hr : 2 ≤ r) :
 #check AperySpace.alternating_minimal_rational_differential_order
 #check AperySpace.ordinary_least_rational_differential_order
 #check AperySpace.alternating_least_rational_differential_order
+#check DifferentialBound.EulerEquation.ordinary_seed
+#check DifferentialBound.EulerEquation.alternating_seed
+#check DifferentialBound.EulerEquation.mul_first_difference_dvd
 #check HarmonicPeriods.companion_rational_periods
 #check HarmonicPeriods.ordinary_minimal_rational_periods
 #check HarmonicPeriods.alternating_minimal_rational_periods

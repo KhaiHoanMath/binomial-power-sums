@@ -104,6 +104,7 @@ import BinomialPowerSums.FifthOrder
 import BinomialPowerSums.FifthPowers
 import BinomialPowerSums.FirstApery
 import BinomialPowerSums.FirstAperyIsomorphism
+import BinomialPowerSums.FirstDifferenceRoot
 import BinomialPowerSums.FixedDivisor
 import BinomialPowerSums.ForwardCertificateRows
 import BinomialPowerSums.FourierBeta

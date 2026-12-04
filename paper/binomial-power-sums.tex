@@ -44,29 +44,28 @@
 \date{}
 \begin{document}
 \begin{abstract}
-For every integer $r\geq2$, we determine the least orders of
-polynomial-coefficient recurrences for ordinary and alternating
-binomial power sums. For
-$\sum_{k=0}^n\binom nk^r$ and
-$(-1)^n\sum_{k=0}^{2n}(-1)^k\binom{2n}{k}^r$, these orders are
+The least orders of recurrences over $\C(n)$ for the ordinary binomial
+power sum $\sum_{k=0}^n\binom nk^r$ and the alternating sum
+$(-1)^n\sum_{k=0}^{2n}(-1)^k\binom{2n}{k}^r$ are
 $\lfloor(r+1)/2\rfloor$ and $\lfloor r/2\rfloor$, respectively,
-and the minimal shift operators are irreducible over $\C(n)$.
-Explicit companion solutions identify the rational solution spaces,
-through their Ap\'ery limits, with the spaces of polynomials in
-$\pi^2$ of degree below the corresponding recurrence order.
-If the limit of a nonzero solution has degree $J$, its common
-denominator through index $N$ has logarithm $2JN+o(N)$ in the
-ordinary case and $(4J-1)N+o(N)$ in the alternating case for
-$J\geq1$. Degree zero gives the unique line of globally bounded
-solutions. We also determine the lattices of integer-valued solution germs;
-for odd alternating exponents their generators involve the
-denominators of Bernoulli numbers.
-The proofs use singularities of real moment measures and a
-prime-congruence criterion that transfers annihilators between
-solutions. Normalized relative-period representations show that the
-generating functions have geometric minimal differential operators.
-Their exact Fischler--Rivoal denominator grade is $2J$, and their
-minimal differential order is at least $2J+1$.
+for every $r\geq2$. We determine the characteristic roots by identifying
+the nonzero singularities of two real moment measures. Congruences at
+indices $p+b$, with $p$ prime and $b$ fixed, then prove that both minimal shift
+operators are irreducible over $\C(n)$.
+
+The ratio of a nonzero rational solution to the original sum tends to
+$P(\pi^2)$ for a unique rational polynomial $P$. These limits identify
+each rational solution space with the polynomials of degree below its
+recurrence order. Put $J=\deg P$. For $J>0$, the logarithm of the common
+denominator through index $N$ is $2JN+o(N)$ in the ordinary family
+and $(4J-1)N+o(N)$ in the alternating family. The original sum spans
+the unique globally bounded line in each family. We also determine
+the lattices of integer-valued solutions. For odd alternating exponents
+their generators involve the denominators of Bernoulli numbers.
+The generating function of each rational representative has exact denominator grade $2J$ and
+a minimal differential operator of geometric origin. Its order is at
+least $2J+1$. The first occurrences of primes in the denominators
+give explicit factors of its indicial polynomial.
 \end{abstract}
 \subjclass[2020]{Primary 11B37; Secondary 05A10, 11A07, 11B65, 11J91, 33F10, 39A06}
 \keywords{Binomial power sums, Franel recurrences, Ap\'ery limits,
@@ -92,17 +91,14 @@ with their alternating counterparts
 We take $r\geq1$ in the ordinary family and $r\geq2$ in the
 alternating family.
 
-Two features of these recurrences are central here: their least
-possible order and the arithmetic of their rational solutions.
-Although the defining sums are integral, other solutions can acquire
-new primes in their denominators while their ratios to the binomial
-sums converge to explicit constants. We determine the least orders
-over $\C(n)$, prove that the minimal operators are irreducible,
-and describe every rational solution through such a ratio limit.
-These limits are polynomials in $\pi^2$. Their degree determines
-the denominator growth and the exact level in the denominator
-filtration of $G$-functions. In particular, the original sum spans
-the only globally bounded line in each family.
+The sums $F_r$ and $T_r$ take integer values. Other rational
+solutions of their minimal recurrences can acquire new primes in their
+denominators, even as their ratios to $F_r$ or $T_r$ approach a finite
+limit. We determine the least recurrence order in each family and its
+characteristic roots, then use the ratio limits to describe the
+arithmetic of every rational solution. In each family the limit is a polynomial in $\pi^2$.
+Its degree determines the rate of denominator growth and the exact
+level in the denominator filtration of $G$-functions.
 
 \subsection{Minimal orders and irreducibility}
 
@@ -395,12 +391,16 @@ The same congruences give the exact denominator valuations.
 In the alternating family a second congruence at $(p+1)/2$
 accounts for the loss of one prime power and the rate $4J-1$.
 
-Finally, cube integrals for generalized harmonic numbers turn
-the companion generating functions into normalized relative
-periods of rational forms. Their minimal operators are therefore
-geometric. The exact denominator grade and
-\cite[Theorem~2]{FischlerRivoal2017} then give the differential-order
-bound.
+Cube integrals for generalized harmonic numbers realize the companion
+generating functions as relative periods. Once geometric origin is
+established, the differential-order bound follows from the exact grade
+and the denominator theorem of Fischler and Rivoal
+\cite[Theorem~2]{FischlerRivoal2017}. There is also a direct arithmetic
+explanation. The first indices at which a new prime enters the
+denominators force roots of the indicial polynomial. A further integral
+root records the first coefficient at which the solution differs from
+the multiple of the original sum with the same constant term
+(Proposition~\ref{prop:indicial-divisor}).
 
 Sections~\ref{sec:moments}--\ref{sec:telescoping} prove minimality,
 Sections~\ref{sec:transfer}--\ref{sec:alternating-arithmetic}
@@ -629,6 +629,29 @@ the lower bounds $m_r$ and $a_r$. The case $r=1$ follows directly
 from $F_1(n)=2^n$: its recurrence implies
 $\sum_jp_j(n)2^j=0$, hence $\chi(2)=0$.
 
+Table~\ref{tab:characteristics} illustrates the two spectra for small $r$.
+\begin{table}[htbp]
+\caption{Monic leading characteristic polynomials at least order, $2\leq r\leq6$.}
+\label{tab:characteristics}
+\centering
+\begin{tabular}{c@{\qquad}ll}
+\toprule
+$r$&$H_r(X)$&$\widetilde H_r(X)$\\
+\midrule
+2&$X-4$&$X-4$\\
+3&$(X-8)(X+1)$&$X-27$\\
+4&$(X-16)(X+4)$&$X^2-136X+16$\\
+5&$(X-32)(X^2+11X-1)$&$X^2-625X+3125$\\
+6&$(X-64)(X+27)(X-1)$&$(X-64)(X^2-2702X+1)$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For $T_6$, the dominant root $(2+\sqrt3)^6$ and its conjugate
+$(2-\sqrt3)^6$ account for the quadratic factor. The critical value
+$64$ lies outside this Galois orbit and supplies the third root
+needed for the order-three lower bound.
+
 \begin{lemma}\label{lem:integral-characteristics}
 One has $H_r,\widetilde H_r\in\Z[X]$.
 \end{lemma}
@@ -647,24 +670,6 @@ the roots of $\widetilde H_r$, with each nonzero value counted twice
 and the additional value zero when $r$ is odd. The same argument
 proves the assertion for $\widetilde H_r$.
 \end{proof}
-
-Table~\ref{tab:characteristics} illustrates the two spectra for small $r$.
-\begin{table}[htbp]
-\caption{Leading characteristic polynomials for $2\leq r\leq6$.}
-\label{tab:characteristics}
-\centering
-\begin{tabular}{c@{\qquad}ll}
-\toprule
-$r$&$H_r(X)$&$\widetilde H_r(X)$\\
-\midrule
-2&$X-4$&$X-4$\\
-3&$(X-8)(X+1)$&$X-27$\\
-4&$(X-16)(X+4)$&$X^2-136X+16$\\
-5&$(X-32)(X^2+11X-1)$&$X^2-625X+3125$\\
-6&$(X-64)(X+27)(X-1)$&$(X-64)(X^2-2702X+1)$\\
-\bottomrule
-\end{tabular}
-\end{table}
 
 \section{A common telescoping construction}\label{sec:telescoping}
 
@@ -830,10 +835,22 @@ $-\binom n{k-1}$ and has finite support on the integer lattice.
 The monic normalizations of the constructed telescopers are
 therefore $L_r$ and $\widetilde L_r$.
 \end{proof}
+
+The accompanying Lean development gives a second proof of the lower
+bounds. Congruences at rows with two base-$p$ digits show that every
+eventual recurrence of $F_r$ or $T_r$ with coefficients in $\Q[n]$
+holds, at every nonnegative row, for each of its companion sequences
+in the basis of Sections~\ref{sec:arithmetic}
+and~\ref{sec:alternating-arithmetic}. The number of independent
+companions then gives the lower bound, after descent of the
+recurrence coefficients to $\Q$. The next section uses transfer
+in the opposite direction to prove irreducibility.
+
 \section{An arithmetic criterion for irreducibility}\label{sec:transfer}
 
-The same congruence mechanism will be used for both binomial
-families.  We isolate it before introducing their companions.
+A recurrence of a nonzero combination of companions forces a recurrence
+of the original sum. The following criterion isolates the congruence
+that makes this implication work for both families.
 Write $\Z_{(p)}=\{x\in\Q:v_p(x)\geq0\}$, where $v_p(p)=1$
 and $v_p(0)=+\infty$.
 
@@ -1428,14 +1445,9 @@ Thus
  d_{r,j}=2^r\binom{r+j-1}{j}-2E_{r,j},\qquad
  E_{r,j}=[t^{2j}](1-t)^{-r}(1-t/2)^{-r}.
 \]
-For $r_0=2j+1$, consider
-$[2/(z(z-1)(z-2))]^{r_0}$. Its residues at $0,1,2$ are,
-respectively,
-\[
- E_{r_0,j},\qquad
- -2^{r_0}\binom{r_0+j-1}{j},\qquad E_{r_0,j}.
-\]
-The residue at infinity is zero. Hence
+Put $r_0=2j+1$. For $j\geq1$, Lemma~\ref{lem:alt-recurrence}
+gives $d_{r_0,j}=0$. For $j=0$, the displayed formula gives
+$d_{1,0}=0$ directly. Thus
 $E_{r_0,j}/\binom{r_0+j-1}{j}=2^{r_0-1}$.
 
 Expand $E_{r,j}$ as the sum of the $2j+1$ positive terms
@@ -1669,11 +1681,21 @@ origin.
 If the highest companion index is positive, the valuations
 $v_p(U(p))=-2J$ rule out the first three conditions, exactly as
 for the ordinary family. Rational diagonals are globally bounded.
-Conversely, $T_r$ is an integer-valued binomial sum, so its generating
-function is a rational diagonal by
-\cite[Theorem~3.5]{BostanLairezSalvy2017}. Rational scalar
-multiplication and changes of finitely many coefficients preserve
-the asserted diagonal property.
+For the converse one can write down a diagonal for $T_r$.
+Put $R(\boldsymbol x)=1/(\prod_i(1-x_i)+\prod_i x_i)$, with
+$r$ variables. As in \eqref{eq:diagonal}, its $N$th diagonal
+coefficient is $\sum_k(-1)^k\binom Nk^r$. Define $E$ by
+\[
+ E(x_1^2,\ldots,x_r^2)=2^{-r}\sum_{\epsilon\in\{\pm1\}^r}
+                         R(\epsilon_1x_1,\ldots,\epsilon_rx_r).
+\]
+On taking the product of the sign-conjugate denominators, both
+numerator and denominator are even in each variable and the denominator
+has constant term $1$. Thus $E$ is rational over $\Q$ and regular at
+the origin. Its $n$th diagonal coefficient is the $2n$th of $R$, so
+$\Diag E(-x_1,x_2,\ldots,x_r)=\sum_{n\geq0}T_r(n)z^n$.
+Rational multiples and finite changes of coefficients give the stated
+property for the germ.
 \end{proof}
 
 \subsection{The integer lattice}
@@ -1797,7 +1819,11 @@ limit $\pi^2/6$ and denominator rate $3$, while the integer
 solution lattice is $\tfrac12\Z T_4$. For $r=5$ the corresponding
 limit is $\pi^2/3$ and the same denominator rate occurs, but the
 integer lattice is $\tfrac1{30}\Z T_5$. For $r=6$, the possible
-denominator rates are $0,3,7$.
+denominator rates are $0,3,7$. The first alternating example and the
+classical Franel solution in the introduction both have $J=1$.
+Their common denominators already distinguish the two families, with
+rates $3$ and $2$, respectively.
+
 \section{Denominator grade and geometric origin}
 \label{sec:geometry}
 
@@ -1844,13 +1870,14 @@ order of its minimal differential operator, then
 \begin{equation}\label{eq:differential-order-bound}
  \mu_U\geq2J+1.
 \end{equation}
-The same conclusions hold after changing finitely many coefficients
-of $U$ to rational values.
+After any finite change of coefficients to rational values, the
+grade is still $2J$, and the new series has a geometric minimal
+operator whose order satisfies the same lower bound.
 \end{theorem}
 
 \begin{proof}
-We first determine the grade and then construct the geometric
-realization needed for the differential-order bound.
+We compute the grade from the coefficients and obtain the geometric
+realization from a period integral.
 
 \smallskip\noindent
 \emph{The exact grade.}
@@ -2001,36 +2028,39 @@ reasons. Thus $(\omega,0)$ is a relative de Rham cocycle and
 defines a class in $H^d_{\mathrm{dR}}(X,D)$; the boundary of
 $\Gamma_{r,j}$ lies in $D$.
 
-After restricting the parameter to a nonempty Zariski-open set,
-these cohomology groups carry their Gauss--Manin connections.
-The long exact sequence of the pair and the Mayer--Vietoris
-spectral sequence for the face intersections express
-$H^d_{\mathrm{dR}}(X,D)$ as an iterated extension of subquotients
-of absolute Gauss--Manin modules.  All the maps commute with the
-connections.  Smooth compactifications and resolution of their boundaries
-reduce this assertion, through the boundary spectral sequences,
-to smooth proper Gauss--Manin modules and their Tate twists.
-These twists do not change the underlying differential connection.
-For the smooth nonproper formalism, see
-\cite[\S3 and \S\S14.2--14.3]{Katz1970}.
+After shrinking the parameter space to a nonempty Zariski-open set,
+$X$ and every nonempty intersection of components of $D$ are smooth
+over the base. On this open set all the maps in the long exact sequence
+of the pair and in the Mayer--Vietoris spectral sequence of the faces
+commute with the Gauss--Manin connection. Thus the relative cohomology
+is an iterated extension of subquotients of the absolute cohomology
+of smooth open varieties. For each such variety take a smooth proper
+compactification with a normal-crossing boundary, shrinking the base
+again if necessary. The spectral sequence of the residue filtration on the logarithmic
+de Rham complex has first-page terms given by the cohomology of the
+compactification and of intersections of its boundary components,
+with Tate twists. These twists are constant as
+differential connections. See Katz \cite[\S\S3--4]{Katz1970} for the
+connection and Deligne \cite[\S\S3.1--3.2]{Deligne1971} for the residue
+isomorphism and spectral sequence.
 
-The differential module generated by the integrand class is a
-submodule of this relative module.  The monic minimal operator
-annihilating this class also annihilates its pairing with the
-locally constant relative cycle.
-The minimal scalar annihilator of the period is a right factor
-of this operator. Iterated extensions of Gauss--Manin subquotients
-are closed under subquotients, so the minimal operator is geometric
-as well. The normalization $(2\pi i)^{-(r-1)}$ in
-\eqref{eq:normalized-period} is constant in $z$ and does not
-change its annihilators.  This uses geometric origin in the sense
-of \cite[\S\S1.2 and~2.2]{Andre2025}; see also \cite{Andre1989}.
+Choose a small disk of regular parameters within the domain of
+convergence of the integral. The same chain $\Gamma_{r,j}$ lies in
+each fiber, with boundary on the same faces. Sweeping this chain along
+a path in the disk transports its relative homology class. Pairing with
+that class therefore commutes with differentiation. The differential
+module generated by the period is a quotient of the cyclic module
+generated by $[\omega]$ in relative cohomology. This places its minimal
+operator in the geometric class. The annihilating identity holds for
+the germ at zero by analytic continuation after clearing denominators.
+The factor $(2\pi i)^{-(r-1)}$ is constant in $z$ and leaves the
+annihilator unchanged.
 
 Rational linear combinations are handled by padding smaller cubes
 with variables whose integral is $1$ and adding the integrands.
-Adding a rational polynomial amounts to taking a subquotient of the
-direct sum with a trivial connection.  This proves the assertion
-about finite changes of coefficients.
+For a rational polynomial $H$ the module generated by $G_U+H$ is a
+subquotient of the direct sum of the period module with the trivial
+connection. This gives geometric origin for every rational representative.
 
 \smallskip\noindent
 \emph{Differential order.}
@@ -2045,6 +2075,93 @@ The description of the limit maps in
 Theorem~\ref{thm:rational-solutions} identifies this $J$ with
 $\deg P_U$, proving Theorem~\ref{thm:intro-geometry}.
 \end{proof}
+
+There is a second proof of the order bound. It identifies roots of
+the indicial polynomial at the origin and a right factor of the
+minimal differential operator.
+
+\begin{proposition}\label{prop:indicial-divisor}
+Let $f=F_r$ with $1\leq J<m_r$, or $f=T_r$ with $1\leq J<a_r$,
+and let $C_j$ denote the corresponding companions.
+Suppose the rational sequence $u$ agrees on a tail with
+$\sum_{j=0}^J c_jC_j$, where $c_j\in\Q$ and $c_J\ne0$. Write $G_u=\sum_{n\geq0}u(n)z^n$ and define $G_f$ likewise.
+Let $h$ be the first positive integer for which $u(h)\ne u(0)f(h)$.
+
+Every nonzero operator over $\Q(z)$ annihilating $G_u$ also annihilates
+$G_f$. Put $\theta=z\,\dd/\dd z$. After multiplication on the left
+by a nonzero rational function, write the operator as
+$\sum_{i=0}^d z^i Q_i(\theta)$ with $Q_i\in\Q[X]$ and $Q_0\ne0$.
+Its indicial polynomial $Q_0$ satisfies
+\[
+ \begin{cases}
+ X^{2J}(X-h)\mid Q_0(X),& f=F_r,\\[2pt]
+ X(X-\tfrac12)^{2J-1}(X-h)\mid Q_0(X),& f=T_r .
+ \end{cases}
+\]
+In particular the order of the operator is at least $2J+1$.
+\end{proposition}
+
+\begin{proof}
+Since $f(0)=1$ and the companion germs are independent, $h$ exists.
+The identity $z^k(\dd/\dd z)^k=\theta(\theta-1)\cdots(\theta-k+1)$
+gives the displayed form upon clearing denominators and removing a
+common power of $z$. If the order is $\mu$, each $Q_i$ has degree at most
+$\mu$. Taking the coefficient of $z^n$ gives
+\begin{equation}\label{eq:indicial-row}
+ \sum_{i=0}^{\min(d,n)}Q_i(n-i)u(n-i)=0\qquad(n\geq0).
+\end{equation}
+
+Put $w=2J$. In what follows $p$ is large enough to avoid the
+denominators of the $Q_i$, the $c_j$, and the finitely many initial
+values where $u$ differs from its companion expansion. In the ordinary
+case the values $u(k)$ for $k<p$ are $p$-integral, whereas
+$v_p(u(p))=-w$ by \eqref{eq:prime-power-coefficients}.
+Equation~\eqref{eq:indicial-row} at $n=p$ gives $v_p(Q_0(p))\geq w$.
+
+In the alternating case put $m=(p+1)/2$. The values before $m$ are
+$p$-integral by \eqref{eq:alt-lcm-bound}. At $m$ the top companion has
+strictly smaller valuation than the others, so $v_p(u(m))=1-w$ by
+\eqref{eq:alt-half-prime-valuations}. For $k<p$ the bound in the proof
+of Theorem~\ref{thm:alt-denominators} gives $v_p(u(k))\geq1-w$,
+and \eqref{eq:alt-prime-valuations} gives $v_p(u(p))=-w$.
+Using \eqref{eq:indicial-row} first at $m$ and then at $p$ gives
+\[
+ v_p(Q_0((p+1)/2))\geq w-1,\qquad v_p(Q_0(p))\geq1 .
+\]
+To read these inequalities as multiplicities, write
+$Q_0(X)=(X-a)^eH(X)$ with $H(a)\ne0$. For fixed rational $a,b$ with
+$b\ne0$, one has $v_p(Q_0(a+bp))=e$ for all sufficiently large primes:
+indeed, $b$ is then a $p$-adic unit and
+$H(a+bp)\equiv H(a)\not\equiv0\pmod p$.
+This proves the asserted multiplicities at $0$ and, in the alternating
+case, at $1/2$.
+
+It remains to explain the integral root $h$. By
+\eqref{eq:prime-power-coefficients} and \eqref{eq:alt-prime-coefficients}
+there is a fixed $\kappa\in\Q^\times$ such that, for each fixed $b\geq0$,
+\[
+ p^w u(p+b)\equiv\kappa f(b)\pmod p
+\]
+for all sufficiently large $p$. Only the term of index $J$ survives
+the scaling. Evaluate \eqref{eq:indicial-row} at $p+b$, multiply by
+$p^w$, and reduce modulo $p$. The terms with $i>b$ disappear by the
+bounds just proved for indices below $p$. The remaining terms give
+\[
+ \kappa\sum_{i=0}^{\min(d,b)}Q_i(b-i)f(b-i)\equiv0\pmod p .
+\]
+For fixed $b$ this rational number vanishes modulo infinitely many
+primes, hence is zero. Thus $G_f$ satisfies the same differential
+equation, including its initial coefficient equations.
+The coefficients of $G_u-u(0)G_f$ vanish up to degree $h-1$.
+Its degree-$h$ equation reduces to
+$Q_0(h)(u(h)-u(0)f(h))=0$, so $X-h$ divides $Q_0$.
+This root is distinct from $0$ and $1/2$, so the divisors in the
+statement have degree $2J+1$.
+\end{proof}
+
+Right division now shows that the monic minimal differential operator
+of $G_f$ is a right factor of that of $G_u$. Any nonzero remainder would
+annihilate $G_f$ and have smaller order than its minimal operator.
 
 \begin{remark}\label{rem:grade-versus-rate}
 The filtration grade and the exponential rate of the common
@@ -2075,13 +2192,23 @@ and leading coefficient $-8(d+1)^2[z^d]H$.
 Thus $(\dd/\dd z-R'/R)\mathcal P$ is an order-three annihilator
 of $G$, and Theorem~\ref{thm:intro-geometry} proves minimality
 because $J=1$. For the normalized solution $v$, one may take
-$(\theta-1)\mathcal P$.
+$(\theta-1)\mathcal P$. Its indicial polynomial is $X^2(X-1)$.
+More generally, for any rational representative in this example,
+Proposition~\ref{prop:indicial-divisor} determines the indicial
+polynomial up to a scalar as $X^2(X-h)$. Every $h\geq1$ occurs
+within the same germ, since one may prescribe finitely many initial
+coefficients.
 \end{remark}
 
 \subsection*{Acknowledgments}
 The author thanks Armin Straub for bringing Moura's manuscript to
 his attention and for putting them in contact, and Arthur Queiroz
 Moura for sharing his manuscript.
+
+The accompanying Lean proofs cover the recurrence and arithmetic
+results, including the differential-order bound. The comparison with
+relative de Rham cohomology used to establish geometric origin is
+proved in Section~\ref{sec:geometry} and remains to be formalized.
 
 OpenAI's ChatGPT (GPT-6 Astra Pro) was used under the author's
 direction to assist with literature searches, the development and
@@ -2159,38 +2286,29 @@ There is no pole of $C$ at $-1$ or $0$, and $T$ is regular at $-1$.
 The order-$r$ pole of the multiplier there forces $C(k+1)$ to vanish to
 order at least $r$. Hence $k^r\mid B_{qm}C$, since $B_{qm}(0)\ne0$ in $K$.
 
-It remains to show that no factor of $B_{qm}$ cancels.
-By Theorem~\ref{thm:orders},
+Put $L=qm$ and $A=B_LC\in K[k]$. To prove that $A$ and $B_L$
+are coprime, it suffices to show that $V_h:=A(n,n+h)$ is nonzero
+for $1\leq h\leq L$. Since the leading characteristic polynomial
+of a least-order recurrence has degree $m$, Theorem~\ref{thm:orders}
+gives $\deg p_m=D:=\max_a\deg p_a$. The substitution $n\mapsto n/2$
+and the signs in the alternating lift preserve these degrees.
+
+Multiply the certificate equation by $B_L(k)$ and put $k=n+h$.
+The result is
 \[
- \deg p_m=D:=\max_a\deg p_a.
+ V_h=\varepsilon\frac{(L-h)^r}{(n+h+1)^r}V_{h+1}-S_h(n),
+ \qquad
+ S_h(n)=\sum_{a=0}^m p_a(n)(n+1)_{qa}^{\,r}
+                  \prod_{t=qa+1}^{L}(t-h)^r .
 \]
-For the alternating lift, this follows because substitution
-$n\mapsto n/2$ and the sign twist preserve polynomial degrees.
-For a sufficiently large nonnegative integer $N$, avoiding the
-finitely many parameter poles, interpret
-$f_\varepsilon(N,k)=\varepsilon^k\binom Nk^r$ by the continuation
-used in the telescoping
-construction. The pole bounds just proved imply that
-$b(N,k)=C(N,k)f_\varepsilon(N,k)$ is finite at every integer $k$ and has finite
-support there. Summing its forward difference from $k=N+h$ to infinity
-gives
-\begin{equation}\label{eq:certificate-tail}
- b(N,N+h)
- =-\varepsilon^N\sum_{\substack{0\leq a\leq m\\qa\geq h}}p_a(N)
-       \sum_{\ell=0}^{qa-h}\varepsilon^\ell
-                          \binom{N+qa}{\ell}^{r},
- \qquad 1\leq h\leq qm.
-\end{equation}
-Here $\varepsilon^{qa}=1$ accounts for the sign after reversing
-the summation index. After division by $\varepsilon^N$, the right
-side is a nonzero polynomial in $N$. Its unique highest-degree
-term comes from $a=m$ and $\ell=qm-h$, and has degree
-$D+r(qm-h)$ and leading coefficient
-$-\varepsilon^h[n^D]p_m/((qm-h)!)^r$.
-Since $f_\varepsilon(N,k)$ has a zero of exact order $r$ at $k=N+h$,
-equation~\eqref{eq:certificate-tail}
-is incompatible with a pole of order less than $r$ for $C$ at
-$k=n+h$. This proves the exact denominator assertion.
+Only the last summand in $S_h$ has degree $D+rL$ in $n$.
+Its leading coefficient is $[n^D]p_m$, independently of $h$.
+At $h=L$ the term involving $V_{h+1}$ vanishes. At each earlier
+step its multiplier has degree $-r$ in $n$, where the degree of a
+rational function is the numerator degree minus the denominator
+degree. Descending induction now shows that every $V_h$ has leading
+term $-([n^D]p_m)n^{D+rL}$ at infinity. Thus none of the factors
+$n-k+h$ cancels.
 
 Finally, let $C=c(n)k^a(1+O(k^{-1}))$ at infinity, where
 $a\in\mathbb Z$ and $c\ne0$. Since $Q_0=1$ and $Q_j=O(k^{-rj})$ for
@@ -2218,6 +2336,7 @@ degree equality. All denominator statements above are in $K[k]$; elements
 of $K^\times$ are units and are not controlled by this proposition.
 \end{remark}
 
+\raggedbottom
 \begin{thebibliography}{99}
 
 \bibitem{Andre1989}
@@ -2278,6 +2397,11 @@ and Algebraic Computation (ISSAC '25)}, ACM, 2025, pp.~70--78.
 T. W. Cusick, Recurrences for sums of powers of binomial coefficients,
 \emph{J. Combin. Theory Ser. A} \textbf{52} (1989), no.~1, 77--83.
 \href{https://doi.org/10.1016/0097-3165(89)90063-0}{doi:10.1016/0097-3165(89)90063-0}.
+
+\bibitem{Deligne1971}
+P. Deligne, Th\'eorie de Hodge. II,
+\emph{Publ. Math. Inst. Hautes \'Etudes Sci.} \textbf{40} (1971), 5--57.
+\href{https://doi.org/10.1007/BF02684692}{doi:10.1007/\allowbreak BF02684692}.
 
 \bibitem{DLMF}
 NIST Digital Library of Mathematical Functions,
