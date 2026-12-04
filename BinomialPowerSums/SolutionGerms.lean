@@ -120,7 +120,7 @@ private theorem step_castSucc {m : ℕ} (R : LinearRule K (m+1)) (n : ℕ)
     (a : Fin (m+1) → K) (i : Fin m) :
     step (fun n => R n) n a i.castSucc = a i.succ := by
   unfold step
-  rw [dif_pos (show i.val+1 < m+1 by omega)]
+  rw [dif_pos (show i.castSucc.val+1 < m+1 by simp)]
   rfl
 
 private theorem step_last {m : ℕ} (R : LinearRule K (m+1)) (n : ℕ)
@@ -158,7 +158,7 @@ theorem reversible_of_trailing_ne_zero {m : ℕ} (R : LinearRule K (m+1))
     have hc' : Fin.cons (c 0) tail = c := by rw [← ht, Fin.cons_self_tail]
     have he := congrFun hc (Fin.last m)
     rw [step_last, ← hc', split, ← hz] at he
-    have hz' := mul_right_cancel₀ (hR n) (add_right_cancel he)
-    exact hc'.symm.trans (congrArg (fun x => Fin.cons x tail) hz')
+    have hz' : c 0 = z := mul_right_cancel₀ (hR n) (add_right_cancel he)
+    rw [← hc', hz']
 
 end BinomialPowerSums.Recurrence

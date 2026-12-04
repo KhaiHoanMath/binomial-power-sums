@@ -10,3 +10,9 @@ name = "mathlib"
 scope = "leanprover-community"
 git = "https://github.com/leanprover-community/mathlib4"
 rev = "0df444a360eaa60ab8c11dca51a86af692955474"
+
+[[require]]
+name = "laguerre"
+scope = "KhaiHoanMath"
+git = "https://github.com/KhaiHoanMath/generalized-laguerre-polynomials"
+rev = "c363daf4b1200772b7f1cc3b0663be3fdde23c89"

@@ -28,10 +28,10 @@ theorem mem_latticePrimes_iff {p r : ℕ} (hr : 2 ≤ r) :
   simp only [latticePrimes, mem_filter, mem_range]
   constructor
   · exact fun h => h.2
-  · rintro h@⟨hp, hd⟩
+  · rintro ⟨hp, hd⟩
     have := Nat.le_of_dvd (by omega : 0 < r - 1) hd
     have := hp.two_le
-    exact ⟨by omega, h⟩
+    exact ⟨by omega, hp, hd⟩
 
 private theorem prime_prod_dvd {s : Finset ℕ} {m : ℕ}
     (hs : ∀ p ∈ s, Nat.Prime p) (hd : ∀ p ∈ s, p ∣ m) : (∏ p ∈ s, p) ∣ m := by

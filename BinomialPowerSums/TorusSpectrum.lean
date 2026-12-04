@@ -49,7 +49,9 @@ theorem stationary_values (ι : Type*) [Fintype ι] [DecidableEq ι] [Nonempty �
     have ha (i : ι) : 1 + z i ≠ 0 := prod_ne_zero_iff.mp hprod i (mem_univ i)
     have h := (angularStationary_iff _ _ hz).mp hstat
     obtain ⟨w,hconst,hw⟩ := (stationary_iff_diagonal _ _ hz ha).mp h
-    have hw0 : w ≠ 0 := hconst (Classical.choice ‹Nonempty ι›) ▸ hz _
+    have hw0 : w ≠ 0 := by
+      rw [← hconst (Classical.choice ‹Nonempty ι›)]
+      exact hz _
     have hfun : z = fun _ ↦ w := funext hconst
     refine (mem_spectrum hr).mpr ⟨hx0, w, hw, ?_⟩
     rw [hfun, symbol_diagonal _ _ hw0 hw, ← pow_mul] at hval

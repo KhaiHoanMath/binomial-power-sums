@@ -128,7 +128,7 @@ theorem primePower_numerator (p a s j : ℕ) (hp : p.Prime) :
       hlast] at h
     rw [h]
     simp [pow_mul, P, M]
-    <;> ring
+    ring
 
 theorem denominator_dvd_of_numerator {x : ℚ} {M p t : ℕ} {z : ℤ}
     (hp : p.Prime) (hz : ¬ (p : ℤ) ∣ z) (hx : (M : ℚ)*x = z) (hd : p^t ∣ M) :

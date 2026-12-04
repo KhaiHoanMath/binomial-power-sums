@@ -1,4 +1,6 @@
-import BinomialPowerSums.AlternatingLattice
+import BinomialPowerSums.Basic
+import Mathlib.Data.Nat.Choose.Dvd
+import Mathlib.Algebra.BigOperators.ModEq
 import Mathlib.Data.Nat.Choose.Lucas
 
 /-!
@@ -29,13 +31,13 @@ theorem choose_prime_mul_mod_sq {p : ℕ} (hp : p.Prime) (n k : ℕ) :
   induction n generalizing k with
   | zero =>
     cases k with
-    | zero => simp
+    | zero => simp [Nat.ModEq]
     | succ k =>
       have hpos : 0 < p * (k + 1) := Nat.mul_pos hp.pos (by omega)
-      simp [Nat.choose_eq_zero_of_lt hpos]
+      simp [Nat.choose_eq_zero_of_lt hpos, Nat.ModEq]
   | succ n ih =>
     cases k with
-    | zero => simp
+    | zero => simp [Nat.ModEq]
     | succ k =>
       let K := p * (k+1)
       have hpK : p ≤ K := by dsimp [K]; rw [Nat.mul_succ]; omega
@@ -57,7 +59,7 @@ theorem choose_prime_mul_mod_sq {p : ℕ} (hp : p.Prime) (n k : ℕ) :
           · subst i
             simpa [hp.ne_zero, hKp] using ih k
           by_cases hlt : p < i
-          · simp [Nat.choose_eq_zero_of_lt hlt, he, h0]
+          · simp [Nat.choose_eq_zero_of_lt hlt, he, h0, Nat.ModEq]
           · have hpi : ¬p ∣ i := fun h => (by omega : ¬p ≤ i) (Nat.le_of_dvd (by omega) h)
             have hnpi : ¬p ∣ K - i := fun h => hpi ((Nat.dvd_sub_iff_right hiK hK).mp h)
             have hleft := hp.dvd_choose_self h0 (by omega)
@@ -116,6 +118,6 @@ theorem alternating_prime_power_mul_mod_sq {p r : ℕ} (hp : p.Prime) (hp2 : p �
   induction a with
   | zero => simp
   | succ a ih =>
-    rw [pow_succ', mul_assoc, alternating_prime_mul_mod_sq hp hp2 hr, ih]
+    rw [pow_succ' p a, mul_assoc, alternating_prime_mul_mod_sq hp hp2 hr, ih]
 
 end BinomialPowerSums

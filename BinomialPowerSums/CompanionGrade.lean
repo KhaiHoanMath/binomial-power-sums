@@ -25,7 +25,7 @@ theorem den_sum_dvd {ι : Type*} (s : Finset ι) (v : ι → ℚ) (D : ℕ)
 theorem den_dvd_of_clear (x : ℚ) (m : ℕ) (h : ∃ z : ℤ, (m : ℚ)*x = z) :
     x.den ∣ m := by
   have h' : ∃ z : ℤ, x * ((m : ℤ) : ℚ) = z := by simpa [mul_comm] using h
-  simpa using (integral_mul_iff_den_dvd x (m : ℤ)).mp h'
+  exact Int.natCast_dvd_natCast.mp ((integral_mul_iff_den_dvd x (m : ℤ)).mp h')
 
 /-- A single common factor clears all rational coefficients of a companion
 combination. Each individual denominator divides its corresponding lcm power. -/

@@ -25,8 +25,8 @@ theorem euler_X_pow (n : ℕ) : euler (X ^ n : K[X]) = (n : K) • X ^ n := by
   cases n with
   | zero => simp [euler]
   | succ n =>
-    simp only [euler, LinearMap.comp_apply, LinearMap.mulLeft_apply,
-      derivative_X_pow_succ, Nat.cast_succ, smul_eq_C_mul, pow_succ]
+    change X * derivative ((X : K[X]) ^ (n + 1)) = (n.succ : K) • X ^ (n + 1)
+    rw [derivative_X_pow_succ, smul_eq_C_mul, Nat.cast_succ, pow_succ]
     ac_rfl
 
 /-- The differential operator on test functions for the transposed recurrence.
@@ -42,7 +42,7 @@ theorem testOperator_moment {M : ℕ} (p : Fin (M + 1) → K[X])
   classical
   simp only [testOperator, LinearMap.sum_apply, LinearMap.comp_apply, LinearMap.mulLeft_apply,
     Module.End.aeval_apply_of_mem_apply_eq_smul (euler_X_pow n),
-    mul_smul_comm, ← pow_add, map_sum, map_smul, smul_eq_mul]
+    ← pow_add, map_sum, map_smul, smul_eq_mul]
   simp only [Nat.add_comm]
 
 /-- The tail recurrence is equivalent to annihilation of every polynomial

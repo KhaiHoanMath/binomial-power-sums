@@ -55,7 +55,7 @@ theorem cosine_eq : cosine = sinc + euler sinc := by
     have hf : (n.factorial : ℚ) ≠ 0 := by positivity
     have hnp : (n : ℚ) + 1 ≠ 0 := by positivity
     field_simp
-    <;> ring
+    ring
   · ring
 
 /-- Coefficient of degree `2j` in `(x / sin x)^r`. -/
@@ -82,8 +82,8 @@ private theorem cosine_mul_inv_pow (k : ℕ) :
   rw [cosine_eq, add_mul, h₁]
   unfold euler
   rw [PowerSeries.derivative_pow, PowerSeries.derivative_inv']
-  simp [euler, pow_succ]
-  <;> ring
+  simp [pow_succ]
+  ring
 
 /-- The coefficient identity for the alternating Apéry constant, before division.
 With `r = k+2`, its factor is `r-1-2j`. -/

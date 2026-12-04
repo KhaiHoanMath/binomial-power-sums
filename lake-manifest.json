@@ -109,6 +109,18 @@
       "inputRev": "0df444a360eaa60ab8c11dca51a86af692955474",
       "inherited": false,
       "configFile": "lakefile.lean"
+    },
+    {
+      "scope": "KhaiHoanMath",
+      "name": "laguerre",
+      "configFile": "lakefile.toml",
+      "manifestFile": "lake-manifest.json",
+      "inherited": false,
+      "type": "git",
+      "url": "https://github.com/KhaiHoanMath/generalized-laguerre-polynomials",
+      "rev": "c363daf4b1200772b7f1cc3b0663be3fdde23c89",
+      "inputRev": "c363daf4b1200772b7f1cc3b0663be3fdde23c89",
+      "subDir": null
     }
   ],
   "name": "binomialPowerSums",

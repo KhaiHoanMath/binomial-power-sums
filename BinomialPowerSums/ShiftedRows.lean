@@ -14,7 +14,8 @@ open Finset PowerSeries
 
 noncomputable section
 
-private theorem side_sparse {R : Type*} [CommRing R] {p N k : ℕ} (hp : 0 < p)
+/-- With a single surviving index, the side product has at most one geometric factor. -/
+theorem side_sparse {R : Type*} [CommRing R] {p N k : ℕ} (hp : 0 < p)
     (hk : k ≤ N) (w : ℕ → R) (hw : ∀ i < N, i+1 ≠ p → w i = 0) :
     side w k = if p ≤ k then geometric (w (p-1)) else 1 := by
   unfold side
@@ -32,7 +33,7 @@ theorem ordinary_shifted_residue_row (p b s : ℕ) (hp : p.Prime) (hb : b < p)
     (w : ℕ → ZMod p) (hw : ∀ i < p+b, i+1 ≠ p → w i = 0) :
     row 1 (s+1) (p+b) w = (ordinary (s+1) b : PowerSeries (ZMod p)) *
       (geometric (-(w (p-1)))^(s+1) + geometric (w (p-1))^(s+1)) := by
-  letI : Fact p.Prime := ⟨hp⟩
+  let : Fact p.Prime := ⟨hp⟩
   have hlo (k : ℕ) (hk : k < p) :
       ((p+b).choose k : PowerSeries (ZMod p)) = (b.choose k : PowerSeries (ZMod p)) := by
     have h := Choose.choose_modEq_choose_mod_mul_choose_div_nat (n := p+b) (k := k) (p := p)

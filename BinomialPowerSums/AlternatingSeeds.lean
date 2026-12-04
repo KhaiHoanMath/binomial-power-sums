@@ -55,7 +55,7 @@ private theorem contracted_side {R : Type*} [CommRing R] (p k : ℕ) (hp : 0 < p
       exact hni (mem_image.mpr ⟨j-1, mem_range.mpr (by omega), hji⟩)
     _ = _ := Finset.prod_image (fun _ _ _ _ h => hx h)
 
-private theorem contracted_row (p N s : ℕ) (hp : p.Prime) (ho : p ≠ 2)
+theorem contracted_row (p N s : ℕ) (hp : p.Prime) (ho : p ≠ 2)
     (w : ℕ → ZMod p) (hw : ∀ i < p*N, ¬p ∣ i+1 → w i = 0) :
     row (-1) (s+1) (p*N) w = row (-1) (s+1) N (fun i => w (p*(i+1)-1)) := by
   classical
@@ -67,7 +67,7 @@ private theorem contracted_row (p N s : ℕ) (hp : p.Prime) (ho : p ≠ 2)
     obtain ⟨k, hk, rfl⟩ := mem_image.mp hx
     exact mem_range_succ_iff.mpr (Nat.mul_le_mul_left p (mem_range_succ_iff.mp hk))
   have hsum : (∑ k ∈ range (p*N+1), f k) = ∑ k ∈ range (N+1), f (p*k) := by
-    rw [← Finset.sum_image (s := range (N+1)) (g := p*·) (f := f)
+    rw [← Finset.sum_image (s := range (N+1)) (g := (p*·)) (f := f)
       (fun _ _ _ _ h => Nat.eq_of_mul_eq_mul_left hp.pos h)]
     symm
     apply Finset.sum_subset hsub
@@ -156,17 +156,97 @@ theorem alternating_prime_numerator (p s j : ℕ) (hp : p.Prime) (ho : p ≠ 2) 
       intro i hi
       interval_cases i
       · simp [v, Nat.sub_add_cancel hp.pos, hfirst]
-        <;> ring
-      · simp [v, Nat.sub_add_cancel (show 1 ≤ p*2 by omega), hrow, Q]
+        ring
+      · simp [v, Nat.sub_add_cancel h2p, hrow, Q]
     have red : PowerSeries.map (Int.castRingHom (ZMod p)) g =
         PowerSeries.rescale (Q : ZMod p)
           (PowerSeries.map (Int.castRingHom (ZMod p))
             (-(row (-1) (s+1) 2 (fun i => ((2/(i+1) : ℕ) : ℤ))))) := by
       have hm : PowerSeries.map (Int.castRingHom (ZMod p)) (row (-1) (s+1) (2*p) w) =
           row (-1) (s+1) (2*p) v := by simp only [map_row, w, v, Int.coe_castRingHom, Int.cast_natCast]
-      simp [g, hm, ha, map_row, (hp.odd_of_ne_two ho).neg_one_pow]
+      simp only [g, map_neg, hm, ha, map_row,
+        Int.coe_castRingHom, Int.cast_natCast, (hp.odd_of_ne_two ho).neg_one_pow, neg_one_mul]
     simpa only [PowerSeries.coeff_map, PowerSeries.coeff_rescale, Int.coe_castRingHom,
       seedNumerator] using congrArg (PowerSeries.coeff (2*j)) red
+
+/-- A nonzero first-row seed forces the full denominator power at every
+sufficiently large prime, with the seed determining the exceptional set. -/
+theorem alternating_largePrime_den_of_seed (s j : ℕ) (hseed : seedNumerator (s+1) j ≠ 0) :
+    ∃ N, ∀ p ≥ N, p.Prime → p^(2*j) ∣ (alternatingCompanion (s+1) j p).den := by
+  refine ⟨(seedNumerator (s+1) j).natAbs + 3, fun p hh hp => ?_⟩
+  let : Fact p.Prime := ⟨hp⟩
+  have hp2 : 2 < p := by omega
+  obtain ⟨z, hz, hr⟩ := alternating_prime_numerator p s j hp (by omega)
+  have hd : 2*p ∣ Nat.lcmUpto (2*p) :=
+    Finset.dvd_lcm (f := id) (mem_Icc.mpr ⟨by omega, le_rfl⟩ : 2*p ∈ Icc 1 (2*p))
+  have hpos := Nat.div_pos (Nat.le_of_dvd (Nat.lcmUpto_pos _) hd) (by omega : 0 < 2*p)
+  have hlog : p.log (2*p) = 1 :=
+    Nat.log_eq_one_iff'.2 ⟨by omega, Nat.mul_lt_mul_of_pos_right hp2 hp.pos⟩
+  have hn2 : ¬ p ∣ 2 := fun h => hp2.not_ge (Nat.le_of_dvd (by decide : 0 < 2) h)
+  have hunit : (((Nat.lcmUpto (2*p)/(2*p) : ℕ) : ZMod p)) ≠ 0 := by
+    rw [ne_eq, ZMod.natCast_eq_zero_iff]
+    intro h
+    have hpos' := hp.factorization_pos_of_dvd hpos.ne' h
+    simp [Nat.factorization_div hd, Nat.factorization_lcmUpto _ hp, hlog,
+      Nat.factorization_mul (by decide : 2 ≠ 0) hp.ne_zero,
+      Nat.factorization_eq_zero_of_not_dvd hn2, hp.factorization] at hpos'
+  have hs : ((seedNumerator (s+1) j : ℤ) : ZMod p) ≠ 0 := by
+    rw [ne_eq, ZMod.intCast_zmod_eq_zero_iff_dvd, Int.ofNat_dvd_left]
+    have hpos' : 0 < (seedNumerator (s+1) j).natAbs := Int.natAbs_pos.mpr hseed
+    intro hc
+    have := Nat.le_of_dvd hpos' hc
+    omega
+  have hzn : ¬(p:ℤ) ∣ z := by
+    rw [← ZMod.intCast_zmod_eq_zero_iff_dvd, hr]
+    exact mul_ne_zero (pow_ne_zero _ hunit) hs
+  apply denominator_dvd_of_numerator (M := Nat.lcmUpto (2*p)^(2*j)) hp hzn
+  · simpa using hz
+  · exact pow_dvd_pow_of_dvd ((dvd_mul_left p 2).trans hd) _
+
+private theorem coeff_two_mul (f g : PowerSeries ℤ) :
+    PowerSeries.coeff 2 (f*g) = PowerSeries.coeff 0 f * PowerSeries.coeff 2 g +
+      PowerSeries.coeff 1 f * PowerSeries.coeff 1 g + PowerSeries.coeff 2 f * PowerSeries.coeff 0 g := by
+  rw [PowerSeries.coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
+  simp [sum_range_succ]
+
+/-- In degree two, the seed has an elementary closed form. -/
+theorem seedNumerator_one (s : ℕ) :
+    seedNumerator (s+1) 1 = (s+1 : ℤ) * (4*2^(s+1) - 9*(s+1) - 5) := by
+  have hseries (r : ℕ) : -(row (-1) r 2 (fun i => ((2/(i+1) : ℕ) : ℤ))) =
+      PowerSeries.C (2^r : ℤ) * (geometric 2 ^ r * geometric (-2) ^ r) -
+      (geometric (-2) ^ r * geometric (-1) ^ r) -
+      (geometric 2 ^ r * geometric 1 ^ r) := by
+    norm_num [row, side, sum_range_succ, prod_range_succ, mul_pow]
+    ring
+  have hchoose : 2 * ((s+2).choose s : ℤ) = (s+1 : ℤ)*(s+2) := by
+    have h := Nat.add_one_mul_choose_eq (s+1) 1
+    have hs : (s+2).choose s = (s+2).choose 2 := by
+      simpa using (Nat.choose_symm (n := s+2) (k := s) (by omega)).symm
+    rw [hs]
+    have hh : (s+2)* (s+1) = (s+2).choose 2 * 2 := by simpa using h
+    exact_mod_cast (by simpa only [Nat.mul_comm] using hh.symm : 2*(s+2).choose 2 = (s+1)*(s+2))
+  simp only [seedNumerator, hseries, mul_one, map_sub, PowerSeries.coeff_C_mul,
+    coeff_two_mul, coeff_geometric_pow]
+  simp only [Nat.add_zero, Nat.choose_self, Nat.cast_one, pow_zero, one_mul, mul_one,
+    pow_one, Nat.choose_succ_self_right, Nat.cast_add, Nat.cast_one] 
+  linear_combination (4*2^(s+1)-5) * hchoose
+
+/-- The degree-two seed is positive throughout the alternating companion range. -/
+theorem seedNumerator_one_pos (s : ℕ) (hs : 3 ≤ s) : 0 < seedNumerator (s+1) 1 := by
+  rw [seedNumerator_one]
+  apply mul_pos (by positivity)
+  obtain ⟨k, rfl⟩ : ∃ k, s = k+3 := ⟨s-3, by omega⟩
+  have h (k : ℕ) : 9*((k : ℤ)+4)+5 < 4*2^(k+4) := by
+    induction k with
+    | zero => norm_num
+    | succ k ih =>
+      rw [show k+1+4 = (k+4)+1 by omega, pow_succ]
+      push_cast
+      have : 0 < (2:ℤ)^(k+4) := by positivity
+      omega
+  push_cast
+  linarith [h k]
+
 
 end
 

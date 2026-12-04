@@ -17,16 +17,18 @@ namespace BinomialPowerSums
 
 open Finset Filter Polynomial ArithmeticTransfer
 
-private theorem tracks_of_residues (x : ℕ → ℤ) (y : ℤ)
+/-- Integer congruences give the rational prime-tracking relation. -/
+theorem tracks_of_residues (x : ℕ → ℤ) (y : ℤ)
     (h : ∀ᶠ p in atTop, p.Prime → (x p : ZMod p) = (y : ZMod p)) :
     Tracks (fun p => (x p : ℚ)) (y : ℚ) := by
   filter_upwards [h] with p hp hprime
-  letI : Fact p.Prime := ⟨hprime⟩
+  let : Fact p.Prime := ⟨hprime⟩
   rw [← Int.cast_sub, padicNorm.int_lt_one_iff]
   apply (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp
   rw [Int.cast_sub, hp hprime, sub_self]
 
-private theorem transfer_samples {ι : Type*} [Fintype ι] (P : ι → ℂ[X])
+/-- Specialize complex polynomial relations at rational prime residues. -/
+theorem transfer_samples {ι : Type*} [Fintype ι] (P : ι → ℂ[X])
     {t : ℕ → ℚ} {s : ℚ} {v : ι → ℕ → ℚ} {w : ι → ℚ}
     (ht : Tracks t s) (hv : ∀ i, Tracks (v i) (w i))
     (hz : ∀ᶠ p in atTop, p.Prime → ∑ i, (P i).eval (t p : ℂ) * (v i p : ℂ) = 0) :
@@ -44,13 +46,14 @@ private theorem transfer_samples {ι : Type*} [Fintype ι] (P : ι → ℂ[X])
     · apply Finset.sum_congr rfl
       intro j _
       simp [A, Algebra.smul_def]
-      <;> ring
-    · exact Finset.sum_coe_sort _ _
+      ring
+    · exact Finset.sum_coe_sort (P i).support (fun k : ℕ => (P i).coeff k * (a : ℂ)^k * (b i : ℂ))
   rw [← expand]
   apply transfer_linear_relation A (x := fun j p => (t p)^j.2.val * v j.1 p)
   · intro j
     exact (ht.pow _).mul (hv j.1)
-  · simpa only [expand] using hz
+  · filter_upwards [hz] with p hp hprime
+    exact (expand (t p) (fun i => v i p)).trans (hp hprime)
 
 private theorem specialize_first_order {r : ℕ} (hr : Odd r) (P Q : ℂ[X]) {N : ℕ}
     (h : ∀ n ≥ N, P.eval (n : ℂ) * (ordinary r n : ℂ) +
@@ -105,19 +108,22 @@ private theorem first_order_roots {r : ℕ} (hr : Odd r) (h3 : 3 ≤ r) (P Q : �
   have hq := (mul_eq_zero.mp hz).resolve_left hn
   exact ⟨by simpa [hq] using h0, hq⟩
 
-private theorem first_order_zero {r : ℕ} (hr : Odd r) (h3 : 3 ≤ r) (P Q : ℂ[X]) {N : ℕ}
-    (h : ∀ n ≥ N, P.eval (n : ℂ) * (ordinary r n : ℂ) +
-        Q.eval (n : ℂ) * (ordinary r (n+1) : ℂ) = 0) : P = 0 := by
+/-- Repeatedly canceling a common root of both coefficients at `-1` forces
+an eventual two-term relation to have zero coefficients. -/
+theorem first_order_zero_of_shared_root (u : ℕ → ℂ) (N : ℕ)
+    (hroots : ∀ A B : ℂ[X], (∀ n ≥ N, A.eval (n : ℂ)*u n + B.eval (n : ℂ)*u (n+1) = 0) →
+      A.IsRoot (-1) ∧ B.IsRoot (-1)) (P Q : ℂ[X])
+    (h : ∀ n ≥ N, P.eval (n : ℂ)*u n + Q.eval (n : ℂ)*u (n+1) = 0) : P = 0 := by
   by_contra hp
-  obtain ⟨hp0,hq0⟩ := first_order_roots hr h3 P Q h
+  obtain ⟨hp0,hq0⟩ := hroots P Q h
   obtain ⟨P',he⟩ := dvd_iff_isRoot.2 hp0
   obtain ⟨Q',hf⟩ := dvd_iff_isRoot.2 hq0
   have hp' : P' ≠ 0 := by rintro rfl; simp [he] at hp
   have hdeg : P'.natDegree < P.natDegree := by
     rw [he, Polynomial.natDegree_mul (X_sub_C_ne_zero _) hp', natDegree_X_sub_C]
     omega
-  have ht (n : ℕ) (hn : N ≤ n) : P'.eval (n : ℂ) * (ordinary r n : ℂ) +
-      Q'.eval (n : ℂ) * (ordinary r (n+1) : ℂ) = 0 := by
+  have ht (n : ℕ) (hn : N ≤ n) : P'.eval (n : ℂ) * u n +
+      Q'.eval (n : ℂ) * u (n+1) = 0 := by
     have hs := h n hn
     rw [he, hf] at hs
     simp only [eval_mul, eval_sub, eval_X, eval_C] at hs
@@ -126,7 +132,7 @@ private theorem first_order_zero {r : ℕ} (hr : Odd r) (h3 : 3 ≤ r) (P Q : �
       exact_mod_cast Nat.succ_ne_zero n
     apply (mul_eq_zero.mp _).resolve_left hn'
     linear_combination hs
-  exact hp' (first_order_zero hr h3 P' Q' ht)
+  exact hp' (first_order_zero_of_shared_root u N hroots P' Q' ht)
 termination_by P.natDegree
 decreasing_by exact hdeg
 
@@ -136,7 +142,8 @@ theorem ordinary_odd_no_order_one {r : ℕ} (hr : Odd r) (h3 : 3 ≤ r) :
     ¬ HasPolynomialRecurrence (fun n => (ordinary r n : ℂ)) 1 := by
   rintro ⟨p, hp, _, N, h⟩
   apply hp
-  apply first_order_zero hr h3 (p 0) (p 1) (N := N)
+  apply first_order_zero_of_shared_root (fun n => (ordinary r n : ℂ)) N
+    (fun A B h => first_order_roots hr h3 A B h) (p 0) (p 1)
   intro n hn
   simpa [sum_range_succ] using h n hn
 

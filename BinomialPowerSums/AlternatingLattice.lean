@@ -45,13 +45,15 @@ theorem alternating_even_special_row {p r n a : ℕ} (hp : p.Prime)
     ((alternating r n : ℤ) : ZMod p) = (-1) ^ n := by
   have hsum : (∑ k ∈ range (2 * n + 1),
       (-1 : ZMod p) ^ k * (((2 * n).choose k : ℕ) : ZMod p) ^ r) = 1 := by
-    rw [← sum_sign_even (R := ZMod p) n]
+    trans (∑ k ∈ range (2 * n + 1), (-1 : ZMod p) ^ k)
+    rotate_left
+    · exact sum_sign_even n
     apply sum_congr rfl
     intro k hk
     have hchoose := choose_primePower_sub_one hp a k (by rw [hrow]; exact mem_range.mp hk)
     rw [hrow, Nat.add_sub_cancel] at hchoose
     rw [hchoose, ← pow_mul, Nat.mul_comm k r, pow_mul, hr.neg_one_pow, one_pow, mul_one]
-  simpa [alternating, hsum]
+  simp [alternating, hsum]
 
 private theorem sign_mul_two_mod_four (n : ℕ) : (-1 : ZMod 4) ^ n * 2 = 2 := by
   induction n with
@@ -88,7 +90,7 @@ theorem alternating_twoPower_mod_four {r : ℕ} (hr : 2 ≤ r) (a : ℕ) :
             (hpow.trans (pow_dvd_pow_of_dvd hc r))
           rw [Nat.cast_pow] at hd
           simp [hz, hs, hd]
-      _ = 2 := by simp [sum_add_distrib]
+      _ = 2 := by simp [sum_add_distrib, show (1 : ZMod 4) + 1 = 2 by decide]
   change ((alternating r n : ℤ) : ZMod 4) = 2
   simpa [alternating, hsum] using sign_mul_two_mod_four n
 
@@ -101,7 +103,7 @@ theorem alternating_even_tail_gcd {r N d : ℕ} (hr : 2 ≤ r) (heven : Even r)
     apply dvd_two_of_prime_divisors
     · intro p hp hpd
       by_contra hp2
-      obtain ⟨n, hn⟩ := (hp.odd_of_ne_two hp2).pow (2*N+1)
+      obtain ⟨n, hn⟩ : Odd (p ^ (2*N+1)) := (hp.odd_of_ne_two hp2).pow
       have hlarge := Nat.lt_pow_self (n := 2*N+1) hp.one_lt
       have hnN : N ≤ n := by omega
       have hd := (Int.natCast_dvd_natCast.mpr hpd).trans (h n hnN)

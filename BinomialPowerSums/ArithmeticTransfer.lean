@@ -176,7 +176,7 @@ theorem transfer {q : ℕ} {ι : Type*} [Fintype ι]
     (hres : ∀ j k, Tracks (fun p => (p : ℚ)^(w j) * u j (p+k)) (d j * f k))
     (c : Fin q → ℂ) (hc : ∃ j, c j ≠ 0)
     (a : ι → ℂ) (degree shift : ι → ℕ)
-    (hzero : ∀ᶠ n in atTop,
+    (hzero : ∀ᶠ n : ℕ in atTop,
       action a degree shift (fun k => ∑ j, c j * (u j k : ℂ)) n = 0)
     (b : ℕ) :
     action a degree shift (fun k => (f k : ℂ)) b = 0 := by
@@ -214,7 +214,8 @@ theorem transfer {q : ℕ} {ι : Type*} [Fintype ι]
         (a i * ((p+b : ℕ) : ℂ)^(degree i) * (c j * (u j (p+b+shift i) : ℂ))) := by
     by_cases h : c j = 0
     · simp [x, A, h]
-    · simp [x, A, h, Algebra.smul_def] <;> ring
+    · simp [x, A, h, Algebra.smul_def]
+      ring
   have hz : ∀ᶠ p in atTop, p.Prime → ∑ ij, x ij p • A ij = 0 := by
     obtain ⟨N, hN⟩ := eventually_atTop.1 hzero
     filter_upwards [eventually_ge_atTop N] with p hp _
@@ -232,7 +233,8 @@ theorem transfer {q : ℕ} {ι : Type*} [Fintype ι]
   have hy (i : ι) : ∑ j, y (i,j) • A (i,j) =
       (d t : ℂ) * c t * (a i * (b:ℂ)^(degree i) * (f (b+shift i) : ℂ)) := by
     rw [Finset.sum_eq_single t]
-    · simp [y, A, Algebra.smul_def] <;> ring
+    · simp [y, A, Algebra.smul_def]
+      ring
     · intro j _ h
       simp [y, h]
     · simp
@@ -252,7 +254,7 @@ theorem transfer_polynomial {q : ℕ} {ι : Type*} [Fintype ι]
     (hres : ∀ j k, Tracks (fun p => (p : ℚ)^(w j) * u j (p+k)) (d j * f k))
     (c : Fin q → ℂ) (hc : ∃ j, c j ≠ 0)
     (Q : ι → Polynomial ℂ) (s : ι → ℕ)
-    (hz : ∀ᶠ n in atTop,
+    (hz : ∀ᶠ n : ℕ in atTop,
       ∑ i, (Q i).eval (n:ℂ) * (∑ j, c j * (u j (n+s i) : ℂ)) = 0)
     (b : ℕ) : ∑ i, (Q i).eval (b:ℂ) * (f (b+s i) : ℂ) = 0 := by
   classical
@@ -267,8 +269,8 @@ theorem transfer_polynomial {q : ℕ} {ι : Type*} [Fintype ι]
     apply Finset.sum_congr rfl
     intro i _
     rw [Polynomial.eval_eq_sum, Polynomial.sum_def, Finset.sum_mul]
-    exact Finset.sum_coe_sort _ _
-  have hz' : ∀ᶠ n in atTop,
+    exact Finset.sum_coe_sort (Q i).support (fun k => (Q i).coeff k * (n:ℂ)^k * v (n+s i))
+  have hz' : ∀ᶠ n : ℕ in atTop,
       action a degree shift (fun k => ∑ j, c j * (u j k : ℂ)) n = 0 := by
     simpa only [expand] using hz
   simpa only [expand] using transfer f u w d hw hd hres c hc a degree shift hz' b
@@ -278,12 +280,12 @@ vanishing of the pointwise linear combination. -/
 theorem germ_sum_eq_zero_iff {K : Type*} [Field K] {ι : Type*} [Fintype ι]
     (v : ι → ℕ → K) (c : ι → K) :
     (∑ i, c i • (v i : Germ (atTop : Filter ℕ) K)) = 0 ↔
-      ∀ᶠ n in atTop, ∑ i, c i * v i n = 0 := by
+      ∀ᶠ n : ℕ in atTop, ∑ i, c i * v i n = 0 := by
   have h : (Germ.coeAddHom (atTop : Filter ℕ)) (∑ i, c i • v i) =
       ∑ i, c i • (v i : Germ (atTop : Filter ℕ) K) := by rw [map_sum]; rfl
   rw [← h]
   change (((∑ i, c i • v i : ℕ → K) : Germ atTop K) =
-    ((fun _ : ℕ => (0 : K)) : Germ atTop K)) ↔ _
+    (Germ.ofFun (l := (atTop : Filter ℕ)) (fun _ => (0 : K)))) ↔ _
   rw [Germ.coe_eq]
   simp only [Filter.EventuallyEq, Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
 
@@ -301,7 +303,7 @@ theorem linearIndependent_germs {q : ℕ}
   intro c h j
   by_contra hj
   have hz' := (germ_sum_eq_zero_iff (fun i n => (u i n : ℂ)) c).1 h
-  have hz'' : ∀ᶠ n in atTop, action (fun _ : Unit => (1:ℂ)) (fun _ => 0) (fun _ => 0)
+  have hz'' : ∀ᶠ n : ℕ in atTop, action (fun _ : Unit => (1:ℂ)) (fun _ => 0) (fun _ => 0)
       (fun k => ∑ i, c i * (u i k : ℂ)) n = 0 := by
     simpa [action] using hz'
   have he := transfer f u w d hw hd hres c ⟨j,hj⟩
@@ -320,7 +322,7 @@ theorem rational_linearIndependent_germs {q : ℕ}
   apply Fintype.linearIndependent_iff.2
   intro c hc i
   have he := (germ_sum_eq_zero_iff u c).1 hc
-  have he' : ∀ᶠ n in atTop, ∑ j, (c j : ℂ) * (u j n : ℂ) = 0 := by
+  have he' : ∀ᶠ n : ℕ in atTop, ∑ j, (c j : ℂ) * (u j n : ℂ) = 0 := by
     filter_upwards [he] with n hn
     exact_mod_cast hn
   have he'' := (germ_sum_eq_zero_iff (fun j n => (u j n : ℂ)) (fun j => (c j : ℂ))).2 he'

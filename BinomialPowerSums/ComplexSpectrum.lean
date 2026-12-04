@@ -35,7 +35,8 @@ theorem complexSpectrum_lifts {r : ℕ} (hr : 0 < r) (e : ℕ) (s t : ℤ) :
       · intro h
         exact hy0 (Subtype.ext h)
       · exact_mod_cast hz
-      · exact_mod_cast hz'
+      · change (t : ℂ) * (1+(z : ℂ))^e = (y : ℂ)
+        simpa using congrArg A.val hz'
     · intro hx
       obtain ⟨hx0, z, hz, rfl⟩ := (mem_spectrum hr).mp hx
       let w : A := ⟨z, root_mem_algebraicNumbers hr s hz⟩
@@ -51,12 +52,13 @@ theorem complexSpectrum_lifts {r : ℕ} (hr : 0 < r) (e : ℕ) (s t : ℤ) :
     unfold spectrumPolynomial
     rw [← himage]
     simp [Polynomial.map_prod, ι]
+  have : IsAlgClosure ℚ A := by
+    convert! (algebraicClosure.isAlgClosure ℚ ℂ) using 1
   obtain ⟨P, hP⟩ := (mem_lifts _).mp (spectrumPolynomial_lifts (K := A) hr e s t)
   apply (mem_lifts _).mpr
   refine ⟨P, ?_⟩
   rw [← hmap, ← hP, Polynomial.map_map]
   congr 1
-  exact Subsingleton.elim _ _
 
 /-- The two monic polynomials of Lemma `integral-characteristics`, in the manuscript's
 root-of-unity description. -/

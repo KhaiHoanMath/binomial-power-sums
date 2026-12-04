@@ -126,7 +126,7 @@ theorem ordinary_combination_primePower_exponent (r J : ℕ) (hr : 0 < r)
     have hgood : ¬p ∣ C := fun hd ↦ (show C < p by omega).not_ge (Nat.le_of_dvd hC hd)
     have ht := ordinaryCompanion_primePower_exponent pp k (J+1) a hgood
     rw [sum_range_succ]
-    have htop := denExponent_smul_of_unit hc (by omega) (by omega)
+    have htop := denExponent_smul_of_unit (p := p) hc (by omega) (by omega)
       (ordinaryCompanion (k+1) (J+1) (p^a))
     rw [ht] at htop
     apply (denExponent_add_eq p ?_).trans htop
@@ -159,7 +159,7 @@ theorem ordinary_commonDenominator_exponent (r J N₀ : ℕ) (hr : 0 < r)
       have hm : p^(p.log N) ∈ Icc N₀ N := mem_Icc.mpr
         ⟨(show N₀ ≤ p by omega).trans hpw, Nat.pow_log_le_self p hN⟩
       rw [← hA p (by omega) pp (p.log N) ha]
-      exact Finset.le_sup hm
+      exact Finset.le_sup (f := fun n ↦ denExponent p (∑ j ∈ range (J+1), c j * ordinaryCompanion r j n)) hm
     · simp [Nat.log_of_lt (by omega : N < p)]
 
 end BinomialPowerSums

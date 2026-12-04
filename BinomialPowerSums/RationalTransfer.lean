@@ -27,10 +27,10 @@ theorem transfer_rational {q : ℕ} {ι : Type*} [Fintype ι]
     (hres : ∀ j k, Tracks (fun p => (p : ℚ)^(w j) * u j (p+k)) (d j * f k))
     (c : Fin q → ℂ) (hc : ∃ j, c j ≠ 0)
     (Q : ι → RatFunc ℂ) (s : ι → ℕ)
-    (hz : ∀ᶠ n in atTop,
+    (hz : ∀ᶠ n : ℕ in atTop,
       ∑ i, RatFunc.eval (RingHom.id ℂ) (n:ℂ) (Q i) *
           (∑ j, c j * (u j (n+s i) : ℂ)) = 0) :
-    ∀ᶠ n in atTop,
+    ∀ᶠ n : ℕ in atTop,
       ∑ i, RatFunc.eval (RingHom.id ℂ) (n:ℂ) (Q i) * (f (n+s i) : ℂ) = 0 := by
   classical
   let D := ∏ i, (Q i).denom
@@ -42,7 +42,7 @@ theorem transfer_rational {q : ℕ} {ι : Type*} [Fintype ι]
     have hD : D = (Q i).denom * ∏ j ∈ Finset.univ.erase i, (Q j).denom :=
       (Finset.mul_prod_erase _ _ (Finset.mem_univ i)).symm
     simp only [P, hD, Polynomial.eval_mul, RatFunc.eval, Polynomial.eval₂_id]
-    field_simp [hi] <;> ring
+    field_simp [hi]
   have hclear (n : ℕ) (hn : ∀ i, (Q i).denom.eval (n:ℂ) ≠ 0) (v : ℕ → ℂ) :
       ∑ i, (P i).eval (n:ℂ) * v (n+s i) = D.eval (n:ℂ) *
       ∑ i, RatFunc.eval (RingHom.id ℂ) (n:ℂ) (Q i) * v (n+s i) := by
@@ -50,7 +50,7 @@ theorem transfer_rational {q : ℕ} {ι : Type*} [Fintype ι]
     apply Finset.sum_congr rfl
     intro i _
     rw [hcoef n i (hn i), mul_assoc]
-  have hz' : ∀ᶠ n in atTop,
+  have hz' : ∀ᶠ n : ℕ in atTop,
       ∑ i, (P i).eval (n:ℂ) * (∑ j, c j * (u j (n+s i) : ℂ)) = 0 := by
     filter_upwards [hz, avail] with n h₁ h₂
     rw [hclear n h₂ (fun k => ∑ j, c j * (u j k : ℂ)), h₁, mul_zero]

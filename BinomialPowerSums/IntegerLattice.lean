@@ -1,3 +1,4 @@
+import BinomialPowerSums.AlternatingLattice
 import BinomialPowerSums.FixedDivisor
 import BinomialPowerSums.Babbage
 import BinomialPowerSums.Bernoulli
@@ -21,7 +22,7 @@ private theorem odd_tail_dvd_all {p e r N : ℕ} (hp : p.Prime) (hodd : p ≠ 2)
 
 private theorem cycle_of_odd_common_prime {r p : ℕ} (hr : 2 ≤ r) (hp : p.Prime) (hodd : p ≠ 2)
     (h : ∀ n, 0 < n → (p : ℤ) ∣ alternating r n) : p-1 ∣ r-1 := by
-  letI : Fact p.Prime := ⟨hp⟩
+  let : Fact p.Prime := ⟨hp⟩
   have hall (x : ZMod p) : x^r = x := by
     simpa only [ZMod.natCast_zmod_val] using
       pow_eq_of_odd_common_divisor (hp.odd_of_ne_two hodd) hr h x.val
@@ -57,7 +58,9 @@ theorem alternating_tail_gcd {r N d : ℕ} (hr : 2 ≤ r) (hN : 0 < N) :
     | succ k =>
       cases k with
       | zero =>
-        simp only [pow_one] at hd ⊢
+        change p ^ 1 ∣ d at hd
+        change p ^ 1 ∣ _
+        rw [pow_one] at hd ⊢
         apply dvd_prod_of_mem (fun x : ℕ ↦ x)
         apply (mem_latticePrimes_iff hr).mpr
         refine ⟨hp, ?_⟩

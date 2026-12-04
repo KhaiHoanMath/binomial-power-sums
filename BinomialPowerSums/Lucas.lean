@@ -27,7 +27,7 @@ private theorem sum_choose_extended (r n t : ℕ) (hr : 0 < r) (ht : n+1 ≤ t)
 theorem ordinary_lucas {p : ℕ} (hp : p.Prime) {r : ℕ} (hr : 0 < r)
     (a b : ℕ) (hb : b < p) :
     (ordinary r (p*a+b) : ZMod p) = (ordinary r a : ZMod p) * (ordinary r b : ZMod p) := by
-  letI : Fact p.Prime := ⟨hp⟩
+  let : Fact p.Prime := ⟨hp⟩
   rw [← sum_choose_extended r (p*a+b) (p*(a+1)) hr (by rw [Nat.mul_succ]; omega) p,
       sum_blocks]
   calc
@@ -61,6 +61,6 @@ theorem ordinary_pred_prime_odd {p r : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hr :
       have h := choose_primePower_sub_one hp 1 k (by simpa using mem_range.mp hk)
       rw [pow_one] at h
       rw [h, ← pow_mul, Nat.mul_comm k r, pow_mul, hr.neg_one_pow]
-    _ = 1 := by simpa [ht, two_mul] using (sum_sign_even (R := ZMod p) t)
+    _ = 1 := by rw [show p = 2*t+1 by omega]; exact sum_sign_even t
 
 end BinomialPowerSums

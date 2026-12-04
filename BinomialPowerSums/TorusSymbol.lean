@@ -28,16 +28,16 @@ def symbol (s : ℂ) (z : ι → ℂ) : ℂ := (∏ j, (1 + z j)) * (1 + s / ∏
 def Stationary (s : ℂ) (z : ι → ℂ) : Prop :=
   ∀ i, deriv (fun w : ℂ ↦ symbol s (Function.update z i w)) (z i) = 0
 
+set_option backward.isDefEq.respectTransparency false in
 private theorem hasDerivAt_slice (a b s w : ℂ) (hb : b ≠ 0) (hw : w ≠ 0) :
     HasDerivAt (fun y : ℂ ↦ (1+y)*a * (1+s/(y*b))) (a*(1-s/(w^2*b))) w := by
   have hu : HasDerivAt (fun y : ℂ ↦ 1+y) 1 w := by
-    simpa using (hasDerivAt_const w (1 : ℂ)).add (hasDerivAt_id w)
+    exact (hasDerivAt_id' w).const_add 1
   have hv : HasDerivAt (fun y : ℂ ↦ y*b) b w := by
     simpa using (hasDerivAt_id w).mul_const b
-  convert (hu.mul_const a).mul ((hasDerivAt_const w (1 : ℂ)).add
-    ((hasDerivAt_const w s).div hv (mul_ne_zero hw hb))) using 1
-  field_simp
-  <;> ring
+  convert (hu.mul_const a).fun_mul ((hasDerivAt_const w (1 : ℂ)).fun_add
+    ((hasDerivAt_const w s).fun_div hv (mul_ne_zero hw hb))) using 1
+  all_goals first | rfl | (simp; field_simp; ring)
 
 private theorem slice_eq (s : ℂ) (z : ι → ℂ) (i : ι) (w : ℂ) :
     symbol s (Function.update z i w) =
@@ -71,11 +71,11 @@ directions of the real torus. -/
 def AngularStationary (s : ℂ) (z : ι → ℂ) : Prop :=
   ∀ i, deriv (fun θ : ℝ ↦ symbol s (Function.update z i (z i * Complex.exp (θ * Complex.I)))) 0 = 0
 
-theorem angularStationary_iff (s : ℂ) (z : ι → ℂ) (hz : ∀ i, z i ≠ 0) :
-    AngularStationary s z ↔ Stationary s z := by
-  unfold AngularStationary Stationary
-  apply forall_congr'
-  intro i
+/-- The angular derivative is the ordinary coordinate derivative multiplied
+by the tangent vector of rotation. -/
+theorem angular_hasDerivAt (s : ℂ) (z : ι → ℂ) (hz : ∀ i, z i ≠ 0) (i : ι) :
+    HasDerivAt (fun θ : ℝ ↦ symbol s (Function.update z i (z i * Complex.exp (θ * Complex.I))))
+      (((∏ j ∈ univ.erase i, (1+z j)) * (1 - s / (z i * ∏ j, z j))) * (z i * Complex.I)) 0 := by
   let v := (∏ j ∈ univ.erase i, (1+z j)) * (1 - s / (z i * ∏ j, z j))
   have h : HasDerivAt (fun w : ℂ ↦ symbol s (Function.update z i w)) v (z i) :=
     hasDerivAt_coord s z hz i
@@ -84,7 +84,19 @@ theorem angularStationary_iff (s : ℂ) (z : ι → ℂ) (hz : ∀ i, z i ≠ 0)
   have hc := h.comp_of_eq (0 : ℂ) hrot (by simp)
   have hr : HasDerivAt (fun θ : ℝ ↦ symbol s (Function.update z i (z i * Complex.exp (θ * Complex.I))))
       (v * (z i * Complex.I)) 0 := hc.comp_ofReal
-  rw [hr.deriv, h.deriv, mul_eq_zero, or_iff_left (mul_ne_zero (hz i) Complex.I_ne_zero)]
+  exact hr
+
+theorem angular_deriv (s : ℂ) (z : ι → ℂ) (hz : ∀ i, z i ≠ 0) (i : ι) :
+    deriv (fun θ : ℝ ↦ symbol s (Function.update z i (z i * Complex.exp (θ * Complex.I)))) 0 =
+    ((∏ j ∈ univ.erase i, (1+z j)) * (1 - s / (z i * ∏ j, z j))) * (z i * Complex.I) :=
+  (angular_hasDerivAt s z hz i).deriv
+
+theorem angularStationary_iff (s : ℂ) (z : ι → ℂ) (hz : ∀ i, z i ≠ 0) :
+    AngularStationary s z ↔ Stationary s z := by
+  unfold AngularStationary Stationary
+  apply forall_congr'
+  intro i
+  rw [angular_deriv s z hz, coord_deriv s z hz, mul_eq_zero, or_iff_left (mul_ne_zero (hz i) Complex.I_ne_zero)]
 
 theorem stationary_iff_equations (s : ℂ) (z : ι → ℂ) (hz : ∀ i, z i ≠ 0)
     (ha : ∀ i, 1 + z i ≠ 0) :
@@ -117,6 +129,7 @@ theorem stationary_iff_diagonal [Nonempty ι] (s : ℂ) (z : ι → ℂ)
   · rintro ⟨w,hw,hs⟩ i
     simpa [hw, pow_succ, mul_comm] using hs
 
+omit [DecidableEq ι] in
 theorem symbol_diagonal (s w : ℂ) (hw : w ≠ 0) (hs : w^(Fintype.card ι+1) = s) :
     symbol s (fun _ : ι ↦ w) = (1+w)^(Fintype.card ι+1) := by
   have hdiv : s / w^(Fintype.card ι) = w := by

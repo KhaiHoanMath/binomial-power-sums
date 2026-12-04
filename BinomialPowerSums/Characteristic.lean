@@ -77,6 +77,7 @@ private theorem map_spectrum {r e : ℕ} (hr : 0 < r) (s t : ℤ) (σ : K ≃ₐ
   · intro hx
     exact Finset.mem_map.mpr ⟨σ.symm x, map_mem_spectrum hr σ.symm hx, σ.apply_symm_apply x⟩
 
+omit [CharZero K] in
 private theorem coeff_integral {r e : ℕ} (hr : 0 < r) (s t : ℤ) (n : ℕ) :
     IsIntegral ℤ ((spectrumPolynomial K r e s t).coeff n) := by
   classical

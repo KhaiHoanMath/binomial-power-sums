@@ -1,5 +1,5 @@
-import BinomialPowerSums.ArithmeticTransfer
-import BinomialPowerSums.PrimePowers
+import BinomialPowerSums.RationalTransfer
+import BinomialPowerSums.ShiftedRows
 import Mathlib.Algebra.BigOperators.Associated
 
 /-!
@@ -85,7 +85,7 @@ theorem shifted_residue_of_row (p b s j : ℕ) (hp : p.Prime) (hb : b < p)
     exact (by simpa only [ordinaryCompanion, ordinarySeries, PowerSeries.coeff_rescale,
       PowerSeries.coeff_map, Int.coe_castRingHom] using congrArg (PowerSeries.coeff (2*j)) h)
   have hred : PowerSeries.map (Int.castRingHom (ZMod p)) g = row 1 (s+1) (p+b) v := by
-    simp [g, map_row, w, v]
+    simp only [g, map_row, w, v, Int.coe_castRingHom, Int.cast_natCast]
   have hv : ∀ i, i < p+b → i+1 ≠ p → v i = 0 :=
     fun i hi hne => (ZMod.natCast_eq_zero_iff _ _).2 (other_weights_vanish hi hne)
   have hlast : v (p-1) = (D : ZMod p) := by
@@ -105,6 +105,56 @@ theorem shifted_residue_of_row (p b s j : ℕ) (hp : p.Prime) (hb : b < p)
     (x := ordinaryCompanion (s+1) j (p+b)) (z := z)
     (y := ((2 * (s+2*j).choose s * ordinary (s+1) b : ℕ) : ℤ))
     hscaled (by simpa using hz)
+
+/-- The ordinary companion congruence at the shifted prime index, for every
+positive exponent and every companion, including those beyond the minimal
+recurrence order. -/
+theorem ordinaryCompanion_tracks (s j b : ℕ) :
+    ArithmeticTransfer.Tracks (fun p => (p:ℚ)^(2*j) * ordinaryCompanion (s+1) j (p+b))
+      (((2 * (s+2*j).choose s : ℕ) : ℚ) * (ordinary (s+1) b : ℚ)) := by
+  filter_upwards [Filter.eventually_ge_atTop (b+1)] with p h hp
+  have hb : b < p := by omega
+  have ht := shifted_residue_of_row p b s j hp hb (ordinary_shifted_residue_row p b s hp hb)
+  simpa only [Nat.cast_mul] using ht
+
+private theorem even_weight_strict (q : ℕ) : StrictMono (fun j : Fin q => 2*j.val) := by
+  intro i j hij
+  have h : i.val < j.val := hij
+  change 2*i.val < 2*j.val
+  omega
+
+private theorem ordinary_seed_ne_zero (s j : ℕ) : ((2*(s+2*j).choose s : ℕ) : ℚ) ≠ 0 := by
+  have h := Nat.choose_pos (by omega : s ≤ s+2*j)
+  positivity
+
+/-- The ordinary companion germs are linearly independent over the complex
+numbers for every finite initial family of weights. -/
+theorem ordinaryCompanion_linearIndependent (s q : ℕ) :
+    LinearIndependent ℂ (fun j : Fin q =>
+      ((fun n => (ordinaryCompanion (s+1) j.val n : ℂ)) : Filter.Germ (Filter.atTop : Filter ℕ) ℂ)) := by
+  exact ArithmeticTransfer.linearIndependent_germs (fun n => (ordinary (s+1) n : ℚ))
+    (fun (j : Fin q) n => ordinaryCompanion (s+1) j.val n) (fun j => 2*j.val)
+    (fun j => ((2*(s+2*j.val).choose s : ℕ) : ℚ)) (even_weight_strict q)
+    (fun j => ordinary_seed_ne_zero s j.val) (fun j b => ordinaryCompanion_tracks s j.val b)
+    (b := 0) (by simp [ordinary])
+
+/-- Every rational-function shift operator annihilating a nontrivial complex
+combination of ordinary companions annihilates the original binomial sum.
+This specialization has no congruence hypotheses. -/
+theorem ordinaryCompanion_annihilator_transfer (s q : ℕ) {ι : Type*} [Fintype ι]
+    (c : Fin q → ℂ) (hc : ∃ j, c j ≠ 0)
+    (Q : ι → RatFunc ℂ) (shift : ι → ℕ)
+    (hz : ∀ᶠ n : ℕ in Filter.atTop,
+      ∑ i, RatFunc.eval (RingHom.id ℂ) (n:ℂ) (Q i) *
+        (∑ j, c j * (ordinaryCompanion (s+1) j.val (n+shift i) : ℂ)) = 0) :
+    ∀ᶠ n : ℕ in Filter.atTop,
+      ∑ i, RatFunc.eval (RingHom.id ℂ) (n:ℂ) (Q i) * (ordinary (s+1) (n+shift i) : ℂ) = 0 := by
+  have ht := ArithmeticTransfer.transfer_rational (fun n => (ordinary (s+1) n : ℚ))
+    (fun (j : Fin q) n => ordinaryCompanion (s+1) j.val n) (fun j => 2*j.val)
+    (fun j => ((2*(s+2*j.val).choose s : ℕ) : ℚ))
+    (even_weight_strict q) (fun j => ordinary_seed_ne_zero s j.val)
+    (fun j b => ordinaryCompanion_tracks s j.val b) c hc Q shift hz
+  simpa only [Rat.cast_natCast] using ht
 
 end
 

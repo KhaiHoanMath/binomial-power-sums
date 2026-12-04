@@ -22,7 +22,6 @@ private theorem phase_pow_r {r : ℕ} (hr : 0 < r) : phase r ^ r = -1 := by
   congr 1
   push_cast
   field_simp
-  <;> ring
 
 private theorem phase_pow_pow {r : ℕ} (hr : 0 < r) (j : ℕ) :
     (phase r ^ j) ^ r = (-1 : ℂ) ^ j := by
@@ -36,7 +35,6 @@ private theorem phase_eq_halfPhase_sq {r : ℕ} (hr : 0 < r) (j : ℕ) :
   simp only [angle, ofReal_mul, ofReal_div, ofReal_natCast, ofReal_ofNat,
     Nat.cast_mul, Nat.cast_ofNat]
   field_simp
-  <;> ring
 
 private theorem halfPhase_pow_ordinary {r : ℕ} (hr : 0 < r) (k : ℕ) :
     halfPhase r (2*k) ^ r = (-1 : ℂ) ^ k := by
@@ -46,7 +44,6 @@ private theorem halfPhase_pow_ordinary {r : ℕ} (hr : 0 < r) (k : ℕ) :
   simp only [angle, ofReal_mul, ofReal_div, ofReal_natCast, ofReal_ofNat,
     Nat.cast_mul, Nat.cast_ofNat]
   field_simp
-  <;> ring
 
 private theorem halfPhase_pow_twice {r : ℕ} (hr : 0 < r) (j : ℕ) :
     halfPhase r j ^ (2*r) = (-1 : ℂ) ^ j := by
@@ -57,7 +54,7 @@ private theorem halfAngle_sum {r : ℕ} (hr : 0 < r) (j : ℕ) :
   rw [phase_eq_halfPhase_sq hr, halfPhase, ofReal_cos, Complex.cos, neg_mul, exp_neg]
   have hn := exp_ne_zero ((angle r j : ℂ) * I)
   field_simp
-  <;> ring
+  ring
 
 private theorem ordinary_eval {r : ℕ} (hr : 0 < r) (k : ℕ) :
     (1 + phase r ^ (2*k)) ^ r = (ordinaryValue r k : ℂ) := by
@@ -95,7 +92,7 @@ private theorem half_representative {r e : ℕ} (hr : 0 < r) {s z : ℂ}
     (hs : s ^ 2 = 1) (hzr : z ^ r = s) (hze : z ^ e = 1) (hz : z ≠ -1) :
     ∃ j < r, (-1 : ℂ) ^ j = s ∧ (1 + phase r ^ j) ^ e = (1 + z) ^ e := by
   have h2 : 2*r ≠ 0 := by omega
-  letI : NeZero (2*r) := ⟨h2⟩
+  let : NeZero (2*r) := ⟨h2⟩
   have hprim : IsPrimitiveRoot (phase r) (2*r) := isPrimitiveRoot_exp _ h2
   have hz2 : z ^ (2*r) = 1 := by rw [Nat.mul_comm 2 r, pow_mul, hzr, hs]
   obtain ⟨i, hi, hi'⟩ := hprim.eq_pow_of_pow_eq_one hz2
