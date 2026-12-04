@@ -19,8 +19,11 @@ jobs:
           lint: false
           use-mathlib-cache: false
       - name: Fetch compiled Mathlib dependencies
-        run: lake exe cache get Mathlib/Data/Nat/Choose/Sum.lean
+        shell: bash
+        run: |
+          mapfile -t imports < <(sed -nE 's/^import (Mathlib([.][A-Za-z0-9_]+)*)$/\1/p' BinomialPowerSums*.lean BinomialPowerSums/*.lean | sort -u)
+          lake exe cache get "${imports[@]}"
       - name: Build proof modules
-        run: lake build --wfail
+        run: lake -KwarningAsError=true build
       - name: Audit declarations
         run: lake env lean verification/Audit.lean
