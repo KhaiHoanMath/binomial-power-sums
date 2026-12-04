@@ -144,5 +144,38 @@ theorem alternating_characteristic_dvd_of_coprime {r M D : ℕ} (hr : 2 ≤ r)
     (pairwise_coprime_X_sub_C (Complex.ofReal_injective.comp (alternating_strictAnti r).injective))
   exact fun k => dvd_iff_isRoot.mpr (alternating_coprime_characteristic_root hr p hd hu k (hcop k))
 
+/-- At the full predicted width, characteristic divisibility fixes the
+whole top column up to its leading coefficient. -/
+theorem characteristic_eq_of_width {m : ℕ} (v : Fin m → ℂ) (p : Fin (m+1) → ℂ[X]) (D : ℕ)
+    (h : (∏ j, (X-C (v j))) ∣ leadingColumn p D) :
+    leadingColumn p D = C (leadingColumn p D).leadingCoeff * ∏ j, (X-C (v j)) := by
+  refine eq_leadingCoeff_mul_of_monic_of_dvd_of_natDegree_le
+    (monic_prod_of_monic _ _ (fun j _ => monic_X_sub_C (v j))) h ?_
+  have hv : (∏ j, (X-C (v j))).natDegree = m := by
+      rw [natDegree_prod_of_monic _ _ (fun j _ => monic_X_sub_C (v j))]
+      simp
+  rw [hv]
+  exact natDegree_sum_le_of_forall_le _ _ (fun j _ => (natDegree_C_mul_X_pow_le _ _).trans
+      (Nat.le_of_lt_succ j.isLt))
+
+/-- For prime ordinary exponents, the minimum-width top characteristic is
+the stated spectral product times its leading coefficient. -/
+theorem ordinary_prime_characteristic_eq {r D : ℕ} (hp : r.Prime)
+    (p : Fin ((r+1)/2+1) → ℂ[X]) (hd : ∀ j, (p j).natDegree ≤ D)
+    (hu : ∀ᶠ n : ℕ in atTop, ∑ j, (p j).eval (n:ℂ)*(ordinary r (n+j.val):ℂ) = 0) :
+    leadingColumn p D = C (leadingColumn p D).leadingCoeff *
+      ∏ k : Fin ((r+1)/2), (X-C (ordinaryValue r k : ℂ)) :=
+  characteristic_eq_of_width _ p D (ordinary_prime_characteristic_dvd hp p hd hu)
+
+/-- The same full leading column formula holds for the single-orbit
+alternating exponents, including all primes and all powers of two. -/
+theorem alternating_characteristic_eq_of_coprime {r D : ℕ} (hr : 2 ≤ r)
+    (hcop : ∀ k : Fin (r/2), (2*r).Coprime (2*k.val+1))
+    (p : Fin (r/2+1) → ℂ[X]) (hd : ∀ j, (p j).natDegree ≤ D)
+    (hu : ∀ᶠ n : ℕ in atTop, ∑ j, (p j).eval (n:ℂ)*(alternating r (n+j.val):ℂ) = 0) :
+    leadingColumn p D = C (leadingColumn p D).leadingCoeff *
+      ∏ k : Fin (r/2), (X-C (alternatingValue r k : ℂ)) :=
+  characteristic_eq_of_width _ p D (alternating_characteristic_dvd_of_coprime hr hcop p hd hu)
+
 end
 end BinomialPowerSums

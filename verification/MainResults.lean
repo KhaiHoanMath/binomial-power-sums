@@ -11,6 +11,8 @@ open BinomialPowerSums
 /-! ## Theorem 1.1.1. Orders and leading characteristic polynomials -/
 #check ordinary_order_upper_bound
 #check alternating_order_upper_bound
+#check ordinary_least_order
+#check ordinary_reverse_transfer
 #check ordinary_no_order_one
 #check ordinary_no_order_two
 #check ordinary_five_least_order
@@ -37,6 +39,10 @@ open BinomialPowerSums
 #check MinimalArithmetic.ordinary_lattice
 #check MinimalArithmetic.alternating_lattice
 #check latticeDenominator_eq_bernoulli_den
+#check Companions.ordinary_apery_limit
+#check AperySpace.ordinary_minimal_solution_iff
+#check AperySpace.ordinary_minimal_ratio_limit
+#check AperySpace.ordinary_degree_growth
 #check Companions.ordinary_first_apery_limit
 #check ordinary_commonDenominator_log_bounds
 #check alternating_commonDenominator_log_estimate

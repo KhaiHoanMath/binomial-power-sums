@@ -27,7 +27,7 @@ jobs:
         shell: bash
         run: |
           lake env true
-          mapfile -t imports < <(grep -rh --include='*.lean' '^import Mathlib' BinomialPowerSums .lake/packages/laguerre/PrimeNumberTheoremAnd | sed -nE 's/^import (Mathlib([.][A-Za-z0-9_]+)*).*$/\1/p' | sort -u)
+          mapfile -t imports < <(grep -Erh --include='*.lean' '^(public )?import Mathlib' BinomialPowerSums .lake/packages/laguerre/PrimeNumberTheoremAnd | sed -nE 's/^(public )?import (Mathlib([.][A-Za-z0-9_]+)*).*$/\2/p' | sort -u)
           lake exe cache get "${imports[@]}"
       - name: Build proof modules
         run: lake build

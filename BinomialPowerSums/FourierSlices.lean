@@ -33,10 +33,10 @@ private theorem cosineWindow_nonneg (t : ℝ) : 0 ≤ cosineWindow t := by
   · have h := max_le (show -π ≤ π by linarith [pi_pos]) (min_le_left π t)
     linarith
 
-private theorem cosineWindow_on {t : ℝ} (h : t ∈ Icc (-π) π) :
+theorem cosineWindow_on {t : ℝ} (h : t ∈ Icc (-π) π) :
     cosineWindow t = 2*cos (t/2) := by simp [cosineWindow, min_eq_right h.2, max_eq_right h.1]
 
-private theorem cosineWindow_off {t : ℝ} (h : t ∉ Icc (-π) π) : cosineWindow t = 0 := by
+theorem cosineWindow_off {t : ℝ} (h : t ∉ Icc (-π) π) : cosineWindow t = 0 := by
   have hp := Real.pi_pos
   by_cases ht : t < -π
   · rw [cosineWindow, min_eq_right (by linarith), max_eq_left ht.le, neg_div, cos_neg, cos_pi_div_two, mul_zero]

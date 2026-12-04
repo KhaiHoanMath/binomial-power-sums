@@ -44,7 +44,8 @@ private theorem coord_pow_inv (k : ℕ) (x : UnitAddCircle) :
 private theorem circleCoord_ne_zero (x : UnitAddCircle) : circleCoord x ≠ 0 :=
   Circle.coe_ne_zero _
 
-private theorem binomial_fourier (n k : ℕ) (hk : k ≤ n) :
+/-- Fourier extraction of a single binomial coefficient on the circle. -/
+theorem binomial_fourier (n k : ℕ) (hk : k ≤ n) :
     (∫ x : UnitAddCircle, ((1+circleCoord x)^n / circleCoord x^k) ∂haarAddCircle) =
       (n.choose k : ℂ) := by
   let f := fun j : ℕ ↦ fun x : UnitAddCircle ↦ (n.choose j : ℂ) * fourier (j:ℤ) x

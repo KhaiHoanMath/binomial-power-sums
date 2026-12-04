@@ -9,7 +9,8 @@ namespace BinomialPowerSums.RowSummation
 
 open Finset Filter Polynomial
 
-private theorem scale_ne_zero {P : ℚ[X]} (hP : P ≠ 0) {a : ℚ} (ha : a ≠ 0) :
+/-- Rescaling the polynomial variable by a nonzero rational preserves nonvanishing. -/
+theorem scale_ne_zero {P : ℚ[X]} (hP : P ≠ 0) {a : ℚ} (ha : a ≠ 0) :
     P.comp (C a * X) ≠ 0 := by
   intro h
   apply hP
