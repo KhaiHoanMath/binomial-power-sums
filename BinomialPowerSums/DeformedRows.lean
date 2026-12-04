@@ -67,7 +67,7 @@ private theorem peel_neg (k : ℕ) :
   simpa [side, reciprocalWeight, prod_range_succ, hn, mul_assoc] using
     congrArg (fun z => side (fun i => -reciprocalWeight i) k*z) h
 
-private theorem amplitude_left (N k : ℕ) :
+theorem amplitude_left (N k : ℕ) :
     amplitude (N+1) (k+1) * (C (k+1:ℚ)-X) = C (N+1:ℚ) * amplitude N k := by
   have h := congrArg (fun n : ℕ => (n:Series)) (Nat.add_one_mul_choose_eq N k)
   push_cast at h
@@ -80,7 +80,7 @@ private theorem amplitude_left (N k : ℕ) :
       simp
       linear_combination -(side reciprocalWeight k * side (fun i => -reciprocalWeight i) (N-k)) * h
 
-private theorem amplitude_right (N k : ℕ) (hk : k ≤ N) :
+theorem amplitude_right (N k : ℕ) (hk : k ≤ N) :
     amplitude (N+1) k * (C ((N:ℚ)+1-k)+X) = C (N+1:ℚ) * amplitude N k := by
   have h := congrArg (fun n : ℕ => (n:Series)) (Nat.choose_mul_succ_eq N k)
   push_cast [Nat.cast_sub (by omega : k ≤ N+1)] at h

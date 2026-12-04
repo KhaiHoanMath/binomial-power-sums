@@ -11,7 +11,8 @@ namespace BinomialPowerSums
 open Finset
 noncomputable section
 
-private theorem weighted_column_sign (n k s : ℕ) (hk : k ≤ n) :
+/-- The sign used in summation by parts for centered binomial moments. -/
+theorem weighted_column_sign (n k s : ℕ) (hk : k ≤ n) :
     (2*(k:ℝ)+1-n)*(((k:ℝ)+1)*(n.choose (k+1):ℝ)^(s+1) -
       ((n:ℝ)-k)*(n.choose k:ℝ)^(s+1)) ≤ 0 := by
   let a : ℝ := n.choose k

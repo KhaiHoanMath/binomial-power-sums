@@ -28,7 +28,8 @@ private theorem inherits_common {m d : ℕ} (P : Fin (m+1) → Polynomial ℂ)
   have hn := solves_backward_of_minimal M hlast hm hf hv m Q (by simpa only [hQ, SolvesBackward] using hp)
   simpa only [hQ, SolvesBackward] using hn
 
-private theorem transfer_from_span {q k : ℕ} (f : ℕ → ℂ) (u : Fin q → ℕ → ℚ)
+/-- Annihilator transfer for finite combinations extends to every nonzero germ in their span. -/
+theorem transfer_from_span {q k : ℕ} (f : ℕ → ℂ) (u : Fin q → ℕ → ℚ)
     (Q : Fin (k+1) → RatFunc ℂ) {v : ℕ → ℂ}
     (hs : (v : Germ (atTop : Filter ℕ) ℂ) ∈ Submodule.span ℂ
       (Set.range (fun j => ((fun n => (u j n:ℂ)) : Germ (atTop : Filter ℕ) ℂ))))

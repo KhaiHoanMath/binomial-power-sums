@@ -57,7 +57,7 @@ private theorem halfAngle_sum {r : ℕ} (hr : 0 < r) (j : ℕ) :
   field_simp
   ring
 
-private theorem ordinary_eval {r : ℕ} (hr : 0 < r) (k : ℕ) :
+theorem ordinary_eval {r : ℕ} (hr : 0 < r) (k : ℕ) :
     (1 + phase r ^ (2*k)) ^ r = (ordinaryValue r k : ℂ) := by
   rw [halfAngle_sum hr, mul_pow, halfPhase_pow_ordinary hr, ordinaryValue]
   push_cast

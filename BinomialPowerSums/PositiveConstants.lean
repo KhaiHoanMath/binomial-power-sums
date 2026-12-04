@@ -121,6 +121,28 @@ private theorem coeff_v_rel (s n : ℕ) :
   rw [coeff_euler, coeff_C_mul, coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk] at h
   exact h
 
+/-- Coefficient form of the logarithmic derivative of every power of the
+reciprocal sinc series, with the zero coefficient removed from the sum. -/
+theorem sinc_inv_pow_recurrence (r d : ℕ) :
+    (d+1:ℚ) * coeff (d+1) (sinc⁻¹^r) = (r:ℚ) * ∑ i ∈ range (d+1),
+      coeff (d-i) (sinc⁻¹^r) * coeff (i+1) (1-cosine*sinc⁻¹) := by
+  cases r with
+  | zero => simp [PowerSeries.coeff_one]
+  | succ s =>
+    have h := coeff_v_rel s (d+1)
+    simp only [Nat.cast_succ]
+    rw [Nat.cast_succ] at h
+    change _ = (s+1:ℚ) * ∑ i ∈ range (d+1), coeff (d-i) (v^(s+1)) * coeff (i+1) u
+    rw [h]
+    congr 1
+    rw [← sum_range_reflect (fun i => coeff i (v^(s+1))*coeff (d+1-i) u) (d+1+1)]
+    rw [sum_range_succ']
+    simp only [Nat.add_sub_cancel, Nat.sub_zero, Nat.sub_self, u_zero, mul_zero, add_zero]
+    apply sum_congr rfl
+    intro i hi
+    have hil := mem_range.mp hi
+    rw [show d+1-(i+1)=d-i by omega, show d+1-(d-i)=i+1 by omega]
+
 private theorem v_pow_zero (s : ℕ) : coeff 0 (v^(s+1)) = 1 := by
   simp [v, coeff_zero_eq_constantCoeff_apply]
 

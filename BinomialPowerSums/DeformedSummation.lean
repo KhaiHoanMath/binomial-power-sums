@@ -11,14 +11,16 @@ open scoped BigOperators
 
 noncomputable section
 
-private theorem restore (e : ℤ) (r d N : ℕ) (he : e^2=1) (hd : Even d)
+/-- The uncompressed and compressed deformed row give the same value. -/
+theorem restore (e : ℤ) (r d N : ℕ) (he : e^2=1) (hd : Even d)
     (hN : (e:ℚ)^N=1) (P : Polynomial ℚ) :
     compressed (row e r d N) (contract 2 P) = row e r d N P := by
   apply compressed_contract
   intro j hj
   exact odd_monomial_zero e r d N j he (by rw [hN, one_mul, hj.neg_one_pow]) hd
 
-private theorem lower_symbol (e : ℤ) (r d N j : ℕ) (he : e^2=1) (hd : Even d)
+/-- A parity-compatible certificate symbol is killed by the compressed deformed row. -/
+theorem lower_symbol (e : ℤ) (r d N j : ℕ) (he : e^2=1) (hd : Even d)
     (hr : d < r) (hN : (e:ℚ)^N=1) (hpar : (e:ℚ)^(N-1)*(-1:ℚ)^j = -1) (hpos : 0 < N) :
     compressed (row e r d N) (contract 2
       ((X+C ((N:ℚ)/2))^r * (X-C (1/2:ℚ))^j)) = 0 := by
@@ -33,7 +35,8 @@ private theorem lower_symbol (e : ℤ) (r d N j : ℕ) (he : e^2=1) (hd : Even d
   simp only [Polynomial.eval₂_pow, Polynomial.eval₂_X] at hz
   rw [hz, mul_zero]
 
-private theorem lower_falling (e : ℤ) (r d N j : ℕ) (he : e^2=1) (hd : Even d)
+/-- Evaluation of a falling row factor lowers the row index. -/
+theorem lower_falling (e : ℤ) (r d N j : ℕ) (he : e^2=1) (hd : Even d)
     (hr : d < r) (hN : (e:ℚ)^N=1) (hj : j ≤ N) :
     compressed (row e r d N) (contract 2 (falling ((N:ℚ)/2) r j)) =
     (N.descFactorial j:ℚ)^r * row e r d (N-j) 1 := by

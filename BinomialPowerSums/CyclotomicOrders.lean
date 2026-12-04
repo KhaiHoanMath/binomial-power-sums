@@ -14,6 +14,38 @@ namespace BinomialPowerSums
 
 open Polynomial Finset Filter Topology Spectra Characteristic Moment
 
+/-- Any rational linear coordinate of the leading coefficients yields a
+rational polynomial vanishing at the complex shift ratio. -/
+theorem projected_ratio_root {u : ℕ → ℤ} {M D : ℕ} (P : Fin (M+1) → ℂ[X])
+    (hdeg : ∀ j, (P j).natDegree ≤ D) (φ : Module.Dual ℚ ℂ)
+    (hrec : ∀ᶠ n : ℕ in atTop, ∑ j, (P j).eval (n:ℂ)*(u (n+j.val):ℂ) = 0)
+    {z : ℂ} (hz : Tendsto (fun n ↦ (u (n+1):ℂ)/(u n:ℂ)) atTop (𝓝 z))
+    (hn : ∀ᶠ n in atTop, u n ≠ 0) :
+    aeval z (∑ j, C (φ ((P j).coeff D)) * X^j.val) = 0 := by
+  let Q := fun j ↦ projectPoly φ (P j)
+  have hd (j : Fin (M+1)) : (Q j).natDegree ≤ D :=
+    natDegree_le_iff_coeff_eq_zero.mpr fun k hk ↦ by
+      simp [Q, coeff_eq_zero_of_natDegree_lt ((hdeg j).trans_lt hk)]
+  let Pc := fun j : Fin (M+1) ↦ (Q j).map (algebraMap ℚ ℂ)
+  have hrec' : ∀ᶠ n : ℕ in atTop, ∑ j, (Pc j).eval (n:ℂ)*(u (n+j.val):ℂ) = 0 := by
+    filter_upwards [hrec] with n h
+    have he (j : Fin (M+1)) : φ ((P j).eval (n:ℂ) * (u (n+j.val):ℂ)) =
+        (Q j).eval (n:ℚ) * (u (n+j.val):ℚ) := by
+      dsimp [Q]
+      rw [projectPoly_eval]
+      simpa [Algebra.smul_def, mul_comm] using φ.map_smul ((u (n+j.val):ℚ)) ((P j).eval (n:ℂ))
+    have h' := congrArg φ h
+    simp only [map_sum, he, map_zero] at h'
+    have hm (j : Fin (M+1)) : (Pc j).eval (n:ℂ) = ((Q j).eval (n:ℚ) : ℚ) := by
+      change eval _ (map _ _) = _
+      rw [eval_map, eval₂_at_natCast]
+      rfl
+    simp_rw [hm]
+    exact_mod_cast h'
+  have hroot := leadingColumn_root_of_ratio Pc (fun j ↦ (natDegree_map_le).trans (hd j))
+    (fun n ↦ (u n:ℂ)) z (hn.mono fun n h ↦ by exact_mod_cast h) hrec' hz
+  simpa [IsRoot, leadingColumn, Pc, Q, eval_finsetSum, aeval_def, eval₂_finsetSum] using hroot
+
 /-- Every complex polynomial recurrence on an integer sequence produces a
 nonzero rational polynomial in the limiting shift ratio. Its degree is at
 most the width of the recurrence. -/

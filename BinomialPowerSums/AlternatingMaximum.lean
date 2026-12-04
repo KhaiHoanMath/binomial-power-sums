@@ -10,7 +10,8 @@ open Complex AddCircle Spectra Set Filter Topology
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 omit [Fintype ι] [DecidableEq ι] in
-private theorem circleCoord_tuple {z : ι → ℂ} (hz : ∀ i, ‖z i‖ = 1) :
+/-- Every tuple of unit complex numbers admits angular coordinates. -/
+theorem circleCoord_tuple {z : ι → ℂ} (hz : ∀ i, ‖z i‖ = 1) :
     ∃ x : ι → UnitAddCircle, circleCoord ∘ x = z := by
   let w (i : ι) : Circle := ⟨z i, mem_sphere_zero_iff_norm.mpr (hz i)⟩
   let e := AddCircle.homeomorphCircle (show (1:ℝ) ≠ 0 by norm_num)

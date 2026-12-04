@@ -31,5 +31,7 @@ jobs:
           lake exe cache get "${imports[@]}"
       - name: Build proof modules
         run: lake build
+      - name: Check manuscript entry points
+        run: lake env lean verification/MainResults.lean
       - name: Audit declarations
         run: lake env lean verification/Audit.lean
