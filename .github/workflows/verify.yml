@@ -1,0 +1,26 @@
+name: Verify Lean
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+concurrency:
+  group: verify-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Lean
+        uses: leanprover/lean-action@v1
+        with:
+          auto-config: false
+          build: false
+          test: false
+          lint: false
+          use-mathlib-cache: false
+      - name: Fetch compiled Mathlib dependencies
+        run: lake exe cache get Mathlib/Data/Nat/Choose/Sum.lean
+      - name: Build proof modules
+        run: lake build --wfail
+      - name: Audit declarations
+        run: lake env lean verification/Audit.lean
