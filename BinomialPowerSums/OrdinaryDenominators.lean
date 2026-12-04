@@ -79,7 +79,8 @@ theorem ordinary_commonDenominator_dvd (r J : ℕ) (c : ℕ → ℚ) :
     (pow_dvd_pow_of_dvd (lcmUpto_dvd_of_le (mem_Icc.mp hn).2) _)
 
 
-private theorem combo_exponent_upper (r J : ℕ) (c : ℕ → ℚ) :
+/-- Uniform valuation bound for an arbitrary rational ordinary companion combination. -/
+theorem combo_exponent_upper (r J : ℕ) (c : ℕ → ℚ) :
     ∃ B : ℕ, ∀ p > B, p.Prime → ∀ n,
       denExponent p (∑ j ∈ range (J+1), c j * ordinaryCompanion r j n) ≤ 2*J*p.log n := by
   obtain ⟨B, hB, h⟩ := combo_clearing r J c

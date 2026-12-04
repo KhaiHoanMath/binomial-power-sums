@@ -23,7 +23,8 @@ private theorem lift_add {f g : ℚ → ℚ → PowerSeries ℚ} (hf : Lifted f)
   obtain ⟨q,hq,eq⟩ := hg d
   exact ⟨p+q,hp.add hq,fun a v => by simp only [map_add,ep,eq]⟩
 
-private theorem lift_mul {f g : ℚ → ℚ → PowerSeries ℚ} (hf : Lifted f) (hg : Lifted g) :
+/-- Products preserve homogeneity in the digit parameters. -/
+theorem lift_mul {f g : ℚ → ℚ → PowerSeries ℚ} (hf : Lifted f) (hg : Lifted g) :
     Lifted (fun a v => f a v * g a v) := by
   choose p hp ep using hf
   choose q hq eq using hg
@@ -34,7 +35,8 @@ private theorem lift_mul {f g : ℚ → ℚ → PowerSeries ℚ} (hf : Lifted f)
   · rw [PowerSeries.coeff_mul,map_sum]
     exact sum_congr rfl (fun ij _ => by rw [map_mul,ep,eq])
 
-private theorem lift_const (x : ℚ) : Lifted (fun _ _ => C x) := by
+/-- Constant series have homogeneous digit coefficients. -/
+theorem lift_const (x : ℚ) : Lifted (fun _ _ => C x) := by
   intro d
   by_cases hd : d=0
   · subst d
@@ -60,7 +62,8 @@ private theorem lift_pow {f : ℚ → ℚ → PowerSeries ℚ} (hf : Lifted f) (
   | zero => simpa using lift_const 1
   | succ n h => simpa only [pow_succ] using lift_mul h hf
 
-private theorem lift_sum {ι : Type*} (s : Finset ι) (f : ι → ℚ → ℚ → PowerSeries ℚ)
+/-- Finite sums preserve homogeneity in the digit parameters. -/
+theorem lift_sum {ι : Type*} (s : Finset ι) (f : ι → ℚ → ℚ → PowerSeries ℚ)
     (h : ∀ i ∈ s, Lifted (f i)) : Lifted (fun a v => ∑ i ∈ s, f i a v) := by
   classical
   induction s using Finset.induction_on with
@@ -78,7 +81,8 @@ private theorem lift_prod {ι : Type*} (s : Finset ι) (f : ι → ℚ → ℚ �
     simpa only [prod_insert hi] using lift_mul (h i (mem_insert_self ..))
       (ih (fun j hj => h j (mem_insert_of_mem hj)))
 
-private theorem lift_column (r b t : ℕ) :
+/-- The deformation of each digit column admits homogeneous coefficients. -/
+theorem lift_column (r b t : ℕ) :
     Lifted (fun a v => digitSeries a ((a+v)/2) r b t) := by
   let U : Form := MvPolynomial.X 0
   let V : Form := MvPolynomial.X 1
@@ -113,13 +117,14 @@ private theorem lift_column (r b t : ℕ) :
     simp [T,U,V,ev]
     ring
 
-private theorem lift_parameter (P : Polynomial ℚ) (b : ℕ) :
-    Lifted (fun a _ => ((P.comp (Polynomial.C (b:ℚ)+Polynomial.C a*Polynomial.X):Polynomial ℚ):PowerSeries ℚ)) := by
+/-- Substituting a scaled first parameter into a recurrence coefficient preserves its grading. -/
+theorem lift_parameter_scaled (P : Polynomial ℚ) (b : ℕ) (c : ℚ) :
+    Lifted (fun a _ => ((P.comp (Polynomial.C (b:ℚ)+Polynomial.C (c*a)*Polynomial.X):Polynomial ℚ):PowerSeries ℚ)) := by
   induction P using Polynomial.induction_on' with
   | add p q hp hq => simpa only [Polynomial.add_comp,Polynomial.coe_add] using lift_add hp hq
   | monomial k x =>
-    have hlin := lift_linearX (MvPolynomial.X 0 : Form) (MvPolynomial.isHomogeneous_X ℚ _)
-    have h : Lifted (fun a _ => (C (b:ℚ)+C a*X)) :=
+    have hlin := lift_linearX (MvPolynomial.C c * MvPolynomial.X 0 : Form) ((MvPolynomial.isHomogeneous_X ℚ _).C_mul _)
+    have h : Lifted (fun a _ => (C (b:ℚ)+C (c*a)*X)) :=
       lift_add (lift_const _) (by simpa [ev] using hlin)
     simpa only [← Polynomial.C_mul_X_pow_eq_monomial,Polynomial.mul_comp,Polynomial.C_comp,
       Polynomial.pow_comp,Polynomial.X_comp,Polynomial.coe_mul,Polynomial.coe_C,Polynomial.coe_pow,
@@ -132,7 +137,7 @@ theorem digitResidual_lifted {m : ℕ} (P : Fin (m+1) → Polynomial ℚ) (r b :
   unfold digitResidual
   apply lift_sum
   intro i _
-  apply lift_mul (lift_parameter (P i) b)
+  apply lift_mul (by simpa using lift_parameter_scaled (P i) b 1)
   apply lift_sum
   intro t _
   exact lift_mul (lift_const _) (lift_column r (b+i.val) t)

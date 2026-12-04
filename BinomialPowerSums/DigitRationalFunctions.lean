@@ -77,7 +77,8 @@ private theorem geometric_realization (a : ℚ) (ha : 0≤a) :
   · intro p
     simp [show (1+a*(p:ℚ))≠0 by positivity]
 
-private theorem digitSeries_realization (a j : ℕ) (hj : j≤a) (r b t : ℕ) :
+/-- The rational digit factor realizes the full Taylor series on every good high column. -/
+theorem digitSeries_realization (a j : ℕ) (hj : j≤a) (r b t : ℕ) :
     RationalRealization (fun p => digitValue a j r b t p) (digitSeries a j r b t) := by
   have hlin (q : ℚ) (b : ℕ) : RationalRealization (digitProduct q b)
       (∏ h ∈ range b, (1+C (q*reciprocalWeight h)*X)) := by

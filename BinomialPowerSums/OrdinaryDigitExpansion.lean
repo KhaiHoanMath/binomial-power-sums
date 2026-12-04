@@ -34,7 +34,8 @@ private theorem leftover_tracks (r a b d : ℕ) (hd : d<r) :
   exact lt_of_le_of_lt (mul_le_of_le_one_right (padicNorm.nonneg _) (padicNorm.of_int _))
     (padicNorm.padicNorm_p_lt_one hp.one_lt)
 
-private theorem high_tracks (a j r : ℕ) :
+/-- The high-digit binomial factor has its Lucas value at large primes. -/
+theorem high_tracks (a j r : ℕ) :
     Tracks (fun p => ((p*a).choose (p*j) : ℚ)^r) ((a.choose j : ℚ)^r) := by
   apply Tracks.pow
   apply tracks_of_residues (fun p => ((p*a).choose (p*j) : ℤ)) (a.choose j : ℤ)

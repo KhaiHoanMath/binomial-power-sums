@@ -2,36 +2,37 @@ import BinomialPowerSums
 
 /-! # Manuscript entry points
 
-These commands display the public theorem statements with their quantifiers.
-The root library and the separate axiom audit check their proofs.
+These commands print the public Lean statements. The separate audit checks
+the axiom dependencies of every declaration in every project module.
 -/
 
 open BinomialPowerSums
 
-/-! ## Theorem 1.1.1. Orders and leading characteristic polynomials -/
-#check ordinary_order_upper_bound
-#check alternating_order_upper_bound
+/-! ## Theorem 1.1.1. Least orders and leading characteristic polynomials -/
 #check ordinary_least_order
-#check ordinary_reverse_transfer
-#check ordinary_no_order_one
-#check ordinary_no_order_two
-#check ordinary_five_least_order
-#check ordinary_six_least_order
-#check alternating_prime_least_order
-#check alternating_two_pow_least_order
-#check alternating_totient_order_bound
+#check alternating_least_order
+#check ordinary_characteristic_dvd
+#check alternating_characteristic_dvd
+#check ordinary_minimal_characteristic
+#check alternating_minimal_characteristic
 #check Characteristic.integral_trigonometric_characteristics
-#check Moment.ordinary_dominant_characteristic_root
-#check alternating_primitive_characteristic_root
 
-/-! ## Theorem 1.1.2. Monic generators and irreducibility -/
+/-! ## Theorem 1.1.2. Monic irreducible generators -/
 #check PrincipalAnnihilator.ordinary
 #check PrincipalAnnihilator.alternating
 #check PrincipalAnnihilator.IsPrincipal.unique_on_solution
+#check ordinary_principal_solution_space
+#check alternating_principal_solution_space
 
-/-! ## Theorem 1.2.1. Rational solutions -/
-#check CompanionSolutionSpaces.ordinary_common_basis
-#check CompanionSolutionSpaces.alternating_common_basis
+/-! ## Theorem 1.2.1. Rational solutions and arithmetic -/
+#check AperyConstants.ordinary_apery_limit
+#check AperyConstants.alternating_apery_limit
+#check AperySpace.ordinaryPeriodIsomorphism_tendsto
+#check AperySpace.alternatingPeriodIsomorphism_tendsto
+#check AperySpace.ordinary_minimal_solution_iff
+#check AperySpace.alternating_minimal_solution_iff
+#check AperySpace.ordinary_minimal_degree_growth
+#check AperySpace.alternating_minimal_degree_growth
 #check MinimalArithmetic.ordinary_bounded
 #check MinimalArithmetic.alternating_bounded
 #check MinimalArithmetic.ordinary_diagonal
@@ -39,14 +40,18 @@ open BinomialPowerSums
 #check MinimalArithmetic.ordinary_lattice
 #check MinimalArithmetic.alternating_lattice
 #check latticeDenominator_eq_bernoulli_den
-#check Companions.ordinary_apery_limit
-#check AperySpace.ordinary_minimal_solution_iff
-#check AperySpace.ordinary_minimal_ratio_limit
-#check AperySpace.ordinary_degree_growth
-#check Companions.ordinary_first_apery_limit
-#check ordinary_commonDenominator_log_bounds
-#check alternating_commonDenominator_log_estimate
 
-/-! ## Theorem 1.3.1. G-functions and the exact denominator grade -/
+/-! ## Theorem 1.3.1. Exact grade and order of a rational differential operator -/
 #check MinimalArithmetic.ordinary_grade_and_growth
 #check MinimalArithmetic.alternating_grade_and_growth
+#check AperySpace.ordinary_minimal_rational_differential_order
+#check AperySpace.alternating_minimal_rational_differential_order
+#check HarmonicPeriods.companion_rational_periods
+
+#check HarmonicPeriods.ordinary_minimal_rational_periods
+#check HarmonicPeriods.alternating_minimal_rational_periods
+#check HarmonicPeriods.alternating_original_variable_period
+
+/-! ## Appendix. An actual summation certificate for every minimal recurrence -/
+#check RationalCertificate.ordinary_certificate
+#check RationalCertificate.normalized_alternating_certificate
