@@ -52,11 +52,11 @@ theorem ordinary_primePower_modEq {p : ℕ} (hp : p.Prime) (a r : ℕ) :
       have hlt := mem_range.mp hk
       by_cases hzero : k = 0
       · subst k
-        simpa only [Nat.choose_zero_right, one_pow, if_pos rfl, if_neg (Ne.symm hpos.ne'),
+        simpa only [Nat.choose_zero_right, one_pow, eq_self, if_true, if_neg (Ne.symm hpos.ne'),
           add_zero] using Nat.ModEq.refl (n := p ^ r) 1
       by_cases hend : k = p ^ a
       · subst k
-        simpa only [Nat.choose_self, one_pow, if_neg hzero, if_pos rfl, zero_add] using
+        simpa only [Nat.choose_self, one_pow, if_neg hzero, eq_self, if_true, zero_add] using
           Nat.ModEq.refl (n := p ^ r) 1
       · simp only [if_neg hzero, if_neg hend, add_zero]
         exact Nat.modEq_zero_iff_dvd.mpr

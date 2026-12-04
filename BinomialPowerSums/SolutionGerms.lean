@@ -1,4 +1,5 @@
 import BinomialPowerSums.Recurrences
+import Mathlib.Data.Fin.Tuple.Basic
 import Mathlib.LinearAlgebra.Dimension.Constructions
 import Mathlib.LinearAlgebra.FiniteDimensional.Basic
 import Mathlib.Order.Filter.AtTopBot.Basic
@@ -113,5 +114,51 @@ theorem span_solutionGerms (R : LinearRule K d) (hR : Reversible (fun n => R n))
     rintro _ ⟨j, rfl⟩
     exact (mem_range_toGerm R hR (u j)).2 (hu j)
   · rw [finrank_span_eq_card hi, finrank_solutionGerms R hR, Fintype.card_fin]
+
+
+private theorem step_castSucc {m : ℕ} (R : LinearRule K (m+1)) (n : ℕ)
+    (a : Fin (m+1) → K) (i : Fin m) :
+    step (fun n => R n) n a i.castSucc = a i.succ := by
+  unfold step
+  rw [dif_pos (show i.val+1 < m+1 by omega)]
+  rfl
+
+private theorem step_last {m : ℕ} (R : LinearRule K (m+1)) (n : ℕ)
+    (a : Fin (m+1) → K) :
+    step (fun n => R n) n a (Fin.last m) = R n a := by
+  simp [step]
+
+/-- For a linear recurrence, nonvanishing of the coefficient of the oldest
+value permits the block transition to be inverted over the field. -/
+theorem reversible_of_trailing_ne_zero {m : ℕ} (R : LinearRule K (m+1))
+    (hR : ∀ n, R n (Fin.cons 1 (0 : Fin m → K)) ≠ 0) :
+    Reversible (fun n => R n) := by
+  intro n b
+  let e : Fin (m+1) → K := Fin.cons 1 0
+  let tail : Fin m → K := fun i => b i.castSucc
+  have split (z : K) : R n (Fin.cons z tail) = z * R n e + R n (Fin.cons 0 tail) := by
+    have he : Fin.cons z tail = z • e + Fin.cons (0:K) tail := by
+      funext i
+      refine Fin.cases ?_ (fun j => ?_) i <;> simp [e, smul_eq_mul]
+    rw [he, map_add, map_smul, smul_eq_mul]
+  let z := (b (Fin.last m) - R n (Fin.cons 0 tail)) / R n e
+  have hz : z * R n e + R n (Fin.cons 0 tail) = b (Fin.last m) := by
+    rw [show z = _ from rfl, div_mul_cancel₀ _ (hR n), sub_add_cancel]
+  refine ⟨Fin.cons z tail, ?_, ?_⟩
+  · funext i
+    refine Fin.lastCases ?_ (fun j => ?_) i
+    · rw [step_last, split, hz]
+    · rw [step_castSucc, Fin.cons_succ]
+  · intro c hc
+    have ht : Fin.tail c = tail := by
+      funext j
+      have he := congrFun hc j.castSucc
+      rw [step_castSucc] at he
+      exact he
+    have hc' : Fin.cons (c 0) tail = c := by rw [← ht, Fin.cons_self_tail]
+    have he := congrFun hc (Fin.last m)
+    rw [step_last, ← hc', split, ← hz] at he
+    have hz' := mul_right_cancel₀ (hR n) (add_right_cancel he)
+    exact hc'.symm.trans (congrArg (fun x => Fin.cons x tail) hz')
 
 end BinomialPowerSums.Recurrence

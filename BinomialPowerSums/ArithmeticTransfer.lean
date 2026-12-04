@@ -273,6 +273,20 @@ theorem transfer_polynomial {q : ℕ} {ι : Type*} [Fintype ι]
     simpa only [expand] using hz
   simpa only [expand] using transfer f u w d hw hd hres c hc a degree shift hz' b
 
+/-- Vanishing of a finite linear combination of sequence germs is eventual
+vanishing of the pointwise linear combination. -/
+theorem germ_sum_eq_zero_iff {K : Type*} [Field K] {ι : Type*} [Fintype ι]
+    (v : ι → ℕ → K) (c : ι → K) :
+    (∑ i, c i • (v i : Germ (atTop : Filter ℕ) K)) = 0 ↔
+      ∀ᶠ n in atTop, ∑ i, c i * v i n = 0 := by
+  have h : (Germ.coeAddHom (atTop : Filter ℕ)) (∑ i, c i • v i) =
+      ∑ i, c i • (v i : Germ (atTop : Filter ℕ) K) := by rw [map_sum]; rfl
+  rw [← h]
+  change (((∑ i, c i • v i : ℕ → K) : Germ atTop K) =
+    ((fun _ : ℕ => (0 : K)) : Germ atTop K)) ↔ _
+  rw [Germ.coe_eq]
+  simp only [Filter.EventuallyEq, Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
+
 /-- At a nonzero base value the weighted congruences already force linear
 independence of the complex companion germs at infinity, without assuming
 the existence of a common recurrence. -/
@@ -286,15 +300,7 @@ theorem linearIndependent_germs {q : ℕ}
   apply Fintype.linearIndependent_iff.2
   intro c h j
   by_contra hj
-  have hz : (Germ.coeAddHom (atTop : Filter ℕ))
-      (∑ i, c i • (fun n => (u i n : ℂ))) = 0 := by
-    rw [map_sum]
-    exact h
-  have hz' : ∀ᶠ n in atTop, ∑ i, c i * (u i n : ℂ) = 0 := by
-    have ht := Germ.coe_eq.mp (show
-      ((∑ i, c i • (fun n => (u i n : ℂ)) : ℕ → ℂ) : Germ atTop ℂ) =
-      ((fun _ : ℕ => (0 : ℂ)) : Germ atTop ℂ) from hz)
-    simpa [Filter.EventuallyEq, Finset.sum_apply, Pi.smul_apply, smul_eq_mul] using ht
+  have hz' := (germ_sum_eq_zero_iff (fun i n => (u i n : ℂ)) c).1 h
   have hz'' : ∀ᶠ n in atTop, action (fun _ : Unit => (1:ℂ)) (fun _ => 0) (fun _ => 0)
       (fun k => ∑ i, c i * (u i k : ℂ)) n = 0 := by
     simpa [action] using hz'
@@ -302,5 +308,24 @@ theorem linearIndependent_germs {q : ℕ}
     (fun _ : Unit => (1:ℂ)) (fun _ => 0) (fun _ => 0) hz'' b
   have hb' : (f b : ℂ) ≠ 0 := by exact_mod_cast hb
   exact hb' (by simpa [action] using he)
+
+/-- Rational-valued companions are also independent as rational solution
+germs. This is scalar descent along the injection of rationals into complexes. -/
+theorem rational_linearIndependent_germs {q : ℕ}
+    (f : ℕ → ℚ) (u : Fin q → ℕ → ℚ) (w : Fin q → ℕ) (d : Fin q → ℚ)
+    (hw : StrictMono w) (hd : ∀ j, d j ≠ 0)
+    (hres : ∀ j k, Tracks (fun p => (p : ℚ)^(w j) * u j (p+k)) (d j * f k))
+    {b : ℕ} (hb : f b ≠ 0) :
+    LinearIndependent ℚ (fun j => (u j : Germ (atTop : Filter ℕ) ℚ)) := by
+  apply Fintype.linearIndependent_iff.2
+  intro c hc i
+  have he := (germ_sum_eq_zero_iff u c).1 hc
+  have he' : ∀ᶠ n in atTop, ∑ j, (c j : ℂ) * (u j n : ℂ) = 0 := by
+    filter_upwards [he] with n hn
+    exact_mod_cast hn
+  have he'' := (germ_sum_eq_zero_iff (fun j n => (u j n : ℂ)) (fun j => (c j : ℂ))).2 he'
+  have h := Fintype.linearIndependent_iff.1 (linearIndependent_germs f u w d hw hd hres hb)
+    (fun j => (c j : ℂ)) he'' i
+  exact_mod_cast h
 
 end BinomialPowerSums.ArithmeticTransfer

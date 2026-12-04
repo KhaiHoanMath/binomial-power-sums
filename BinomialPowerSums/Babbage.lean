@@ -17,7 +17,7 @@ open Finset
 binomial coefficient divisible by `p`. -/
 theorem dvd_choose_mul_of_not_dvd {p : ℕ} (hp : p.Prime) (n k : ℕ) (hk : ¬p ∣ k) :
     p ∣ (p * n).choose k := by
-  letI : Fact p.Prime := ⟨hp⟩
+  let : Fact p.Prime := ⟨hp⟩
   have h := Choose.choose_modEq_choose_mod_mul_choose_div_nat (n := p*n) (k := k) (p := p)
   have hpos : 0 < k % p := Nat.pos_of_ne_zero (fun hz => hk (Nat.dvd_of_mod_eq_zero hz))
   apply Nat.modEq_zero_iff_dvd.mp

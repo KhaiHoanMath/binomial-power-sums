@@ -43,9 +43,9 @@ theorem grade_lower_bound_of_prime_denominators {u : ℕ → ℚ} {q s : ℕ}
 theorem HasDenominatorGrade.mono {u : ℕ → ℚ} {s t : ℕ}
     (hu : HasDenominatorGrade u s) (hst : s ≤ t) : HasDenominatorGrade u t := by
   obtain ⟨b, C, hb, hC, h⟩ := hu
-  exact ⟨b, C, hb, hC, fun n ↦ (h n).trans (Nat.mul_dvd_mul_right _ (pow_dvd_pow _ hst))⟩
+  exact ⟨b, C, hb, hC, fun n ↦ (h n).trans (Nat.mul_dvd_mul (pow_dvd_pow _ hst) (dvd_refl _))⟩
 
-private theorem lcmUpto_dvd_of_le {a b : ℕ} (hab : a ≤ b) : Nat.lcmUpto a ∣ Nat.lcmUpto b := by
+theorem lcmUpto_dvd_of_le {a b : ℕ} (hab : a ≤ b) : Nat.lcmUpto a ∣ Nat.lcmUpto b := by
   exact Finset.lcm_mono (Finset.Icc_subset_Icc_right hab)
 
 /-- The sequences at each grade form a rational vector space. -/
@@ -72,7 +72,7 @@ theorem HasDenominatorGrade.smul {u : ℕ → ℚ} {s : ℕ} (hu : HasDenominato
   apply (Rat.mul_den_dvd _ _).trans
   rw [mul_pow]
   have hf := Nat.mul_dvd_mul (dvd_pow_self c.den (Nat.succ_ne_zero n)) (h n)
-  simpa only [mul_left_comm, mul_assoc, mul_comm] using hf
+  simpa only [Nat.succ_eq_add_one, mul_left_comm, mul_assoc, mul_comm] using hf
 
 /-- Removing all terms of smaller grade recovers the top term. -/
 theorem top_grade_le_of_combination {u v : ℕ → ℚ} {s : ℕ} {c : ℚ} (hc : c ≠ 0)

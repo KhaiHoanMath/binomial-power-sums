@@ -18,7 +18,7 @@ open Finset PowerSeries
 
 noncomputable section
 
-private theorem geometric_zero {R : Type*} [CommRing R] :
+theorem geometric_zero {R : Type*} [CommRing R] :
     geometric (0:R) = 1 := by
   ext n
   cases n <;> simp
@@ -119,7 +119,7 @@ theorem primePower_numerator (p a s j : ℕ) (hp : p.Prime) :
       intro k hk hkp
       exact (ZMod.natCast_eq_zero_iff _ _).2 (hp.dvd_choose_pow hk.ne' hkp.ne)
     have hred : PowerSeries.map (Int.castRingHom (ZMod p)) g = row 1 (s+1) P v := by
-      simp [g, map_row, w, v]
+      simp only [g, map_row, w, v, Int.coe_castRingHom, Int.cast_natCast]
     have hlast : v (P-1) = ((M/P : ℕ) : ZMod p) := by
       dsimp [v]
       rw [Nat.sub_add_cancel hP]
@@ -130,7 +130,7 @@ theorem primePower_numerator (p a s j : ℕ) (hp : p.Prime) :
     simp [pow_mul, P, M]
     <;> ring
 
-private theorem denominator_dvd_of_numerator {x : ℚ} {M p t : ℕ} {z : ℤ}
+theorem denominator_dvd_of_numerator {x : ℚ} {M p t : ℕ} {z : ℤ}
     (hp : p.Prime) (hz : ¬ (p : ℤ) ∣ z) (hx : (M : ℚ)*x = z) (hd : p^t ∣ M) :
     p^t ∣ x.den := by
   have hn : x * (x.den : ℚ) = x.num :=
@@ -139,7 +139,7 @@ private theorem denominator_dvd_of_numerator {x : ℚ} {M p t : ℕ} {z : ℤ}
     rw [← hn, ← mul_assoc, hx]
   have hi : (M : ℤ) * x.num = z * x.den := by exact_mod_cast hq
   have habs : M * x.num.natAbs = z.natAbs * x.den := by
-    simpa using congrArg Int.natAbs hi
+    simpa only [Int.natAbs_mul, Int.natAbs_natCast] using congrArg Int.natAbs hi
   have hpz : ¬ p ∣ z.natAbs := by simpa [Int.ofNat_dvd_left] using hz
   exact (hp.coprime_iff_not_dvd.mpr hpz |>.pow_left t).dvd_of_dvd_mul_left
     (habs ▸ hd.trans (dvd_mul_right M x.num.natAbs))
@@ -150,7 +150,7 @@ of the valuation formula at `b = 0`. -/
 theorem ordinaryCompanion_primePower_den (s j p a : ℕ) (hp : p.Prime)
     (hex : ¬ p ∣ 2 * (s+2*j).choose s) :
     p ^ (a*(2*j)) ∣ (ordinaryCompanion (s+1) j (p^a)).den := by
-  letI : Fact p.Prime := ⟨hp⟩
+  let : Fact p.Prime := ⟨hp⟩
   obtain ⟨z, hz, hr⟩ := primePower_numerator p a s j hp
   have hu : (((Nat.lcmUpto (p^a) / p^a : ℕ) : ZMod p)) ≠ 0 := by
     simpa [ZMod.natCast_eq_zero_iff] using last_weight_unit (a := a) hp

@@ -21,7 +21,7 @@ open scoped BigOperators
 
 noncomputable section
 
-variable {K : Type*} [Field K] [CharZero K]
+variable {K : Type*} [Field K]
 
 /-- Nonzero spectral values, with repetitions removed *after* taking the image.
 The integer parameters permit the same descent proof for both families. -/
@@ -55,6 +55,8 @@ private theorem integral_of_mem_spectrum {r e : ℕ} (hr : 0 < r) {s t : ℤ} {x
     rw [hz]
     exact isIntegral_algebraMap (x := s)
   exact (isIntegral_algebraMap (x := t)).mul ((isIntegral_one.add hz').pow _)
+
+variable [CharZero K]
 
 private theorem map_mem_spectrum {r e : ℕ} (hr : 0 < r) {s t : ℤ} {x : K}
     (σ : K ≃ₐ[ℚ] K) (hx : x ∈ spectrum K r e s t) : σ x ∈ spectrum K r e s t := by
@@ -103,7 +105,7 @@ theorem spectrumPolynomial_lifts [IsGalois ℚ K] {r : ℕ} (hr : 0 < r) (e : �
           simp [P, spectrumPolynomial, Polynomial.map_prod]
         _ = ∏ x ∈ (spectrum K r e s t).map σ.toEquiv.toEmbedding, (X - C x) := by
           simp
-        _ = P := by rw [map_spectrum hr s t σ]
+        _ = P := by rw [map_spectrum hr s t σ]; rfl
     simpa [coeff_map] using congrArg (fun p : K[X] ↦ p.coeff n) hmap
   obtain ⟨q, hq⟩ := hrat
   have hint : IsIntegral ℤ (algebraMap ℚ K q) := by

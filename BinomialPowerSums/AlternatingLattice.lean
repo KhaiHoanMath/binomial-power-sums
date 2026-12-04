@@ -28,7 +28,8 @@ theorem choose_primePower_sub_one {p : ℕ} (hp : p.Prime) (a k : ℕ) (hk : k <
     rw [pow_succ]
     linear_combination hzero
 
-private theorem sum_sign_even {R : Type*} [CommRing R] (n : ℕ) :
+/-- An alternating sum of signs with an odd number of terms equals one. -/
+theorem sum_sign_even {R : Type*} [CommRing R] (n : ℕ) :
     (∑ k ∈ range (2 * n + 1), (-1 : R) ^ k) = 1 := by
   induction n with
   | zero => simp
@@ -106,7 +107,7 @@ theorem alternating_even_tail_gcd {r N d : ℕ} (hr : 2 ≤ r) (heven : Even r)
       have hd := (Int.natCast_dvd_natCast.mpr hpd).trans (h n hnN)
       have hzero := (ZMod.intCast_zmod_eq_zero_iff_dvd _ p).mpr hd
       rw [alternating_even_special_row hp heven hn] at hzero
-      letI : Fact p.Prime := ⟨hp⟩
+      let : Fact p.Prime := ⟨hp⟩
       exact (pow_ne_zero _ (neg_ne_zero.mpr one_ne_zero)) hzero
     · intro hfour
       have hlarge := (Nat.lt_pow_self (n := N) (by decide : 1 < 2)).le

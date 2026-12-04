@@ -12,7 +12,7 @@ namespace BinomialPowerSums
 
 open Companions Finset
 
-private theorem den_sum_dvd {ι : Type*} (s : Finset ι) (v : ι → ℚ) (D : ℕ)
+theorem den_sum_dvd {ι : Type*} (s : Finset ι) (v : ι → ℚ) (D : ℕ)
     (h : ∀ i ∈ s, (v i).den ∣ D) : (∑ i ∈ s, v i).den ∣ D := by
   classical
   induction s using Finset.induction_on with
@@ -22,7 +22,7 @@ private theorem den_sum_dvd {ι : Type*} (s : Finset ι) (v : ι → ℚ) (D : �
     exact (Rat.add_den_dvd_lcm _ _).trans
       (Nat.lcm_dvd (h _ (mem_insert_self _ _)) (ih (fun j hj ↦ h j (mem_insert_of_mem hj))))
 
-private theorem den_dvd_of_clear (x : ℚ) (m : ℕ) (h : ∃ z : ℤ, (m : ℚ)*x = z) :
+theorem den_dvd_of_clear (x : ℚ) (m : ℕ) (h : ∃ z : ℤ, (m : ℚ)*x = z) :
     x.den ∣ m := by
   have h' : ∃ z : ℤ, x * ((m : ℤ) : ℚ) = z := by simpa [mul_comm] using h
   simpa using (integral_mul_iff_den_dvd x (m : ℤ)).mp h'
