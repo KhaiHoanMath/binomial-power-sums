@@ -19,7 +19,7 @@ open Finset
 /-- A prime satisfying the fixed-divisor condition makes the power map the identity. -/
 theorem pow_eq_self_of_pred_dvd {p r : ℕ} (hp : p.Prime) (hr : 0 < r)
     (hpr : p - 1 ∣ r - 1) (x : ZMod p) : x ^ r = x := by
-  letI : Fact p.Prime := ⟨hp⟩
+  let : Fact p.Prime := ⟨hp⟩
   by_cases hx : x = 0
   · simp [hx, hr.ne']
   obtain ⟨a, ha⟩ := hpr
@@ -52,10 +52,12 @@ theorem ordinary_primePower_modEq {p : ℕ} (hp : p.Prime) (a r : ℕ) :
       have hlt := mem_range.mp hk
       by_cases hzero : k = 0
       · subst k
-        simp [hpos.ne', Ne.symm hpos.ne']
+        simpa only [Nat.choose_zero_right, one_pow, if_pos rfl, if_neg (Ne.symm hpos.ne'),
+          add_zero] using Nat.ModEq.refl (n := p ^ r) 1
       by_cases hend : k = p ^ a
       · subst k
-        simp [hpos.ne']
+        simpa only [Nat.choose_self, one_pow, if_neg hzero, if_pos rfl, zero_add] using
+          Nat.ModEq.refl (n := p ^ r) 1
       · simp only [if_neg hzero, if_neg hend, add_zero]
         exact Nat.modEq_zero_iff_dvd.mpr
           (pow_dvd_pow_of_dvd (hp.dvd_choose_pow (by omega) (by omega)) _)
@@ -138,6 +140,6 @@ theorem fixed_divisor_prime_dvd_alternating {p r n : ℕ}
     simp_rw [pow_eq_self_of_pred_dvd hp hr hpr]
     have h := (add_pow (-1 : ZMod p) 1 (2 * n)).symm
     simpa [show 2 * n ≠ 0 by omega] using h
-  simpa [alternating, hsum]
+  simp [alternating, hsum]
 
 end BinomialPowerSums

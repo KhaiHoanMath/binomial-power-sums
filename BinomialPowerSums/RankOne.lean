@@ -37,8 +37,10 @@ theorem centralSolutionFrom_iff (N : ℕ) (v : ℕ → K) :
         apply mul_left_cancel₀ hn'
         calc
           _ = 2*(2*((N+k : ℕ) : K)+1) * v (N+k) := h (N+k) (by omega)
-          _ = c * (2*(2*((N+k : ℕ) : K)+1) * ((N+k).centralBinom : K)) := by rw [ih]; ring
-          _ = _ := by rw [← central_step_cast (K := K)]; ring
+          _ = c * (2*(2*((N+k : ℕ) : K)+1) * ((N+k).centralBinom : K)) := by rw [ih (by omega)]; ring
+          _ = _ := by
+            rw [← central_step_cast (K := K) (N+k)]
+            exact mul_left_comm _ _ _
     · intro d hd
       exact mul_right_cancel₀ hN ((hd N le_rfl).symm.trans hbase)
   · rintro ⟨c, hc, _⟩ n hn
@@ -57,6 +59,7 @@ theorem central_rational_solution (N : ℕ) (v : ℕ → ℚ) (hv : CentralSolut
     apply Filter.eventually_atTop.2 ⟨N, ?_⟩
     intro n hn
     have hz : (n.centralBinom : ℝ) ≠ 0 := by exact_mod_cast Nat.centralBinom_ne_zero n
+    change (c : ℝ) = (v n : ℝ) / (n.centralBinom : ℝ)
     rw [hc n hn, Rat.cast_mul, Rat.cast_natCast, mul_div_cancel_right₀ _ hz]
   · intro n hn
     rw [hc n hn]

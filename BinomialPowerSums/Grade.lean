@@ -39,6 +39,48 @@ theorem grade_lower_bound_of_prime_denominators {u : ℕ → ℚ} {q s : ℕ}
     Nat.factorization_pow, Nat.factorization_lcmUpto _ hprime, hlog,
     Nat.factorization_eq_zero_of_not_dvd hnC] using hz
 
+/-- Increasing the exponent only enlarges a level of the denominator filtration. -/
+theorem HasDenominatorGrade.mono {u : ℕ → ℚ} {s t : ℕ}
+    (hu : HasDenominatorGrade u s) (hst : s ≤ t) : HasDenominatorGrade u t := by
+  obtain ⟨b, C, hb, hC, h⟩ := hu
+  exact ⟨b, C, hb, hC, fun n ↦ (h n).trans (Nat.mul_dvd_mul_right _ (pow_dvd_pow _ hst))⟩
+
+private theorem lcmUpto_dvd_of_le {a b : ℕ} (hab : a ≤ b) : Nat.lcmUpto a ∣ Nat.lcmUpto b := by
+  exact Finset.lcm_mono (Finset.Icc_subset_Icc_right hab)
+
+/-- The sequences at each grade form a rational vector space. -/
+theorem HasDenominatorGrade.sub {u v : ℕ → ℚ} {s : ℕ}
+    (hu : HasDenominatorGrade u s) (hv : HasDenominatorGrade v s) :
+    HasDenominatorGrade (fun n ↦ u n - v n) s := by
+  obtain ⟨a, A, ha, hA, h₁⟩ := hu
+  obtain ⟨b, B, hb, hB, h₂⟩ := hv
+  refine ⟨a+b, A*B, by omega, Nat.mul_pos hA hB, fun n ↦ (Rat.sub_den_dvd_lcm _ _).trans ?_⟩
+  apply Nat.lcm_dvd
+  · apply (h₁ n).trans
+    exact Nat.mul_dvd_mul
+      (pow_dvd_pow_of_dvd (lcmUpto_dvd_of_le (Nat.mul_le_mul_right n (by omega))) s)
+      (pow_dvd_pow_of_dvd (dvd_mul_right A B) _)
+  · apply (h₂ n).trans
+    exact Nat.mul_dvd_mul
+      (pow_dvd_pow_of_dvd (lcmUpto_dvd_of_le (Nat.mul_le_mul_right n (by omega))) s)
+      (pow_dvd_pow_of_dvd (dvd_mul_left B A) _)
+
+theorem HasDenominatorGrade.smul {u : ℕ → ℚ} {s : ℕ} (hu : HasDenominatorGrade u s)
+    (c : ℚ) : HasDenominatorGrade (fun n ↦ c * u n) s := by
+  obtain ⟨b, C, hb, hC, h⟩ := hu
+  refine ⟨b, c.den * C, hb, Nat.mul_pos c.den_pos hC, fun n ↦ ?_⟩
+  apply (Rat.mul_den_dvd _ _).trans
+  rw [mul_pow]
+  have hf := Nat.mul_dvd_mul (dvd_pow_self c.den (Nat.succ_ne_zero n)) (h n)
+  simpa only [mul_left_comm, mul_assoc, mul_comm] using hf
+
+/-- Removing all terms of smaller grade recovers the top term. -/
+theorem top_grade_le_of_combination {u v : ℕ → ℚ} {s : ℕ} {c : ℚ} (hc : c ≠ 0)
+    (hs : HasDenominatorGrade (fun n ↦ v n + c*u n) s) (hv : HasDenominatorGrade v s) :
+    HasDenominatorGrade u s := by
+  have h := (hs.sub hv).smul c⁻¹
+  simpa [← mul_assoc, hc] using h
+
 /-- A prime-index lower bound together with an upper denominator estimate
 computes the least grade. -/
 theorem exact_grade_of_prime_denominators {u : ℕ → ℚ} {q : ℕ}

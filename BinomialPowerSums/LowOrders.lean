@@ -67,7 +67,7 @@ theorem ordinary_one_least_order :
   · intro n
     rw [ordinary_one_step, Nat.cast_mul]
     simp
-    <;> ring
+
 
 /-- The central binomial sequence has least width one over any characteristic-zero field. -/
 theorem centralBinom_least_order :
@@ -86,7 +86,7 @@ theorem centralBinom_least_order :
         2 * (2*(n : K)+1) * (n.centralBinom : K) := by
       exact_mod_cast Nat.succ_mul_centralBinom_succ n
     simp
-    <;> linear_combination hs
+    linear_combination hs
 
 /-- The least recurrence order of `F₂` over any characteristic-zero field. -/
 theorem ordinary_two_least_order :

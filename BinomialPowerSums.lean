@@ -1,12 +1,15 @@
 import BinomialPowerSums.AlternatingCubes
 import BinomialPowerSums.AlternatingLattice
 import BinomialPowerSums.AperyConstants
-import BinomialPowerSums.ArithmeticTransfer
-import BinomialPowerSums.ComplexSpectrum
-import BinomialPowerSums.Companions
-import BinomialPowerSums.Grade
+import BinomialPowerSums.Babbage
+import BinomialPowerSums.Bernoulli
+import BinomialPowerSums.CompanionGrade
+import BinomialPowerSums.OrdinaryCubes
+import BinomialPowerSums.PrimePowers
 import BinomialPowerSums.RankOne
+import BinomialPowerSums.RationalTransfer
 import BinomialPowerSums.Recurrences
-import BinomialPowerSums.Spectra
+import BinomialPowerSums.SolutionGerms
+import BinomialPowerSums.SpectralIdentification
 
 /-! # Minimal recurrences and arithmetic of binomial power sums -/

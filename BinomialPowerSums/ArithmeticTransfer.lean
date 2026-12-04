@@ -1,3 +1,4 @@
+import Mathlib.Algebra.Algebra.Rat
 import Mathlib.Data.Complex.Basic
 import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Algebra.Polynomial.Eval.Defs
@@ -7,6 +8,7 @@ import Mathlib.LinearAlgebra.Dual.Lemmas
 import Mathlib.NumberTheory.Padics.PadicNorm
 import Mathlib.Order.Filter.AtTopBot.Basic
 import Mathlib.Order.Filter.Finite
+import Mathlib.Order.Filter.Germ.Basic
 import Mathlib.Tactic.Ring
 
 /-!
@@ -35,7 +37,7 @@ def Tracks (x : ℕ → ℚ) (a : ℚ) : Prop :=
 private theorem eventually_unit {a : ℚ} (ha : a ≠ 0) :
     ∀ᶠ p in atTop, p.Prime → padicNorm p a = 1 := by
   filter_upwards [eventually_ge_atTop (a.num.natAbs + a.den + 1)] with p hp hprime
-  letI : Fact p.Prime := ⟨hprime⟩
+  let : Fact p.Prime := ⟨hprime⟩
   have ha' : a.num ≠ 0 := by
     intro h
     exact ha (by simpa [h] using (Rat.num_div_den a).symm)
@@ -69,13 +71,13 @@ theorem const (a : ℚ) : Tracks (fun _ => a) a := by simp [Tracks]
 theorem prime : Tracks (fun p => (p : ℚ)) 0 := by
   apply Filter.Eventually.of_forall
   intro p hp
-  letI : Fact p.Prime := ⟨hp⟩
+  let : Fact p.Prime := ⟨hp⟩
   simpa only [sub_zero] using (padicNorm.padicNorm_p_lt_one hp.one_lt)
 
 theorem integral {x : ℕ → ℚ} {a : ℚ} (hx : Tracks x a) :
     ∀ᶠ p in atTop, p.Prime → padicNorm p (x p) ≤ 1 := by
   filter_upwards [hx, eventually_integral a] with p hp hq hprime
-  letI : Fact p.Prime := ⟨hprime⟩
+  let : Fact p.Prime := ⟨hprime⟩
   calc
     padicNorm p (x p) = padicNorm p ((x p - a) + a) := by rw [sub_add_cancel]
     _ ≤ max (padicNorm p (x p - a)) (padicNorm p a) := padicNorm.nonarchimedean
@@ -84,7 +86,7 @@ theorem integral {x : ℕ → ℚ} {a : ℚ} (hx : Tracks x a) :
 theorem add {x y : ℕ → ℚ} {a b : ℚ} (hx : Tracks x a) (hy : Tracks y b) :
     Tracks (fun p => x p + y p) (a+b) := by
   filter_upwards [hx, hy] with p h₁ h₂ hp
-  letI : Fact p.Prime := ⟨hp⟩
+  let : Fact p.Prime := ⟨hp⟩
   change padicNorm p ((x p + y p) - (a+b)) < 1
   rw [show (x p + y p) - (a+b) = (x p-a) + (y p-b) by ring]
   exact lt_of_le_of_lt padicNorm.nonarchimedean (max_lt (h₁ hp) (h₂ hp))
@@ -92,7 +94,7 @@ theorem add {x y : ℕ → ℚ} {a b : ℚ} (hx : Tracks x a) (hy : Tracks y b) 
 theorem mul {x y : ℕ → ℚ} {a b : ℚ} (hx : Tracks x a) (hy : Tracks y b) :
     Tracks (fun p => x p * y p) (a*b) := by
   filter_upwards [hx, hy, hy.integral, eventually_integral a] with p h₁ h₂ h₃ h₄ hp
-  letI : Fact p.Prime := ⟨hp⟩
+  let : Fact p.Prime := ⟨hp⟩
   change padicNorm p (x p*y p - a*b) < 1
   rw [show x p*y p - a*b = (x p-a)*y p + a*(y p-b) by ring]
   apply lt_of_le_of_lt padicNorm.nonarchimedean
@@ -115,7 +117,7 @@ theorem sum {ι : Type*} [Fintype ι] {x : ι → ℕ → ℚ} {a : ι → ℚ}
     Tracks (fun p => ∑ i, x i p) (∑ i, a i) := by
   have hall := Filter.eventually_all.2 hx
   filter_upwards [hall] with p h hp
-  letI : Fact p.Prime := ⟨hp⟩
+  let : Fact p.Prime := ⟨hp⟩
   change padicNorm p ((∑ i, x i p) - ∑ i, a i) < 1
   rw [← Finset.sum_sub_distrib]
   exact padicNorm.sum_lt' (fun i _ => h i hp) zero_lt_one
@@ -240,5 +242,65 @@ theorem transfer {q : ℕ} {ι : Type*} [Fintype ι]
       _ = ∑ ij, y ij • A ij := by rw [Fintype.sum_prod_type]
       _ = 0 := hlim
   exact (mul_eq_zero.mp hfinal).resolve_left (mul_ne_zero (by exact_mod_cast hd t) hct)
+
+
+/-- The same transfer statement with each polynomial coefficient supplied as
+a mathlib polynomial. The offsets may be any finite family of naturals. -/
+theorem transfer_polynomial {q : ℕ} {ι : Type*} [Fintype ι]
+    (f : ℕ → ℚ) (u : Fin q → ℕ → ℚ) (w : Fin q → ℕ) (d : Fin q → ℚ)
+    (hw : StrictMono w) (hd : ∀ j, d j ≠ 0)
+    (hres : ∀ j k, Tracks (fun p => (p : ℚ)^(w j) * u j (p+k)) (d j * f k))
+    (c : Fin q → ℂ) (hc : ∃ j, c j ≠ 0)
+    (Q : ι → Polynomial ℂ) (s : ι → ℕ)
+    (hz : ∀ᶠ n in atTop,
+      ∑ i, (Q i).eval (n:ℂ) * (∑ j, c j * (u j (n+s i) : ℂ)) = 0)
+    (b : ℕ) : ∑ i, (Q i).eval (b:ℂ) * (f (b+s i) : ℂ) = 0 := by
+  classical
+  let I := (i : ι) × (Q i).support
+  let a (ik : I) := (Q ik.1).coeff ik.2.val
+  let degree (ik : I) := ik.2.val
+  let shift (ik : I) := s ik.1
+  have expand (v : ℕ → ℂ) (n : ℕ) :
+      action a degree shift v n = ∑ i, (Q i).eval (n:ℂ) * v (n+s i) := by
+    unfold action
+    rw [Fintype.sum_sigma]
+    apply Finset.sum_congr rfl
+    intro i _
+    rw [Polynomial.eval_eq_sum, Polynomial.sum_def, Finset.sum_mul]
+    exact Finset.sum_coe_sort _ _
+  have hz' : ∀ᶠ n in atTop,
+      action a degree shift (fun k => ∑ j, c j * (u j k : ℂ)) n = 0 := by
+    simpa only [expand] using hz
+  simpa only [expand] using transfer f u w d hw hd hres c hc a degree shift hz' b
+
+/-- At a nonzero base value the weighted congruences already force linear
+independence of the complex companion germs at infinity, without assuming
+the existence of a common recurrence. -/
+theorem linearIndependent_germs {q : ℕ}
+    (f : ℕ → ℚ) (u : Fin q → ℕ → ℚ) (w : Fin q → ℕ) (d : Fin q → ℚ)
+    (hw : StrictMono w) (hd : ∀ j, d j ≠ 0)
+    (hres : ∀ j k, Tracks (fun p => (p : ℚ)^(w j) * u j (p+k)) (d j * f k))
+    {b : ℕ} (hb : f b ≠ 0) :
+    LinearIndependent ℂ (fun j => ((fun n => (u j n : ℂ)) : Germ (atTop : Filter ℕ) ℂ)) := by
+  classical
+  apply Fintype.linearIndependent_iff.2
+  intro c h j
+  by_contra hj
+  have hz : (Germ.coeAddHom (atTop : Filter ℕ))
+      (∑ i, c i • (fun n => (u i n : ℂ))) = 0 := by
+    rw [map_sum]
+    exact h
+  have hz' : ∀ᶠ n in atTop, ∑ i, c i * (u i n : ℂ) = 0 := by
+    have ht := Germ.coe_eq.mp (show
+      ((∑ i, c i • (fun n => (u i n : ℂ)) : ℕ → ℂ) : Germ atTop ℂ) =
+      ((fun _ : ℕ => (0 : ℂ)) : Germ atTop ℂ) from hz)
+    simpa [Filter.EventuallyEq, Finset.sum_apply, Pi.smul_apply, smul_eq_mul] using ht
+  have hz'' : ∀ᶠ n in atTop, action (fun _ : Unit => (1:ℂ)) (fun _ => 0) (fun _ => 0)
+      (fun k => ∑ i, c i * (u i k : ℂ)) n = 0 := by
+    simpa [action] using hz'
+  have he := transfer f u w d hw hd hres c ⟨j,hj⟩
+    (fun _ : Unit => (1:ℂ)) (fun _ => 0) (fun _ => 0) hz'' b
+  have hb' : (f b : ℂ) ≠ 0 := by exact_mod_cast hb
+  exact hb' (by simpa [action] using he)
 
 end BinomialPowerSums.ArithmeticTransfer

@@ -27,12 +27,12 @@ def alternatingValue (r h : ℕ) : ℝ := (2 * Real.cos (angle r (2*h+1))) ^ (2*
 theorem ordinaryValue_eq (r k : ℕ) :
     ordinaryValue r k = (-1 : ℝ)^k * (2 * Real.cos (Real.pi * k / r))^r := by
   simp only [ordinaryValue, angle, Nat.cast_mul, Nat.cast_ofNat]
-  congr 4 <;> ring
+  congr 4; ring
 
 theorem alternatingValue_eq (r h : ℕ) :
     alternatingValue r h = (2 * Real.cos (((2:ℝ)*h+1)*Real.pi / (2*r)))^(2*r) := by
   simp only [alternatingValue, angle, Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat, Nat.cast_one]
-  congr 3 <;> ring
+  congr 3; ring
 
 private theorem angle_bounds {r j : ℕ} (hj : j < r) :
     0 ≤ angle r j ∧ angle r j < Real.pi / 2 := by
@@ -43,7 +43,7 @@ private theorem angle_bounds {r j : ℕ} (hj : j < r) :
   · calc
       angle r j < r * (Real.pi / (2 * (r : ℝ))) :=
         mul_lt_mul_of_pos_right (by exact_mod_cast hj) hs
-      _ = Real.pi / 2 := by field_simp; ring
+      _ = Real.pi / 2 := by field_simp
 
 private theorem amplitude_pos {r j : ℕ} (hj : j < r) : 0 < 2 * Real.cos (angle r j) := by
   obtain ⟨ha, hb⟩ := angle_bounds hj

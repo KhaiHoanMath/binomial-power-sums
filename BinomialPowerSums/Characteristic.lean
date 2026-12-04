@@ -1,3 +1,4 @@
+import Mathlib.Algebra.Algebra.Rat
 import Mathlib.Algebra.GCDMonoid.IntegrallyClosed
 import Mathlib.Algebra.Polynomial.Lifts
 import Mathlib.FieldTheory.Galois.Infinite
@@ -81,7 +82,8 @@ private theorem coeff_integral {r e : ℕ} (hr : 0 < r) (s t : ℤ) (n : ℕ) :
   let A := integralClosure ℤ K
   let Q : A[X] := ∏ x : S, (X - C (⟨x.1, integral_of_mem_spectrum hr x.2⟩ : A))
   have hQ : Q.map A.val.toRingHom = spectrumPolynomial K r e s t := by
-    simp [Q, S, spectrumPolynomial, Polynomial.map_prod, Finset.prod_coe_sort]
+    simp [Q, S, spectrumPolynomial, Polynomial.map_prod]
+    exact Finset.prod_attach _ (fun x : K ↦ (X - C x : K[X]))
   rw [← hQ, coeff_map]
   exact (Q.coeff n).property
 

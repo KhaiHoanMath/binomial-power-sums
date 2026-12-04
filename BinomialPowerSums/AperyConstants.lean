@@ -1,4 +1,5 @@
 import Mathlib.RingTheory.PowerSeries.Derivative
+import Mathlib.RingTheory.PowerSeries.Inverse
 import Mathlib.Tactic
 
 /-!
@@ -78,8 +79,9 @@ private theorem cosine_mul_inv_pow (k : ℕ) :
     calc
       _ = (sinc * sinc⁻¹) * sinc⁻¹ ^ (k+1) := by rw [pow_succ _ (k+1)]; ring
       _ = _ := by simp [hcancel]
-  rw [cosine_eq, add_mul, h₁, euler, PowerSeries.derivative_pow,
-    PowerSeries.derivative_inv']
+  rw [cosine_eq, add_mul, h₁]
+  unfold euler
+  rw [PowerSeries.derivative_pow, PowerSeries.derivative_inv']
   simp [euler, pow_succ]
   <;> ring
 

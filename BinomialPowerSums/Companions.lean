@@ -198,17 +198,22 @@ theorem succ_dvd_rowLCM {i N : ℕ} (h : i < N) : i+1 ∣ rowLCM N :=
 /-- Substituting `q*t` produces an integer power series as soon as every
 positive index through `N` divides `q`. The proof gives the integer series
 explicitly using the weights `q/(i+1)`. -/
-theorem scaled_row_integral (e : ℤ) (r N q : ℕ)
+theorem rescale_row_eq_integer (e : ℤ) (r N q : ℕ)
     (hq : ∀ i < N, i+1 ∣ q) :
-    ∃ g : PowerSeries ℤ, PowerSeries.rescale (q : ℚ) (row e r N reciprocalWeight) =
-      PowerSeries.map (Int.castRingHom ℚ) g := by
-  refine ⟨row e r N (fun i => ((q / (i+1) : ℕ) : ℤ)), ?_⟩
+    PowerSeries.rescale (q : ℚ) (row e r N reciprocalWeight) =
+      PowerSeries.map (Int.castRingHom ℚ) (row e r N (fun i => ((q / (i+1) : ℕ) : ℤ))) := by
   rw [rescale_row, map_row]
   apply row_congr_weights
   intro i hi
   change (q : ℚ) * (((i+1 : ℕ) : ℚ))⁻¹ = (((q/(i+1) : ℕ) : ℤ) : ℚ)
   rw [Int.cast_natCast, Nat.cast_div (hq i hi) (by positivity)]
   rfl
+
+/-- Every coefficient of the rescaled row is integral. -/
+theorem scaled_row_integral (e : ℤ) (r N q : ℕ) (hq : ∀ i < N, i+1 ∣ q) :
+    ∃ g : PowerSeries ℤ, PowerSeries.rescale (q : ℚ) (row e r N reciprocalWeight) =
+      PowerSeries.map (Int.castRingHom ℚ) g :=
+  ⟨_, rescale_row_eq_integer e r N q hq⟩
 
 /-- Coefficient form of `scaled_row_integral`, in every degree. -/
 theorem scaled_coefficient_integral (e : ℤ) (r N d : ℕ) :
@@ -233,7 +238,7 @@ theorem alternatingCompanion_integral (r j n : ℕ) :
     simp [alternatingSeries, hg]
   refine ⟨PowerSeries.coeff (2*j) ((-1)^n * g), ?_⟩
   simpa only [alternatingCompanion, PowerSeries.coeff_rescale, PowerSeries.coeff_map,
-    Int.castRingHom_apply] using congrArg (PowerSeries.coeff (2*j)) h
+    Int.coe_castRingHom] using congrArg (PowerSeries.coeff (2*j)) h
 
 end
 

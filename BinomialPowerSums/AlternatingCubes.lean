@@ -1,4 +1,5 @@
 import BinomialPowerSums.LowOrders
+import BinomialPowerSums.Pascal
 
 /-!
 # The alternating cubes
@@ -17,32 +18,17 @@ private def signedCube (m k : ℕ) : ℤ := (-1 : ℤ)^k * (m.choose k : ℤ)^3
 
 private theorem signedCube_step (m k : ℕ) (hk : k ≤ m) :
     ((k : ℤ)+1)^3 * signedCube m (k+1) = -((m : ℤ)-k)^3 * signedCube m k := by
-  have he := congrArg (fun t : ℕ => (t : ℤ)) (Nat.choose_succ_right_eq m k)
-  push_cast [Nat.cast_sub hk] at he
+  have he := choose_shift_column m k hk
   unfold signedCube
   rw [pow_succ (-1 : ℤ) k]
   calc
     _ = -((-1 : ℤ)^k) * ((m.choose (k+1) : ℤ) * ((k : ℤ)+1))^3 := by ring
     _ = _ := by rw [he]; ring
 
-private theorem choose_drop (m k : ℕ) :
-    (m.choose k : ℤ) * ((m : ℤ)+1) = ((m+1).choose k : ℤ) * ((m : ℤ)+1-k) := by
-  by_cases hk : k ≤ m+1
-  · have he := congrArg (fun t : ℕ => (t : ℤ)) (Nat.choose_mul_succ_eq m k)
-    push_cast [Nat.cast_sub hk] at he
-    exact he
-  · simp [Nat.choose_eq_zero_of_lt (show m < k by omega),
-      Nat.choose_eq_zero_of_lt (show m+1 < k by omega)]
-
 private theorem signedCube_drop_two (m k : ℕ) :
     (((m : ℤ)+2) * ((m : ℤ)+1))^3 * signedCube m k =
     (((m : ℤ)+2-k) * ((m : ℤ)+1-k))^3 * signedCube (m+2) k := by
-  have ha := choose_drop m k
-  have hb := choose_drop (m+1) k
-  push_cast at hb
-  have h : (((m : ℤ)+2)*((m : ℤ)+1)) * (m.choose k : ℤ) =
-      (((m : ℤ)+2-k)*((m : ℤ)+1-k)) * ((m+2).choose k : ℤ) := by
-    linear_combination ((m : ℤ)+2)*ha + ((m : ℤ)+1-k)*hb
+  have h := choose_shift_two_rows m k
   unfold signedCube
   calc
     _ = (-1 : ℤ)^k * ((((m : ℤ)+2)*((m : ℤ)+1)) * (m.choose k : ℤ))^3 := by ring
@@ -135,6 +121,6 @@ theorem alternating_three_least_order {K : Type*} [Field K] [CharZero K] :
         3*(3*(n : K)+1)*(3*(n : K)+2) * (alternating 3 n : K) := by
       exact_mod_cast alternating_three_step n
     simp
-    <;> linear_combination hs
+    linear_combination hs
 
 end BinomialPowerSums

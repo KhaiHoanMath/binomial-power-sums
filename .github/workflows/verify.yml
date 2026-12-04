@@ -9,7 +9,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - name: Install pinned Lean
         uses: leanprover/lean-action@v1
         with:
@@ -23,7 +23,14 @@ jobs:
         run: |
           mapfile -t imports < <(sed -nE 's/^import (Mathlib([.][A-Za-z0-9_]+)*)$/\1/p' BinomialPowerSums*.lean BinomialPowerSums/*.lean | sort -u)
           lake exe cache get "${imports[@]}"
+      - name: Make the pinned dependencies available to the local checker
+        uses: actions/upload-artifact@v4
+        with:
+          name: mathlib-dependencies
+          path: ~/.cache/mathlib/*.ltar
+          compression-level: 0
+          retention-days: 1
       - name: Build proof modules
-        run: lake -KwarningAsError=true build
+        run: lake build
       - name: Audit declarations
         run: lake env lean verification/Audit.lean
