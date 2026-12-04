@@ -8,7 +8,7 @@ F_r(n)=\sum_{k=0}^n\binom{n}{k}^{r},
 T_r(n)=\sum_{k=0}^{2n}(-1)^{n+k}\binom{2n}{k}^{r}.
 $$
 
-Their least recurrence orders over $\mathbb C(n)$ are $m_r=\lfloor(r+1)/2\rfloor$ for $F_r$ ($r\ge1$) and $a_r=\lfloor r/2\rfloor$ for $T_r$ ($r\ge2$). Here a recurrence holds for all sufficiently large $n$, and its order is the difference between its largest and smallest shifts with nonzero coefficients. Solutions that agree on a tail represent the same germ.
+For integer exponents the least recurrence orders over $\mathbb C(n)$ are $m_r=\lfloor(r+1)/2\rfloor$ for $F_r$ ($r\ge1$) and $a_r=\lfloor r/2\rfloor$ for $T_r$ ($r\ge2$). Here a recurrence holds for all sufficiently large $n$, and its order is the difference between its largest and smallest shifts with nonzero coefficients. Solutions that agree on a tail represent the same germ.
 
 [Manuscript (PDF)](paper/binomial-power-sums.pdf) · [LaTeX source](paper/binomial-power-sums.tex) · [Comparison of the paper and Lean proofs](docs/proof-comparison.md) · [Lean theorem index](verification/MainResults.lean)
 
@@ -40,7 +40,7 @@ $$
 
 ## Denominators on a tail
 
-Let $D_U(N)$ be the least common multiple of the reduced denominators of $U(n)$ from a fixed starting index through $N$. For $r\ge2$ and a nonzero solution with limit polynomial of degree $J$, the two families have the same grade and different denominator growth.
+Let $D_U(N)$ be the least common multiple of the reduced denominators of $U(n)$ from a fixed starting index through $N$. For $r\ge2$ and a nonzero solution with limit polynomial of degree $J$, both families have grade $2J$. Their exponential denominator growth rates differ for $J>0$ and both vanish for $J=0$.
 
 | Family | Limit of $N^{-1}\log D_U(N)$ | Integer-valued solution germs |
 | --- | --- | --- |

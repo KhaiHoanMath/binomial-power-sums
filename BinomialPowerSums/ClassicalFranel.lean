@@ -2,7 +2,6 @@ import BinomialPowerSums.SecondaryFranel
 import BinomialPowerSums.FirstApery
 import BinomialPowerSums.PiSquare
 import BinomialPowerSums.OrdinaryGrowth
-import BinomialPowerSums.BoundedDenominators
 
 /-! # Arithmetic and Apéry limits for the classical Franel recurrence -/
 
@@ -63,6 +62,48 @@ theorem secondary_denominator_growth (N : ℕ) :
   have h := ordinary_denominator_growth 3 1 N (by decide) (coordinates 0 1) (by norm_num [coordinates])
   simpa [coordinates_eq] using h
 
+/-- Tonien's Casoratian identity (proof of Theorem 6), with the initial
+determinant left arbitrary and the index denominator cleared. -/
+theorem casoratian {R : Type*} [CommRing R] (u : ℕ → R)
+    (hu : ∀ n : ℕ, ((n : R) + 2)^2 * u (n + 2) =
+      (7 * (n : R)^2 + 21 * n + 16) * u (n + 1) + 8 * ((n : R) + 1)^2 * u n) (n : ℕ) :
+    ((n : R) + 1)^2 * ((ordinary 3 n : R) * u (n + 1) - (ordinary 3 (n + 1) : R) * u n) =
+      (-8 : R)^n * (u 1 - 2 * u 0) := by
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    have hf := congrArg (Int.castRingHom R) (ordinary_three_step n)
+    simp only [map_mul, map_add, map_pow, map_natCast, map_ofNat, map_one] at hf
+    push_cast
+    rw [pow_succ]
+    linear_combination (ordinary 3 (n + 1) : R) * hu n - u (n + 1) * hf - 8 * ih
+
+/-- Integrality forces every odd prime to divide the initial discrepancy. -/
+private theorem initial_discrepancy_zero (u : ℕ → ℤ)
+    (hu : ∀ n : ℕ, ((n : ℤ) + 2)^2 * u (n + 2) =
+      (7 * (n : ℤ)^2 + 21 * n + 16) * u (n + 1) + 8 * ((n : ℤ) + 1)^2 * u n) :
+    u 1 - 2 * u 0 = 0 := by
+  let b := u 1 - 2 * u 0
+  change b = 0
+  by_contra hb
+  obtain ⟨p, hlarge, hp⟩ := Nat.exists_infinite_primes (b.natAbs + 9)
+  have hpos : 0 < p := hp.pos
+  have hexact : (((p - 1 : ℕ) : ℤ) + 1) = p := by
+    exact_mod_cast Nat.sub_add_cancel hpos
+  have h := casoratian u hu (p - 1)
+  rw [hexact] at h
+  have hd : (p : ℤ) ∣ (-8 : ℤ)^(p - 1) * b := by
+    change (p : ℤ) ∣ (-8 : ℤ)^(p - 1) * (u 1 - 2 * u 0)
+    rw [← h, pow_two, mul_assoc]
+    exact dvd_mul_right _ _
+  rw [Int.ofNat_dvd_left, Int.natAbs_mul, Int.natAbs_pow] at hd
+  rcases hp.dvd_mul.mp hd with h8 | hb'
+  · have h8' : p ∣ 8 := hp.dvd_of_dvd_pow h8
+    have := Nat.le_of_dvd (by decide : 0 < 8) h8'
+    omega
+  · have := Nat.le_of_dvd (Int.natAbs_pos.mpr hb) hb'
+    omega
+
 /-- An integer sequence satisfies Franel's recurrence from the first
 admissible index precisely when it is an integral multiple of the binomial
 sum of cubes. -/
@@ -71,23 +112,15 @@ theorem integer_solutions_iff (u : ℕ → ℤ) :
       ∃ c : ℤ, ∀ n, u n = c * (ordinary 3 n : ℤ) := by
   constructor
   · intro h
-    let v : ℕ → ℚ := fun n => u n
-    have hv (n : ℕ) : ((n:ℚ)+2)^2*v (n+2) =
-        (7*(n:ℚ)^2+21*n+16)*v (n+1) + 8*((n:ℚ)+1)^2*v n := by
-      dsimp [v]; exact_mod_cast h n
-    let b := v 1-2*v 0
-    have hform (n : ℕ) : v n = v 0*(ordinary 3 n : ℚ) + b*secondary n := solution_formula v hv n
-    have hb : b = 0 := by
-      by_contra hne
-      have hc : coordinates (v 0) b 1 ≠ 0 := by simp [coordinates, hne]
-      have hh := (ordinary_bounded_denominators_iff 3 1 (by decide)
-        (coordinates (v 0) b) hc v (N := 0) (fun n _ => by rw [coordinates_eq, hform n])).1
-      exact (by decide : (1:ℕ) ≠ 0) (hh.mp ⟨1, fun n => by simp [v]⟩)
-    refine ⟨u 0,fun n => ?_⟩
-    have hh := hform n
-    rw [hb,zero_mul,add_zero] at hh
-    dsimp [v] at hh
-    exact_mod_cast hh
+    have hb := sub_eq_zero.mp (initial_discrepancy_zero u h)
+    refine ⟨u 0, fun n ↦ ?_⟩
+    induction n using Nat.twoStepInduction with
+    | zero => simp
+    | one => simpa [mul_comm] using hb
+    | more n h₀ h₁ =>
+      apply mul_left_cancel₀ (by positivity : ((n : ℤ) + 2)^2 ≠ 0)
+      rw [h n, h₀, h₁]
+      linear_combination -(u 0) * ordinary_three_step n
   · rintro ⟨c,h⟩ n
     simp only [h]
     linear_combination c * ordinary_three_step n

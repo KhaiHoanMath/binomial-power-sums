@@ -48,7 +48,7 @@ The least orders of recurrences over $\C(n)$ for the ordinary binomial
 power sum $\sum_{k=0}^n\binom nk^r$ and the alternating sum
 $(-1)^n\sum_{k=0}^{2n}(-1)^k\binom{2n}{k}^r$ are
 $\lfloor(r+1)/2\rfloor$ and $\lfloor r/2\rfloor$, respectively,
-for every $r\geq2$. We determine the characteristic roots by identifying
+for every integer $r\geq2$. We determine the characteristic roots by identifying
 the nonzero singularities of two real moment measures. Congruences at
 indices $p+b$, with $p$ prime and $b$ fixed, then prove that both minimal shift
 operators are irreducible over $\C(n)$.
@@ -88,8 +88,8 @@ with their alternating counterparts
  T_r(n)=(-1)^n\sum_{k=0}^{2n}(-1)^k\binom{2n}{k}^r
        =\sum_{k=-n}^{n}(-1)^k\binom{2n}{n+k}^r.
 \end{equation}
-We take $r\geq1$ in the ordinary family and $r\geq2$ in the
-alternating family.
+Throughout, $r$ is a positive integer. We allow $r=1$ in the
+ordinary family and assume $r\geq2$ in the alternating family.
 
 The sums $F_r$ and $T_r$ take integer values. Other rational
 solutions of their minimal recurrences can acquire new primes in their
@@ -290,7 +290,7 @@ The limits in \eqref{eq:limit-space} and
 rational approximation depends on denominator growth as well as
 convergence \cite{ChamberlandStraub2021,Zagier2009}.
 The ordinary deformation and its explicit limits are due to
-Straub and Zudilin \cite[Theorem~1.3]{StraubZudilin2023}.
+Straub and Zudilin \cite[Theorems~1.3 and~3.1]{StraubZudilin2023}.
 Together with the matching order bound, their solutions form a
 basis of the minimal telescoper. Our minimality theorem identifies
 this telescoper with the minimal recurrence, and the prime
@@ -308,12 +308,15 @@ and $v_1=1$. Then
  \lim_{n\to\infty}\frac{v_n}{F_3(n)}=\frac{\pi^2}{24},
  \qquad \log D_v(N)=2N+o(N).
 \]
-Zagier \cite[\S6]{Zagier2009} already studied this solution
-and its denominator obstruction. The general theorem places it
-in a uniform classification and yields the integer-sequence
-result in Corollary~\ref{cor:classical-integers}. That result
-was formulated in \cite[Conjecture~4.5, p.~158]{SchulteVanSchalkwykYang2014}
-and asked again in the conclusion of \cite{Tonien2026}.
+Zagier \cite[\S6, case~A]{Zagier2009} gives this limit as
+$\zeta(2)/4$ and discusses the exponential growth of the denominators
+of $v_n$. The second formula concerns the least common multiple of
+the denominators through $N$. The classification also answers the
+integer-sequence question of Schulte, VanSchalkwyk and Yang
+\cite[Conjecture~4.5, p.~158]{SchulteVanSchalkwykYang2014}, who
+formulated it for positive initial values. Tonien asked the question
+again in \cite[Conclusion]{Tonien2026}. Corollary~\ref{cor:classical-integers}
+gives a direct proof for arbitrary integral initial values.
 Related questions about globally bounded solutions of recurrence
 operators are studied by Lawson and van Hoeij
 \cite[Theorem~1 and \S4.2]{LawsonVanHoeij2026}, who connect them
@@ -346,7 +349,8 @@ operator over $\Q(z)$ is geometric and has order at least $2J+1$.
 \end{theorem}
 
 Thus the two families have the same denominator grade at a given
-degree $J$, although their exponential denominator rates differ.
+degree $J$. Their exponential denominator rates differ for $J>0$
+and both vanish for $J=0$.
 The order in this theorem is the differential order of the
 generating function, not the shift order of its coefficients.
 Fischler and Rivoal also relate coefficient-ratio limits to quotients
@@ -657,18 +661,22 @@ One has $H_r,\widetilde H_r\in\Z[X]$.
 \end{lemma}
 
 \begin{proof}
-For $z^r=1$, the values $(1+z)^r$ are precisely the critical values
-of $P$, with the possible additional value zero. Inversion pairs
-the equal values; the value at $z=1$ is unpaired. Thus the distinct
-nonzero values form the root set of $H_r$. They are algebraic
-integers and this set is stable under the Galois group of the
-cyclotomic field. The coefficients of $H_r$ are consequently
-rational algebraic integers.
+For $r\geq2$, the distinct nonzero values of $(1+z)^r$ for $z^r=1$
+are precisely the nonzero critical values of $P$. Indeed, setting
+$z=e^{2\pi ik/r}$ gives $\lambda_{r,k}$, and inversion pairs the
+equal nonzero values except at $z=1$. The restriction to nonzero
+values matters. At $\theta=(\pi,0,\ldots,0)$ two cosine factors in
+\eqref{eq:torus-symbols} vanish, so $P=0$ and $\nabla P=0$, even
+when $r$ is odd and no $r$th root of unity equals $-1$.
+The roots of $H_r$ form a Galois-stable set of algebraic integers.
+Its coefficients are therefore rational algebraic integers.
+For $r=1$ one has $H_1=X-2$.
 
-Similarly, for $z^r=-1$, the values $-(1+z)^{2r}$ are precisely
-the roots of $\widetilde H_r$, with each nonzero value counted twice
-and the additional value zero when $r$ is odd. The same argument
-proves the assertion for $\widetilde H_r$.
+For $z^r=-1$ the distinct nonzero values of $-(1+z)^{2r}$ are the
+roots of $\widetilde H_r$. Inversion pairs the two occurrences of
+each such value. The value zero occurs in this cyclotomic list exactly
+when $r$ is odd. Galois stability and integrality give the result
+as above.
 \end{proof}
 
 \section{A common telescoping construction}\label{sec:telescoping}
@@ -943,7 +951,12 @@ nonzero complex combination of the $u_j$.  Transfer gives $Rf=0$,
 contrary to minimality.  This proves irreducibility.
 Finally, right division by the monic operator $L$ in the shift
 Ore ring \cite{Ore1933} writes any annihilator as $Q=HL+R$ with
-$\ord R<\ord L$.  Transfer and minimality force $R=0$.
+$\deg_S R<\ord L$ if $R\ne0$. Such a remainder would
+annihilate the solution and hence $f$ by transfer. If its first
+nonzero shift is $i$, write $R=S^iR_0$ by translating its
+coefficients. The shift is injective on germs, so $R_0 f=0$.
+Both endpoints of $R_0$ are nonzero and its width is less than
+$\ord L$, contradicting minimality.
 \end{proof}
 \section{Ordinary companions and prime congruences}
 \label{sec:arithmetic}
@@ -1216,16 +1229,11 @@ these hypotheses specify the class of diagonals used here.
 
 \subsection{The classical integer-sequence question}
 
-Zagier \cite[\S6]{Zagier2009} already studied the solution $v_n$
-of the classical Franel recurrence with $v_0=0$, $v_1=1$, and
-noted its exponential denominator growth. Every rational sequence $U$
-satisfying \eqref{eq:classical-recurrence} for all $n\geq1$ is
-$U(0)F_3+(U(1)-2U(0))v$, so unbounded denominators
-for $v$ suffice to prove the integer classification.  The general
-theorem supplies this denominator obstruction and gives the
-following corollary, formulated
-in \cite[Conjecture~4.5, p.~158]{SchulteVanSchalkwykYang2014} and asked
-again in the conclusion of \cite{Tonien2026}.
+The ordinary integer lattice classifies solutions on a tail. The
+classical question imposes the Franel recurrence from the outset,
+including the equation that relates $U(0),U(1)$ and $U(2)$.
+For this question Tonien's Casoratian calculation
+\cite[proof of Theorem~6]{Tonien2026} gives a short proof.
 
 \begin{corollary}\label{cor:classical-integers}
 An integer sequence $U(0),U(1),\ldots$ satisfies
@@ -1237,11 +1245,17 @@ if and only if $U(n)=cF_3(n)$ for some $c\in\Z$.
 \end{corollary}
 
 \begin{proof}
-Theorem~\ref{thm:rational-solutions} makes $U$ a rational
-multiple of $F_3$ on a tail.  The nonzero trailing coefficient
-in \eqref{eq:classical-recurrence} propagates this equality
-back to $n=0$.  Since $F_3(0)=1$, the scalar is $U(0)\in\Z$.
-The converse follows from the binomial sum.
+Put $W_n=F_3(n)U(n+1)-F_3(n+1)U(n)$. Applying
+\eqref{eq:classical-recurrence} to both solutions gives
+$(n+1)^2W_n=-8n^2W_{n-1}$ for $n\geq1$. Hence
+\[
+ (n+1)^2W_n=(-8)^n\bigl(U(1)-2U(0)\bigr)\qquad(n\geq0).
+\]
+If $U$ is integral, so is $W_{p-1}$ for every odd prime $p$.
+Since $p\nmid8$, the identity forces $p^2\mid U(1)-2U(0)$ for
+every such $p$. Thus $U(1)=2U(0)$, and the two initial values
+determine $U=U(0)F_3$. Conversely every integer multiple of $F_3$
+has the required properties.
 \end{proof}
 \section{Arithmetic of the alternating sums}
 \label{sec:alternating-arithmetic}
@@ -1361,9 +1375,16 @@ identity gives
  f_n(x)=\frac1{2\pi}\int_{-\pi}^{\pi}
                 (2\cos(\theta/2))^{2n}e^{ix\theta}\,\dd\theta.
 \end{equation}
-This identity also follows by expanding the integrand into its finite
-Fourier series and using the partial-fraction expansion of the
-gamma quotient defining $f_n$.
+Indeed, for $x\notin\Z$, expansion of the finite Fourier series
+on the right gives
+\[
+ \frac{\sin\pi x}{\pi}
+ \sum_{j=-n}^{n}\frac{(-1)^j\binom{2n}{n+j}}{x+j}
+ =\frac{(-1)^n(2n)!\sin\pi x}{\pi\prod_{j=-n}^{n}(x+j)}.
+\]
+The equality is the partial-fraction decomposition, and the last
+expression equals $f_n(x)$ by the reflection formula. Both sides
+extend continuously to integral $x$.
 Let
 \[
  g_n(\theta)=(2\cos(\theta/2))^{2n}
@@ -1509,9 +1530,9 @@ $0\leq c\leq2$ and $0\leq d\leq2b$. For these indices,
  \binom Nk\equiv\binom2c\binom{2b}{d}\pmod p,
  \qquad (-1)^k=(-1)^{c+d}.
 \]
-The exceptional factors in the first product are those with
-$h=p^\alpha,\ldots,cp^\alpha$; in the second product they
-are those with $h=p^\alpha,\ldots,(2-c)p^\alpha$. Thus the
+The exceptional indices in the first product are $h=\ell p^\alpha$
+with $1\leq\ell\leq c$, and in the second they are $h=\ell p^\alpha$
+with $1\leq\ell\leq2-c$. Thus the
 two blocks separate, giving
 \[
  \mathcal S_r(2p^\alpha+2b,p^\alpha t)
@@ -1726,7 +1747,7 @@ $x^r=x$ in $\mathbb F_p$, and therefore
 \]
 Every prime in the product thus divides every $T_r(n)$ with $n\geq1$.
 
-Conversely, let $p$ be an odd prime dividing all $T_r(n)$.
+Conversely, let $p$ be an odd prime dividing $T_r(n)$ for every $n\geq1$.
 The value $S_r(2)=2-2^r$ shows that $2^r=2\pmod p$.
 We prove successively that $q^r=q\pmod p$ for every prime $q<p$.
 Suppose this is known for the primes below an odd prime $q<p$.
@@ -1806,8 +1827,9 @@ Thus the gcd of the alternating sums agrees with this elementary
 polynomial fixed divisor, on every tail.
 
 Cao and Pan \cite{CaoPan2010} proved the fixed-row gcd conjecture
-of Guo, Jouhet and Zeng \cite{GuoJouhetZeng2007}: for fixed $n$,
-the gcd over all sufficiently large exponents is $\binom{2n}{n}$.
+of Guo, Jouhet and Zeng \cite{GuoJouhetZeng2007}. For each fixed
+$n\geq1$ and every $m\geq1$, the gcd over all exponents $r\geq m$
+is $\binom{2n}{n}$.
 Their theorem builds on Calkin's divisibility result
 \cite{Calkin1998}. The fixed-exponent assertion
 \eqref{eq:alt-tail-gcd} varies the other parameter.
@@ -1976,15 +1998,20 @@ cube integral of the rational function
  {\displaystyle\prod_{\ell\in I}(1-X_\ell)
   \prod_{h\in J'}(1-Y_h)}.
 \end{equation}
-When any $X_\ell$ or $Y_h$ equals $1$, the terms in the numerator
-cancel in pairs.  After taking a common denominator, all the
-corresponding factors in the displayed denominator therefore
-cancel algebraically.  On $|u_i|=1$ and the real cube, the remaining
-denominators are nonzero whenever
-$2^{r-1}(|x|+|y|)<1$.  In particular, the combined rational
-integrand is regular on the integration chain for small $x,y$.
-The power series and the integrals converge absolutely there, which
-justifies their interchange.
+First regard the block products as independent variables. After
+taking a common denominator in the alternating sum, its numerator
+vanishes at $X_\ell=1$ by pairing terms that differ only in membership
+of $\ell$. The same holds at every $Y_h=1$. The distinct linear factors
+are pairwise coprime, so their product divides that numerator. Now
+substitute the cube products. Each remaining denominator is nonzero
+on the closed chain whenever $\rho=2^{r-1}(|x|+|y|)<1$.
+For the interchange of summation and integration, keep the terms
+of each finite difference together. In total degree $N=a+b$, each
+cube geometric sum in \eqref{eq:harmonic-period} is bounded by $N+1$,
+and there are at most $2j$ such factors. The binomial theorem then
+bounds the sum of absolute values of the grouped degree-$N$ terms
+on the chain by $(N+1)^{2j}\rho^N$. This bound is summable locally
+uniformly in $(x,y)$.
 
 Summing the finitely many harmonic monomials gives a rational
 function $R_{r,j}(x,y;u,v)$. Put
@@ -2013,8 +2040,10 @@ This expression is invariant under $q\mapsto-q$, hence is rational
 in $q^2$.  Replacing $q^2$ by $-z$ gives a rational integrand over
 $\Q(z)$ whose normalized integral equals $K_{r,j}(z)$: the average
 selects $a+b=2n$, and $q^{2n}=(-1)^nz^n$ supplies the required
-normalization.  The denominators are again nonzero on the fixed
-chain for sufficiently small $z$.
+normalization. If the first integrand has denominator $B(q)$, their
+average has the even denominator $B(q)B(-q)$. This product is nonzero
+on the closed chain for $|q|<2^{-r}$, so the descended denominator
+is nonzero for $|z|<2^{-2r}$.
 
 The unnormalized integrals are relative algebraic periods over $\Q(z)$.
 To see the geometric origin of their minimal operators, let
@@ -2024,22 +2053,30 @@ be the union of the coordinate faces $v_i=0,1$.  The coordinate faces meet trans
 normal-crossing divisor with smooth intersections. The form
 $\omega=R\Omega$ is regular on $X$ and closed because it has
 top degree. Its restriction to each face vanishes for dimensional
-reasons. Thus $(\omega,0)$ is a relative de Rham cocycle and
-defines a class in $H^d_{\mathrm{dR}}(X,D)$; the boundary of
-$\Gamma_{r,j}$ lies in $D$.
+reasons. In the relative de Rham complex, using the intersections of
+the faces to compute the cohomology of $D$, the form $\omega$ with
+zero components on the faces is therefore a cocycle. Its class in
+$H^d_{\mathrm{dR}}(X,D)$ pairs with $\Gamma_{r,j}$, whose boundary
+lies in $D$.
 
-After shrinking the parameter space to a nonempty Zariski-open set,
-$X$ and every nonempty intersection of components of $D$ are smooth
-over the base. On this open set all the maps in the long exact sequence
-of the pair and in the Mayer--Vietoris spectral sequence of the faces
-commute with the Gauss--Manin connection. Thus the relative cohomology
-is an iterated extension of subquotients of the absolute cohomology
-of smooth open varieties. For each such variety take a smooth proper
-compactification with a normal-crossing boundary, shrinking the base
-again if necessary. The spectral sequence of the residue filtration on the logarithmic
-de Rham complex has first-page terms given by the cohomology of the
-compactification and of intersections of its boundary components,
-with Tate twists. These twists are constant as
+Over $\Q(z)$ choose a smooth proper compactification of $X$ in which
+the boundary and the closures of the faces together have simple
+normal crossings. Such a compactification follows by resolution in
+characteristic zero, leaving $X$ unchanged. Spread the pair out and
+shrink the base so that the compactification and all intersections
+of its boundary and face components are smooth proper over the base.
+On a small disk of complex parameters, horizontal lifts tangent to
+these components give a local trivialization of the compactified pair.
+One constructs the lifts in relative normal-crossing coordinates,
+patches them by a partition of unity, and integrates them on the
+compact fibers. The long exact sequence of the pair
+and the Mayer--Vietoris spectral sequence of the faces are compatible
+with the Gauss--Manin connection. They express relative cohomology
+as iterated extensions of subquotients of the cohomology of $X$ and
+of the open face intersections. Each is the complement of a
+normal-crossing divisor in its smooth proper closure. The
+logarithmic de Rham residue spectral sequence for each closure has first-page terms given by the cohomology of
+smooth proper intersections, with Tate twists. These twists are constant as
 differential connections. See Katz \cite[\S\S3--4]{Katz1970} for the
 connection and Deligne \cite[\S\S3.1--3.2]{Deligne1971} for the residue
 isomorphism and spectral sequence.
@@ -2197,8 +2234,8 @@ The author thanks Armin Straub for bringing Moura's manuscript to
 his attention and for putting them in contact, and Arthur Queiroz
 Moura for sharing his manuscript.
 
-The accompanying Lean proofs cover the recurrence and arithmetic
-results, including the differential-order bound. The comparison with
+The accompanying Lean development proves the main recurrence and
+arithmetic theorems, including the differential-order bound. The comparison with
 relative de Rham cohomology used to establish geometric origin is
 proved in Section~\ref{sec:geometry} and remains to be formalized.
 
@@ -2490,7 +2527,7 @@ M. A. Perlstadt, Some recurrences for sums of powers of binomial coefficients,
 \bibitem{SchulteVanSchalkwykYang2014}
 A. Schulte, S. VanSchalkwyk and A. Yang, On the divisibility and valuations
 of the Franel numbers, in
-\href{https://legacy.slmath.org/system/cms/files/81/files/original/Research_Reports_2014_MSRI-UP_(Single_File).pdf}{\emph{2014 MSRI-UP Research Reports}}, pp.~127--162.
+\href{https://slmath-production-assets.sfo3.digitaloceanspaces.com/system/cms/files/81/files/original/Research_Reports_2014_MSRI-UP_(Single_File).pdf}{\emph{2014 MSRI-UP Research Reports}}, pp.~127--162.
 
 \bibitem{Stoll1997}
 M. Stoll, Bounds for the length of recurrence relations for convolutions

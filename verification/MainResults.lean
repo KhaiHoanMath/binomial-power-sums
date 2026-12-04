@@ -51,6 +51,8 @@ example (r : ℕ) (hr : 2 ≤ r) :
 #check MinimalArithmetic.ordinary_lattice
 #check MinimalArithmetic.alternating_lattice
 #check latticeDenominator_eq_bernoulli_den
+#check Franel.casoratian
+#check Franel.integer_solutions_iff
 
 /-! ## Theorem 1.3.1. Exact grade and order of a rational differential operator -/
 #check MinimalArithmetic.ordinary_grade_and_growth
