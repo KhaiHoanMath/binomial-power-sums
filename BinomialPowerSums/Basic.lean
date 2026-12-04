@@ -34,7 +34,8 @@ def alternating (r n : ℕ) : ℤ :=
 theorem ordinary_pos (r n : ℕ) : 0 < ordinary r n := by
   have h := single_le_sum (f := fun k => n.choose k ^ r)
     (fun k (_ : k ∈ range (n + 1)) => Nat.zero_le _) (mem_range.mpr (Nat.zero_lt_succ n))
-  simpa [ordinary] using h
+  have hpos : 1 ≤ ordinary r n := by simpa [ordinary] using h
+  omega
 
 /-- The ordinary sum for exponent one. -/
 theorem ordinary_one (n : ℕ) : ordinary 1 n = 2 ^ n := by
@@ -62,7 +63,7 @@ theorem alternating_two (n : ℕ) : alternating 2 n = (n.centralBinom : ℤ) := 
   let p : Polynomial ℤ := Polynomial.X + Polynomial.C (-1)
   have hmul : (Polynomial.X + 1 : Polynomial ℤ) * p = Polynomial.expand ℤ 2 p := by
     simp [p, Polynomial.expand_X]
-    <;> ring
+    ring
   have he : (((Polynomial.X + 1 : Polynomial ℤ) ^ (2*n)) * (p ^ (2*n))).coeff (2*n) =
       (-1 : ℤ)^n * (n.centralBinom : ℤ) := by
     rw [← mul_pow, hmul, ← map_pow, Polynomial.coeff_expand_mul' (by decide : 0 < 2)]

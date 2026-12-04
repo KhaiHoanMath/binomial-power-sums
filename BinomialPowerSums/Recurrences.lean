@@ -21,7 +21,7 @@ universe u
 variable {K : Type u} {d : Nat}
 
 /-- A block of `d` consecutive values, in increasing index order. -/
-def window (v : Nat → K) (n : Nat) (i : Fin d) : K := v (n + i.val)
+def window (v : Nat → K) (n : Nat) : Fin d → K := fun i => v (n + i.val)
 
 /-- A normalized recurrence solved forward from the preceding block. -/
 abbrev Rule (K : Type u) (d : Nat) := Nat → (Fin d → K) → K
@@ -54,8 +54,8 @@ theorem eq_of_initial (R : Rule K d) {v w : Nat → K}
     (hv : Solves R v) (hw : Solves R w)
     (h : ∀ i : Fin d, v i.val = w i.val) : v = w := by
   funext n
-  induction n using Nat.strong_induction_on with
-  | h n ih =>
+  induction n using Nat.strongRecOn with
+  | ind n ih =>
     by_cases hn : n < d
     · exact h ⟨n, hn⟩
     · have hnd : n - d + d = n := by omega
@@ -89,11 +89,13 @@ theorem window_step (R : Rule K d) {v : Nat → K} {n : Nat}
   unfold step window
   by_cases hi : i.val + 1 < d
   · rw [dif_pos hi]
-    congr 1
+    apply congrArg v
+    change n + 1 + i.val = n + (i.val + 1)
     omega
   · rw [dif_neg hi]
     have hi' : n + 1 + i.val = n+d := by have := i.isLt; omega
-    simpa only [hi'] using h
+    rw [hi']
+    exact h
 
 /-- The state reached at time `n` from the initial block `a`. -/
 def evolve (R : Rule K d) (a : Fin d → K) : Nat → (Fin d → K)
@@ -150,9 +152,17 @@ private theorem eq_after_window (R : Rule K d) {v w : Nat → K}
   have ht : (fun t => v (N+t)) = (fun t => w (N+t)) := by
     apply eq_of_initial (fun k => R (N+k))
     · intro n
-      simpa [window, Nat.add_assoc] using hv (N+n) (by omega)
+      change v (N+(n+d)) = R (N+n) (window (fun t => v (N+t)) n)
+      rw [← Nat.add_assoc, hv (N+n) (by omega)]
+      apply congrArg (R (N+n))
+      funext i
+      exact congrArg v (Nat.add_assoc N n i.val)
     · intro n
-      simpa [window, Nat.add_assoc] using hw (N+n) (by omega)
+      change w (N+(n+d)) = R (N+n) (window (fun t => w (N+t)) n)
+      rw [← Nat.add_assoc, hw (N+n) (by omega)]
+      apply congrArg (R (N+n))
+      funext i
+      exact congrArg w (Nat.add_assoc N n i.val)
     · intro i
       exact congrFun h i
   intro n hn

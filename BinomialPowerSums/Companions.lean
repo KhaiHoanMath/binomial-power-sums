@@ -1,5 +1,6 @@
+import BinomialPowerSums.Basic
 import Mathlib.RingTheory.PowerSeries.WellKnown
-import Mathlib.Algebra.GCDMonoid.Finset
+import Mathlib.NumberTheory.Chebyshev
 import Mathlib.Data.Nat.Choose.Basic
 import Mathlib.Tactic
 
@@ -87,6 +88,7 @@ theorem row_congr_weights (e : ℤ) (r N : ℕ) (u v : ℕ → R)
   have h₂ : side (fun i => -u i) (N-k) = side (fun i => -v i) (N-k) := by
     apply Finset.prod_congr rfl
     intro i hi
+    change geometric (-u i) = geometric (-v i)
     rw [h i (by have := Finset.mem_range.mp hi; omega)]
   rw [h₁, h₂]
 
@@ -114,12 +116,84 @@ def ordinaryCompanion (r j n : ℕ) : ℚ :=
 def alternatingCompanion (r j n : ℕ) : ℚ :=
   PowerSeries.coeff (2*j) (alternatingSeries r n)
 
+/-- The zeroth ordinary companion recovers the original binomial sum. -/
+@[simp] theorem ordinaryCompanion_zero (r n : ℕ) :
+    ordinaryCompanion r 0 n = (ordinary r n : ℚ) := by
+  simp [ordinaryCompanion, ordinarySeries, ordinary, PowerSeries.coeff_zero_eq_constantCoeff_apply,
+    constantCoeff_row]
+
+/-- The zeroth alternating companion recovers the normalized signed sum. -/
+@[simp] theorem alternatingCompanion_zero (r n : ℕ) :
+    alternatingCompanion r 0 n = (alternating r n : ℚ) := by
+  simp [alternatingCompanion, alternatingSeries, alternating,
+    PowerSeries.coeff_zero_eq_constantCoeff_apply, constantCoeff_row]
+
+/-- Reflecting the index `k ↦ N-k` exchanges the two products. A sign
+`e` with square one therefore contributes the single factor `e^N`. -/
+theorem row_reflection (e : ℤ) (he : e ^ 2 = 1) (r N : ℕ) (w : ℕ → R) :
+    PowerSeries.rescale (-1 : R) (row e r N w) =
+      ((e ^ N : ℤ) : PowerSeries R) * row e r N w := by
+  rw [rescale_row]
+  simp only [neg_one_mul]
+  unfold row
+  rw [Finset.mul_sum]
+  apply Finset.sum_bij' (fun k _ => N-k) (fun k _ => N-k)
+  · intro k hk
+    simp only [Finset.mem_range] at *
+    omega
+  · intro k hk
+    simp only [Finset.mem_range] at *
+    omega
+  · intro k hk
+    have := Finset.mem_range.mp hk
+    omega
+  · intro k hk
+    have := Finset.mem_range.mp hk
+    omega
+  · intro k hk
+    have hkn : k ≤ N := by have := Finset.mem_range.mp hk; omega
+    have hsquare : e ^ (N-k) * e ^ (N-k) = 1 := by
+      rw [← mul_pow, ← sq, he, one_pow]
+    have hs : e ^ k = e ^ N * e ^ (N-k) := by
+      calc
+        e ^ k = e ^ k * (e ^ (N-k) * e ^ (N-k)) := by rw [hsquare, mul_one]
+        _ = e ^ N * e ^ (N-k) := by rw [← mul_assoc, ← pow_add, Nat.add_sub_of_le hkn]
+    have hcast := congrArg (fun z : ℤ => (z : PowerSeries R)) hs
+    push_cast at hcast
+    rw [Nat.choose_symm hkn, Nat.sub_sub_self hkn]
+    simp only [neg_neg, Int.cast_mul, Int.cast_pow]
+    rw [hcast]
+    ring
+
+/-- Every ordinary row is even in the deformation variable. -/
+theorem ordinarySeries_even (r n : ℕ) :
+    PowerSeries.rescale (-1 : ℚ) (ordinarySeries r n) = ordinarySeries r n := by
+  simpa [ordinarySeries] using (row_reflection 1 (by norm_num) r n reciprocalWeight)
+
+/-- After normalization, every alternating row is also even. -/
+theorem alternatingSeries_even (r n : ℕ) :
+    PowerSeries.rescale (-1 : ℚ) (alternatingSeries r n) = alternatingSeries r n := by
+  have h := row_reflection (-1) (by norm_num) r (2*n) reciprocalWeight
+  have hsign : (-1 : ℤ) ^ (2*n) = 1 := by rw [pow_mul]; norm_num
+  simp only [hsign, Int.cast_one, one_mul] at h
+  simp [alternatingSeries, h]
+
+/-- In characteristic zero, substitution invariance under `t ↦ -t`
+forces all odd coefficients to vanish. -/
+theorem odd_coeff_eq_zero (f : PowerSeries ℚ)
+    (h : PowerSeries.rescale (-1 : ℚ) f = f) (j : ℕ) :
+    PowerSeries.coeff (2*j+1) f = 0 := by
+  have hh := congrArg (PowerSeries.coeff (2*j+1)) h
+  rw [PowerSeries.coeff_rescale, pow_succ, pow_mul] at hh
+  norm_num at hh
+  linarith
+
 /-- The least common multiple of the positive row indices, equal to one
 for the empty row. -/
-def rowLCM (N : ℕ) : ℕ := (range N).lcm (fun i => i+1)
+abbrev rowLCM := Nat.lcmUpto
 
 theorem succ_dvd_rowLCM {i N : ℕ} (h : i < N) : i+1 ∣ rowLCM N :=
-  Finset.dvd_lcm (Finset.mem_range.mpr h)
+  Finset.dvd_lcm (f := id) (Finset.mem_Icc.mpr ⟨by omega, by omega⟩ : i+1 ∈ Icc 1 N)
 
 /-- Substituting `q*t` produces an integer power series as soon as every
 positive index through `N` divides `q`. The proof gives the integer series
@@ -158,8 +232,8 @@ theorem alternatingCompanion_integral (r j n : ℕ) :
       PowerSeries.map (Int.castRingHom ℚ) ((-1)^n * g) := by
     simp [alternatingSeries, hg]
   refine ⟨PowerSeries.coeff (2*j) ((-1)^n * g), ?_⟩
-  simpa [alternatingCompanion, PowerSeries.coeff_rescale] using
-    congrArg (PowerSeries.coeff (2*j)) h
+  simpa only [alternatingCompanion, PowerSeries.coeff_rescale, PowerSeries.coeff_map,
+    Int.castRingHom_apply] using congrArg (PowerSeries.coeff (2*j)) h
 
 end
 
