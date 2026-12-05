@@ -54,11 +54,11 @@ minimal shift operators are irreducible.
 For either recurrence, the limit of a rational solution divided by the
 original sum is $P(\pi^2)$. The polynomial $P\in\Q[X]$ determines the
 solution up to finitely many terms. For a nonzero germ put $J=\deg P$.
-When $J>0$, the logarithm of
-the common denominator through index $N$ is $2JN+o(N)$ in the ordinary
-family and $(4J-1)N+o(N)$ in the alternating family. We determine the
-integer-valued solutions and the unique globally bounded line in each
-family. For every nonzero solution germ, the generating function of
+When $J>0$, the logarithm of the common denominator through index $N$ is $2JN+o(N)$ in the ordinary
+family and $(4J-1)N+o(N)$ in the alternating family. A prime-power
+estimate also gives the contribution of prime squares in the alternating
+case. In each family we determine the integer-valued solutions and the
+unique globally bounded line. For every nonzero solution germ, the generating function of
 each rational representative has exact denominator grade $2J$. Its
 minimal differential operator is geometric and has order at least $2J+1$.
 \end{abstract}
@@ -68,10 +68,13 @@ denominators, $G$-functions}
 \maketitle
 \section{Introduction}\label{sec:introduction}
 
-In 1894 Franel gave a three-term recurrence for the sum of the cubes
-in a row of Pascal's triangle. The following year he gave one for
-fourth powers. These two notes propose a general form for recurrences of
-the binomial power sums \cite{Franel1894,Franel1895}
+In 1894 Franel used a double integral and integration by parts to
+derive a three-term recurrence for the sum of the cubes in a row of
+Pascal's triangle \cite[pp.~45--47]{Franel1894}. He then asked how to
+prove integrality directly from this recurrence and whether analogous
+recurrences existed for higher powers \cite[p.~93]{Franel1894}.
+His answer for fourth powers the following year led him to propose a
+general form for recurrences of the binomial power sums \cite{Franel1895}
 \begin{equation}\label{eq:franel}
  F_r(n)=\sum_{k=0}^{n}\binom nk^r,\qquad n\geq0.
 \end{equation}
@@ -87,15 +90,13 @@ The ordinary cubes require order two. What is the least recurrence
 order for general $r$? And once the recurrence is known, what
 distinguishes the binomial sum among its rational solutions?
 
-The answers come from two descriptions of the same sequences. As moments
-of real measures, the sums retain the singularities of those measures in
-every recurrence they satisfy. As integer sequences, they can be
-recovered modulo large primes from any nonzero rational solution of the
-minimal recurrence, after a suitable rescaling and shift. The first
-description gives the least orders and characteristic roots. The second
-determines which solutions acquire new denominator primes and how fast
-their common denominators grow. We take $r\geq1$ for $F_r$ and $r\geq2$
-for $T_r$.
+Our proof returns to Franel's integral. At each nonzero singularity
+of the moment measure, the leading characteristic polynomial of every
+recurrence must vanish. For ordinary cubes this detects both $8$, the
+growth constant already found by Franel, and $-1$. To distinguish the
+rational solutions we instead examine their values at $p+b$, with $p$
+prime and $b$ fixed. The same congruences that prove irreducibility
+determine the prime powers in the common denominators. We take $r\geq1$ for $F_r$ and $r\geq2$ for $T_r$.
 
 \subsection{Minimal orders and irreducibility}
 
@@ -182,9 +183,11 @@ verified unrestricted minimality computationally for $r\leq20$.
 Van Hoeij obtained the matching telescoping upper bound by polynomial
 reduction and reflection \cite[\S5, Remark~6]{VanHoeij2025}.
 A factor of a telescoper can disappear upon summation
-\cite{VanHoeij2025,ChenEtAl2025}. Theorem~\ref{thm:orders} bounds
-the order of every recurrence of the sum itself. Of the predictions
-arising from Franel's notes, it is the one about order that we address.
+\cite{VanHoeij2025,ChenEtAl2025}. Theorem~\ref{thm:orders} settles
+the order question for the sum itself. Franel's separate prediction
+that the coefficients have degree at most $r-1$ already fails for
+$r=5$, where the primitive recurrence of least order has coefficient
+degree six \cite[Remark~4.1]{StraubZudilin2023}.
 
 For the alternating sums, McIntosh \cite[Theorems~1 and~2]{McIntosh1993}
 proved the upper bound $a_r$ and obtained equality for primes and
@@ -211,10 +214,13 @@ $v_1=1$. Then
  \lim_{n\to\infty}\frac{v_n}{F_3(n)}
    =\frac{\zeta(2)}4=\frac{\pi^2}{24}.
 \]
-Zagier records this limit and studies the denominators of the
-individual terms \cite[\S6, case~A]{Zagier2009}. For every $N\geq1$
-we show that the common denominator of $v_0,\ldots,v_N$ is the square of the least common multiple of the odd integers
-through $N$ (Proposition~\ref{prop:cubic-denominators}).
+Cusick observed the limit numerically \cite[p.~202, n.~3]{VanDerPoorten1979}.
+Strehl records it for the normalization $3v$ \cite[\S4.3.2, (40)]{Strehl1994}.
+Zagier gave a modular proof and studied the denominators of the
+individual terms \cite[\S6, case~A]{Zagier2009}.
+For every $N\geq1$ we show that the common denominator of
+$v_0,\ldots,v_N$ is the square of the least common multiple of the
+odd integers through $N$ (Proposition~\ref{prop:cubic-denominators}).
 The interest of knowing both quantities goes back to Ap\'ery's
 irrationality proofs, where the limit of a ratio supplies the number
 being approximated and the denominators enter the approximation
@@ -240,6 +246,8 @@ For a rational function regular at the origin, its diagonal is
  \Diag R(z)=\sum_{n\geq0}[x_1^n\cdots x_d^n]
  R(x_1,\ldots,x_d)z^n.
 \]
+We have $\Diag R+H=\Diag(R+H(x_1\cdots x_d))$ for every $H\in\Q[z]$.
+Thus diagonality is independent of the choice of representative.
 
 \begin{theorem}\label{thm:rational-solutions}
 Let $r\geq2$.
@@ -264,9 +272,9 @@ where $P_U\in\Q[X]$, and put $J=\deg P_U$. Then
  \end{cases}
 \end{equation}
 \item In either solution space, bounded denominators, finitely
-many denominator primes, global boundedness, and a generating
-function equal modulo $\Q[z]$ to a rational diagonal over $\Q$
-are equivalent conditions. They describe exactly $\Q F_r$
+many denominator primes, global boundedness, and having a generating
+function that is a rational diagonal over $\Q$ are equivalent
+conditions. They describe exactly $\Q F_r$
 in $V_r$ and $\Q T_r$ in $W_r$.
 \item The integer-valued solution germs form the lattices
 \begin{equation}\label{eq:intro-integer-lattices}
@@ -285,11 +293,19 @@ Christol conjectured that every convergent, globally bounded
 $D$-finite series over $\Q$ is a diagonal of a rational function
 \cite{Christol1990}. Part~(2) identifies the line with either property
 in each of our solution spaces. Its generator has an explicit
-diagonal representation. The integer lattice has a different classical
-connection. For even $r$ one has $g_r=2$. For odd $r\geq3$, the
+diagonal representation. For even $r$ one has $g_r=2$. For odd $r\geq3$, the
 von Staudt--Clausen theorem identifies $g_r$ with the denominator of
 the Bernoulli number $B_{r-1}$ \cite[\S24.10(i)]{DLMF}. Thus
 $g_3=6$, $g_5=30$, and $g_7=42$.
+
+An odd prime $p\mid g_r$ divides every $T_r(n)$ for $n\geq1$,
+yet it divides no $F_r(n)$. Indeed, $x^r=x$ in $\mathbb F_p$, so
+$F_r(n)\equiv 2^n\pmod p$. For odd $r\geq3$ one can always take $p=3$.
+For even $r$, every prime divides $F_r(p-1)$, since
+$\binom{p-1}{k}\equiv(-1)^k\pmod p$. This proves the criterion
+of Schulte, VanSchalkwyk and Yang for the existence of a prime
+dividing no ordinary sum \cite[Conjecture~5.4]{SchulteVanSchalkwykYang2014}.
+For $r=1$ this also follows from $F_1(n)=2^n$.
 
 The ordinary deformation and its Ap\'ery limits are due to Straub
 and Zudilin \cite[Theorems~1.3 and~3.1]{StraubZudilin2023}.
@@ -303,7 +319,7 @@ for other binomial sums.
 
 For the cubic recurrence with integral initial values, the
 classification answers a question of Schulte, VanSchalkwyk and Yang
-\cite[Conjecture~4.5, p.~158]{SchulteVanSchalkwykYang2014}, stated
+\cite[Conjecture~4.5, p.~159]{SchulteVanSchalkwykYang2014}, stated
 there for positive multiples of the Franel sequence and asked again
 by Tonien \cite[Conclusion]{Tonien2026}. We give a short determinant
 proof in Corollary~\ref{cor:classical-integers}. Lawson and van Hoeij
@@ -326,7 +342,7 @@ integers $b,C$ and every $n\geq0$. For a $G$-function that belongs
 to some $\mathcal G_s$, its \emph{exact grade} is the least such $s$.
 A differential operator is \emph{geometric} if its differential
 module is an iterated extension of subquotients of Gauss--Manin
-modules \cite{Andre1989,Andre2025}.
+modules of smooth proper families \cite{Andre1989,Andre2025}.
 
 \begin{theorem}\label{thm:intro-geometry}
 Let $0\ne U\in V_r$ or $W_r$, with $r\geq2$, and put
@@ -336,20 +352,26 @@ $G$-function of exact grade $2J$. Its minimal differential
 operator over $\Q(z)$ is geometric and has order at least $2J+1$.
 \end{theorem}
 
-In particular, the two families have the same grade at each degree
-$J$, even where their common denominators have different exponential
-growth rates. The order bound here concerns differentiation in $z$.
-Theorem~\ref{thm:orders} concerns shifts in $n$. Fischler and Rivoal
-also relate coefficient-ratio limits to quotients of values in the
-filtered classes \cite[Theorem~4]{FischlerRivoal2019}.
+Consider the quartic sums. Both recurrences have order two, and each
+has a unique rational solution germ whose ratio to the binomial sum
+tends to $\zeta(2)$. In the notation of
+Sections~\ref{sec:arithmetic} and~\ref{sec:alternating-arithmetic},
+these germs are $A_{4,1}/4$ and $B_{4,1}$. Their generating functions
+both have exact grade two, yet their common denominators grow as
+$\exp(2N+o(N))$ and $\exp(3N+o(N))$, respectively.
+Thus the same Ap\'ery limit and the same denominator grade can coexist
+with different rates even at the same exponent. The order bound in
+Theorem~\ref{thm:intro-geometry} concerns differentiation in $z$.
+For a general relation between coefficient-ratio limits and values of
+filtered $G$-functions, see \cite[Theorem~4]{FischlerRivoal2019}.
 
 \subsection{Proofs and organization}
 
 The lower bounds for recurrence order come from a general fact
 about moments. If $u(n)=\langle\mu,x^n\rangle$ for a compactly
-supported distribution, a recurrence for $u$ becomes a
-differential equation for $\mu$ whose highest derivative has
-coefficient $(-1)^Dx^D\chi(x)$. Every nonzero point at which
+supported distribution, an eventual recurrence for $u$ gives,
+away from $x=0$, a homogeneous differential equation for $\mu$.
+The coefficient of its highest derivative is $(-1)^Dx^D\chi(x)$. Every nonzero point at which
 $\mu$ is not smooth must therefore be a root of $\chi$
 (Proposition~\ref{prop:obstruction}). This is related to the
 moment and differential-equation methods of Batenkov
@@ -380,8 +402,10 @@ combination consequently transfers to the original sum.
 Proposition~\ref{prop:arithmetic-transfer} makes this precise,
 including descent from arbitrary complex coefficients.
 The same congruences give the exact denominator valuations.
-In the alternating family a second congruence at $(p+1)/2$
-accounts for the loss of one prime power and the rate $4J-1$.
+In the alternating family one power of $p$ is lost at $(p+1)/2$.
+Lifting this calculation to the indices $(p^a+p^{a-1})/2$ gives the
+prime-power refinement of the rate $4J-1$
+(Theorem~\ref{thm:alt-denominators}).
 
 Cube integrals for generalized harmonic numbers realize the companion
 generating functions as relative periods. Once geometric origin is
@@ -398,8 +422,8 @@ The moment and telescoping arguments occupy
 Sections~\ref{sec:moments}--\ref{sec:telescoping}, the arithmetic
 Sections~\ref{sec:transfer}--\ref{sec:alternating-arithmetic}, and
 the period construction Section~\ref{sec:geometry}.
-Appendix~\ref{sec:certificate} determines the dependence of a minimal
-certificate on the summation variable. Appendix~\ref{sec:cubic-trace}
+Appendix~\ref{sec:certificate} determines the denominator of a minimal
+certificate and the degrees of its numerator in both variables. Appendix~\ref{sec:cubic-trace}
 gives an elementary proof at the prime $2$ for the cubic recurrence.
 
 \section{A singular-support bound for moment recurrences}
@@ -514,8 +538,9 @@ $s=\theta_1+\cdots+\theta_d$, they become
  Q(\theta)=2^r\prod_{j=1}^{d}\cos(\theta_j/2)\sin(s/2).
 \end{equation}
 These products are periodic, despite the separate half-angle factors.
-Let $\mu_r$ be the pushforward of normalized Haar measure under $P$,
-and let $\widetilde\mu_r$ be its pushforward under $R=Q^2$.
+Pushing normalized Haar measure forward under $P$ and under $R=Q^2$
+gives two measures on $\R$, denoted by $\mu_r$ and $\widetilde\mu_r$,
+respectively.
 
 \begin{lemma}\label{lem:representations}
 For every $n\geq0$,
@@ -606,7 +631,27 @@ the lower bounds $m_r$ and $a_r$. The case $r=1$ follows directly
 from $F_1(n)=2^n$: its recurrence implies
 $\sum_jp_j(n)2^j=0$, hence $\chi(2)=0$.
 
-Table~\ref{tab:characteristics} illustrates the two spectra for small $r$.
+\begin{lemma}\label{lem:integral-characteristics}
+One has $H_r,\widetilde H_r\in\Z[X]$.
+\end{lemma}
+
+\begin{proof}
+For $r\geq2$, the roots in Lemma~\ref{lem:critical-points} are the
+distinct nonzero values of $(1+z)^r$ for $z^r=1$, and of
+$-(1+z)^{2r}$ for $z^r=-1$, respectively. Each set is Galois
+invariant and consists of algebraic integers. For $r=1$, $H_1=X-2$.
+\end{proof}
+
+These same evaluations give an integer calculation of the entries in
+Table~\ref{tab:characteristics}. Pair $z$ with $z^{-1}$ in each
+resultant. The only unpaired roots are $1$ and $-1$ when they occur.
+Putting $e=1$ for even $r$ and $e=0$ for odd $r$ gives
+\begin{align*}
+ (X-2^r)\operatorname{Res}_z\bigl(z^r-1,X-(1+z)^r\bigr)
+   &=X^eH_r(X)^2,\\
+ \operatorname{Res}_z\bigl(z^r+1,X+(1+z)^{2r}\bigr)
+   &=X^{1-e}\widetilde H_r(X)^2.
+\end{align*}
 \begin{table}[htbp]
 \caption{Monic leading characteristic polynomials at least order, $2\leq r\leq6$.}
 \label{tab:characteristics}
@@ -629,26 +674,15 @@ $(2-\sqrt3)^6$ account for the quadratic factor. The critical value
 $64$ lies outside this Galois orbit and supplies the third root
 needed for the order-three lower bound.
 
-\begin{lemma}\label{lem:integral-characteristics}
-One has $H_r,\widetilde H_r\in\Z[X]$.
-\end{lemma}
-
-\begin{proof}
-For $r\geq2$, write $z=e^{i\theta}$. The two evaluations in
-Lemma~\ref{lem:critical-points} identify the roots of $H_r$ with
-the distinct nonzero values of $(1+z)^r$ for $z^r=1$, and those of
-$\widetilde H_r$ with the distinct nonzero values of $-(1+z)^{2r}$
-for $z^r=-1$. Both sets consist of algebraic integers and are stable
-under Galois conjugacy, so the coefficients of the two monic products
-are rational algebraic integers. For $r=1$, $H_1=X-2$.
-\end{proof}
-
 \section{A common telescoping construction}\label{sec:telescoping}
 
-Reflection in the summation index gives the matching upper bounds.
-For the ordinary sums this is van Hoeij's argument
-\cite[\S5, Remark~6]{VanHoeij2025}. We carry it out for both signs,
-keeping track of the certificate at the ends of the summation range.
+The substitution $k\mapsto n-k$ fixes the ordinary summand and
+multiplies the signed summand by $(-1)^n$. Thus the odd signed rows
+sum to zero. In even signed rows, as in all ordinary rows, reflection
+reduces the dimension of the space in which we seek a telescoping
+relation. For the ordinary sums this is van Hoeij's argument
+\cite[\S5, Remark~6]{VanHoeij2025}. We give the reduction for both
+signs, including the boundary values of the certificate.
 Section~\ref{sec:arithmetic} will use the fact that a least-order
 ordinary recurrence telescopes the original summand.
 Write $(x)_j=x(x+1)\cdots(x+j-1)$, with $(x)_0=1$.
@@ -942,9 +976,12 @@ $A_{r,j}$ for $2j<r$. For every $j\geq0$,
 By Section~\ref{sec:telescoping}, this gives $m_r$ solutions
 $A_{r,0},\ldots,A_{r,m_r-1}$ of $L_r$. For $r=1$ the sole
 solution in this list is $A_{1,0}(n)=2^n$. Their limits give
-rational linear independence by the transcendence of $\pi$, as
-in \cite[proof of Theorem~1.1]{StraubZudilin2023}. To separate the
-companions over $\C$ we use their denominators.
+linear independence over $\Q$ by the transcendence of $\pi$
+\cite[proof of Theorem~1.1]{StraubZudilin2023}. Since the companions
+are rational-valued, expansion of any proposed complex relation in
+a $\Q$-basis of its coefficients also gives independence over $\C$.
+Their denominators give the stronger transfer of annihilators in
+Proposition~\ref{prop:arithmetic-transfer}.
 
 \subsection{A congruence at shifted prime powers}
 
@@ -1151,13 +1188,17 @@ For every $N\geq1$,
 \begin{equation}\label{eq:gcd-tail}
  \gcd\{F_r(n):n\geq N\}=2.
 \end{equation}
-Pairing the summands with indices $k$ and $n-k$ shows that
-$F_r(n)$ is even for $n\geq1$: when $n=2h$, the unpaired
-coefficient $\binom{2h}{h}=2\binom{2h-1}{h-1}$ is also even.
-For every prime $p$, all interior coefficients
-$\binom{p^\alpha}{k}$ are divisible by $p$. Thus
-$F_r(p^\alpha)\equiv2\pmod p$, excluding all odd primes from
-the gcd, and $F_r(2^\alpha)\equiv2\pmod4$ because $r\geq2$.
+In fact $F_r(n)\equiv2^{s_2(n)}\pmod4$, where $s_2(n)$ is the
+number of ones in the binary expansion of $n$. Even coefficients
+contribute zero modulo $4$, and the odd coefficients occur in
+equal pairs, each contributing $2$ modulo $4$. Indeed, the only
+possible unpaired coefficient is $\binom{2h}{h}=2\binom{2h-1}{h-1}$
+for $n=2h$. Lucas's congruence counts $2^{s_2(n)}$ odd coefficients.
+Thus $F_r(n)/2$ is odd precisely at the powers of two, as stated in
+\cite[Conjecture~5.6]{SchulteVanSchalkwykYang2014}. Calkin had
+already proved $2^{s_2(n)}\mid F_r(n)$ \cite[Lemma~12]{Calkin1998}.
+For odd $p$ one has $F_r(p^\alpha)\equiv2\pmod p$, since all
+interior binomial coefficients in that row vanish modulo $p$.
 This proves \eqref{eq:gcd-tail}. An integer-valued solution germ
 is already a rational multiple $cF_r$; the gcd says exactly that
 the denominator of $c$ divides $2$.
@@ -1259,6 +1300,25 @@ precisely when $Da\in\Z$ and $Db\in M_N^2\Z$. Indeed, the first two
 indices force $Da,Db\in\Z$, after which the assertion follows from
 $\Delta_v(N)=M_N^2$. This proves the formula.
 \end{proof}
+
+One can also recover the leading unit when an odd prime power first
+appears in the common denominator. If $m=p^\alpha$ for an odd prime
+$p$ and $\alpha\ge1$, then
+\[
+                 m^2 v_m\equiv1\pmod {p^2}\qquad\text{in }\Z_{(p)}.
+\]
+Indeed, Proposition~\ref{prop:cubic-denominators} gives
+$m^2v_{m-1}\in p^2\Z_{(p)}$. Since $(1+x)^m\equiv1+x^m\pmod p$,
+each $b_k=\binom{m-1}{k}$ satisfies $b_k\equiv(-1)^k\pmod p$.
+Expanding the cube gives $b_k^3\equiv3b_k-2(-1)^k\pmod {p^2}$.
+Summation yields
+\[
+ F_3(m-1)\equiv3\cdot2^{m-1}-2\equiv8^{m-1}\pmod {p^2},
+\]
+where the last congruence uses $2^{m-1}\equiv1\pmod p$.
+The Casoratian identity now gives
+$F_3(m-1)m^2v_m\equiv8^{m-1}\pmod {p^2}$, proving the claim.
+The modulus is sharp already at $p=m=3$, since $9v_3=208$.
 
 Appendix~\ref{sec:cubic-trace} gives a direct proof that every $v_n$
 has odd denominator. It uses the quadratic transformation of Franel's
@@ -1396,9 +1456,13 @@ using \eqref{eq:alt-fourier-beta} gives the finite identity
  =2\sum_{h=0}^{a_r-1}
      h_n((2h+1)\pi)\cos((2h+1)\pi t).
 \end{equation}
-Indeed, its coefficient at an odd frequency $m\pi$ is $h_n(m\pi)$,
-and all other coefficients vanish. The support and endpoint values
-of $h_n$ leave exactly the displayed frequencies. The partial-fraction
+For odd $m$, integrate against $e^{-im\pi t}$ on one period and
+put $x=k-t$. The signs cancel, and each real $x$ is covered twice.
+The Fourier coefficient is therefore
+$\int_{\R}f_n(x)^r e^{im\pi x}\,\dd x=h_n(m\pi)$ by inversion
+and evenness. The even frequencies vanish by the change of sign
+under translation by $1$. The support and endpoint values of $h_n$
+leave exactly the displayed frequencies. The partial-fraction
 formula above gives $f_n(k-t)=O_{n,\delta}((1+|k|)^{-2n-1})$
 uniformly for $|t|\leq\delta<1/2$ and $|k|$ large. Thus the
 periodization converges locally uniformly near $0$ and the identity
@@ -1551,8 +1615,9 @@ the asserted space.
 The denominator bound for the alternating companions involves
 $\ell_{2n}$. For primes between $n$ and $2n$, cancellation in the
 signed sum improves this bound by at least one power of the prime.
-The following congruence shows that the improvement is exactly one
-power at $n=(p+1)/2$, for all sufficiently large primes.
+A congruence modulo $p^2$ detects this improvement at $n=(p+1)/2$.
+Lifting that row through powers of $p$ will account also for the
+contribution of prime squares to the common denominator.
 
 \begin{lemma}\label{lem:alt-second-congruence}
 For every odd prime $p$,
@@ -1604,16 +1669,14 @@ valuation, proving \eqref{eq:alt-half-prime-valuations}.
 
 \begin{theorem}\label{thm:alt-denominators}
 Let $U=\sum_{j=0}^{J}c_jB_{r,j}$ on a tail, where
-$c_j\in\Q$, $c_J\ne0$ and $0\leq J<a_r$. Fix a starting
-index $N_0\geq1$ and let $D_U(N)$ be the common denominator of the
-values through $N$, as in \eqref{eq:common-denominator}.
-If $J=0$, then $D_U(N)$ is bounded. If $J\geq1$, then
+$c_j\in\Q$, $c_J\ne0$ and $0\leq J<a_r$. Fix $N_0\geq1$ and
+define $D_U(N)$ by \eqref{eq:common-denominator}. If $J=0$, then
+$D_U(N)$ is bounded. If $J\geq1$, then
 \begin{equation}\label{eq:alt-denominator-growth}
- \log D_U(N)
- =(2J-1)\vartheta(2N)+\vartheta(N)
-  +O_{r,U,N_0}(\sqrt N),
- \qquad \vartheta(x)=\sum_{p\leq x}\log p.
+ \log D_U(N)=(2J-1)\psi(2N)+\psi(N)
+            +O_{r,U,N_0}\bigl(\log N\log\log(3N)\bigr),
 \end{equation}
+where $\psi(x)=\sum_{p^\alpha\leq x}\log p$ sums over $\alpha\geq1$.
 In particular,
 \begin{equation}\label{eq:alt-denominator-rate}
  \lim_{N\to\infty}\frac{\log D_U(N)}N=4J-1.
@@ -1621,68 +1684,86 @@ In particular,
 \end{theorem}
 
 \begin{proof}
-For $J=0$, the claim follows from $U=c_0T_r$. Assume $J\geq1$.
-A common denominator $C$ of the $c_j$ gives
-$D_U(N)\mid C\ell_{2N}^{2J}$, up to a fixed factor from
-any initial values preceding the displayed expression for $U$.
+The case $J=0$ follows from $U=c_0T_r$ on a tail. Assume $J\geq1$.
+By \eqref{eq:alt-lcm-bound}, $D_U(N)$ divides $C\ell_{2N}^{2J}$
+for a constant $C$ absorbing the denominators of the $c_j$ and of
+the finitely many exceptional terms.
 
-Outside a fixed finite set of primes, the highest-index term has
-uniquely smallest valuation in each of
-\eqref{eq:alt-prime-valuations} and
-\eqref{eq:alt-half-prime-valuations}. Hence
-\[
- v_p(U(p))=-2J,\qquad
- v_p\left(U\left(\frac{p+1}{2}\right)\right)=1-2J.
-\]
-For $\sqrt{2N}<p\leq N$, the first value and the lcm upper
-bound show that $v_p(D_U(N))=2J$.
+We first lift \eqref{eq:alt-mod-p-square}. For odd $p$, $Q=p^e$
+with $e\geq1$, and $0\leq M<pQ$, one has
+\begin{equation}\label{eq:alt-deformed-row-lift}
+ \mathcal S_r(pM,pQt)\equiv\mathcal S_r(M,Qt)\pmod {p^2}.
+\end{equation}
+All scaled factors are $p$-integral. In row $pM$ the columns with
+index prime to $p$ vanish modulo $p^2$, since $r\geq2$.
+At index $pk$ the sign is $(-1)^k$ and
+$\binom{pM}{pk}\equiv\binom Mk\pmod{p^2}$:
+write $(1+x)^p=1+x^p+pR(x)$ with $R$ supported in degrees
+$1,\ldots,p-1$ and compare coefficients of $x^{pk}$ in the
+$M$th powers. The deformation factors at $h$ prime to $p$
+are $1$ modulo $p^2$. Those at $h=p\ell$ are exactly the
+factors at $\ell$ in row $M$. This proves \eqref{eq:alt-deformed-row-lift}.
 
-Now let $N<p\leq2N$. If $n\leq N$ and $2n<p$, all the
-deformation coefficients at $n$ are $p$-integral. Otherwise write
-$2n=p+b$, where $b<p$ is odd. With $\varepsilon=-1$ and $c=1$,
-\eqref{eq:deformed-lucas-block} gives
+Take $P=p^a$, $a\geq1$. Iterating \eqref{eq:alt-deformed-row-lift}
+reduces $(P+P/p,Pt)$ to $(p+1,pt)$. Thus
+\eqref{eq:alt-half-prime-valuations} and \eqref{eq:alt-prime-valuations}
+give
 \[
- \mathcal S_r(p+b,pt)
- \equiv\mathcal S_r(b,0)
-     \{(1+t)^{-r}-(1-t)^{-r}\}=0\pmod p.
+ v_p\!\left(U\!\left(\frac{P+P/p}{2}\right)\right)=1-2Ja,
+ \qquad v_p(U(P))=-2Ja
 \]
-Here $\mathcal S_r(b,0)=0$ by reflection because $b$ is odd.
-It follows that $v_p(B_{r,j}(n))\geq1-2j$, so
-$v_p(D_U(N))\leq2J-1$. Equality is attained at
-$n=(p+1)/2\leq N$. Thus, for sufficiently large $N$,
+outside a fixed finite set of primes, uniformly in $a$. Indeed, the
+scaled coefficient in degree $2j$ at the first row has valuation one,
+while at the second it is a unit. Exclude the primes at which these
+assertions fail, the $c_j$ are nonintegral, or $c_J$ is a nonunit,
+and take $p$ large enough that $(p+1)/2$ lies on the chosen tail.
+In each evaluation the $J$th term has strictly smallest valuation.
+
+For such a prime $p\leq2N$, now take $a=\lfloor\log_p(2N)\rfloor$.
+If $P\leq N$, the row $P$ attains the upper bound
+$v_p(D_U(N))=2Ja$. Suppose $N<P$. For $2n<P$ the denominator
+bound uses at most $p^{2J(a-1)}$. For $P\leq2n\leq2N$ write
+$2n=P+b$, where $b<P$ is odd. Reflection gives
+$\mathcal S_r(b,0)=0$, so \eqref{eq:deformed-lucas-block} with
+$c=1$ gives $\mathcal S_r(P+b,Pt)\equiv0\pmod p$.
+Thus $v_p(D_U(N))\leq2Ja-1$, with equality as soon as
+$P+P/p\leq2N$.
+
+Consequently the exponent of $p$ in $D_U(N)$ equals
 \[
- v_p(D_U(N))=
- \begin{cases}
-  2J,&\sqrt{2N}<p\leq N,\\
-  2J-1,&N<p\leq2N,\\
-  0,&p>2N.
- \end{cases}
+ (2J-1)\lfloor\log_p(2N)\rfloor+\lfloor\log_p N\rfloor
 \]
-The fixed exceptional primes lie below $\sqrt{2N}$ once $N$
-is large. The bound by $C\ell_{2N}^{2J}$ and Chebyshev's estimate give
-\[
- \sum_{p\leq\sqrt{2N}}v_p(D_U(N))\log p
- \leq O(1)+2J\log(2N)\,\#\{p\leq\sqrt{2N}:p\text{ prime}\}
- =O(\sqrt N).
-\]
-The contribution of these primes to the stated main term is also
-$O(\sqrt N)$. Summing the displayed exponents proves
-\eqref{eq:alt-denominator-growth}. The prime number theorem then
-gives \eqref{eq:alt-denominator-rate}.
+except possibly when $p^a\leq2N<p^a+p^{a-1}$. Even then the deficit
+is at most $2J-1$, by the row $p^{a-1}$ for $a\geq2$ and by
+nonnegativity for $a=1$. Since $p^a+p^{a-1}\leq(p+1)^a$,
+there is at most one such prime for each $a$. Its logarithm is
+at most $\log(2N)/a$, and $a\leq\log_2(2N)$. Summing these deficits
+costs $O_J(\log N\log\log(3N))$. The fixed excluded primes cost
+$O_{r,U,N_0}(\log N)$ by the lcm bound. This proves
+\eqref{eq:alt-denominator-growth}, and the prime number theorem gives
+\eqref{eq:alt-denominator-rate}.
 \end{proof}
 
+One can read off the contribution of prime squares. Put
+$\vartheta(x)=\sum_{p\leq x}\log p$. Since
+$\psi(x)-\vartheta(x)=\vartheta(\sqrt x)+O(x^{1/3}\log x)$,
+for $J\geq1$ the preceding estimate gives
+\[
+ \lim_{N\to\infty}
+ \frac{\log D_U(N)-(2J-1)\vartheta(2N)-\vartheta(N)}{\sqrt N}
+ =(2J-1)\sqrt2+1 .
+\]
 By \eqref{eq:alt-apery-limits}, $J$ is the degree of the unique
-polynomial $P\in\Q[X]$ for which $U(n)/T_r(n)\to P(\pi^2)$.
-The drop by one in the rate $4J-1$ for $J>0$ comes entirely from
-the primes $N<p\leq2N$.
+polynomial $P_U$ for which $U(n)/T_r(n)\to P_U(\pi^2)$.
 
 \begin{corollary}\label{cor:alt-bounded-solutions}
 Among the rational solution germs of $\widetilde L_r$, each of the
 following conditions describes exactly $\Q T_r$: bounded
-denominators; a fixed finite set of denominator primes; global
-boundedness; and a generating series which, modulo a rational
-polynomial, is a diagonal of a rational function regular at the
-origin.
+denominators, a fixed finite set of denominator primes, global
+boundedness, and the existence of a representative whose generating
+series is a diagonal of a rational function over $\Q$ regular at the
+origin. In the last condition one may equivalently take every
+rational representative.
 \end{corollary}
 
 \begin{proof}
@@ -1702,8 +1783,9 @@ numerator and denominator are even in each variable and the denominator
 has constant term $1$. Thus $E$ is rational over $\Q$ and regular at
 the origin. Its $n$th diagonal coefficient is the $2n$th of $R$, so
 $\Diag E(-x_1,x_2,\ldots,x_r)=\sum_{n\geq0}T_r(n)z^n$.
-Rational multiples and finite changes of coefficients give the stated
-property for the germ.
+Multiplying this rational function by a rational scalar and adding
+a polynomial in $x_1\cdots x_r$ accounts for every representative
+of a germ on the line $\Q T_r$.
 \end{proof}
 
 \subsection{The integer lattice}
@@ -1742,12 +1824,9 @@ arbitrarily far out, since
 \begin{equation}\label{eq:alt-babbage}
  T_r(np)\equiv T_r(n)\pmod{p^2}.
 \end{equation}
-Indeed, all binomial coefficients in row $2np$ whose lower index is
-prime to $p$ vanish modulo $p$, and $r\geq2$. For the remaining
-terms, $\binom{pN}{pK}\equiv\binom NK\pmod{p^2}$. To see this,
-write $(1+x)^p=1+x^p+pR(x)$ with $R$ supported in degrees
-$1,\ldots,p-1$, and compare the coefficients of $x^{pK}$ in the
-$N$th powers modulo $p^2$. The signs agree because $p$ is odd.
+This is \eqref{eq:alt-deformed-row-lift} at $M=2n$ and $t=0$,
+taking $Q$ sufficiently large. The normalizing signs agree since
+$p$ is odd.
 
 Now let an odd prime $p$ divide $T_r(n)$ on a tail. Iterating
 \eqref{eq:alt-babbage} gives the divisibility at every $n\geq1$.
@@ -1838,7 +1917,10 @@ positive integers $b,C$ such that
 \begin{equation}\label{eq:G-grade}
  \ell_{bn}^{\,s} C^{n+1}u_n\in\Z\qquad(n\geq0).
 \end{equation}
-Adding a rational polynomial preserves each $\mathcal G_s$.
+For example, the common denominator of the first $N$ positive-index
+coefficients of the polylogarithm $\sum_{n\ge1}z^n/n^s$ is exactly
+$\ell_N^s$. Its coefficient at $n=p$ already forces grade $s$.
+We shall use the same prime-index test for the binomial sums.
 Write $G_{r,j}(z)=\sum_{n\geq0}A_{r,j}(n)z^n$ and
 $K_{r,j}(z)=\sum_{n\geq0}B_{r,j}(n)z^n$ for the companion series.
 
@@ -2021,25 +2103,28 @@ of $[\omega]$ with this relative cycle is $\int_{\Gamma_{r,j}}\omega$.
 Embed $X$ in $(\mathbb P^1)^d$ and resolve the reduced union of
 its complement and the face closures. This divisor has simple
 normal crossings on $X$, so the resolution is an isomorphism there
-\cite[Theorem~3.4]{BierstoneMilman2012}. In the resulting smooth
-proper $\bar X$, the full reduced boundary $E=\bar X\setminus X$,
-including all exceptional divisors, and the strict transforms
-$\bar D_i$ of the face closures have simple normal crossings.
-For each index set $I$, the open face intersection is obtained from
-$\bigcap_{i\in I}\bar D_i$ by removing its intersection with $E$.
+\cite[Theorem~3.4]{BierstoneMilman2012}. Write $E$ for the full reduced boundary of $X$ in the smooth proper
+compactification $\bar X$, and $\bar D_i$ for the strict transforms
+of the faces. The divisor $E\cup\bigcup_i\bar D_i$ has simple normal
+crossings. With $\bar D_\varnothing=\bar X$ and
+$\bar D_I=\bigcap_{i\in I}\bar D_i$, the open intersections are
+$D_I=\bar D_I\setminus E$, including $D_\varnothing=X$.
 
-Spread out the compactification and shrink the base so that all
-intersections of its boundary and face components are smooth proper.
-The exact sequence of $(X,D)$ and the Mayer--Vietoris spectral sequence
-of the faces express relative cohomology as iterated extensions of
-subquotients of the cohomology of $X$ and the open face intersections.
-For each of these open varieties the residue spectral sequence starts
-with the cohomology of smooth proper intersections, with Tate twists
-\cite[(3.1.5.2), (3.2.4.1)]{Deligne1971}. The twists are constant
-as differential connections. In relative normal-crossing coordinates,
-one may lift $\dd/\dd z$ to annihilate the local equations of the components.
-Its Lie derivative commutes with face restriction and residue, so both filtrations are
-horizontal over $\Q(z)$ \cite[(4.5)--(4.6)]{Katz1970}.
+Spread this pair out over an open subset of the parameter line on
+which the compactified strata are smooth and proper over the base.
+The relative cone and the alternating face complex express
+$H^d_{\mathrm{dR}}(X,D)$ as successive extensions of subquotients of
+the cohomology of the $D_I$. For each $D_I$, the residue spectral
+sequence for $(\bar D_I,E\cap\bar D_I)$ has first page given by the
+cohomology of the smooth proper boundary intersections, with Tate twists
+\cite[(3.1.5.2), (3.2.4.1)]{Deligne1971}. These twists have constant
+connection. To see horizontality, lift $\dd/\dd z$ locally to fix the
+relative normal-crossing coordinates. Its Lie derivative commutes with
+face restriction and logarithmic residue. Two such lifts differ by a
+vertical field $V$ tangent to the components, and Cartan's formula
+$\mathcal L_V=\dd\,\iota_V+\iota_V\dd$ gives a homotopy preserving the
+residue filtration. The spectral sequences therefore carry the
+Gauss--Manin connection on every page \cite[(4.5)--(4.6)]{Katz1970}.
 
 On a small disk of regular parameters in the domain of convergence,
 lifts tangent to the components can be patched by a partition of unity
@@ -2073,8 +2158,11 @@ inside $\Q((z))$. The cover $\operatorname{Spec}L\to
 Its degree-zero de Rham cohomology is $L$, with the unique extension
 of $\dd/\dd z$ as connection. The inclusion in $\Q((z))$ commutes
 with differentiation. Every representative has series $cF+H$ for
-some $c\in\Q$ and $H\in\Q[z]$, so the differential module it
-generates is a submodule of this single Gauss--Manin module.
+$0\ne c\in\Q$ and $H\in\Q[z]$. Its differential module lies in
+the two-dimensional space $L=K\oplus KF$. In particular $cF$ has
+order one, and $cF+H$ has order two whenever $H\ne0$. Indeed, an equation $(cF+H)'=a(cF+H)$ with
+$a\in K$ would give $a=F'/F=H'/H$ by comparing the two components.
+Then $H/F$ would be constant, contrary to $F\notin K$.
 
 \smallskip\noindent
 \emph{Differential order.}
@@ -2178,71 +2266,85 @@ This root is distinct from $0$ and $1/2$, so the divisors in the
 statement have degree $2J+1$.
 \end{proof}
 
+There is a general way to isolate the part of the minimal operator
+that a finite change of coefficients can affect. Put $K=\Q(z)$ and
+$\mathcal D=K[\partial]$. For a $D$-finite series $G$, let $B$ be
+the monic generator of the annihilator of its class in
+$\Q((z))/K$. This left ideal is nonzero since it contains every
+annihilator of $G$. For each $H\in\Q[z]$ put $R=B(G+H)\in K$.
+Every annihilator of $G+H$ belongs to $\mathcal D B$, and $AB$
+annihilates $G+H$ exactly when $AR=0$. It follows that the monic
+minimal operator of $G+H$ is $B$ if $R=0$, and
+$(\partial-R'/R)B$ otherwise. Thus the orders of two representatives
+of the same germ differ by at most one.
+
 \begin{remark}[Sharpness for $r=3$]\label{rem:sharp-order}
 The generating function of every rational representative of a germ
 in $V_3\setminus\Q F_3$ has minimal differential order exactly $3$.
-Indeed, backward propagation gives a unique representative $u$
-satisfying \eqref{eq:classical-recurrence} for all $n\geq1$.
-Let $G_0(z)=\sum_{n\geq0}u(n)z^n$, put
-$c=u(1)-2u(0)\ne0$, and write $\theta=z\,\dd/\dd z$. The recurrence gives
+Write $G=\sum_{n\geq0}u(n)z^n$ for its series and
+$F=\sum_{n\geq0}F_3(n)z^n$. The cubic recurrence
+\eqref{eq:classical-recurrence} gives $\mathcal P F=0$ and
+$R:=\mathcal P G\in\Q[z]$, where
 \[
- \mathcal P G_0=cz,\qquad
- \mathcal P=\theta^2-z(7\theta^2+7\theta+2)
-                   -8z^2(\theta+1)^2.
+ \mathcal P=\theta^2-z(7\theta^2+7\theta+2)-8z^2(\theta+1)^2.
 \]
-Every other rational representative has generating function
-$G=G_0+H$ with $H\in\Q[z]$, and therefore
-$\mathcal P G=R:=cz+\mathcal P H$. This polynomial is nonzero:
-if $H\ne0$ has degree $d$, then $\mathcal P H$ has degree $d+2$
-and leading coefficient $-8(d+1)^2[z^d]H$.
-Thus $(\dd/\dd z-R'/R)\mathcal P$ is an order-three annihilator
-of $G$, and Theorem~\ref{thm:intro-geometry} proves minimality
-because $J=1$. For the normalized solution $v$, one may take
-$(\theta-1)\mathcal P$. Its indicial polynomial is $X^2(X-1)$.
-For any rational representative in this example, the minimal
-operator has order three, so Proposition~\ref{prop:indicial-divisor}
-determines its indicial polynomial up to a scalar as $X^2(X-h)$. Every $h\geq1$ occurs
-within the same germ, since one may prescribe finitely many initial
-coefficients.
+Indeed, the coefficients of $\mathcal P G$ vanish wherever the
+recurrence holds, hence eventually. With $h$ as in
+Proposition~\ref{prop:indicial-divisor}, the first term of
+$G-u(0)F$ is $az^h$ for some $a\ne0$. Consequently
+$R=\mathcal P(G-u(0)F)$ begins with $h^2az^h$. An annihilator is
+therefore
+\[
+ \left(\theta-z\frac{R'}{R}\right)\mathcal P .
+\]
+It attains the order bound $2J+1=3$. Its indicial polynomial is
+$X^2(X-h)$ since $zR'/R$ has value $h$ at the origin. In particular
+$R=z$ for the solution $v$ normalized by $v_0=0$, $v_1=1$.
+Every $h\geq1$ occurs within each such germ by prescribing the
+finitely many coefficients through degree $h$.
 \end{remark}
+
+\subsection*{Formal verification}
+The accompanying Lean development proves the minimal orders and
+characteristic divisors, irreducibility, and the arithmetic classification
+of solution germs in Theorems~\ref{thm:orders}--\ref{thm:rational-solutions}.
+It verifies the exact denominator grade and differential-order bound in
+Theorem~\ref{thm:intro-geometry}, including equality in the cubic case
+of Remark~\ref{rem:sharp-order}. For the exact cubic denominator
+(Proposition~\ref{prop:cubic-denominators}), its proof at the prime $2$
+uses Appendix~\ref{sec:cubic-trace}. The prime-power refinement
+\eqref{eq:alt-denominator-growth} and the numerator degree in the
+row parameter in Appendix~\ref{sec:certificate} are additional
+results of the present manuscript.
+
+Lean proves geometric origin for $r=2$ using the finite \'etale cover in
+Section~\ref{sec:geometry}. The ordinary series for $r=1$ is rational.
+For $r\geq3$ it realizes the minimal operator module as a horizontal
+quotient in the affine relative de Rham complex and verifies the
+logarithmic comparison on a split chart with one normal coordinate.
+The identification with sheaf hypercohomology and the global passage
+to smooth proper strata are supplied by the proof in
+Section~\ref{sec:geometry}.
 
 \subsection*{Acknowledgments}
 The author thanks Armin Straub for bringing Moura's manuscript to
 his attention and for putting them in contact, and Arthur Queiroz
 Moura for sharing his manuscript.
 
-The accompanying Lean development proves
-Theorems~\ref{thm:orders}, \ref{thm:irreducibility}
-and~\ref{thm:rational-solutions}, the exact grade and differential-order
-lower bound in Theorem~\ref{thm:intro-geometry}, and the sharp cubic order
-in Remark~\ref{rem:sharp-order}. It also proves the finite denominator
-formula in Proposition~\ref{prop:cubic-denominators}, using the quadratic
-transformation in Appendix~\ref{sec:cubic-trace} for the prime $2$.
-Lean proves the geometric assertion of Theorem~\ref{thm:intro-geometry}
-for $r=2$ via the finite \'etale cover above. In the ordinary case $r=1$
-of Theorem~\ref{thm:geometric-filtration}, the series is already a rational
-function $c/(1-2z)+H(z)$. For $r\ge3$, Lean
-realizes the minimal operator module of each representative as a
-horizontal quotient computed in the affine relative de Rham complex.
-Lean also verifies the logarithmic comparison on a split product with one
-normal coordinate. The identification with sheaf hypercohomology and
-the global passage to smooth proper strata remain to be formalized.
-
 OpenAI's ChatGPT (GPT-6 Astra Pro) was used under the author's
 direction to assist with literature searches, the development and
 checking of arguments, and revision of the exposition. The author
 is responsible for verifying the final proofs, references and text.
 \appendix
-\section{The summation variable in a minimal certificate}\label{sec:certificate}
+\section{The bidegree of a minimal certificate}\label{sec:certificate}
 
 In computations through $r=20$, Straub and Zudilin recorded the
 denominator of the ordinary certificate as a polynomial in $k$, together
 with the degree of the numerator and its factor $k^r$
-\cite[Remark~4.1]{StraubZudilin2023}. For the ordinary sums, Moura
-\cite[Theorem~7.1]{Moura} proved these formulas and also determined
-the parameter denominators and the numerator degree in $n$. The
-following argument over $\Q(n)$ gives the dependence on $k$ for
-both the ordinary and the alternating sums.
+\cite[Remark~4.1]{StraubZudilin2023}. Moura \cite[Theorem~7.1]{Moura}
+proved the full bivariate formula for the ordinary sums. We obtain
+it for both families. The degree in the row parameter is governed by
+the presence of the characteristic root $1$.
 
 Over $\Q(n)$ the monic recurrence of least order is unique, since the
 difference of two such recurrences would have smaller order. Every
@@ -2251,6 +2353,7 @@ in Section~\ref{sec:telescoping}, multiplied by the same scalar as the
 recurrence. For $\sum_a c_a(n)T_r(n+a)=0$ the corresponding
 coefficients in the binomial row $N$ are $p_a(N)=(-1)^ac_a(N/2)$.
 Thus an order-$a_r$ recurrence has row shifts $0,2,\ldots,2a_r$.
+Throughout the proposition, $n$ denotes this row parameter.
 
 \Needspace{14\baselineskip}
 \begin{proposition}\label{prop:certificate-structure}
@@ -2258,21 +2361,21 @@ Let $r\geq1$ and $\varepsilon\in\{1,-1\}$, with $r\geq2$ if
 $\varepsilon=-1$. Put $(q,m)=(1,m_r)$ for $\varepsilon=1$ and
 $(q,m)=(2,a_r)$ for $\varepsilon=-1$. Write a minimum-order
 recurrence in the selected-shift form \eqref{eq:unified-telescoper},
-with $p_a\in\Q[n]$ and $p_0p_m\ne0$. Put $K=\Q(n)$ and
-$L=qm$. There is a unique rational certificate. Its reduced form in $K(k)$ is
+with $p_a\in\Q[n]$ and $p_0p_m\ne0$. Put $D=\max_a\deg p_a$ and
+$L=qm$. The unique rational certificate has reduced form
 \[
  C(n,k)=\frac{A(n,k)}{B_L(k)},\qquad
- B_L(k)=\prod_{h=1}^{L}(n-k+h)^r,\qquad \gcd_{K[k]}(A,B_L)=1,
+ B_L(k)=\prod_{h=1}^{L}(n-k+h)^r,\qquad \gcd_{\Q[n,k]}(A,B_L)=1,
 \]
-where $A\in K[k]$ satisfies
+where $A\in\Q[n,k]$, $k^r\mid A$, and
 \[
- k^r\mid A(n,k),\qquad
- \deg_k A=rL+\mathbf1_{\{\varepsilon(-1)^r=1\}}.
+ \deg_k A=rL+\mathbf1_{\{\varepsilon(-1)^r=1\}},\qquad
+ \deg_n A=D+r(L-1)-\mathbf1_{\{\varepsilon=1,\ 6\mid r\}}.
 \]
 \end{proposition}
 
 \begin{proof}
-Dividing \eqref{eq:unified-telescoper} by $f_\varepsilon(n,k)$ gives
+Put $K=\Q(n)$. Dividing \eqref{eq:unified-telescoper} by $f_\varepsilon(n,k)$ gives
 \[
  \D_\varepsilon C
  =\varepsilon\left(\frac{n-k}{k+1}\right)^r C(n,k+1)-C(n,k)
@@ -2292,7 +2395,7 @@ at $-1$, where the multiplier has a pole of order $r$. It follows that
 $C$ vanishes to order at least $r$ at $0$, and $k^r\mid A$.
 
 To show that every pole has its full multiplicity, set $V_h=A(n,n+h)$.
-Theorem~\ref{thm:orders} gives $\deg p_m=D:=\max_a\deg p_a$ because
+Theorem~\ref{thm:orders} gives $\deg p_m=D$ because
 the leading characteristic polynomial has degree $m$. The change of
 variable and signs in the alternating lift preserve these degrees.
 
@@ -2313,7 +2416,7 @@ degree. Descending induction now shows that every $V_h$ has leading
 term $-([n^D]p_m)n^{D+rL}$ at infinity. Thus none of the factors
 $n-k+h$ cancels.
 
-Finally, let $C=c(n)k^a(1+O(k^{-1}))$ at infinity, where
+Let $C=c(n)k^a(1+O(k^{-1}))$ at infinity, where
 $a\in\mathbb Z$ and $c\ne0$. Since $Q_0=1$ and $Q_j=O(k^{-rj})$ for
 $j\geq1$, one has $T=p_0+O(k^{-rq})$. Put
 $\eta=\varepsilon(-1)^r$. Direct expansion gives
@@ -2325,18 +2428,53 @@ $\eta=\varepsilon(-1)^r$. Direct expansion gives
  \end{cases}
 \]
 The displayed leading coefficients are nonzero in $K$. It follows that
-$a=0$ for $\eta=-1$ and $a=1$ for $\eta=1$, proving the numerator degree.
-The same expansion shows that $\ker\mathcal D_\varepsilon=0$ on $K(k)$, which proves
-uniqueness of the rational certificate.
+$a=0$ for $\eta=-1$ and $a=1$ for $\eta=1$. This proves the formula
+for $\deg_k A$ and shows that the homogeneous equation has no nonzero
+solution over $K(k)$, giving uniqueness.
+
+It remains to rule out denominators in $n$. At a fixed positive integer
+$j$, summing \eqref{eq:unified-telescoper} over $0\leq k<j$ and using
+$C(n,0)=0$ gives
+\[
+ \varepsilon^j\binom nj^r C(n,j)
+ =\sum_{k=0}^{j-1}\sum_{a=0}^m p_a(n)\varepsilon^k\binom{n+qa}{k}^{r}.
+\]
+The right side is a polynomial in $n$. Hence $A(n,j)=B_L(j)C(n,j)$
+has possible poles only among $0,\ldots,j-1$. Interpolation at
+$\deg_k A+1$ positive integers shows that poles of the coefficients
+of $A$ can occur only at nonnegative integers. Suppose one occurs at
+$N$ and let $e>0$ be the largest pole order there. Multiply the
+certificate equation by $(n-N)^e$ and specialize $n=N$. The
+denominators $B_L(k)$ and $(n-k+1)_{qa}^r$ remain nonzero polynomials
+in $k$. The specialized certificate is therefore a nonzero rational
+function of $k$ solving the homogeneous equation. Its degree at infinity
+is at most $1$ by the formula for $\deg_k A$. For $\eta=-1$ the
+leading term at infinity rules this out. For $\eta=1$ the same
+expansion forces its degree to be $r(N+1)\geq2$, again impossible.
+Thus $A\in\Q[n,k]$.
+
+To compute $\deg_n A$, regard $k$ as an indeterminate and expand at
+$n=\infty$. If $H(X)=\sum_a[n^D]p_a(n)X^a$, the coefficient of $n^D$
+in $T$ is $H(1)$, since each row ratio equals
+$1+rqa k/n+O(n^{-2})$. For the ordinary sums, $H$ is proportional
+to $H_r$, and \eqref{eq:H} shows that $1$ is a root precisely when
+$6\mid r$. For the alternating sums, the change of row and sign above
+makes $H$ proportional to $\widetilde H_r(-X)$, whose roots are
+negative. When $H(1)=0$, the coefficient of $n^{D-1}$ in $T$ is
+affine in $k$ with slope $rqH'(1)\ne0$, since the root is simple.
+Thus $\deg_n T=D-\mathbf1_{\{\varepsilon=1,\ 6\mid r\}}$.
+The degrees in $n$ of the two terms of $\D_\varepsilon C$ differ by
+$r$, so $\deg_n T=\deg_n C+r=\deg_n A-rL+r$, as asserted.
 \end{proof}
 
 \begin{remark}
-The argument proves the same conclusion for any polynomial-coefficient
-telescoping relation supported on the shifts $0,q,\ldots,qm$,
-for $(\varepsilon,q)=(1,1)$ or $(-1,2)$, provided $p_0p_m\ne0$ and
-$\deg p_m=\max_a\deg p_a$. Minimality is used only to supply this last
-degree equality. The denominator is taken in $K[k]$, so it is determined
-up to a factor in $K^\times$.
+The certificate now specializes in every nonnegative binomial row.
+Indeed, its only possible poles in $k$ lie at $n+1,\ldots,n+L$, each
+of order at most $r$. Consequently the finite telescoping argument
+of Lemma~\ref{lem:alt-recurrence} applies from $n=0$. The canonical
+alternating companions therefore satisfy the polynomial recurrence at
+every row. The same argument applies to the ordinary companions
+in \eqref{eq:deformation}.
 \end{remark}
 
 \section{A quadratic transformation of the secondary Franel solution}
@@ -2538,8 +2676,10 @@ no.~6, 2321--2330.
 \href{https://doi.org/10.1090/proc/14402}{doi:10.1090/proc/14402}.
 
 \bibitem{Franel1894}
-J. Franel, Question n\textsuperscript{o}~42 (Laisant),
-\emph{L'Interm\'ediaire des Math\'ematiciens} \textbf{1} (1894), 45--47.
+J. Franel, R\'eponse \`a la question n\textsuperscript{o}~42 (Laisant),
+et questions n\textsuperscript{os}~169--170,
+\href{https://www.dimostriamogoldbach.it/wp-content/documenti/L_Intermediaire_des_mathematiciens.pdf}{\emph{L'Interm\'ediaire des Math\'ematiciens}
+\textbf{1} (1894), 45--47, 93}.
 
 \bibitem{Franel1895}
 J. Franel, Question n\textsuperscript{o}~170 (J.~Franel),
@@ -2641,11 +2781,22 @@ and Franel's suspicions, \emph{Int. Math. Res. Not. IMRN}
 \textbf{2023} (2023), no.~11, 9861--9879.
 \href{https://doi.org/10.1093/imrn/rnac125}{doi:10.1093/imrn/rnac125}.
 
+\bibitem{Strehl1994}
+V. Strehl, Binomial identities---combinatorial and algorithmic aspects,
+\emph{Discrete Math.} \textbf{136} (1994), nos.~1--3, 309--346.
+\href{https://doi.org/10.1016/0012-365X(94)00118-3}{doi:10.1016/0012-365X(94)00118-3}.
+
 \bibitem{Tonien2026}
 J. Tonien, Franel numbers and a continued fraction conjecture discovered
 by the Ramanujan Machine, \emph{Math. Intelligencer}
 \textbf{48} (2026), no.~3, 222--227.
 \href{https://doi.org/10.1007/s00283-025-10497-9}{doi:10.1007/s00283-025-10497-9}.
+
+\bibitem{VanDerPoorten1979}
+A. van der Poorten, A proof that Euler missed \ldots\
+Ap\'ery's proof of the irrationality of $\zeta(3)$: an informal report,
+\emph{Math. Intelligencer} \textbf{1} (1979), no.~4, 195--203.
+\href{https://doi.org/10.1007/BF03028234}{doi:10.1007/BF03028234}.
 
 \bibitem{VanHoeij2025}
 M. van Hoeij, Submodule approach to creative telescoping,
