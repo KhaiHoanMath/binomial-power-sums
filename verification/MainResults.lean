@@ -173,6 +173,18 @@ end
 #check ProductLogResidue.residue_exact
 #check ProductLogResidue.residue_horizontal
 #check ProductLogResidue.homotopy_identity
+#check ProductLogResidue.laurentCotangentSplit_D_C_mul_T
+#check ProductLogResidue.laurentOneFormCoefficients
+#check ProductLogResidue.normalLogCoefficient_dlog
+#check ProductLogResidue.range_D_eq_ker_normalResidue
+#check ProductLogResidue.normalTwoForms_subsingleton
+#check ProductLogResidue.normalResidueEquiv
+#check ProductLogResidue.Laurent.includeLog_tensors
+#check ProductLogResidue.Laurent.homotopy_identity
+#check ProductLogResidue.Laurent.homotopy_horizontal
+#check ProductLogResidue.Laurent.logOpenCohomologyEquiv_mk
+#check ProductLogResidue.Laurent.logOpenCohomologyEquiv_horizontal
+#check ProductLogResidue.Laurent.degreeZero_boundaries
 #check PeriodSubquotient.spectralSequence_filtered_abutment
 #check PeriodSubquotient.SerreClosed.corrected_period_sum
 

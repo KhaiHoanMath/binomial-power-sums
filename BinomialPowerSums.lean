@@ -163,6 +163,8 @@ import BinomialPowerSums.Hypergeometric
 import BinomialPowerSums.IndicialEquation
 import BinomialPowerSums.IntegerLattice
 import BinomialPowerSums.LaurentExpansionDerivative
+import BinomialPowerSums.LaurentProductLogCohomology
+import BinomialPowerSums.LaurentProductLogComparison
 import BinomialPowerSums.LeadingCertificate
 import BinomialPowerSums.LeadingNodes
 import BinomialPowerSums.LeadingSymbols
@@ -236,6 +238,8 @@ import BinomialPowerSums.PrimeNormDivisibility
 import BinomialPowerSums.PrimePowers
 import BinomialPowerSums.PrimeWindows
 import BinomialPowerSums.PrincipalAnnihilator
+import BinomialPowerSums.ProductLaurentCoefficients
+import BinomialPowerSums.ProductLaurentCotangent
 import BinomialPowerSums.ProductLogResidue
 import BinomialPowerSums.QuadraticRows
 import BinomialPowerSums.QuadraticTransfer
