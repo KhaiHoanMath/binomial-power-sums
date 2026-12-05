@@ -18,12 +18,13 @@ noncomputable section
 /-- The generating series in `z` is a rational polynomial plus a finite sum
 of rational periods. For the companion of index `j` each cube has dimension
 `2*j`, and every denominator is nonzero on the entire closed chain. -/
-def HasOriginalVariablePeriods {q : ℕ} (s : ℕ) (a : Fin q → ℚ) (u : ℕ → ℚ) : Prop :=
+def HasOriginalVariablePeriodsOn {q : ℕ} (s : ℕ) (a : Fin q → ℚ) (u : ℕ → ℚ)
+    (growth : ℝ) : Prop :=
   ∃ (P : Fin q → MvPolynomial (Bool × ℕ) ℚ)
     (A B : Fin q → (e : (Bool × ℕ) →₀ ℕ) → Polynomial (SignedCoefficients (Block e)))
     (p : Polynomial ℚ),
     (∀ j, ∀ e ∈ (P j).support, (∑ i : Block e, (i.1.val.2 + 1)) = 2 * j.val) ∧
-    ∀ z : ℂ, ((2 : ℝ) ^ (s+1)) ^ 2 * ‖z‖ < 1 →
+    ∀ z : ℂ, growth * ‖z‖ < 1 →
       (∀ j, ∀ e ∈ (P j).support, ∀ x,
         (∀ i k, x.2 i k ∈ Set.Icc (0 : ℝ) 1) → evaluateOnChain s e (B j e) z x ≠ 0) ∧
       HasSum (fun n : ℕ ↦ (u n : ℂ) * z^n)
@@ -31,6 +32,16 @@ def HasOriginalVariablePeriods {q : ℕ} (s : ℕ) (a : Fin q → ℚ) (u : ℕ 
           (((P j).coeff e : ℚ) : ℂ) *
             ∫ x, evaluateOnChain s e (A j e) z x / evaluateOnChain s e (B j e) z x
               ∂(torusHaar (Fin s)).prod (blockMeasure e))
+
+/-- The disk in the original parameter for the alternating family. -/
+def HasOriginalVariablePeriods {q : ℕ} (s : ℕ) (a : Fin q → ℚ) (u : ℕ → ℚ) : Prop :=
+  HasOriginalVariablePeriodsOn s a u (((2 : ℝ) ^ (s+1)) ^ 2)
+
+theorem HasOriginalVariablePeriodsOn.mono {q s : ℕ} {a : Fin q → ℚ} {u : ℕ → ℚ} {g G : ℝ}
+    (h : HasOriginalVariablePeriodsOn s a u g) (hle : g ≤ G) :
+    HasOriginalVariablePeriodsOn s a u G := by
+  obtain ⟨P,A,B,p,hd,H⟩ := h
+  exact ⟨P,A,B,p,hd,fun z hz ↦ H z ((mul_le_mul_of_nonneg_right hle (norm_nonneg z)).trans_lt hz)⟩
 
 /-- Every eventually equal representative of the given rational companion
 combination has a period representation in the original generating variable. -/

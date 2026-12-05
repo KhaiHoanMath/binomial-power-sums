@@ -93,6 +93,42 @@ example (r : ℕ) (hr : 2 ≤ r) :
 #check HarmonicPeriods.integral_exteriorDerivative_torus_cube_eq_zero
 #check HarmonicPeriods.alternating_regular_block_differentiable
 
+/-! ### Finite étale geometric origin at exponent two -/
+#check CentralBinomialGeometry.cover_smooth_proper
+#check CentralBinomialGeometry.deRhamH0_eq_univ
+#check CentralBinomialGeometry.ordinary_two_geometric_origin
+#check CentralBinomialGeometry.alternating_two_geometric_origin
+#check CentralBinomialGeometry.Realized.rational_annihilator
+
+/-! ### Affine relative de Rham comparison for both families -/
+#check HarmonicPeriods.ordinary_minimal_original_variable_periods
+#check RelativeTopDeRham.cotangent_coord_D
+#check RelativeTopDeRham.smooth_faceStratum
+#check RelativeFaces.localized_exact
+#check RelativeFormFaces.matchingEquiv
+#check RelativeCone.kernelConeEquiv
+#check RelativeCone.affineTopConeEquiv
+#check RelativeTopDeRham.affineTopCohomologyEquiv
+#check RelativeTopDeRham.affineRelativeD_horizontal
+#check RelativeTopDeRham.FixedFiber.normalizedPeriod_rationalTopClass_block
+#check HarmonicPeriods.normalizedPeriod_blockJet
+#check HarmonicPeriods.block_deRham_horizontal_surjection
+#check HarmonicPeriods.HasOriginalVariablePeriodsOn.representative_jets
+#check HarmonicPeriods.ordinary_minimal_affine_quotient
+#check HarmonicPeriods.alternating_minimal_affine_quotient
+#check HarmonicPeriods.HasAffinePeriodQuotientOn.serre_reduction
+#check DifferentialBound.ker_formalJetMap_eq_representative
+#check DifferentialBound.ordinary_formal_deRham
+#check DifferentialBound.alternating_formal_deRham
+
+/-! ### Local residue computations and reduction to proper strata -/
+#check TorusResidue.normalizedPeriod_logarithmicDensity
+#check ProductLogResidue.residue_exact
+#check ProductLogResidue.residue_horizontal
+#check ProductLogResidue.homotopy_identity
+#check PeriodSubquotient.spectralSequence_filtered_abutment
+#check PeriodSubquotient.SerreClosed.corrected_period_sum
+
 /-! ## Appendix A. An actual summation certificate for every minimal recurrence -/
 #check RationalCertificate.ordinary_certificate
 #check RationalCertificate.normalized_alternating_certificate

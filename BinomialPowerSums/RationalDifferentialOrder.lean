@@ -73,41 +73,64 @@ private theorem nonzero_action {μ : ℕ} (P : Fin (μ+1) → ℚ[X]) (hn : ∃ 
       simp [iter_deriv_monomial,Nat.descFactorial_eq_zero_iff_lt.mpr hlt]
   · simp
 
-/-- One common denominator clears a fixed rational differential operator and
-preserves its entire solution space. -/
+/-- Multiplying a fixed rational operator by a nonzero polynomial preserves
+its entire formal solution space, including when the multiplier vanishes at zero. -/
+theorem rationalOperatorAnnihilates_iff_of_clear {μ : ℕ} (R : Fin (μ+1) → RatFunc ℚ)
+    (D : ℚ[X]) (P : Fin (μ+1) → ℚ[X]) (hD : D ≠ 0)
+    (hP : ∀ i, algebraMap ℚ[X] (RatFunc ℚ) (P i) = algebraMap ℚ[X] (RatFunc ℚ) D * R i)
+    (f : Series) : RationalOperatorAnnihilates R f ↔
+      (∑ i, (P i : Series) * ((PowerSeries.derivative ℚ)^[i.val]) f) = 0 := by
+  let φ := algebraMap ℚ[X] (RatFunc ℚ)
+  let ψ := algebraMap (RatFunc ℚ) (LaurentSeries ℚ)
+  have hp (i : Fin (μ+1)) : (HahnSeries.ofPowerSeries ℤ ℚ) (P i : Series) =
+      ψ (φ (P i)) := RatFunc.coe_coe (P i)
+  have he : (HahnSeries.ofPowerSeries ℤ ℚ)
+      (∑ i, (P i : Series) * ((PowerSeries.derivative ℚ)^[i.val]) f) =
+      ψ (φ D) * ∑ i, (R i : LaurentSeries ℚ) *
+        ((((PowerSeries.derivative ℚ)^[i.val]) f : Series) : LaurentSeries ℚ) := by
+    rw [map_sum]
+    simp only [map_mul, hp, hP, mul_assoc, ← Finset.mul_sum, φ]
+    rfl
+  have hne : ψ (φ D) ≠ 0 := (map_ne_zero_iff ψ ψ.injective).mpr
+    ((map_ne_zero_iff φ (RatFunc.algebraMap_injective ℚ)).mpr hD)
+  constructor
+  · intro h
+    apply HahnSeries.ofPowerSeries_injective (Γ := ℤ)
+    rw [map_zero, he, h, mul_zero]
+  · intro h
+    rw [h, map_zero] at he
+    exact (mul_eq_zero.mp he.symm).resolve_left hne
+
+/-- A single polynomial clears a finite rational coefficient vector. The same
+cleared coefficients act on every formal series, with the same annihilation
+condition as the original Laurent-series operator. -/
+theorem exists_polynomial_operator {μ : ℕ} (R : Fin (μ+1) → RatFunc ℚ) :
+    ∃ (D : ℚ[X]) (P : Fin (μ+1) → ℚ[X]), D ≠ 0 ∧
+      (∀ i, algebraMap ℚ[X] (RatFunc ℚ) (P i) = algebraMap ℚ[X] (RatFunc ℚ) D * R i) ∧
+      ∀ f : Series, RationalOperatorAnnihilates R f ↔
+        (∑ i, (P i : Series) * ((PowerSeries.derivative ℚ)^[i.val]) f) = 0 := by
+  obtain ⟨D,h⟩ := IsLocalization.exist_integer_multiples_of_finite (nonZeroDivisors ℚ[X]) R
+  choose P hP using h
+  have hD := nonZeroDivisors.ne_zero D.property
+  have he (i : Fin (μ+1)) : algebraMap ℚ[X] (RatFunc ℚ) (P i) =
+      algebraMap ℚ[X] (RatFunc ℚ) D.val * R i := by
+    simpa only [Algebra.smul_def] using hP i
+  exact ⟨D.val,P,hD,he,rationalOperatorAnnihilates_iff_of_clear R D.val P hD he⟩
+
+/-- Expressing a nonzero operator by a bounded list of terms preserves its
+solution space and its nonzero action. -/
 private theorem clear_rational_operator {μ : ℕ} (R : Fin (μ+1) → RatFunc ℚ)
     (hn : ∃ i, R i ≠ 0) :
     ∃ T : List (ℚ[X] × ℕ), (∀ t ∈ T, t.2 ≤ μ) ∧ (∃ g, applyTerms T g ≠ 0) ∧
       ∀ f, RationalOperatorAnnihilates R f ↔ applyTerms T f = 0 := by
-  classical
+  obtain ⟨D,P,hD,hP,hf⟩ := exists_polynomial_operator R
   obtain ⟨i,hi⟩ := hn
-  obtain ⟨b,hb⟩ := IsLocalization.exist_integer_multiples_of_finite (nonZeroDivisors ℚ[X]) R
-  choose P hP using hb
-  let φ := algebraMap ℚ[X] (RatFunc ℚ)
-  let ψ := algebraMap (RatFunc ℚ) (LaurentSeries ℚ)
-  have he j : φ (P j) = φ b.val * R j := by simpa [φ,Algebra.smul_def] using hP j
-  have hbn : φ b.val ≠ 0 := (map_ne_zero_iff φ (RatFunc.algebraMap_injective ℚ)).mpr
-    (nonZeroDivisors.ne_zero b.property)
-  have hiP : P i ≠ 0 := fun hz => (mul_ne_zero hbn hi) (by rw [← he,hz,map_zero])
+  have hDn : algebraMap ℚ[X] (RatFunc ℚ) D ≠ 0 :=
+    (map_ne_zero_iff _ (RatFunc.algebraMap_injective ℚ)).mpr hD
+  have hiP : P i ≠ 0 := fun hz => (mul_ne_zero hDn hi) (by rw [← hP,hz,map_zero])
   obtain ⟨T,hT,hterms⟩ := bounded_terms μ P univ
   obtain ⟨g,hg⟩ := nonzero_action P ⟨i,hiP⟩
-  refine ⟨T,hT,⟨g, by rwa [hterms]⟩,fun f ↦ ?_⟩
-  have hc j : (HahnSeries.ofPowerSeries ℤ ℚ) (P j : Series) = ψ (φ (P j)) :=
-    RatFunc.coe_coe (P j)
-  have hclear : (HahnSeries.ofPowerSeries ℤ ℚ) (applyTerms T f) =
-      ψ (φ b.val) * ∑ j, (R j : LaurentSeries ℚ) *
-        ((((PowerSeries.derivative ℚ)^[j.val]) f : Series) : LaurentSeries ℚ) := by
-    rw [hterms, map_sum]
-    simp only [map_mul,hc,he,mul_assoc,← Finset.mul_sum]
-    rfl
-  have hnonzero : ψ (φ b.val) ≠ 0 := (map_ne_zero_iff ψ ψ.injective).mpr hbn
-  constructor
-  · intro h
-    apply HahnSeries.ofPowerSeries_injective (Γ:=ℤ)
-    rw [map_zero, hclear, h, mul_zero]
-  · intro h
-    rw [h, map_zero] at hclear
-    exact (mul_eq_zero.mp hclear.symm).resolve_left hnonzero
+  exact ⟨T,hT,⟨g, by rwa [hterms]⟩,fun f => (hf f).trans (by rw [hterms])⟩
 
 /-- Clearing denominators of a nonzero rational-function differential
 equation gives a nonzero polynomial differential operator of the same
