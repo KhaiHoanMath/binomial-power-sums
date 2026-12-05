@@ -2,9 +2,8 @@ import BinomialPowerSums
 
 /-! # Manuscript entry points
 
-The examples check the unrestricted exponent ranges. The commands print
-the public statements. The separate audit checks
-the axiom dependencies of every declaration in every project module.
+The examples fix the exponent ranges, the target of the affine comparison,
+and its behavior at a Laurent pole. The commands print the public statements.
 -/
 
 open BinomialPowerSums
@@ -93,8 +92,13 @@ example (r : ℕ) (hr : 2 ≤ r) :
 #check HarmonicPeriods.integral_exteriorDerivative_torus_cube_eq_zero
 #check HarmonicPeriods.alternating_regular_block_differentiable
 
-/-! ### Finite étale geometric origin at exponent two -/
+/-! ### Degree-zero smooth proper models -/
 #check CentralBinomialGeometry.cover_smooth_proper
+#check ExponentOneGeometry.identity_smooth_proper
+#check ExponentOneGeometry.ordinary_one_geometric_origin
+#check CentralBinomialGeometry.deRhamH0Equiv_horizontal
+#check CentralBinomialGeometry.deRhamH0_expansion
+#check CentralBinomialGeometry.Realized.deRhamH0
 #check CentralBinomialGeometry.deRhamH0_eq_univ
 #check CentralBinomialGeometry.ordinary_two_geometric_origin
 #check CentralBinomialGeometry.alternating_two_geometric_origin
@@ -107,7 +111,10 @@ example (r : ℕ) (hr : 2 ≤ r) :
 #check RelativeFaces.localized_exact
 #check RelativeFormFaces.matchingEquiv
 #check RelativeCone.kernelConeEquiv
-#check RelativeCone.affineTopConeEquiv
+#check RelativeCone.affineTopConeEquiv_horizontal
+#check RelativeTopDeRham.kaehlerExteriorD_coordinate_wedge
+#check RelativeTopDeRham.affineTopCohomologyEquiv_horizontal
+#check RelativeTopDeRham.pointCohomologyEquiv_horizontal
 #check RelativeTopDeRham.affineTopCohomologyEquiv
 #check RelativeTopDeRham.affineRelativeD_horizontal
 #check RelativeTopDeRham.FixedFiber.normalizedPeriod_rationalTopClass_block
@@ -120,6 +127,46 @@ example (r : ℕ) (hr : 2 ≤ r) :
 #check DifferentialBound.ker_formalJetMap_eq_representative
 #check DifferentialBound.ordinary_formal_deRham
 #check DifferentialBound.alternating_formal_deRham
+
+/-! ### The minimal scalar operator and its Laurent and meromorphic realizations -/
+#check DifferentialBound.existsUnique_monic_of_least
+#check DifferentialBound.minimalDerivativeBasis_apply
+#check DifferentialBound.finrank_formalJetMap_range_of_least
+#check DifferentialBound.exists_monic_principal_differential_annihilator
+#check DifferentialBound.ordinary_differential_right_factor
+#check DifferentialBound.alternating_differential_right_factor
+#check DifferentialBound.minimalOperatorEquiv_horizontal
+#check DifferentialBound.minimalOperator_period_quotient
+#check DifferentialBound.finrank_minimalOperatorQuotient
+#check HarmonicPeriods.formalGermEquivAt_operator
+#check HarmonicPeriods.formalGermEquivAt_horizontal
+#check DifferentialBound.HasAffineLaurentRealization.serre_reduction
+
+section
+open DifferentialBound FactorCriterion
+
+example {r d : ℕ} (hr : 2 ≤ r) (Q : Fin (d + 1) → RatFunc ℂ)
+    (hl : Q (Fin.last d) ≠ 0) (hm : HasLeastRecurrenceOrder (fun n ↦ (ordinary r n : ℂ)) d)
+    (hf : Ann Q (fun n ↦ (ordinary r n : ℂ))) (u : ℕ → ℚ) (hu : Ann Q (fun n ↦ (u n : ℂ))) :
+    HasAffineLaurentRealization (r - 1) ((r + 1) / 2) u :=
+  ordinary_laurent_deRham hr Q hl hm hf u hu
+
+example {r d : ℕ} (hr : 2 ≤ r) (Q : Fin (d + 1) → RatFunc ℂ)
+    (hl : Q (Fin.last d) ≠ 0) (hm : HasLeastRecurrenceOrder (fun n ↦ (alternating r n : ℂ)) d)
+    (hf : Ann Q (fun n ↦ (alternating r n : ℂ))) (u : ℕ → ℚ) (hu : Ann Q (fun n ↦ (u n : ℂ))) :
+    HasAffineLaurentRealization (r - 1) (r / 2) u :=
+  alternating_laurent_deRham hr Q hl hm hf u hu
+
+example (f : LaurentSeries ℚ) :
+    (CentralBinomialGeometry.expansionDerivative f).coeff (-2) = -f.coeff (-1) := by
+  rw [CentralBinomialGeometry.coeff_expansionDerivative]
+  norm_num
+
+example : IsLeast {k | HasRationalOrderAtMost k (0 : PowerSeries ℚ)} 0 := by
+  refine ⟨⟨fun _ ↦ 1, ⟨0, one_ne_zero⟩, ?_⟩, fun _ _ ↦ Nat.zero_le _⟩
+  simp
+
+end
 
 /-! ### Local residue computations and reduction to proper strata -/
 #check TorusResidue.normalizedPeriod_logarithmicDensity

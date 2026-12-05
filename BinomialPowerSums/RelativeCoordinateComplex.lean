@@ -1,4 +1,5 @@
 import BinomialPowerSums.RelativeTopDeRham
+import BinomialPowerSums.RelativeGeometricFiltration
 import Mathlib.LinearAlgebra.Alternating.Uncurry.Fin
 
 /-! # The relative exterior complex on the affine torus–cube
@@ -366,6 +367,84 @@ def affineTopCohomologyEquiv (B : MvPolynomial (Index t c) K) (e : Index t c ≃
 end Affine
 end TopCohomology
 
+section KaehlerExterior
+
+open scoped Classical
+open KaehlerDifferential RelativePeriodAlgebra
+variable {t c : ℕ} (B : MvPolynomial (Index t c) K)
+
+private abbrev orderedBasis := (cotangentBasis B).reindex finSumFinEquiv
+
+private theorem exterior_coordinates (v : Fin k → Ω[OpenRing B⁄K]) (s : Fin k ↪o Fin (t+c)) :
+    kaehlerFormEquiv B k (exteriorPower.ιMulti _ k v) s =
+      (Matrix.of fun i j => (orderedBasis B).coord (s j) (v i)).det := by
+  simp only [kaehlerFormEquiv, Module.Basis.equivFun_apply, Module.Basis.repr_reindex_apply,
+    Equiv.symm_symm, exteriorPower.basis_repr_apply, exteriorPower.ιMultiDual_apply_ιMulti,
+    Equiv.symm_apply_apply, orderedBasis]
+
+/-- In the ordered Kähler coordinate frame a basis wedge has its single
+coefficient equal to one. -/
+private theorem coordinate_wedge (s u : Fin k ↪o Fin (t+c)) :
+    kaehlerFormEquiv B k (exteriorPower.ιMulti _ k (fun i => orderedBasis B (s i))) u =
+      if s = u then 1 else 0 := by
+  classical
+  let b := ((orderedBasis B).exteriorPower k).reindex Set.powersetCard.ofFinEmbEquiv.symm
+  have h : b s = exteriorPower.ιMulti _ k (fun i => orderedBasis B (s i)) := by
+    simp only [b, Module.Basis.reindex_apply, Equiv.symm_symm, exteriorPower.basis_apply,
+      exteriorPower.ιMulti_family, Equiv.symm_apply_apply, Function.comp_def]
+  rw [← h]
+  exact b.equivFun_self _ _
+
+/-- The chart differential on relative Kähler exterior powers. -/
+def kaehlerExteriorD (k : ℕ) :
+    (⋀[OpenRing B]^k Ω[OpenRing B⁄K]) →ₗ[K] (⋀[OpenRing B]^(k+1) Ω[OpenRing B⁄K]) :=
+  (((kaehlerFormEquiv B (k+1)).symm.toLinearMap.restrictScalars K).comp (affineD B k)).comp
+    ((kaehlerFormEquiv B k).toLinearMap.restrictScalars K)
+
+/-- On every coefficient times a coordinate wedge, exterior differentiation
+gives the universal Kähler differential of the coefficient wedged on the left. -/
+theorem kaehlerExteriorD_coordinate_wedge (a : OpenRing B) (u : Fin k ↪o Fin (t+c)) :
+    let dx := fun i => D K (OpenRing B) (coordinate B (finSumFinEquiv.symm (u i)))
+    kaehlerExteriorD B k (a • exteriorPower.ιMulti _ k dx) =
+      exteriorPower.ιMulti _ (k+1) (Fin.cons (D K (OpenRing B) a) dx) := by
+  classical
+  let dx := fun i => orderedBasis B (u i)
+  have hdx (i) : dx i = D K (OpenRing B) (coordinate B (finSumFinEquiv.symm (u i))) := by
+    simp [dx, orderedBasis, Module.Basis.reindex_apply]
+  change kaehlerExteriorD B k (a • exteriorPower.ιMulti _ k (fun i => D K _ _)) = _
+  simp_rw [← hdx]
+  apply (kaehlerFormEquiv B (k+1)).injective
+  ext s
+  change kaehlerFormEquiv B (k+1) ((kaehlerFormEquiv B (k+1)).symm _) s = _
+  rw [LinearEquiv.apply_symm_apply, exterior_coordinates, Matrix.det_succ_row_zero]
+  change (∑ i : Fin (k+1), (-1:ℤ)^i.val • fiberDerivative (polarPolynomial B) (finSumFinEquiv.symm (s i))
+    (kaehlerFormEquiv B k (a • exteriorPower.ιMulti _ k dx) (omitDirection s i))) = _
+  apply Finset.sum_congr rfl
+  intro i _
+  let j := finSumFinEquiv.symm (s i)
+  have hc : (orderedBasis B).coord (s i) (D K (OpenRing B) a) = fiberDerivative (polarPolynomial B) j a := by
+    simpa [orderedBasis, Module.Basis.coord_apply, Module.Basis.repr_reindex_apply, j] using cotangent_coord_D B j a
+  have hminor :
+      ((Matrix.of fun r q => (orderedBasis B).coord (s q) (Fin.cons (α := fun _ : Fin (k+1) => Ω[OpenRing B⁄K]) (D K (OpenRing B) a) dx r)).submatrix
+        Fin.succ i.succAbove).det = kaehlerFormEquiv B k (exteriorPower.ιMulti _ k dx) (omitDirection s i) := by
+    rw [exterior_coordinates]
+    congr 1
+  rw [hminor, Matrix.of_apply, Fin.cons_zero, hc, map_smul, Pi.smul_apply, smul_eq_mul,
+    coordinate_wedge, zsmul_eq_mul]
+  by_cases he : u = omitDirection s i <;> simp [he,j]
+
+private theorem kaehlerExteriorD_coordinates (w : ⋀[OpenRing B]^k Ω[OpenRing B⁄K]) :
+    kaehlerFormEquiv B (k+1) (kaehlerExteriorD B k w) = affineD B k (kaehlerFormEquiv B k w) :=
+  (kaehlerFormEquiv B (k+1)).apply_symm_apply _
+
+/-- The Kähler exterior differential squares to zero on the polar open. -/
+theorem kaehlerExteriorD_squared (w : ⋀[OpenRing B]^k Ω[OpenRing B⁄K]) :
+    kaehlerExteriorD B (k+1) (kaehlerExteriorD B k w) = 0 := by
+  apply (kaehlerFormEquiv B (k+2)).injective
+  rw [kaehlerExteriorD_coordinates, kaehlerExteriorD_coordinates, affineD_squared, map_zero]
+
+end KaehlerExterior
+
 section Parameter
 
 open RelativePeriodAlgebra
@@ -373,10 +452,19 @@ open scoped Differential
 variable {t c : ℕ} [Differential K]
 attribute [local instance 2000] Ring.toIntAlgebra
 
-private theorem parameter_relative (B : MvPolynomial (Index t c) K) (w : AffineRelativeForms B k) :
+/-- Relative forms in an ordered spatial frame. -/
+abbrev FrameForms (B : MvPolynomial (Index t c) K) (e : Index t c ≃ Fin d) (k : ℕ) :=
+  relativeCoordinateForms K (fun j : Fin c => e (.inr j)) (fun j => coordinate B (.inr j)) k
+
+/-- The relative exterior differential in the indicated frame. -/
+abbrev frameD (B : MvPolynomial (Index t c) K) (e : Index t c ≃ Fin d) (k : ℕ) :
+    FrameForms B e k →ₗ[K] FrameForms B e (k+1) :=
+  relativeCoordinateD _ _ _ (frame_tangent_coordinate B e) k
+
+private theorem parameter_relative (B : MvPolynomial (Index t c) K) (e : Index t c ≃ Fin d)
+    (w : FrameForms B e k) :
     (fun s => parameterDerivative (polarPolynomial B) (w.val s)) ∈
-      relativeCoordinateForms K (fun j : Fin c => (finSumFinEquiv : Index t c ≃ _) (.inr j))
-      (fun j => coordinate B (.inr j)) k := by
+      relativeCoordinateForms K (fun j : Fin c => e (.inr j)) (fun j => coordinate B (.inr j)) k := by
   intro s j hmiss
   obtain ⟨a,ha⟩ := w.prop s j hmiss
   let P := parameterDerivative (polarPolynomial B)
@@ -387,12 +475,11 @@ private theorem parameter_relative (B : MvPolynomial (Index t c) K) (w : AffineR
   rw [ha]
   simp [P.leibniz, h, smul_eq_mul]
 
-/-- Parameter differentiation is a connection on every degree of the
-relative exterior complex. -/
-def relativeDegreeConnection (B : MvPolynomial (Index t c) K) (k : ℕ) :
-    PeriodSubquotient.Connection K (AffineRelativeForms B k) where
+/-- Differentiate the coefficients of the relative form while fixing its ordered differential factors. -/
+def frameDegreeConnection (B : MvPolynomial (Index t c) K) (e : Index t c ≃ Fin d) (k : ℕ) :
+    PeriodSubquotient.Connection K (FrameForms B e k) where
   deriv :=
-    { toFun := fun w => ⟨_,parameter_relative B w⟩
+    { toFun := fun w => ⟨_,parameter_relative B e w⟩
       map_zero' := Subtype.ext (funext fun _ => map_zero _)
       map_add' := fun a b => Subtype.ext (funext fun s =>
         map_add (parameterDerivative (polarPolynomial B)) (a.val s) (b.val s)) }
@@ -404,21 +491,79 @@ def relativeDegreeConnection (B : MvPolynomial (Index t c) K) (k : ℕ) :
     simp only [Algebra.smul_def, Derivation.leibniz, parameter_algebraMap, Algebra.algebraMap_self_apply]
     ring
 
-/-- The relative exterior differential is horizontal. -/
-theorem affineRelativeD_horizontal (B : MvPolynomial (Index t c) K) (w : AffineRelativeForms B k) :
-    (relativeDegreeConnection B (k+1)).deriv (affineRelativeD B k w) =
-      affineRelativeD B k ((relativeDegreeConnection B k).deriv w) := by
+/-- The differential in each frame commutes with coefficientwise parameter differentiation. -/
+theorem frameD_horizontal (B : MvPolynomial (Index t c) K) (e : Index t c ≃ Fin d) (k : ℕ) :
+    (frameDegreeConnection B e k).Horizontal (frameDegreeConnection B e (k+1)) (frameD B e k) := by
+  intro w
   apply Subtype.ext
   funext s
+  symm
   change parameterDerivative (polarPolynomial B)
-      (∑ i : Fin (k+1), (-1:ℤ)^i.val • fiberDerivative (polarPolynomial B) (finSumFinEquiv.symm (s i))
+      (∑ i : Fin (k+1), (-1:ℤ)^i.val • fiberDerivative (polarPolynomial B) (e.symm (s i))
         (w.val (omitDirection s i))) =
-    ∑ i : Fin (k+1), (-1:ℤ)^i.val • fiberDerivative (polarPolynomial B) (finSumFinEquiv.symm (s i))
+    ∑ i : Fin (k+1), (-1:ℤ)^i.val • fiberDerivative (polarPolynomial B) (e.symm (s i))
       (parameterDerivative (polarPolynomial B) (w.val (omitDirection s i)))
   rw [map_sum]
   apply Finset.sum_congr rfl
   intro i _
-  rw [map_zsmul, parameter_fiber_commute (polarPolynomial B) (finSumFinEquiv.symm (s i))]
+  rw [map_zsmul, parameter_fiber_commute (polarPolynomial B) (e.symm (s i))]
+
+/-- The parameter connection on each degree in the standard torus–cube order. -/
+abbrev relativeDegreeConnection (B : MvPolynomial (Index t c) K) (k : ℕ) :
+    PeriodSubquotient.Connection K (AffineRelativeForms B k) := frameDegreeConnection B finSumFinEquiv k
+
+/-- The relative exterior differential is horizontal. -/
+theorem affineRelativeD_horizontal (B : MvPolynomial (Index t c) K) (w : AffineRelativeForms B k) :
+    (relativeDegreeConnection B (k+1)).deriv (affineRelativeD B k w) =
+      affineRelativeD B k ((relativeDegreeConnection B k).deriv w) :=
+  (frameD_horizontal B finSumFinEquiv k w).symm
+
+/-- The cohomology connection obtained from the degreewise connection by dividing
+out the image of the last differential. Its stability follows from horizontality of that differential. -/
+def topCohomologyConnection {n : ℕ} (B : MvPolynomial (Index t c) K) (e : Index t c ≃ Fin (n+1)) :
+    PeriodSubquotient.Connection K (FrameForms B e (n+1) ⧸ LinearMap.range (frameD B e n)) :=
+  (frameDegreeConnection B e (n+1)).quotient _ (frameD_horizontal B e n).range_stable
+
+omit [Differential K] in
+/-- On a representative the comparison takes its full-frame coefficient. -/
+theorem affineTopCohomologyEquiv_mk {n : ℕ} (B : MvPolynomial (Index t c) K) (e : Index t c ≃ Fin (n+1))
+    (w : FrameForms B e (n+1)) :
+    affineTopCohomologyEquiv B e (Submodule.Quotient.mk w) =
+      topClass (coordinate B) (fiberDerivative (polarPolynomial B)) (w.val (OrderIso.refl _).toOrderEmbedding) := by
+  rfl
+
+/-- The identification of top cohomology with the divergence quotient is an
+isomorphism of differential modules with their independently constructed connections. -/
+theorem affineTopCohomologyEquiv_horizontal {n : ℕ} (B : MvPolynomial (Index t c) K)
+    (e : Index t c ≃ Fin (n+1)) :
+    (topCohomologyConnection B e).Horizontal (openConnection B) (affineTopCohomologyEquiv B e).toLinearMap := by
+  intro v
+  obtain ⟨w,rfl⟩ := Submodule.Quotient.mk_surjective _ v
+  change affineTopCohomologyEquiv B e (Submodule.Quotient.mk ((frameDegreeConnection B e (n+1)).deriv w)) =
+    (openConnection B).deriv (affineTopCohomologyEquiv B e (Submodule.Quotient.mk w))
+  rw [affineTopCohomologyEquiv_mk, affineTopCohomologyEquiv_mk]
+  rfl
+
+omit [Differential K] in
+/-- On a zero-dimensional chart all degree-zero forms are closed and there are no
+incoming boundaries. Taking their coefficient identifies them with the top quotient. -/
+def pointCohomologyEquiv (B : MvPolynomial (Index 0 0) K) :
+    AffineRelativeForms B 0 ≃ₗ[K] OpenTop B := by
+  let ev := relativeTopEval (K:=K) (fun j : Fin 0 => finSumFinEquiv (.inr j : Index 0 0))
+    (fun j => coordinate B (.inr j))
+  let f := (topClass (coordinate B) (fiberDerivative (polarPolynomial B))).comp ev.toLinearMap
+  refine LinearEquiv.ofBijective f ⟨?_,(Submodule.mkQ_surjective _).comp ev.surjective⟩
+  intro u v h
+  apply ev.injective
+  apply sub_eq_zero.mp
+  apply (point_topClass_eq_zero_iff B _).mp
+  rw [map_sub]
+  exact sub_eq_zero.mpr h
+
+/-- The degree-zero comparison on a point commutes with parameter differentiation. -/
+theorem pointCohomologyEquiv_horizontal (B : MvPolynomial (Index 0 0) K) :
+    (relativeDegreeConnection B 0).Horizontal (openConnection B) (pointCohomologyEquiv B).toLinearMap :=
+  fun _ => rfl
 
 end Parameter
 

@@ -30,8 +30,8 @@ jobs:
           mapfile -t imports < <(grep -Erh --include='*.lean' '^(public )?import Mathlib' BinomialPowerSums .lake/packages/laguerre/PrimeNumberTheoremAnd | sed -nE 's/^(public )?import (Mathlib([.][A-Za-z0-9_]+)*).*$/\2/p' | sort -u)
           lake exe cache get "${imports[@]}"
       - name: Build proof modules
-        run: lake build
+        run: lake --wfail build
       - name: Check manuscript entry points
-        run: lake env lean verification/MainResults.lean
+        run: lake env lean -DwarningAsError=true verification/MainResults.lean
       - name: Audit declarations
-        run: lake env lean verification/Audit.lean
+        run: lake env lean -DwarningAsError=true verification/Audit.lean

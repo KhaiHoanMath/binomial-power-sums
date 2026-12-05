@@ -46,6 +46,7 @@ import BinomialPowerSums.BoundedCompanionLine
 import BinomialPowerSums.BoundedDenominators
 import BinomialPowerSums.BulkLimit
 import BinomialPowerSums.CanonicalAperySpace
+import BinomialPowerSums.CanonicalLaurentPeriods
 import BinomialPowerSums.CenteredMoments
 import BinomialPowerSums.CentralBinomialGeometry
 import BinomialPowerSums.CertificateAssembly
@@ -91,6 +92,7 @@ import BinomialPowerSums.DifferentialArithmetic
 import BinomialPowerSums.DifferentialEquation
 import BinomialPowerSums.DifferentialOperatorTransfer
 import BinomialPowerSums.DifferentialOrderBound
+import BinomialPowerSums.DifferentialRightFactors
 import BinomialPowerSums.DifferentialWindows
 import BinomialPowerSums.DigitFactors
 import BinomialPowerSums.DigitRationalFunctions
@@ -108,6 +110,7 @@ import BinomialPowerSums.EvenQuadraticOrders
 import BinomialPowerSums.EvenRationalPeriods
 import BinomialPowerSums.EvenRows
 import BinomialPowerSums.EvenSections
+import BinomialPowerSums.ExponentOneGeometry
 import BinomialPowerSums.FactorCriterion
 import BinomialPowerSums.FifthOrder
 import BinomialPowerSums.FifthPowers
@@ -118,6 +121,7 @@ import BinomialPowerSums.FixedDivisor
 import BinomialPowerSums.FixedFiberBlock
 import BinomialPowerSums.FixedFiberHaar
 import BinomialPowerSums.FixedFiberPeriod
+import BinomialPowerSums.FormalGermEquivalence
 import BinomialPowerSums.ForwardCertificateRows
 import BinomialPowerSums.FourierBeta
 import BinomialPowerSums.FourierHalfLattice
@@ -158,6 +162,7 @@ import BinomialPowerSums.HigherHarmonicGap
 import BinomialPowerSums.Hypergeometric
 import BinomialPowerSums.IndicialEquation
 import BinomialPowerSums.IntegerLattice
+import BinomialPowerSums.LaurentExpansionDerivative
 import BinomialPowerSums.LeadingCertificate
 import BinomialPowerSums.LeadingNodes
 import BinomialPowerSums.LeadingSymbols
@@ -171,13 +176,17 @@ import BinomialPowerSums.LowOrders
 import BinomialPowerSums.Lucas
 import BinomialPowerSums.MainTheorems
 import BinomialPowerSums.MeasureRecurrences
+import BinomialPowerSums.MeromorphicPeriodGerms
 import BinomialPowerSums.MinimalAlternatingPeriods
 import BinomialPowerSums.MinimalAnnihilator
 import BinomialPowerSums.MinimalAperyDegree
 import BinomialPowerSums.MinimalAperySpace
 import BinomialPowerSums.MinimalArithmetic
 import BinomialPowerSums.MinimalCertificateStructure
+import BinomialPowerSums.MinimalDerivativeBasis
+import BinomialPowerSums.MinimalDifferentialModule
 import BinomialPowerSums.MinimalDifferentialOrder
+import BinomialPowerSums.MinimalOperatorQuotient
 import BinomialPowerSums.MinimalPeriodIsomorphism
 import BinomialPowerSums.MinimalRationalPeriods
 import BinomialPowerSums.MinimalSolutionGrades

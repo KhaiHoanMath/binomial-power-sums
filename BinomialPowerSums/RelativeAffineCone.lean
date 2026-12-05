@@ -1,5 +1,6 @@
 import BinomialPowerSums.RelativeConeComparison
 import BinomialPowerSums.RelativeCoordinateComplex
+import BinomialPowerSums.PeriodLinearCombinations
 
 /-! # The cone of restriction on the polar-open torus–cube
 
@@ -99,5 +100,105 @@ def affineTopConeEquiv :=
     (previousDifferential B e) (lowerRelative B e) (previous_relative B e) (previous_squared B e)
 
 end Top
+
+section Parameter
+
+open PeriodSubquotient
+open RelativePeriodAlgebra hiding coordinate
+open scoped Differential
+variable [Differential K] (B : MvPolynomial (Index t c) K)
+attribute [local instance 2000] Ring.toIntAlgebra
+
+private def coefficientConnection : Connection K (OpenRing B) where
+  deriv := (parameterDerivative (polarPolynomial B)).toLinearMap.toAddMonoidHom
+  leibniz a v := by
+    change parameterDerivative _ (a • v) = a′ • v + a • parameterDerivative (polarPolynomial B) v
+    simp only [Algebra.smul_def, Derivation.leibniz, parameter_algebraMap, Algebra.algebraMap_self_apply]
+    ring
+
+/-- Differentiate a normal component on a facet by differentiating any
+representative in the open coordinate ring. -/
+private def endpointConnection (z : OpenRing B) (hz : parameterDerivative (polarPolynomial B) z = 0) :
+    Connection K (OpenRing B ⧸ Ideal.span ({z} : Set (OpenRing B))) := by
+  let I : Ideal (OpenRing B) := Ideal.span {z}
+  let D := parameterDerivative (polarPolynomial B)
+  have hs (a : OpenRing B) (ha : a ∈ I) : D a ∈ I := by
+    obtain ⟨g,rfl⟩ := Ideal.mem_span_singleton.mp ha
+    rw [Ideal.mem_span_singleton]
+    use D g
+    simp [D.leibniz, hz, smul_eq_mul, D]
+  let q := (Ideal.Quotient.mkₐ K I).toLinearMap
+  let dq := QuotientAddGroup.lift I.toAddSubgroup (q.toAddMonoidHom.comp (coefficientConnection B).deriv)
+    (fun a ha => Ideal.Quotient.eq_zero_iff_mem.mpr (hs a ha))
+  refine { deriv := dq, leibniz := ?_ }
+  intro a v
+  obtain ⟨x,rfl⟩ := Ideal.Quotient.mk_surjective v
+  change q ((coefficientConnection B).deriv (a • x)) =
+    a′ • q x + a • q ((coefficientConnection B).deriv x)
+  rw [(coefficientConnection B).leibniz, map_add, map_smul, map_smul]
+
+private def facetPairConnection (j : Fin c) :=
+  (endpointConnection B (coordinate B (.inr j)) (parameter_coordinate _ _)).prod
+    (endpointConnection B (1-coordinate B (.inr j)) (by rw [map_sub, Derivation.map_one_eq_zero, show parameterDerivative _ (coordinate B (.inr j)) = 0 from parameter_coordinate _ _, sub_zero]))
+
+private def facetConnection : Connection K (FacetValues (coordinate B)) where
+  deriv :=
+    { toFun := fun v j => (facetPairConnection B j).deriv (v j)
+      map_zero' := funext (fun j => (facetPairConnection B j).deriv.map_zero)
+      map_add' := fun v w => funext (fun j => (facetPairConnection B j).deriv.map_add (v j) (w j)) }
+  leibniz a v := funext fun j => (facetPairConnection B j).leibniz a (v j)
+
+private def coneCoefficients := (coefficientConnection B).prod (facetConnection B)
+
+private theorem topBoundary_stable : (coneCoefficients B).Stable
+    (LinearMap.range ((topDifferential (fiberDerivative (polarPolynomial B))).prod
+      (normalTrace (K:=K) (coordinate B)))) := by
+  rintro v ⟨g,rfl⟩
+  refine ⟨fun i => parameterDerivative (polarPolynomial B) (g i), Prod.ext ?_ rfl⟩
+  change topDifferential _ _ = parameterDerivative (polarPolynomial B) (topDifferential _ g)
+  rw [topDifferential_apply, topDifferential_apply, map_sum]
+  apply Finset.sum_congr rfl
+  exact fun i _ => (parameter_fiber_commute _ i (g i)).symm
+
+/-- The natural connection on the top cone differentiates its ambient coefficient
+and the values on each facet, then passes to simultaneous coboundaries. -/
+def topConeConnection : Connection K (ConeTop (topDifferential (fiberDerivative (polarPolynomial B)))
+    (normalTrace (coordinate B))) :=
+  (coneCoefficients B).quotient _ (topBoundary_stable B)
+
+/-- Top relative classes identify horizontally with the two-term top cone. -/
+theorem openTopRestrictionEquiv_horizontal :
+    (openConnection B).Horizontal (topConeConnection B) (openTopRestrictionEquiv B).toLinearMap := by
+  intro v
+  obtain ⟨a,rfl⟩ := Submodule.Quotient.mk_surjective _ v
+  change Submodule.Quotient.mk (parameterDerivative (polarPolynomial B) a, 0) =
+    Submodule.Quotient.mk (parameterDerivative (polarPolynomial B) a, (facetConnection B).deriv 0)
+  rw [map_zero]
+
+variable {k : ℕ} (e : Index t c ≃ Fin (k+2))
+
+/-- The same coefficientwise connection descends modulo the full cone
+coboundaries, including exterior derivatives of preceding face forms. -/
+def fullTopConeConnection : Connection K
+    ((OpenRing B × FacetValues (coordinate B)) ⧸ LinearMap.range
+      (coneBoundary (topDifferential (fiberDerivative (polarPolynomial B))) (normalTrace (coordinate B))
+        (faceExteriorDerivative (coordinate B) (previousDifferential B e) (lowerRelative B e) (previous_relative B e)))) := by
+  apply (coneCoefficients B).quotient
+  rw [range_coneBoundary _ _ (previousDifferential B e) (lowerRelative B e).mkQ _
+    (Submodule.Quotient.mk_surjective _) (previous_squared B e) (fun _ => rfl)]
+  exact topBoundary_stable B
+
+/-- The complete top mapping-fiber comparison respects the connections induced
+by coefficientwise differentiation on the actual open pair and its facets. -/
+theorem affineTopConeEquiv_horizontal :
+    (openConnection B).Horizontal (fullTopConeConnection B e) (affineTopConeEquiv B e).toLinearMap := by
+  intro v
+  obtain ⟨a,rfl⟩ := Submodule.Quotient.mk_surjective _ v
+  change Submodule.Quotient.mk (parameterDerivative (polarPolynomial B) a, 0) =
+    Submodule.Quotient.mk (parameterDerivative (polarPolynomial B) a, (facetConnection B).deriv 0)
+  rw [map_zero]
+
+end Parameter
+
 end
 end BinomialPowerSums.RelativeCone
