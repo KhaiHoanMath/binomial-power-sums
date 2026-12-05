@@ -115,6 +115,12 @@ import BinomialPowerSums.FourierJets
 import BinomialPowerSums.FourierPeriodization
 import BinomialPowerSums.FranelDenominators
 import BinomialPowerSums.FranelDifferentialOrder
+import BinomialPowerSums.FranelExactDenominators
+import BinomialPowerSums.FranelQuadraticSeries
+import BinomialPowerSums.FranelQuadraticTrace
+import BinomialPowerSums.FranelTraceCoordinates
+import BinomialPowerSums.FranelTraceEquation
+import BinomialPowerSums.FranelTraceIntegrality
 import BinomialPowerSums.FourierRowApproximation
 import BinomialPowerSums.FourierSliceTransform
 import BinomialPowerSums.FourierSlices
@@ -192,6 +198,7 @@ import BinomialPowerSums.OriginalVariablePeriods
 import BinomialPowerSums.Pascal
 import BinomialPowerSums.PeriodCancellation
 import BinomialPowerSums.PeriodCubeChain
+import BinomialPowerSums.PeriodCubicalStokes
 import BinomialPowerSums.PeriodDifferentiation
 import BinomialPowerSums.PeriodSubquotient
 import BinomialPowerSums.PiSquare

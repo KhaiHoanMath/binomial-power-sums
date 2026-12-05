@@ -60,6 +60,11 @@ example (r : ℕ) (hr : 2 ≤ r) :
 #check Franel.integer_solutions_iff
 #check Franel.secondary_commonDenominator_odd_exponent
 #check Franel.solution_commonDenominator
+#check Franel.primary_quadratic_transformation
+#check Franel.secondary_quadratic_trace
+#check Franel.secondary_twoIntegral
+#check Franel.secondary_commonDenominator_exact
+#check Franel.solution_commonDenominator_exact
 
 /-! ## Theorem 1.3.1. Exact grade and order of a rational differential operator -/
 #check MinimalArithmetic.ordinary_grade_and_growth
@@ -84,8 +89,10 @@ example (r : ℕ) (hr : 2 ≤ r) :
 #check HarmonicPeriods.alternating_original_variable_period
 #check HarmonicPeriods.alternating_minimal_original_variable_periods
 #check HarmonicPeriods.hasDerivAt_rational_block_integral
+#check HarmonicPeriods.iteratedDeriv_rational_block_integral
+#check HarmonicPeriods.integral_exteriorDerivative_torus_cube_eq_zero
 #check HarmonicPeriods.alternating_regular_block_differentiable
 
-/-! ## Appendix. An actual summation certificate for every minimal recurrence -/
+/-! ## Appendix A. An actual summation certificate for every minimal recurrence -/
 #check RationalCertificate.ordinary_certificate
 #check RationalCertificate.normalized_alternating_certificate

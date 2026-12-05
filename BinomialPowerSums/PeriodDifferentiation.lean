@@ -1,3 +1,4 @@
+import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
 import Mathlib.Analysis.Calculus.ParametricIntegral
 import Mathlib.Analysis.Calculus.Deriv.Polynomial
 import BinomialPowerSums.AlternatingRegularPeriod
@@ -68,6 +69,26 @@ private theorem hasDerivAt_chain_eval (s : ℕ) (e : (Bool × ℕ) →₀ ℕ)
   simpa only [evaluateOnChain, Polynomial.eval₂_eq_eval_map, Polynomial.derivative_map, φ]
     using (p.map φ).hasDerivAt z
 
+private theorem regular_block_neighborhood (s : ℕ) (e : (Bool × ℕ) →₀ ℕ)
+    (B : Polynomial (SignedCoefficients (Block e))) {z₀ : ℂ}
+    (hregular : ∀ x, (∀ i k, x.2 i k ∈ Icc (0 : ℝ) 1) → evaluateOnChain s e B z₀ x ≠ 0) :
+    ∀ᶠ z in 𝓝 z₀, ∀ x, (∀ i k, x.2 i k ∈ Icc (0 : ℝ) 1) → evaluateOnChain s e B z x ≠ 0 := by
+  let K : Set (ChainPoint s e) := univ ×ˢ univ.pi (fun i : Block e ↦ cube (i.1.val.2 + 1))
+  have hK : IsCompact K := isCompact_univ.prod (isCompact_univ_pi fun _ ↦
+    isCompact_univ_pi fun _ ↦ isCompact_Icc)
+  have coords (x : ChainPoint s e) (hx : x ∈ K) (i : Block e) (k : Fin (i.1.val.2 + 1)) :
+      x.2 i k ∈ Icc (0 : ℝ) 1 := hx.2 i (mem_univ _) k (mem_univ _)
+  have jointly (p : Polynomial (SignedCoefficients (Block e))) := continuous_chain_eval s e p
+  let V : Set (ℂ × ChainPoint s e) := {y | evaluateOnChain s e B y.1 y.2 ≠ 0}
+  have hV : IsOpen V := isOpen_ne_fun (jointly B) continuous_const
+  have hfiber : ({z₀} : Set ℂ) ×ˢ K ⊆ V := by
+    rintro ⟨z,x⟩ ⟨hz,hx⟩
+    obtain rfl : z = z₀ := hz
+    exact hregular x (coords x hx)
+  obtain ⟨U,W,hU,_,hz,hW,hUW⟩ := generalized_tube_lemma isCompact_singleton hK hV hfiber
+  filter_upwards [hU.mem_nhds (hz (mem_singleton z₀))] with z hzu x hx
+  exact @hUW (z,x) ⟨hzu, hW ⟨mem_univ _, fun i _ k _ ↦ hx i k⟩⟩
+
 /-- Differentiate the rational torus–cube integral with respect to its
 parameter. Nonvanishing of the denominator on the single compact fiber
 at the given parameter suffices. Numerators and denominators are the
@@ -85,16 +106,11 @@ theorem hasDerivAt_rational_block_integral (s : ℕ) (e : (Bool × ℕ) →₀ �
     isCompact_univ_pi fun _ ↦ isCompact_Icc)
   have coords (x : ChainPoint s e) (hx : x ∈ K) (i : Block e) (k : Fin (i.1.val.2 + 1)) :
       x.2 i k ∈ Icc (0 : ℝ) 1 := hx.2 i (mem_univ _) k (mem_univ _)
-  have jointly (p : Polynomial (SignedCoefficients (Block e))) := continuous_chain_eval s e p
-  let V : Set (ℂ × ChainPoint s e) := {y | evaluateOnChain s e B y.1 y.2 ≠ 0}
-  have hV : IsOpen V := isOpen_ne_fun (jointly B) continuous_const
-  have hfiber : ({z₀} : Set ℂ) ×ˢ K ⊆ V := by
-    rintro ⟨z,x⟩ ⟨hz,hx⟩
-    obtain rfl : z = z₀ := hz
-    exact hregular x (coords x hx)
-  obtain ⟨U,W,hU,_,hz,hW,hUW⟩ := generalized_tube_lemma isCompact_singleton hK hV hfiber
+  let U := {z : ℂ | ∀ x, (∀ i k, x.2 i k ∈ Icc (0 : ℝ) 1) → evaluateOnChain s e B z x ≠ 0}
+  have hU : U ∈ 𝓝 z₀ := regular_block_neighborhood s e B hregular
   have hn (z : ℂ) (hz : z ∈ U) (x : ChainPoint s e) (hx : x ∈ K) :
-      evaluateOnChain s e B z x ≠ 0 := @hUW (z,x) ⟨hz, hW hx⟩
+      evaluateOnChain s e B z x ≠ 0 := hz x (coords x hx)
+  have jointly (p : Polynomial (SignedCoefficients (Block e))) := continuous_chain_eval s e p
   have hfull : ∀ᵐ x ∂(torusHaar (Fin s)).prod (blockMeasure e), x ∈ K := by
     have hproj := Measure.quasiMeasurePreserving_snd (μ := torusHaar (Fin s)) (ν := blockMeasure e)
     filter_upwards [hproj.tendsto_ae.eventually (ae_block_interior e)] with x hx
@@ -112,7 +128,7 @@ theorem hasDerivAt_rational_block_integral (s : ℕ) (e : (Bool × ℕ) →₀ �
     simpa only [Function.comp_def] using! hc
   apply hasDerivAt_integral_compact_chain (X := ChainPoint s e)
     (μ := (torusHaar (Fin s)).prod (blockMeasure e)) (K := K) (U := U) (z₀ := z₀)
-    hK hfull (hU.mem_nhds (hz (mem_singleton z₀)))
+    hK hfull hU
     (fun z x ↦ evaluateOnChain s e A z x / evaluateOnChain s e B z x)
     (fun z x ↦ evaluateOnChain s e C z x / evaluateOnChain s e D z x)
   · exact fun z ↦ (atParam A z).measurable.div (atParam B z).measurable
@@ -124,6 +140,51 @@ theorem hasDerivAt_rational_block_integral (s : ℕ) (e : (Bool × ℕ) →₀ �
     simpa only [C, D, evaluateOnChain, Polynomial.eval₂_sub, Polynomial.eval₂_mul,
       Polynomial.eval₂_pow] using!
       (hasDerivAt_chain_eval s e A z x).div (hasDerivAt_chain_eval s e B z x) (hn z hz x hx)
+
+/-- Numerator after differentiating A/B n times with denominator B^(n+1). -/
+def blockDerivativeNumerator {R : Type*} [CommRing R] (A B : Polynomial R) : ℕ → Polynomial R
+  | 0 => A
+  | n+1 =>
+    let Q := blockDerivativeNumerator A B n
+    Q.derivative * B - Polynomial.C (n + 1 : R) * Q * B.derivative
+
+private theorem normalize_quotient_power (a da b db : ℂ) (n : ℕ) :
+    (da * b^(n+1) - a * (((n : ℂ)+1) * b^n * db)) / (b^(n+1))^2 =
+      (da * b - ((n : ℂ)+1)*a*db)/b^(n+2) := by
+  by_cases hb : b = 0
+  · simp [hb]
+  · field_simp [hb, pow_succ]
+    ring
+
+/-- On each regular parameter fiber, every iterated complex derivative is
+an integral on the same closed chain. In order n the denominator is B^(n+1). -/
+theorem iteratedDeriv_rational_block_integral (s : ℕ) (e : (Bool × ℕ) →₀ ℕ)
+    (A B : Polynomial (SignedCoefficients (Block e))) (n : ℕ) {z₀ : ℂ}
+    (hregular : ∀ x, (∀ i k, x.2 i k ∈ Icc (0 : ℝ) 1) → evaluateOnChain s e B z₀ x ≠ 0) :
+    iteratedDeriv n (fun z ↦ ∫ x, evaluateOnChain s e A z x / evaluateOnChain s e B z x
+      ∂(torusHaar (Fin s)).prod (blockMeasure e)) z₀ =
+      ∫ x, evaluateOnChain s e (blockDerivativeNumerator A B n) z₀ x /
+        evaluateOnChain s e (B^(n+1)) z₀ x ∂(torusHaar (Fin s)).prod (blockMeasure e) := by
+  induction n generalizing z₀ with
+  | zero => simp [blockDerivativeNumerator]
+  | succ n ih =>
+    let Q := blockDerivativeNumerator A B n
+    have hb (x : ChainPoint s e) (hx : ∀ i k, x.2 i k ∈ Icc (0 : ℝ) 1) :
+        evaluateOnChain s e (B^(n+1)) z₀ x ≠ 0 := by
+      simpa only [evaluateOnChain, Polynomial.eval₂_pow] using pow_ne_zero (n+1) (hregular x hx)
+    have h := hasDerivAt_rational_block_integral s e Q (B^(n+1)) hb
+    have he : iteratedDeriv n (fun z ↦ ∫ x, evaluateOnChain s e A z x / evaluateOnChain s e B z x
+        ∂(torusHaar (Fin s)).prod (blockMeasure e)) =ᶠ[𝓝 z₀]
+        (fun z ↦ ∫ x, evaluateOnChain s e Q z x / evaluateOnChain s e (B^(n+1)) z x
+          ∂(torusHaar (Fin s)).prod (blockMeasure e)) :=
+      (regular_block_neighborhood s e B hregular).mono fun z hz ↦ ih hz
+    rw [iteratedDeriv_succ, he.deriv_eq, h.deriv]
+    apply integral_congr_ae
+    filter_upwards with x
+    simp only [blockDerivativeNumerator, Q, evaluateOnChain, Polynomial.derivative_pow_succ,
+      Polynomial.eval₂_pow, Polynomial.eval₂_sub, Polynomial.eval₂_mul, Polynomial.eval₂_add, Polynomial.eval₂_natCast, Polynomial.eval₂_one,
+      map_add, map_natCast, map_one]
+    apply normalize_quotient_power
 
 /-- The polynomial pair representing the signed period block gives a
 differentiable function of the original variable at every point of the

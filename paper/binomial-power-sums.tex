@@ -412,8 +412,9 @@ the multiple of the original sum with the same constant term
 Sections~\ref{sec:moments}--\ref{sec:telescoping} prove minimality,
 Sections~\ref{sec:transfer}--\ref{sec:alternating-arithmetic}
 develop the arithmetic, and Section~\ref{sec:geometry} gives the
-geometric construction. The appendix determines the exact dependence
-on the summation variable of minimal certificates for both families.
+geometric construction. Appendix~\ref{sec:certificate} determines the dependence of minimal
+certificates on the summation variable. Appendix~\ref{sec:cubic-trace}
+treats the prime $2$ in the cubic example.
 
 \section{A singular-support bound for moment recurrences}
 \label{sec:moments}
@@ -1322,6 +1323,10 @@ precisely when $Da\in\Z$ and $Db\in M_N^2\Z$. Indeed, the first two
 indices force $Da,Db\in\Z$, after which the assertion follows from
 $\Delta_v(N)=M_N^2$. This proves the formula.
 \end{proof}
+
+Appendix~\ref{sec:cubic-trace} gives a direct proof that every $v_n$
+has odd denominator. It uses the quadratic transformation of Franel's
+equation and also yields a functional equation for $V$.
 \section{Arithmetic of the alternating sums}
 \label{sec:alternating-arithmetic}
 
@@ -2289,12 +2294,11 @@ The accompanying Lean development proves
 Theorems~\ref{thm:orders}, \ref{thm:irreducibility}
 and~\ref{thm:rational-solutions}, the exact grade and differential-order
 lower bound in Theorem~\ref{thm:intro-geometry}, and the sharp cubic order
-in Remark~\ref{rem:sharp-order}. For the secondary Franel solution
-in Proposition~\ref{prop:cubic-denominators}, Lean gives the exact
-valuation of $\Delta_v(N)$ at each odd prime. The deduction of
-$2$-integrality from the Eichler integral \eqref{eq:cubic-lambert}
-and the relative de Rham comparison in Section~\ref{sec:geometry}
-remain to be formalized.
+in Remark~\ref{rem:sharp-order}. It also proves the finite denominator
+formula in Proposition~\ref{prop:cubic-denominators}, using the quadratic
+transformation in Appendix~\ref{sec:cubic-trace} for the prime $2$.
+The comparison with relative algebraic de Rham cohomology in
+Section~\ref{sec:geometry} remains to be formalized.
 
 OpenAI's ChatGPT (GPT-6 Astra Pro) was used under the author's
 direction to assist with literature searches, the development and
@@ -2422,6 +2426,78 @@ degree equality. All denominator statements above are in $K[k]$; elements
 of $K^\times$ are units and are not controlled by this proposition.
 \end{remark}
 
+\section{A quadratic transformation of the secondary Franel solution}
+\label{sec:cubic-trace}
+
+Let $F(t)=\sum_{n\ge0}F_3(n)t^n$ and $V(t)=\sum_{n\ge0}v_nt^n$,
+where $v_0=0$ and $v_1=1$ as in Proposition~\ref{prop:cubic-denominators}.
+Maier's quadratic transformation for the primary solution reads
+$F(A)=hF(B)$, where
+\[
+ A=\frac{x(1+2x)}{(1+4x)^2},\qquad
+ B=\frac{x^2}{(1+2x)(1+4x)},\qquad
+ h=\frac{1+4x}{1+2x}.
+\]
+These are the parameters of \cite[Proposition~8.4]{Maier2009} after
+replacing Maier's $t$ by $12x$. The two branches over $B$ give a
+different transformation for the inhomogeneous solution.
+
+\begin{proposition}\label{prop:cubic-trace}
+Put $C=-x(1+4x)/(1+2x)^2$. Then in $\Q[[x]]$ one has
+\begin{equation}\label{eq:cubic-trace}
+ h^{-1}V(A)+hV(C)=-2V(B).
+\end{equation}
+In particular, $v_n\in\Z_{(2)}$ for every $n\ge0$.
+\end{proposition}
+
+\begin{proof}
+Put $P(t)=(1+t)(1-8t)$. The Franel recurrence and the initial values $v_0=0$, $v_1=1$ give
+\[
+ (tP(t)V'(t))'-(2+8t)V(t)=1.
+\]
+For $Z=A,B$, set $K_Z=ZP(Z)/Z'$, $R_Z=(2+8Z)Z'$, and
+$L_Z(w)=(K_Zw')'-R_Zw$. The chain rule gives
+$L_Z(V(Z))=Z'$. Direct substitution gives
+\[
+ K_Ah^2=2K_B,\qquad
+ h(K_Ah')'-R_Ah^2=-2R_B.
+\]
+For example,
+\[
+ K_A=\frac{x(1+2x)(1+3x)(1+6x)}{(1+4x)^3},\qquad
+ K_B=\frac{x(1+3x)(1+6x)}{2(1+2x)(1+4x)}.
+\]
+By the product rule, $hL_A(hy)=2L_B(y)$.
+Thus $Y=V(A)/h$ satisfies $L_B(Y)=hA'/2$.
+
+The involution $c=-x/(1+6x)$ satisfies $A(c)=C$, $B(c)=B$ and $h(c)=1/h$.
+Differentiating $B(c)=B$ gives $K_B(c)=c'K_B$ and
+$R_B(c)c'=R_B$, whence $L_B(Y(c))=c'(L_BY)(c)$.
+The three inhomogeneous terms cancel, since
+\[
+ hA'+c'(hA')(c)+4B'
+ =\frac{(1+2x)-(1+6x)(1+4x)+8x(1+3x)}
+        {(1+2x)^2(1+4x)^2}=0.
+\]
+It follows that $W=Y+Y(c)+2V(B)$ satisfies $L_B(W)=0$ and
+$W(0)=0$. If the first nonzero term of $W$ were $w_nx^n$, then,
+as $K_B=x/2+O(x^2)$ and $R_B=O(x)$, the coefficient of $x^{n-1}$
+in $L_B(W)$ would be $n^2w_n/2\ne0$. Thus $W=0$, which is \eqref{eq:cubic-trace}.
+
+We now prove $v_n\in\mathbb Z_{(2)}$ by induction. The claim holds
+for $n=0,1$. For odd $n\ge3$, the recurrence expresses $n^2v_n$
+as an integer linear combination of $v_{n-1}$ and $v_{n-2}$.
+For even $n\ge2$, take the coefficient of $x^n$ in \eqref{eq:cubic-trace}.
+The two terms with index $n$ contribute $2v_n$, since the linear
+coefficients of $A,C$ are $1,-1$ and $h(0)=1$.
+For $j<n$, every coefficient of $A^j/h+hC^j$ is even. Indeed,
+all four series $A,C,h,h^{-1}$ have integer coefficients, with
+$A\equiv C\equiv x$ and $h\equiv h^{-1}\equiv1\pmod2$.
+Finally, $[x^n]V(B)$ involves only indices $j\le n/2$.
+After division by $2$, the induction hypothesis gives $v_n\in\mathbb Z_{(2)}$.
+\end{proof}
+
+\clearpage
 \raggedbottom
 \begin{thebibliography}{99}
 
@@ -2559,6 +2635,11 @@ On the rate of $p$-adic convergence of alternating sums of powers of
 binomial coefficients,
 \emph{Fibonacci Quart.} \textbf{55} (2017), no.~5, 96--104.
 \href{https://doi.org/10.1080/00150517.2017.12427740}{doi:10.1080/00150517.2017.12427740}.
+
+\bibitem{Maier2009}
+R. S. Maier, On rationally parametrized modular equations,
+\emph{J. Ramanujan Math. Soc.} \textbf{24} (2009), no.~1, 1--73.
+\href{https://arxiv.org/abs/math/0611041}{arXiv:math/0611041}.
 
 \bibitem{McIntosh1989}
 R. J. McIntosh, \emph{Asymptotic and Arithmetic Properties of Recurrent Sequences},
