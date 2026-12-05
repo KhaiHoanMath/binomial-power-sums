@@ -310,11 +310,14 @@ and $v_1=1$. Then
 \]
 Zagier \cite[\S6, case~A]{Zagier2009} gives this limit as
 $\zeta(2)/4$ and discusses the exponential growth of the denominators
-of $v_n$. The second formula concerns the least common multiple of
-the denominators through $N$. The classification also answers the
+of the individual $v_n$. For $N\geq1$, the common denominator of
+$v_0,\ldots,v_N$ is exactly the square of the least common multiple
+of the odd integers from $1$ to $N$
+(Proposition~\ref{prop:cubic-denominators}).
+The classification also answers the
 integer-sequence question of Schulte, VanSchalkwyk and Yang
 \cite[Conjecture~4.5, p.~158]{SchulteVanSchalkwykYang2014}, who
-formulated it for positive initial values. Tonien asked the question
+stated the conjecture for positive multiples of the Franel sequence. Tonien asked the question
 again in \cite[Conclusion]{Tonien2026}. Corollary~\ref{cor:classical-integers}
 gives a direct proof for arbitrary integral initial values.
 Related questions about globally bounded solutions of recurrence
@@ -1006,7 +1009,7 @@ For every $r\geq1$ and $n\geq0$,
 \begin{equation}\label{eq:integral-scaling}
  \Acal_r(n,\ell_nt)\in\Z[[t]].
 \end{equation}
-For any prime $p$ and integers $\alpha\geq1$ and $0\leq b<p$,
+For any prime $p$ and integers $\alpha\geq1$ and $0\leq b<p^\alpha$,
 the series $\Acal_r(p^\alpha+b,p^\alpha t)$ lies in
 $\Z_{(p)}[[t]]$ and
 \begin{equation}\label{eq:prime-power-series}
@@ -1030,23 +1033,27 @@ Replacing $t$ by $\ell_nt$ in \eqref{eq:deformation} makes every
 factor $(1\pm\ell_nt/h)^{-r}$ an integral formal power series.
 This proves \eqref{eq:integral-scaling}.
 
-Put $N=p^\alpha+b<2p^\alpha$. For $1\leq h\leq N$ one has
-$v_p(h)\leq\alpha$. The only index with valuation $\alpha$ is
-$h=p^\alpha$. After replacing $t$ by $p^\alpha t$, every factor
-therefore lies in $\Z_{(p)}[[t]]$, and every factor except the
-one with $h=p^\alpha$ is congruent to $1$ modulo $p$.
-The identity
-\[
- (1+x)^N\equiv(1+x^{p^\alpha})(1+x)^b\pmod p
-\]
-shows that the summands with $b<k<p^\alpha$ vanish modulo $p$.
-For $0\leq k\leq b$, the exceptional factor occurs in the second
-product and gives $(1+t)^{-r}$, while
-$\binom Nk\equiv\binom bk\pmod p$. For
-$k=p^\alpha+q$, $0\leq q\leq b$, it occurs in the first product
-and gives $(1-t)^{-r}$, while
-$\binom N{p^\alpha+q}\equiv\binom bq\pmod p$.
-Summing proves \eqref{eq:prime-power-series}.
+We give the block calculation for both signs, since the alternating
+sums will use it twice. Let $D(N,t)$ denote \eqref{eq:deformation}
+with a weight $\varepsilon^k$ in the $k$th summand, where
+$\varepsilon=1$ or $-1$. Write $P=p^\alpha$ and
+$N=cP+b$ with $0\leq c<p$ and $0\leq b<P$. Then $N<pP$, so
+$P/h\in\Z_{(p)}$ for every $1\leq h\leq N$. We claim that
+\begin{equation}\label{eq:deformed-lucas-block}
+ D(cP+b,Pt)\equiv D(c,t)D(b,0)\pmod p .
+\end{equation}
+Indeed, $(1+x)^N\equiv(1+x^P)^c(1+x)^b\pmod p$.
+Writing $k=iP+d$ with $0\leq d<P$, the binomial coefficient
+vanishes modulo $p$ if $d>b$. Otherwise it reduces to
+$\binom ci\binom bd$. In this case the multiples of $P$ in
+$1,\ldots,k$ are the $\ell P$ with $1\leq\ell\leq i$, and those in $1,\ldots,N-k$
+are the $\ell P$ with $1\leq\ell\leq c-i$. At $h=\ell P$ one
+has $Pt/h=t/\ell$. All other factors reduce to $1$.
+Finally $\varepsilon^{iP+d}\equiv\varepsilon^{i+d}\pmod p$.
+Summing separately over $i$ and $d$ proves \eqref{eq:deformed-lucas-block}.
+
+Take $\varepsilon=1$ and $c=1$. The two terms of $D(1,t)$ are
+$(1+t)^{-r}$ and $(1-t)^{-r}$, which gives \eqref{eq:prime-power-series}.
 Coefficient extraction gives \eqref{eq:prime-power-coefficients}.
 Its right side is a fixed nonzero integer, so it is a unit at all
 sufficiently large primes. This proves the valuation assertion.
@@ -1256,6 +1263,64 @@ Since $p\nmid8$, the identity forces $p^2\mid U(1)-2U(0)$ for
 every such $p$. Thus $U(1)=2U(0)$, and the two initial values
 determine $U=U(0)F_3$. Conversely every integer multiple of $F_3$
 has the required properties.
+\end{proof}
+
+In the cubic case one can determine the common denominator of every
+initial segment, including the contribution at the prime $2$.
+For $N\geq1$, let $M_N$ be the least common multiple of the positive
+odd integers at most $N$, and put
+$\Delta_U(N)=\lcm_{0\leq n\leq N}\den U(n)$.
+
+\begin{proposition}\label{prop:cubic-denominators}
+Suppose that the rational sequence $U$ satisfies
+\eqref{eq:classical-recurrence} for every $n\geq1$. Set $a=U(0)$
+and $b=U(1)-2a$. Then
+\[
+ \Delta_U(N)=\lcm\bigl(\den a,\den(b/M_N^2)\bigr)
+ \qquad(N\geq1).
+\]
+In particular, the solution $v$ with $v_0=0$ and $v_1=1$ has
+$\Delta_v(N)=M_N^2$.
+\end{proposition}
+
+\begin{proof}
+Write $F(t)=\sum_{n\geq0}F_3(n)t^n$ and $V(t)=\sum_{n\geq0}v_nt^n$.
+We use the Eichler integral for Zagier's case~A in the form given
+by Calegari, Dimitrov and Tang
+\cite[\S11.1, Lemmas~11.1.1 and~11.1.4, (11.1.7)]{CalegariDimitrovTang}.
+Let $x(q)\in q+q^2\Z[[q]]$ be their parameter, and put
+$t(q)=x(q)/(1-x(q))$. The coefficients of their $G_A$ and $G_C$
+satisfy \eqref{eq:classical-recurrence} with initial values $(1,2)$
+and $(0,1)$, respectively. Thus $G_A=F$ and $G_C=V$. The common
+factor $1/(1+t)$ in their formula~(11.1.7) cancels from the quotient,
+which their Lemma~11.1.4 identifies with the Eichler integral $C(q)$.
+With $\chi$ the nontrivial Dirichlet character modulo $3$, this gives
+\[
+ \frac{V(t(q))}{F(t(q))}=\sum_{d\geq1}\chi(d)
+   \left(\operatorname{Li}_2(q^d)-\tfrac14\operatorname{Li}_2(q^{2d})\right).
+\]
+The even powers in $\operatorname{Li}_2(X)=\sum_{m\geq1}X^m/m^2$
+cancel on subtracting $\tfrac14\operatorname{Li}_2(X^2)$. Hence
+\begin{equation}\label{eq:cubic-lambert}
+ \frac{V(t(q))}{F(t(q))}
+   =\sum_{\substack{m\geq1\\m\ {\rm odd}}}
+      \sum_{d\geq1}\frac{\chi(d)}{m^2}q^{dm}.
+\end{equation}
+Each term of degree at most $N$ has $m\leq N$, so its denominator
+divides $M_N^2$. Multiplication by $F(t(q))\in\Z[[q]]$ preserves
+this bound through degree $N$. So does substitution of the inverse
+series $q(t)\in t+t^2\Z[[t]]$. Thus $M_N^2$ clears
+$v_0,\ldots,v_N$.
+
+Conversely, the determinant in the preceding proof for $U=v$ is
+$W_{m-1}=(-8)^{m-1}/m^2$. Its reduced denominator is $m^2$
+for every odd $m$. For $m\leq N$, the integer $\Delta_v(N)$ clears
+this determinant because $F_3$ is integral. Taking the least common
+multiple over odd $m\leq N$ gives $\Delta_v(N)=M_N^2$.
+Finally $U=aF_3+bv$. A positive integer $D$ clears $U$ through $N$
+precisely when $Da\in\Z$ and $Db\in M_N^2\Z$. Indeed, the first two
+indices force $Da,Db\in\Z$, after which the assertion follows from
+$\Delta_v(N)=M_N^2$. This proves the formula.
 \end{proof}
 \section{Arithmetic of the alternating sums}
 \label{sec:alternating-arithmetic}
@@ -1493,7 +1558,7 @@ For every $n,j\geq0$,
  \ell_{2n}^{2j}B_{r,j}(n)\in\Z.
 \end{equation}
 If $p$ is an odd prime and $\alpha\geq1$, $b\geq0$ are integers
-with $2b<p$, then
+with $2b<p^\alpha$, then
 $\mathcal B_r(p^\alpha+b,p^\alpha t)\in\Z_{(p)}[[t]]$ and
 \begin{equation}\label{eq:alt-prime-series}
  \mathcal B_r(p^\alpha+b,p^\alpha t)
@@ -1504,46 +1569,31 @@ In particular,
  p^{2j\alpha}B_{r,j}(p^\alpha+b)
  \equiv d_{r,j}T_r(b)\pmod p.
 \end{equation}
-For $0\leq j<a_r$ and all sufficiently large primes $p$,
-uniformly in $\alpha\geq1$,
+For each fixed $b\geq0$ and $0\leq j<a_r$, and all sufficiently
+large primes $p$, uniformly in $\alpha\geq1$,
 \begin{equation}\label{eq:alt-prime-valuations}
- v_p(B_{r,j}(p^\alpha))=-2j\alpha.
+ v_p(B_{r,j}(p^\alpha+b))=-2j\alpha.
 \end{equation}
 \end{lemma}
 
 \begin{proof}
 The substitution $t\mapsto\ell_{2n}t$ makes every factor in
 \eqref{eq:alt-deformation} integral, proving
-\eqref{eq:alt-lcm-bound}. For the congruence put
-$N=2p^\alpha+2b<3p^\alpha\leq p^{\alpha+1}$. The only
-indices $1\leq h\leq N$ of valuation $\alpha$ are
-$h=p^\alpha,2p^\alpha$. All scaled factors lie in
-$\Z_{(p)}[[t]]$, and the other factors reduce to $1$.
-
-The identity
-\[
- (1+x)^N\equiv(1+x^{p^\alpha})^2(1+x)^{2b}\pmod p
-\]
-leaves only summation indices $k=cp^\alpha+d$, where
-$0\leq c\leq2$ and $0\leq d\leq2b$. For these indices,
-\[
- \binom Nk\equiv\binom2c\binom{2b}{d}\pmod p,
- \qquad (-1)^k=(-1)^{c+d}.
-\]
-The exceptional indices in the first product are $h=\ell p^\alpha$
-with $1\leq\ell\leq c$, and in the second they are $h=\ell p^\alpha$
-with $1\leq\ell\leq2-c$. Thus the
-two blocks separate, giving
+\eqref{eq:alt-lcm-bound}. For an odd prime $p$, apply
+\eqref{eq:deformed-lucas-block} with $\varepsilon=-1$, $c=2$ and
+low block $2b<p^\alpha$. This gives
 \[
  \mathcal S_r(2p^\alpha+2b,p^\alpha t)
  \equiv\mathcal S_r(2,t)\mathcal S_r(2b,0)\pmod p.
 \]
-Since $p^\alpha$ is odd and
-$\mathcal B_r(1,t)=-\mathcal S_r(2,t)$, the normalization
-in \eqref{eq:alt-deformation} gives \eqref{eq:alt-prime-series}.
+Here $\mathcal S_r(2,t)=-\mathcal B_r(1,t)$,
+$\mathcal S_r(2b,0)=(-1)^bT_r(b)$ and $p^\alpha$ is odd.
+Thus multiplication by $(-1)^{p^\alpha+b}$ gives
+\eqref{eq:alt-prime-series}, with the same sign on both sides.
 Taking coefficients proves \eqref{eq:alt-prime-coefficients}.
-For $b=0$, the right side is the nonzero rational number
-$d_{r,j}$, which is a unit for every sufficiently large prime.
+For fixed $b$ and $j<a_r$, the residue $d_{r,j}T_r(b)$ is nonzero
+by Lemma~\ref{lem:alt-seeds} and \eqref{eq:moment-identities}.
+It is therefore a unit for every sufficiently large prime.
 This proves \eqref{eq:alt-prime-valuations}.
 \end{proof}
 
@@ -1657,8 +1707,8 @@ bound show that $v_p(D_U(N))=2J$.
 
 Now let $N<p\leq2N$. If $n\leq N$ and $2n<p$, all the
 deformation coefficients at $n$ are $p$-integral. Otherwise write
-$2n=p+b$, where $b<p$ is odd. The same block calculation as in
-Lemma~\ref{lem:alt-scaling}, now with leading digit $1$, gives
+$2n=p+b$, where $b<p$ is odd. With $\varepsilon=-1$ and $c=1$,
+\eqref{eq:deformed-lucas-block} gives
 \[
  \mathcal S_r(p+b,pt)
  \equiv\mathcal S_r(b,0)
@@ -2067,16 +2117,17 @@ shrink the base so that the compactification and all intersections
 of its boundary and face components are smooth proper over the base.
 On a small disk of complex parameters, horizontal lifts tangent to
 these components give a local trivialization of the compactified pair.
-One constructs the lifts in relative normal-crossing coordinates,
-patches them by a partition of unity, and integrates them on the
-compact fibers. The long exact sequence of the pair
+One constructs the lifts in relative normal-crossing coordinates
+and patches them by a partition of unity. Properness ensures that
+the lifts can be integrated along sufficiently short paths. The long exact sequence of the pair
 and the Mayer--Vietoris spectral sequence of the faces are compatible
 with the Gauss--Manin connection. They express relative cohomology
 as iterated extensions of subquotients of the cohomology of $X$ and
 of the open face intersections. Each is the complement of a
 normal-crossing divisor in its smooth proper closure. The
-logarithmic de Rham residue spectral sequence for each closure has first-page terms given by the cohomology of
-smooth proper intersections, with Tate twists. These twists are constant as
+residue spectral sequence of its logarithmic de Rham complex has
+first-page terms given by the cohomology of smooth proper
+intersections, with Tate twists. These twists are constant as
 differential connections. See Katz \cite[\S\S3--4]{Katz1970} for the
 connection and Deligne \cite[\S\S3.1--3.2]{Deligne1971} for the residue
 isomorphism and spectral sequence.
@@ -2234,10 +2285,16 @@ The author thanks Armin Straub for bringing Moura's manuscript to
 his attention and for putting them in contact, and Arthur Queiroz
 Moura for sharing his manuscript.
 
-The accompanying Lean development proves the main recurrence and
-arithmetic theorems, including the differential-order bound. The comparison with
-relative de Rham cohomology used to establish geometric origin is
-proved in Section~\ref{sec:geometry} and remains to be formalized.
+The accompanying Lean development proves
+Theorems~\ref{thm:orders}, \ref{thm:irreducibility}
+and~\ref{thm:rational-solutions}, the exact grade and differential-order
+lower bound in Theorem~\ref{thm:intro-geometry}, and the sharp cubic order
+in Remark~\ref{rem:sharp-order}. For the secondary Franel solution
+in Proposition~\ref{prop:cubic-denominators}, Lean gives the exact
+valuation of $\Delta_v(N)$ at each odd prime. The deduction of
+$2$-integrality from the Eichler integral \eqref{eq:cubic-lambert}
+and the relative de Rham comparison in Section~\ref{sec:geometry}
+remain to be formalized.
 
 OpenAI's ChatGPT (GPT-6 Astra Pro) was used under the author's
 direction to assist with literature searches, the development and
@@ -2397,6 +2454,11 @@ Paper~P4.20, 59~pp.
 A. Bostan, P. Lairez and B. Salvy, Multiple binomial sums,
 \emph{J. Symbolic Comput.} \textbf{80} (2017), 351--386.
 \href{https://doi.org/10.1016/j.jsc.2016.04.002}{doi:10.1016/j.jsc.2016.04.002}.
+
+\bibitem{CalegariDimitrovTang}
+F. Calegari, V. Dimitrov and Y. Tang,
+The linear independence of $1$, $\zeta(2)$, and $L(2,\chi_{-3})$,
+preprint (2024), \href{https://arxiv.org/abs/2408.15403}{arXiv:2408.15403}.
 
 \bibitem{Calkin1998}
 N. J. Calkin,

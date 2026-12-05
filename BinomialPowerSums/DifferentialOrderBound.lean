@@ -67,12 +67,13 @@ theorem ordinary_order_bound {μ w : ℕ} (u f : ℕ → ℚ) (hw : 0<w) (hf0 : 
   · intro n hn
     simp [Nat.ne_of_gt hn]
 
-theorem alternating_order_bound {μ w : ℕ} (u f : ℕ → ℚ) (hw : 0<w) (hf0 : f 0≠0)
-    (hscalar : ¬∃c : ℚ,∀n,u n=c*f n) (hpw : PrimeWindow u id 1 (w-1))
-    (hhw : PrimeWindow u (fun p ↦ (p+1)/2) (w-1) 0)
-    (htrack : ∃κ : ℚ, κ≠0 ∧ ∀b : ℕ, Tracks (fun p ↦ (p:ℚ)^w*u (p+b)) (κ*f b))
-    (hop : HasOrderAtMost μ (PowerSeries.mk u)) : w<μ := by
-  obtain ⟨m,P,h0,hd,he⟩ := eulerEquation_of_order hop
+/-- The prime and half-prime windows force the two coprime indicial factors
+before any bound on differential order is imposed. -/
+theorem EulerEquation.alternating_window_divisor {m w : ℕ} {u : ℕ → ℚ}
+    {P : Fin (m + 1) → ℚ[X]} (he : EulerEquation P u)
+    (hpw : PrimeWindow u id 1 (w - 1))
+    (hhw : PrimeWindow u (fun p ↦ (p + 1) / 2) (w - 1) 0) :
+    X * (X - C (1/2 : ℚ)) ^ (w - 1) ∣ P 0 := by
   have hlin : X ∣ P 0 := by simpa using X_pow_dvd_of_prime_norm _ 1 (norm_first_of_window P u id he hpw)
   have hhalf : (X-C (1/2:ℚ))^(w-1) ∣ P 0 := by
     apply linear_pow_dvd_of_prime_norm _ _ (1/2) _ (by norm_num)
@@ -85,12 +86,20 @@ theorem alternating_order_bound {μ w : ℕ} (u f : ℕ → ℚ) (hw : 0<w) (hf0
     simpa only [←hh] using h hp
   have hcop : IsCoprime (X:ℚ[X]) (X-C (1/2:ℚ)) := by
     simpa using isCoprime_X_sub_C_of_isUnit_sub (a:=(0:ℚ)) (b:=1/2) (by norm_num)
+  exact hcop.pow_right.mul_dvd hlin hhalf
+
+theorem alternating_order_bound {μ w : ℕ} (u f : ℕ → ℚ) (hw : 0<w) (hf0 : f 0≠0)
+    (hscalar : ¬∃c : ℚ,∀n,u n=c*f n) (hpw : PrimeWindow u id 1 (w-1))
+    (hhw : PrimeWindow u (fun p ↦ (p+1)/2) (w-1) 0)
+    (htrack : ∃κ : ℚ, κ≠0 ∧ ∀b : ℕ, Tracks (fun p ↦ (p:ℚ)^w*u (p+b)) (κ*f b))
+    (hop : HasOrderAtMost μ (PowerSeries.mk u)) : w<μ := by
+  obtain ⟨m,P,h0,hd,he⟩ := eulerEquation_of_order hop
   let B : ℚ[X] := X*(X-C (1/2:ℚ))^(w-1)
   have hmon : B.Monic := monic_X.mul ((monic_X_sub_C _).pow _)
   have hdeg : B.natDegree=w := by
     simp [B,natDegree_mul (X_ne_zero (R:=ℚ)) (pow_ne_zero _ (X_sub_C_ne_zero _)),show 1+(w-1)=w by omega]
   apply bound_of_factor u f hf0 hscalar (show w-1<w by omega) (hpw.mono fun p h hp ↦ (h hp).2)
-    htrack P h0 (hd 0) he B hmon hdeg (hcop.pow_right.mul_dvd hlin hhalf)
+    htrack P h0 (hd 0) he B hmon hdeg (he.alternating_window_divisor hpw hhw)
   intro n hn
   have hn' : (1:ℚ) ≤ n := by exact_mod_cast hn
   simp only [B,eval_mul,eval_X,eval_pow,eval_sub,eval_C]

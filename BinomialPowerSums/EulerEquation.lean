@@ -94,15 +94,14 @@ private theorem represents_terms (μ : ℕ) (T : List (ℚ[X] × ℕ)) (hT : ∀
     exact represents_add (represents_term μ t.2 t.1 (hT t List.mem_cons_self))
       (ih (fun v hv => hT v (List.mem_cons_of_mem _ hv)))
 
-/-- An equation of order at most `μ` gives an exact recurrence at every
-nonnegative index. Its first coefficient is nonzero and each coefficient
-polynomial has degree at most `μ`. -/
-theorem eulerEquation_of_order {μ : ℕ} {u : ℕ → ℚ}
-    (h : HasOrderAtMost μ (PowerSeries.mk u)) :
-    ∃ (m : ℕ) (P : Fin (m+1) → ℚ[X]), P 0 ≠ 0 ∧
-      (∀ i, (P i).natDegree ≤ μ) ∧ EulerEquation P u := by
+/-- A fixed nonzero polynomial differential operator has a normalized Euler
+equation with exactly the same solutions, including the rows at the origin. -/
+theorem eulerEquation_of_terms {μ : ℕ} (T : List (ℚ[X] × ℕ))
+    (hT : ∀ t ∈ T, t.2 ≤ μ) (hn : ∃ g, applyTerms T g ≠ 0) :
+    ∃ (m : ℕ) (P : Fin (m+1) → ℚ[X]), P 0 ≠ 0 ∧ (∀ i, (P i).natDegree ≤ μ) ∧
+      ∀ u : ℕ → ℚ, applyTerms T (PowerSeries.mk u) = 0 ↔ EulerEquation P u := by
   classical
-  obtain ⟨T,hT,⟨g,hg⟩,hu⟩ := h
+  obtain ⟨g,hg⟩ := hn
   obtain ⟨Q,⟨W,hW⟩,hdeg,hQ⟩ := represents_terms μ T hT
   have hx : ∃ i, Q i ≠ 0 := by
     by_contra! hall
@@ -121,38 +120,67 @@ theorem eulerEquation_of_order {μ : ℕ} {u : ℕ → ℚ}
   · intro i
     exact natDegree_comp_le.trans ((Nat.mul_le_mul_left _ (natDegree_sub_le ..)).trans
       (by simpa using hdeg (e+i.val)))
-  · intro n
-    have hr := hQ (PowerSeries.mk u) (e+n)
-    rw [hu,mul_zero,map_zero] at hr
-    simp only [coeff_mk] at hr
-    rw [show e+n+1 = e+(n+1) by omega,sum_range_add] at hr
-    have hlow : ∑ x ∈ range e, (Q x).eval ((e+n-x:ℕ):ℚ) * u (e+n-x) = 0 :=
-      sum_eq_zero (fun i hi => by simp [he i (mem_range.mp hi)])
-    rw [hlow,zero_add] at hr
-    simp only [Nat.add_sub_add_left] at hr
-    let F (i : ℕ) := if i≤n then (Q (e+i)).eval ((n-i:ℕ):ℚ)*u (n-i) else 0
-    have hsum : ∑ i ∈ range (W+1), F i = ∑ i ∈ range (n+1), F i := by
-      by_cases hw : W≤n
-      · exact sum_subset (range_subset_range.mpr (by omega)) (fun i _ hi => by
-          have hw' : W < i := by simpa using hi
-          simp [F,hW (e+i) (by omega)])
-      · exact (sum_subset (range_subset_range.mpr (by omega)) (fun i _ hi => by
-          have hn' : n < i := by simpa using hi
-          simp [F,hn'.not_ge])).symm
-    calc
-      _ = ∑ i ∈ range (W+1), F i := by
-        rw [← Fin.sum_univ_eq_sum_range]
-        apply sum_congr rfl
-        intro i _
-        by_cases hi : i.val≤n
-        · simp [F,P,hi,eval_comp,Nat.cast_sub hi]
-        · simp [F,hi]
-      _ = ∑ i ∈ range (n+1), F i := hsum
-      _ = 0 := by
-        refine Eq.trans ?_ hr.symm
-        apply sum_congr rfl
-        intro i hi
-        simp [F,show i≤n by have := mem_range.mp hi; omega]
+  · intro u
+    have row (n : ℕ) :
+        (∑ i : Fin (W+1), if i.val ≤ n then (P i).eval (n : ℚ) * u (n-i.val) else 0) =
+          PowerSeries.coeff (e+n) (PowerSeries.X^μ * applyTerms T (PowerSeries.mk u)) := by
+      have hr := hQ (PowerSeries.mk u) (e+n)
+      simp only [coeff_mk] at hr
+      rw [show e+n+1 = e+(n+1) by omega,sum_range_add] at hr
+      have hlow : ∑ x ∈ range e, (Q x).eval ((e+n-x:ℕ):ℚ) * u (e+n-x) = 0 :=
+        sum_eq_zero (fun i hi => by simp [he i (mem_range.mp hi)])
+      rw [hlow,zero_add] at hr
+      simp only [Nat.add_sub_add_left] at hr
+      let F (i : ℕ) := if i≤n then (Q (e+i)).eval ((n-i:ℕ):ℚ)*u (n-i) else 0
+      have hsum : ∑ i ∈ range (W+1), F i = ∑ i ∈ range (n+1), F i := by
+        by_cases hw : W≤n
+        · exact sum_subset (range_subset_range.mpr (by omega)) (fun i _ hi => by
+            have hw' : W < i := by simpa using hi
+            simp [F,hW (e+i) (by omega)])
+        · exact (sum_subset (range_subset_range.mpr (by omega)) (fun i _ hi => by
+            have hn' : n < i := by simpa using hi
+            simp [F,hn'.not_ge])).symm
+      calc
+        _ = ∑ i ∈ range (W+1), F i := by
+          rw [← Fin.sum_univ_eq_sum_range]
+          apply sum_congr rfl
+          intro i _
+          by_cases hi : i.val≤n
+          · simp [F,P,hi,eval_comp,Nat.cast_sub hi]
+          · simp [F,hi]
+        _ = ∑ i ∈ range (n+1), F i := hsum
+        _ = _ := by
+          refine Eq.trans ?_ hr.symm
+          apply sum_congr rfl
+          intro i hi
+          simp [F,show i≤n by have := mem_range.mp hi; omega]
+
+    constructor
+    · intro hu n
+      rw [row, hu, mul_zero, map_zero]
+    · intro hu
+      have hz : PowerSeries.X^μ * applyTerms T (PowerSeries.mk u) = 0 := by
+        ext n
+        by_cases hn : n < e
+        · rw [hQ, map_zero]
+          apply sum_eq_zero
+          intro i hi
+          simp [he i (by have := mem_range.mp hi; omega)]
+        · have hn' : e + (n-e) = n := by omega
+          rw [← hn', ← row, map_zero]
+          exact hu (n-e)
+      exact (mul_eq_zero.mp hz).resolve_left (pow_ne_zero _ PowerSeries.X_ne_zero)
+
+/-- An equation of order at most `μ` gives an exact recurrence at every
+nonnegative index. Its first coefficient is nonzero and each coefficient
+polynomial has degree at most `μ`. -/
+theorem eulerEquation_of_order {μ : ℕ} {u : ℕ → ℚ}
+    (h : HasOrderAtMost μ (PowerSeries.mk u)) :
+    ∃ (m : ℕ) (P : Fin (m+1) → ℚ[X]), P 0 ≠ 0 ∧
+      (∀ i, (P i).natDegree ≤ μ) ∧ EulerEquation P u := by
+  obtain ⟨T,hT,hn,hu⟩ := h
+  obtain ⟨m,P,hP,hd,h⟩ := eulerEquation_of_terms T hT hn
+  exact ⟨m,P,hP,hd,(h u).mp hu⟩
 
 end
 end BinomialPowerSums.DifferentialBound

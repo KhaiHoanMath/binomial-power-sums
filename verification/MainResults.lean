@@ -51,8 +51,15 @@ example (r : ℕ) (hr : 2 ≤ r) :
 #check MinimalArithmetic.ordinary_lattice
 #check MinimalArithmetic.alternating_lattice
 #check latticeDenominator_eq_bernoulli_den
+#check Companions.choose_primePower_blocks
+#check Companions.ordinarySeries_shifted_primePower
+#check Companions.alternatingSeries_shifted_primePower
+#check Companions.ordinaryCompanion_shifted_primePower_valuation
+#check Companions.alternatingCompanion_shifted_primePower_valuation
 #check Franel.casoratian
 #check Franel.integer_solutions_iff
+#check Franel.secondary_commonDenominator_odd_exponent
+#check Franel.solution_commonDenominator
 
 /-! ## Theorem 1.3.1. Exact grade and order of a rational differential operator -/
 #check MinimalArithmetic.ordinary_grade_and_growth
@@ -64,11 +71,20 @@ example (r : ℕ) (hr : 2 ≤ r) :
 #check DifferentialBound.EulerEquation.ordinary_seed
 #check DifferentialBound.EulerEquation.alternating_seed
 #check DifferentialBound.EulerEquation.mul_first_difference_dvd
+#check DifferentialBound.RationalOperatorAnnihilates.ordinary_seed
+#check DifferentialBound.RationalOperatorAnnihilates.alternating_seed
+#check DifferentialBound.EulerEquation.ordinary_indicial_divisor
+#check DifferentialBound.EulerEquation.alternating_indicial_divisor
+#check DifferentialBound.exists_representative_first_difference
+#check Franel.cubic_differential_order_le_three
+#check Franel.cubic_least_differential_order
 #check HarmonicPeriods.companion_rational_periods
 #check HarmonicPeriods.ordinary_minimal_rational_periods
 #check HarmonicPeriods.alternating_minimal_rational_periods
 #check HarmonicPeriods.alternating_original_variable_period
 #check HarmonicPeriods.alternating_minimal_original_variable_periods
+#check HarmonicPeriods.hasDerivAt_rational_block_integral
+#check HarmonicPeriods.alternating_regular_block_differentiable
 
 /-! ## Appendix. An actual summation certificate for every minimal recurrence -/
 #check RationalCertificate.ordinary_certificate

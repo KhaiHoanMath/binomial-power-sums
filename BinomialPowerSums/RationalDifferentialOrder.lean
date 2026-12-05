@@ -14,6 +14,12 @@ open scoped LaurentSeries nonZeroDivisors RatFunc HahnSeries PowerSeries
 
 noncomputable section
 
+/-- Annihilation by the given rational-function coefficients, interpreted in
+the Laurent series field so poles at the origin are allowed. -/
+def RationalOperatorAnnihilates {μ : ℕ} (R : Fin (μ+1) → RatFunc ℚ) (f : Series) : Prop :=
+  ∑ i, (R i : LaurentSeries ℚ) *
+    ((((PowerSeries.derivative ℚ)^[i.val]) f : Series) : LaurentSeries ℚ) = 0
+
 /-- The actual rational-function relation among the first `μ+1` derivatives,
 with equality in the Laurent series field and a nonzero coefficient vector. -/
 def HasRationalOrderAtMost (μ : ℕ) (f : Series) : Prop :=
@@ -67,13 +73,14 @@ private theorem nonzero_action {μ : ℕ} (P : Fin (μ+1) → ℚ[X]) (hn : ∃ 
       simp [iter_deriv_monomial,Nat.descFactorial_eq_zero_iff_lt.mpr hlt]
   · simp
 
-/-- Clearing denominators of a nonzero rational-function differential
-equation gives a nonzero polynomial differential operator of the same
-order bound, even when some coefficients have poles at the origin. -/
-theorem HasRationalOrderAtMost.to_polynomial {μ : ℕ} {f : Series}
-    (h : HasRationalOrderAtMost μ f) : HasOrderAtMost μ f := by
+/-- One common denominator clears a fixed rational differential operator and
+preserves its entire solution space. -/
+private theorem clear_rational_operator {μ : ℕ} (R : Fin (μ+1) → RatFunc ℚ)
+    (hn : ∃ i, R i ≠ 0) :
+    ∃ T : List (ℚ[X] × ℕ), (∀ t ∈ T, t.2 ≤ μ) ∧ (∃ g, applyTerms T g ≠ 0) ∧
+      ∀ f, RationalOperatorAnnihilates R f ↔ applyTerms T f = 0 := by
   classical
-  obtain ⟨R,⟨i,hi⟩,hR⟩ := h
+  obtain ⟨i,hi⟩ := hn
   obtain ⟨b,hb⟩ := IsLocalization.exist_integer_multiples_of_finite (nonZeroDivisors ℚ[X]) R
   choose P hP using hb
   let φ := algebraMap ℚ[X] (RatFunc ℚ)
@@ -84,17 +91,42 @@ theorem HasRationalOrderAtMost.to_polynomial {μ : ℕ} {f : Series}
   have hiP : P i ≠ 0 := fun hz => (mul_ne_zero hbn hi) (by rw [← he,hz,map_zero])
   obtain ⟨T,hT,hterms⟩ := bounded_terms μ P univ
   obtain ⟨g,hg⟩ := nonzero_action P ⟨i,hiP⟩
-  refine ⟨T,hT,⟨g, by rwa [hterms]⟩,?_⟩
-  rw [hterms]
-  apply HahnSeries.ofPowerSeries_injective (Γ:=ℤ)
-  rw [map_sum,map_zero]
-  change ∑ j, (HahnSeries.ofPowerSeries ℤ ℚ) ((P j : Series)*((PowerSeries.derivative ℚ)^[j.val]) f) = 0
+  refine ⟨T,hT,⟨g, by rwa [hterms]⟩,fun f ↦ ?_⟩
   have hc j : (HahnSeries.ofPowerSeries ℤ ℚ) (P j : Series) = ψ (φ (P j)) :=
     RatFunc.coe_coe (P j)
-  simp only [map_mul,hc,he,mul_assoc,← Finset.mul_sum]
-  change ψ (φ b.val) * (∑ j, (R j : LaurentSeries ℚ) *
-    ((((PowerSeries.derivative ℚ)^[j.val]) f : Series) : LaurentSeries ℚ)) = 0
-  rw [hR,mul_zero]
+  have hclear : (HahnSeries.ofPowerSeries ℤ ℚ) (applyTerms T f) =
+      ψ (φ b.val) * ∑ j, (R j : LaurentSeries ℚ) *
+        ((((PowerSeries.derivative ℚ)^[j.val]) f : Series) : LaurentSeries ℚ) := by
+    rw [hterms, map_sum]
+    simp only [map_mul,hc,he,mul_assoc,← Finset.mul_sum]
+    rfl
+  have hnonzero : ψ (φ b.val) ≠ 0 := (map_ne_zero_iff ψ ψ.injective).mpr hbn
+  constructor
+  · intro h
+    apply HahnSeries.ofPowerSeries_injective (Γ:=ℤ)
+    rw [map_zero, hclear, h, mul_zero]
+  · intro h
+    rw [h, map_zero] at hclear
+    exact (mul_eq_zero.mp hclear.symm).resolve_left hnonzero
+
+/-- Clearing denominators of a nonzero rational-function differential
+equation gives a nonzero polynomial differential operator of the same
+order bound, even when some coefficients have poles at the origin. -/
+theorem HasRationalOrderAtMost.to_polynomial {μ : ℕ} {f : Series}
+    (h : HasRationalOrderAtMost μ f) : HasOrderAtMost μ f := by
+  obtain ⟨R,hn,hf⟩ := h
+  obtain ⟨T,hT,hg,h⟩ := clear_rational_operator R hn
+  exact ⟨T,hT,hg,(h f).mp hf⟩
+
+/-- A fixed nonzero rational differential operator has one normalized Euler
+equation valid for all its Taylor-series solutions, on every row. -/
+theorem eulerEquation_of_rational_operator {μ : ℕ} (R : Fin (μ+1) → RatFunc ℚ)
+    (hn : ∃ i, R i ≠ 0) :
+    ∃ (m : ℕ) (P : Fin (m+1) → ℚ[X]), P 0 ≠ 0 ∧ (∀ i, (P i).natDegree ≤ μ) ∧
+      ∀ u : ℕ → ℚ, RationalOperatorAnnihilates R (PowerSeries.mk u) ↔ EulerEquation P u := by
+  obtain ⟨T,hT,hg,hR⟩ := clear_rational_operator R hn
+  obtain ⟨m,P,hP,hd,h⟩ := eulerEquation_of_terms T hT hg
+  exact ⟨m,P,hP,hd,fun u ↦ (hR _).trans (h u)⟩
 
 /-- Direct extraction of the initial coefficient equation from a rational
 differential equation on a formal generating series. -/

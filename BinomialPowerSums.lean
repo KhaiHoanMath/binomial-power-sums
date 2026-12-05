@@ -82,6 +82,7 @@ import BinomialPowerSums.Denominators
 import BinomialPowerSums.DiagonalProducts
 import BinomialPowerSums.DifferentialArithmetic
 import BinomialPowerSums.DifferentialEquation
+import BinomialPowerSums.DifferentialOperatorTransfer
 import BinomialPowerSums.DifferentialOrderBound
 import BinomialPowerSums.DifferentialWindows
 import BinomialPowerSums.DigitFactors
@@ -112,6 +113,8 @@ import BinomialPowerSums.FourierHalfLattice
 import BinomialPowerSums.FourierJetOrder
 import BinomialPowerSums.FourierJets
 import BinomialPowerSums.FourierPeriodization
+import BinomialPowerSums.FranelDenominators
+import BinomialPowerSums.FranelDifferentialOrder
 import BinomialPowerSums.FourierRowApproximation
 import BinomialPowerSums.FourierSliceTransform
 import BinomialPowerSums.FourierSlices
@@ -189,6 +192,7 @@ import BinomialPowerSums.OriginalVariablePeriods
 import BinomialPowerSums.Pascal
 import BinomialPowerSums.PeriodCancellation
 import BinomialPowerSums.PeriodCubeChain
+import BinomialPowerSums.PeriodDifferentiation
 import BinomialPowerSums.PeriodSubquotient
 import BinomialPowerSums.PiSquare
 import BinomialPowerSums.PolynomialResidues
