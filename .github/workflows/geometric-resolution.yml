@@ -48,7 +48,7 @@ jobs:
           key: ${{ steps.resolution-cache.outputs.cache-primary-key }}
       - name: Check the period strata
         working-directory: geometry
-        run: lake --wfail build BoundaryResolution BoundaryStrata +BoundaryStrata.PeriodOpen
+        run: lake --wfail build BoundaryResolution BoundaryStrata +BoundaryStrata.PeriodReduction
       - name: Verify the axioms of the geometric application
         working-directory: geometry
         run: lake env lean -DwarningAsError=true Audit.lean
