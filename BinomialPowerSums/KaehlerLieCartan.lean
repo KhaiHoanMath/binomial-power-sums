@@ -27,7 +27,7 @@ def defect (P : Lift K A) (Q : Lift K B) : letI := f.toAlgebra; Derivation K A B
       map_smul' := ?_ } ?_
   · intro a b; simp; abel
   · intro c a
-    simp only [Algebra.smul_def,Derivation.leibniz,P.onBase,Q.onBase,map_mul,AlgHom.commutes,map_add,smul_eq_mul]
+    simp only [Algebra.smul_def,Derivation.leibniz,P.onBase,Q.onBase,map_mul,AlgHom.commutes,map_add,Algebra.algebraMap_self_apply,RingHom.id_apply]
     ring
   · intro a b
     change f (P.P (a*b))-Q.P (f (a*b)) = f a*(f (P.P b)-Q.P (f b))+f b*(f (P.P a)-Q.P (f a))
@@ -86,7 +86,11 @@ theorem cartan (u : Ω[A⁄K]) (hu : Submodule.span A {u}=⊤) (w : Ω[A⁄K]) :
     change pull f (P.lie (a • v))-Q.lie (pull f (a • v))=_
     rw [Lift.lie_smul,pull_smul, Lift.lie_smul,map_add,pull_smul,pull_smul,
       homotopy_smul,Derivation.leibniz]
-    linear_combination (norm := module) (f a) • hv + h
+    change pull f (P.lie v) - Q.lie (pull f v) = D K B (homotopy f P Q v) at hv
+    calc
+      _ = f a • (pull f (P.lie v)-Q.lie (pull f v)) + (f (P.P a)-Q.P (f a)) • pull f v := by
+        rw [smul_sub,sub_smul]; abel
+      _ = _ := by rw [hv,h]
 
 /-- When the function lifts commute, their Lie derivatives commute on every
 one-form, in any relative dimension. -/

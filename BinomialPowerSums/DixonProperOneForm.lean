@@ -33,7 +33,6 @@ theorem chartForm_agrees (hΔ : t^3*(1-27*t)≠0) (i j : Bool) :
     change (firstMap t ≫ chartMap t true ht) ≫ _=_
     rw [Category.assoc,chart_over,firstMap,← Spec.map_comp]
     congr 1
-    exact CommRingCat.hom_ext (IsScalarTower.algebraMap_eq k (FullAffine.Ring t) (OverlapRing t)).symm
   let coord := chartCoordinates (toBase t) d hd
   let w := invariantForm t hΔ
   have hform : pullOne (second t) w = -pullOne α w := overlap_forms t hΔ
@@ -72,8 +71,10 @@ theorem properInvariantClass_restrict (hΔ : t^3*(1-27*t)≠0) (i : Bool) :
       (properInvariantClass t ht hΔ) =
         regularFormClass (toBase t) _ (regularize (toBase t) _ (chartForm t ht hΔ i)) := by
   have h := regularFormClass_restrict (toBase t) (homOfLE (show chartOpen t ht i ≤ ⊤ from le_top))
-  exact (LinearMap.congr_fun (congrArg ModuleCat.Hom.hom h) (properInvariantForm t ht hΔ)).trans
-    (congrArg _ (properInvariantForm_restrict t ht hΔ i))
+  have e := LinearMap.congr_fun (congrArg ModuleCat.Hom.hom h) (properInvariantForm t ht hΔ)
+  refine e.trans ?_
+  exact congrArg (fun w => (regularFormClass (toBase t) (chartOpen t ht i)) w)
+    (properInvariantForm_restrict t ht hΔ i)
 
 end
 end BinomialPowerSums.DixonElliptic.ProjectiveModel

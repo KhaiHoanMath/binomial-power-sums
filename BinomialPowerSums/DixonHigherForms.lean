@@ -85,8 +85,11 @@ theorem cyclic_of_algEquiv (e : A ≃ₐ[K] B) (v : Ω[A⁄K]) (hv : Submodule.s
     (hv ▸ (Submodule.mem_top : pullOne e.symm.toAlgHom w ∈ (⊤ : Submodule A Ω[A⁄K])))
   apply Submodule.mem_span_singleton.mpr
   refine ⟨e a,?_⟩
-  rw [← pullOne_smul e.toAlgHom a v,ha,← pullOne_comp]
-  simpa using pullOne_id (K:=K) w
+  calc
+    _ = pullOne e.toAlgHom (a • v) := (pullOne_smul e.toAlgHom a v).symm
+    _ = pullOne e.toAlgHom (pullOne e.symm.toAlgHom w) := congrArg (pullOne e.toAlgHom) ha
+    _ = pullOne (e.toAlgHom.comp e.symm.toAlgHom) w := (pullOne_comp _ _ _).symm
+    _ = w := by simpa using pullOne_id (K:=K) w
 
 /-- Sheafification of a vector-space presheaf vanishes when its sections vanish
 on a neighborhood basis at every point. -/
@@ -118,6 +121,7 @@ open SchemeForms FullAffine
 noncomputable section
 variable {k : Type} [Field k] (t : k)
 set_option backward.isDefEq.respectTransparency false
+set_option backward.isDefEq.respectTransparency.types false
 
 /-- Every higher relative exterior Kähler sheaf on the actual proper Dixon
 model is zero. Thus the term O → Ω¹ is the whole de Rham complex on this
@@ -140,9 +144,10 @@ theorem higherSheaf_isZero (hΔ : t^3*(1-27*t)≠0) (n : ℕ) (hn : 2≤n) :
   let d := a ≫ j
   let V := d ''ᵁ ⊤
   have hV : V = j ''ᵁ PrimeSpectrum.basicOpen f := by
-    rw [show V=d.opensRange from d.image_top_eq_opensRange,d,Scheme.Hom.opensRange_comp]
-    change _ ''ᵁ (Spec.map (CommRingCat.ofHom (algebraMap A (Localization.Away f)))).opensRange=_
-    rw [Scheme.Hom.opensRange_localizationAway]
+    change (a ≫ j) ''ᵁ ⊤ = j ''ᵁ _
+    rw [Scheme.Hom.image_top_eq_opensRange,Scheme.Hom.opensRange_comp]
+    exact congrArg (fun T : (Spec (.of A)).Opens => j ''ᵁ T)
+      (Scheme.Hom.opensRange_localizationAway (R := .of A) f)
   refine ⟨V,?_,?_,?_⟩
   · rw [hV]
     exact (j.image_mono hsub).trans (j.image_preimage_le U)
@@ -152,7 +157,6 @@ theorem higherSheaf_isZero (hΔ : t^3*(1-27*t)≠0) (n : ℕ) (hn : 2≤n) :
       change (_ ≫ chartMap t s ht) ≫ _ = _
       rw [Category.assoc,chart_over,← Spec.map_comp]
       congr 1
-      exact CommRingCat.hom_ext (IsScalarTower.algebraMap_eq k A B).symm
     let α := chartCoordinates (toBase t) d hd
     let e := AlgEquiv.ofBijective α (show Function.Bijective α from
       ((Scheme.ΓSpecIso (CommRingCat.of B)).symm ≪≫ (d.appIso ⊤).symm).commRingCatIsoToRingEquiv.bijective)
