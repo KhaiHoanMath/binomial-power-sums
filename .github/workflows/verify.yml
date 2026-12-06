@@ -13,9 +13,9 @@ jobs:
       matrix:
         include:
           - part: cartier-residue
-            targets: +BinomialPowerSums.CartierFrameResidueComplex +BinomialPowerSums.CartierFrameFromAmbient
+            targets: +BinomialPowerSums.CartierFrameResidueComplex +BinomialPowerSums.CartierFrameFromAmbient +BinomialPowerSums.CrossingResidueCoefficients
           - part: pole-comparison
-            targets: +BinomialPowerSums.CartierLogComparison +BinomialPowerSums.CartierResidueNormalization +BinomialPowerSums.LogBoundaryCrossingPoles +BinomialPowerSums.CartierCrossingComparison
+            targets: +BinomialPowerSums.CartierLogComparison +BinomialPowerSums.CartierResidueNormalization +BinomialPowerSums.LogBoundaryCrossingPoles +BinomialPowerSums.CartierCrossingComparison +BinomialPowerSums.CartierResidueNaturality
           - part: split-homotopy
             targets: +BinomialPowerSums.LogBoundarySplitHomotopy +BinomialPowerSums.LogBoundarySplitLift
           - part: derived-direct-image
@@ -35,7 +35,7 @@ jobs:
         shell: bash
         run: |
           lake env true
-          mapfile -t imports < <(grep -Erh --include='*.lean' '^(public )?import Mathlib' BinomialPowerSums .lake/packages/laguerre/PrimeNumberTheoremAnd | sed -nE 's/^(public )?import (Mathlib([.][A-Za-z0-9_]+)*).*$/\2/p' | sort -u)
+          mapfile -t imports < <(grep -Erh --include='*.lean' '^(public )?import Mathlib' BinomialPowerSums StacksCore StacksFrontier .lake/packages/laguerre/PrimeNumberTheoremAnd | sed -nE 's/^(public )?import (Mathlib([.][A-Za-z0-9_]+)*).*$/\2/p' | sort -u)
           lake exe cache get "${imports[@]}"
       - name: Restore checked project objects
         uses: actions/cache/restore@v4

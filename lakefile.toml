@@ -16,3 +16,9 @@ name = "laguerre"
 scope = "KhaiHoanMath"
 git = "https://github.com/KhaiHoanMath/generalized-laguerre-polynomials"
 rev = "c363daf4b1200772b7f1cc3b0663be3fdde23c89"
+
+[[lean_lib]]
+name = "StacksCore"
+
+[[lean_lib]]
+name = "StacksFrontier"
