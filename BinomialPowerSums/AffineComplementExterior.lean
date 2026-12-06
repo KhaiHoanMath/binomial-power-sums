@@ -23,7 +23,7 @@ private abbrev V := SchemeForms.regularAlgebras (p (K := K) (A := A))
 private abbrev meet (a t : A) := (D t).isOpenEmbedding.functor.obj ((Opens.map (D t).inclusion').obj (D a))
 
 private theorem isIso_regular_basic (a : A) (n : ℕ) :
-    IsIso ((toSheafify _ (formPresheaf (V (K := K) (A := A)) n)).app (op (D a))) := by
+    IsIso ((toSheafify (Opens.grothendieckTopology (PrimeSpectrum.Top A)) (formPresheaf (V (K := K) (A := A)) n)).app (op (D a))) := by
   let P := formPresheaf (V (K := K) (A := A)) n
   let Q := formPresheaf (affineAlgebras K A) n
   let J := Opens.grothendieckTopology (PrimeSpectrum.Top A)
@@ -33,11 +33,13 @@ private theorem isIso_regular_basic (a : A) (n : ℕ) :
   have h := NatTrans.congr_app (toSheafify_naturality J e.hom) (op (D a))
   apply (isIso_comp_right_iff ((toSheafify J P).app (op (D a))) s.hom).mp
   change IsIso ((toSheafify J P).app _ ≫ ((presheafToSheaf J _).map e.hom).hom.app _)
+  change e.hom.app (op (D a)) ≫ (toSheafify J Q).app (op (D a)) =
+    (toSheafify J P).app (op (D a)) ≫ ((presheafToSheaf J _).map e.hom).hom.app (op (D a)) at h
   rw [← h]
   exact inferInstanceAs (IsIso ((e.app (op (D a))).hom ≫ (toSheafify J Q).app (op (D a))))
 
 private theorem isIso_regular_meet (a t : A) (n : ℕ) :
-    IsIso ((toSheafify _ (formPresheaf (V (K := K) (A := A)) n)).app (op (meet a t))) := by
+    IsIso ((toSheafify (Opens.grothendieckTopology (PrimeSpectrum.Top A)) (formPresheaf (V (K := K) (A := A)) n)).app (op (meet a t))) := by
   have h : meet a t = D (a*t) := (Opens.functor_map_eq_inf _ _).trans (PrimeSpectrum.basicOpen_mul _ _).symm
   rw [h]
   exact isIso_regular_basic (a*t) n
@@ -48,13 +50,13 @@ def complementBasicIso (a t : A) (n : ℕ) :
     (onComplement (p (K := K) (A := A)) (D t) n).obj (op (D a)) ≅
       (formPresheaf (V (K := K) (A := A)) n).obj (op (meet a t)) := by
   haveI := isIso_regular_meet (K := K) a t n
-  exact (asIso ((toSheafify _ (formPresheaf (V (K := K) (A := A)) n)).app (op (meet a t)))).symm
+  exact (asIso ((toSheafify (Opens.grothendieckTopology (PrimeSpectrum.Top A)) (formPresheaf (V (K := K) (A := A)) n)).app (op (meet a t)))).symm
 
 /-- The precise weighted submodule of the punctured section ring whose sheaf images
 are the generators in the global construction. -/
 def basicWeight (a t : A) (n w : ℕ) :=
   ringWeight (((V (K := K) (A := A)).map
-    (homOfLE (show meet a t ≤ D a by rw [meet, Opens.functor_map_eq_inf]; exact inf_le_left)).op).hom n w
+    (homOfLE (show meet a t ≤ D a by rw [meet, Opens.functor_map_eq_inf]; exact inf_le_left)).op).hom) n w
 
 theorem mem_generators_basic_iff (a t : A) (w n : ℕ)
     (x : (onComplement (p (K := K) (A := A)) (D t) n).obj (op (D a))) :

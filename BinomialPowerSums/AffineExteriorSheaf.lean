@@ -56,7 +56,7 @@ private def basisEquiv (a : A) (q : ℕ) :
 
 private theorem basisEquiv_from (a : A) (q : ℕ) (w : exMod (K := K) (A := A) q) :
     basisEquiv a q (toTilde a q w) = toForm a q w := by
-  letI := isLocalizedModule_exteriorPullback (K := K) (B := Sections (basic a)) (Submonoid.powers a) q
+  let := isLocalizedModule_exteriorPullback (K := K) (B := Sections (basic a)) (Submonoid.powers a) q
   exact IsLocalizedModule.linearEquiv_apply (.powers a) (toTilde (K := K) a q) (toForm (K := K) a q) w
 
 private def basisEquivK (a : A) (q : ℕ) :

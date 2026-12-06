@@ -1,5 +1,6 @@
 import BinomialPowerSums.DivisorialLogSheaf
 import BinomialPowerSums.DivisorialLogEquations
+import Mathlib.AlgebraicGeometry.AffineScheme
 
 /-! # Finite equations for the global logarithmic generators on an affine open
 
@@ -35,6 +36,7 @@ private theorem cutLocalization :
   hV.isLocalization_of_eq_basicOpen (∏ i, t i) (homOfLE (cutLe U V))
     ((Opens.functor_map_eq_inf U V).trans hcut)
 
+include t hV hcut in
 /-- The finite equation weight inside the exterior Kähler forms of the actual
 ring of sections on V ∩ U. -/
 def finiteChartWeight (n w : ℕ) : Submodule K (⋀[ringAt p (cut U V)]^n Ω[ringAt p (cut U V)⁄K]) := by
@@ -53,7 +55,7 @@ is the sheafification image of a wedge in the finite equation weight. -/
 theorem mem_generators_affine_equations (ht : ∀ i, Prime (t i) ∨ IsUnit (t i))
     (hr : ∀ i, IsLeftRegular (t i)) (w n : ℕ) (x : (onComplement p U n).obj (op V)) :
     x ∈ generators p U w n (op V) ↔ ∃ a, a ∈ finiteChartWeight p U V t hV hcut n w ∧
-      ((toSheafify _ (formPresheaf (SchemeForms.regularAlgebras p) n)).app (op (cut U V))) a = x := by
+      ((toSheafify (Opens.grothendieckTopology (TopCat.of X)) (formPresheaf (SchemeForms.regularAlgebras p) n)).app (op (cut U V))) a = x := by
   rw [← ringWeight_eq_finiteChart p U V t hV hcut ht hr n w]
   rfl
 

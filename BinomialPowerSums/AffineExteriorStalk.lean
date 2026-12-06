@@ -1,4 +1,5 @@
 import BinomialPowerSums.AffineExteriorSheaf
+import BinomialPowerSums.AffineModuleStalk
 
 /-! # Stalks and distinguished-open sections of affine de Rham sheaves -/
 
@@ -9,6 +10,8 @@ noncomputable section
 universe u
 variable {K A : Type u} [Field K] [CommRing A] [Algebra K A]
 set_option backward.isDefEq.respectTransparency false
+set_option maxHeartbeats 900000
+set_option maxRecDepth 5000
 attribute [local instance 90] AffineRegular.sectionsAlgebra
 attribute [local instance 1500] StructureSheaf.openAlgebra
 private abbrev affineMap := Spec.map (CommRingCat.ofHom (algebraMap K A))
@@ -20,21 +23,21 @@ private def structureTerm (q : ℕ) :
   (HomologicalComplex.eval _ _ q).mapIso (algebraPresheafComplexIso (affineAlgebrasIso K A))
 
 private def scalarsStalkIso (F : (PrimeSpectrum.Top A).Presheaf (ModuleCat.{u} A)) (x : PrimeSpectrum A) :
-    (F ⋙ restrictK (K := K)).stalk x ≅ (restrictK (K := K)).obj (F.stalk x) :=
+    TopCat.Presheaf.stalk (X := PrimeSpectrum.Top A) (F ⋙ restrictK (K := K)) x ≅ (restrictK (K := K)).obj (F.stalk x) :=
   colimit.isoColimitCocone ⟨_, isColimitOfPreserves (restrictK (K := K))
     (colimit.isColimit ((OpenNhds.inclusion x).op ⋙ F))⟩
 
 private def underlyingIso {N : Type u} [AddCommGroup N] [Module A N] [Module K N] [IsScalarTower K A N] :
     (restrictK (K := K)).obj (ModuleCat.of A N) ≅ ModuleCat.of K N :=
-  LinearEquiv.toModuleIso { __ := AddEquiv.refl N
-                            map_smul' k n := IsScalarTower.algebraMap_smul A k n }
+  (AddEquiv.toLinearEquiv (M := ↑((restrictK (K := K)).obj (ModuleCat.of A N)))
+    (M₂ := N) (AddEquiv.refl N) (fun k n ↦ IsScalarTower.algebraMap_smul A k n)).toModuleIso
 
 /-- At a prime of the actual affine scheme, the sheaf obtained from its
 structure morphism has stalk the exterior Kähler power of the local
 coordinate ring. Any chosen model of that localization may be used. -/
 def affineExteriorStalkIso (x : PrimeSpectrum A) (S : Type u) [CommRing S] [Algebra A S]
     [Algebra K S] [IsScalarTower K A S] [IsLocalization x.asIdeal.primeCompl S] (q : ℕ) :
-    ((sheafDeRhamComplex (affineMap (K := K) (A := A))).X q).obj.stalk x ≅
+    TopCat.Presheaf.stalk (X := PrimeSpectrum.Top A) ((sheafDeRhamComplex (affineMap (K := K) (A := A))).X q).obj x ≅
       ModuleCat.of K (⋀[S]^q Ω[S⁄K]) := by
   let M := coeff (K := K) (A := A) q
   let F := exteriorModuleSheaf (K := K) (A := A) q
@@ -42,7 +45,7 @@ def affineExteriorStalkIso (x : PrimeSpectrum A) (S : Type u) [CommRing S] [Alge
   let P := exteriorPullback K A S q
   haveI := isLocalizedModule_exteriorPullback (K := K) (B := S) L q
   let e := IsLocalizedModule.linearEquiv L (LocalizedModule.mkLinearMap L M) P
-  let h := StructureSheaf.stalkIsoₗ A M x ≪≫ e.toModuleIso
+  let h := AffineModuleStalk.iso A M x ≪≫ e.toModuleIso
   let j := structureTerm (K := K) (A := A) q ≪≫ sheafExteriorTildeIso q
   exact (TopCat.Presheaf.stalkFunctor (ModuleCat K) x).mapIso ((sheafToPresheaf _ _).mapIso j) ≪≫
     scalarsStalkIso F.obj x ≪≫ (restrictK (K := K)).mapIso h ≪≫ underlyingIso
@@ -55,7 +58,7 @@ def affineBasicExteriorIso (a : A) (q : ℕ) :
       ModuleCat.of K (⋀[Sections (PrimeSpectrum.basicOpen a)]^q Ω[Sections (PrimeSpectrum.basicOpen a)⁄K]) := by
   haveI := isIso_toSheafify_exterior_basic (K := K) a q
   exact ((sheafSections _ _).obj (op (PrimeSpectrum.basicOpen a))).mapIso (structureTerm q) ≪≫
-    (asIso ((toSheafify _ (formPresheaf (affineAlgebras K A) q)).app (op (PrimeSpectrum.basicOpen a)))).symm
+    (asIso ((toSheafify (Opens.grothendieckTopology (PrimeSpectrum.Top A)) (formPresheaf (affineAlgebras K A) q)).app (op (PrimeSpectrum.basicOpen a)))).symm
 
 /-- Under the principal-open identification the sheaf differential is the
 universal de Rham differential of the actual localized ring. -/
@@ -72,7 +75,7 @@ theorem affineBasicExteriorIso_d (a : A) (q : ℕ) :
     (presheafDifferential V q)) U
   haveI := isIso_toSheafify_exterior_basic (K := K) a q
   haveI := isIso_toSheafify_exterior_basic (K := K) a (q+1)
-  apply (cancel_mono ((toSheafify _ (formPresheaf V (q+1))).app U)).mp
+  apply (cancel_mono ((toSheafify (Opens.grothendieckTopology (PrimeSpectrum.Top A)) (formPresheaf V (q+1))).app U)).mp
   simp only [affineBasicExteriorIso, Iso.trans_hom, Category.assoc, Iso.symm_hom, asIso_inv,
     IsIso.inv_hom_id, Category.comp_id]
   rw [h₂]
