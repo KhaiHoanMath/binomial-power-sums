@@ -98,9 +98,9 @@ def localPuncturedIso : localPuncturedComplex p U V ≅ ((E (K := K) V).mapHomol
     localPunctured_d p U V n]
   exact ModuleCat.hom_ext (LinearMap.ext (eta_d p U V n))
 
+include h in
 /-- On such opens the canonical inclusion itself has the same cohomology test
 as the map on the two rings of functions. -/
-include h in
 theorem localLogComparison_iff : QuasiIso (localLogInclusion p U V) ↔
     QuasiIso (((E (K := K) V).mapHomologicalComplex _).map (preLogInclusion p U)) := by
   apply quasiIso_iff_of_arrow_mk_iso

@@ -25,7 +25,7 @@ def ChartSquare.symm : ChartSquare g f where
   commutes := by
     ext b
     apply E.onOpen.injective
-    simpa only [AlgHom.comp_apply, AlgEquiv.coe_algHom, AlgEquiv.apply_symm_apply] using
+    simpa only [AlgHom.comp_apply, AlgEquiv.coe_toAlgHom, AlgEquiv.apply_symm_apply] using
       (AlgHom.congr_fun E.commutes (E.onChart.symm b)).symm
 
 /-- Pullback along the algebra isomorphism of punctures, on actual exterior forms. -/
