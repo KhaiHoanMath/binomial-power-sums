@@ -130,6 +130,7 @@ import BinomialPowerSums.DifferentialWindows
 import BinomialPowerSums.DigitFactors
 import BinomialPowerSums.DigitRationalFunctions
 import BinomialPowerSums.DividedGeometric
+import BinomialPowerSums.DivisorialLogEquations
 import BinomialPowerSums.DixonEllipticDeRham
 import BinomialPowerSums.DixonEllipticPeriod
 import BinomialPowerSums.DixonEllipticResidue

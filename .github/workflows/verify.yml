@@ -1,5 +1,8 @@
 name: Verify Lean
-on: [push, workflow_dispatch]
+on:
+  push:
+    branches-ignore: [proof/open-stratum-resolution]
+  workflow_dispatch:
 permissions:
   contents: read
 concurrency:

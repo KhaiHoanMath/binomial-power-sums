@@ -11,11 +11,11 @@ every degree. The final statements apply this construction to the very
 blocks furnished by each of the two recurrence reductions. -/
 
 namespace BinomialPowerSums.BoundaryResolution
-open AlgebraicGeometry CategoryTheory KaehlerDifferential ProductLogResidue.SplitLaurent LogBoundary
+open AlgebraicGeometry CategoryTheory Scheme.IdealSheafData KaehlerDifferential ProductLogResidue.SplitLaurent LogBoundary
 open scoped ExteriorAlgebra Classical
 noncomputable section
 set_option backward.isDefEq.respectTransparency false
-variable {k : Type} [Field k] [CharZero k] {X : Scheme} {ι : Type}
+variable {k : Type} [Field k] {X : Scheme} {ι : Type}
 namespace SncChartAt
 variable {f : X ⟶ Spec (.of k)} {D : ι → X.IdealSheafData} {x : X} (C : SncChartAt f D x)
 
@@ -36,6 +36,10 @@ theorem indices_all (i : C.Active) : i ∈ C.indices := by
 
 def product : C.Ring := (C.indices.map C.parameters).prod
 abbrev Punctured := Localization.Away C.product
+
+local instance : IsLocalization.Away (C.indices.map C.parameters).prod C.Punctured := by
+  change IsLocalization.Away C.product (Localization.Away C.product)
+  infer_instance
 
 def cotangent : Module.Basis (Fin C.dim) C.Ring Ω[C.Ring⁄k] := C.exactCoframe.choose
 
@@ -62,12 +66,16 @@ abbrev Zero :=
   (weightSpace (A:=C.Ring) C.units 0 C.dim).comap (LinearMap.ker (frameExteriorD C.logarithmicBasis 0)).subtype ≃ₗ[k]
     LinearMap.ker (frameExteriorD C.logarithmicBasis 0)
 
+variable [CharZero k]
+
+set_option maxHeartbeats 800000 in
 def positive (n : ℕ) : C.Positive n :=
-  CartierCrossing.canonicalComparison C.normal C.cotangent C.parameters (fun i => C.cotangent_coord (C.normal i))
+  CartierCrossing.canonicalComparison (K:=k) (A:=C.Ring) (S:=C.Punctured) C.normal C.cotangent C.parameters (fun i => C.cotangent_coord (C.normal i))
     C.fields_commute C.indices C.indices_nodup C.indices_all n
 
+set_option maxHeartbeats 800000 in
 def zero : C.Zero :=
-  CartierCrossing.canonicalComparisonZero C.normal C.cotangent C.parameters (fun i => C.cotangent_coord (C.normal i))
+  CartierCrossing.canonicalComparisonZero (K:=k) (A:=C.Ring) (S:=C.Punctured) C.normal C.cotangent C.parameters (fun i => C.cotangent_coord (C.normal i))
     C.fields_commute C.indices C.indices_nodup C.indices_all
 
 end SncChartAt
@@ -80,7 +88,7 @@ structure ComparedChart (f : X ⟶ Spec (.of k)) (D : ι → X.IdealSheafData) (
   positive : ∀ n, chart.Positive n
 
 namespace ResolvedOpen
-variable {U X : Scheme} {j : U ⟶ X} [IsOpenImmersion j] {f : X ⟶ Spec (.of k)} (R : ResolvedOpen j f)
+variable [CharZero k] {U X : Scheme} {j : U ⟶ X} [IsOpenImmersion j] {f : X ⟶ Spec (.of k)} (R : ResolvedOpen j f)
 abbrev ChartAt (x : R.sequence.last) :=
   ComparedChart R.toBase (fun i : R.boundary.support.genericPoints =>
     vanishingIdeal (TopologicalSpace.Closeds.closure {(i : R.sequence.last)})) x

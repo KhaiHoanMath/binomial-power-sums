@@ -1,5 +1,6 @@
 import BoundaryStrata.PeriodReduction
-import BoundaryStrata.EtaleChartPuncture
+import BoundaryStrata.EtaleChartDivisorial
+import BoundaryStrata.PrimeComponentEquation
 import Lean.Util.CollectAxioms
 open Lean Elab Command in
 run_cmd do
@@ -12,6 +13,8 @@ run_cmd do
       ``BinomialPowerSums.BoundaryResolution.ResolvedOpen.exactChart,
       ``BinomialPowerSums.BoundaryResolution.puncturedComparison,
       ``BinomialPowerSums.BoundaryResolution.ResolvedOpen.chart_preimage_complement,
+      ``BinomialPowerSums.BoundaryResolution.ResolvedOpen.comparedChart_in_every_neighborhood,
+      ``BinomialPowerSums.BoundaryResolution.ResolvedOpen.divisorial_weights_on_chart,
       ``BinomialPowerSums.HarmonicPeriods.ordinary_minimal_local_chart_comparison,
       ``BinomialPowerSums.HarmonicPeriods.alternating_minimal_local_chart_comparison,
       ``BinomialPowerSums.HarmonicPeriods.ordinary_minimal_resolved_period_reduction,
