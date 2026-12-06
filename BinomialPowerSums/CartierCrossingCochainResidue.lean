@@ -63,10 +63,11 @@ theorem gradedFaceForms_d_on_wedge (hinj : Function.Injective (algebraMap A S)) 
         Equiv.Perm.sign (normalFirst U.1 U.2.2) • π (c (omitDirection s k.1) U) :=
     gradedFaceForms_class normal b r p u hr hdt hinj ht x c hc
       ⟨omitDirection s (unmarkedEquiv T.1 T.2.2 ℓ).1,
-        ⟨(omitMarked (unmarkedEquiv T.1 T.2.2 ℓ).1 T _).1,(omitMarked (unmarkedEquiv T.1 T.2.2 ℓ).1 T _).2.2⟩⟩
+        ⟨(omitMarked (unmarkedEquiv T.1 T.2.2 ℓ).1 T (unmarkedEquiv T.1 T.2.2 ℓ).2).1,(omitMarked (unmarkedEquiv T.1 T.2.2 ℓ).1 T (unmarkedEquiv T.1 T.2.2 ℓ).2).2.2⟩⟩
       ⟨G.1,ℓ.succAboveOrderEmb.trans v⟩ hN (marked_omit_as_face s T ℓ)
   change Θ z' v = (-1:ℤ)^(w+1) • Θ (frameExteriorD η q z) v
-  rw [hbig,faceExteriorD_coordinates t M b hM z v]
+  have hd := faceExteriorD_coordinates t M b hM z v
+  rw [hbig,hd]
   have hπ (ε:ℤˣ) (a:A) : π (ε • a)=ε • π a := by simp [Units.smul_def]
   rw [← hπ,signed_residueCoefficientD b c s T,map_zsmul,map_sum]
   apply congrArg (((-1:ℤ)^(w+1)) • ·)
@@ -80,8 +81,7 @@ theorem gradedFaceForms_d_on_wedge (hinj : Function.Injective (algebraMap A S)) 
   rw [hsmall ℓ,← hπ]
   change π (frameDerivative b (s k.1) a) = frameDerivative η ((survivorOrder M).symm (v ℓ)) (algebraMap A (FaceRing t M) a)
   rw [faceDerivative_mk]
-  simp only [OrderIso.apply_symm_apply]
-  rfl
+  simp only [OrderIso.apply_symm_apply] <;> rfl
 
 end
 end BinomialPowerSums.CartierCrossing

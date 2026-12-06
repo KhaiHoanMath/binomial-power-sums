@@ -1,6 +1,7 @@
 import BinomialPowerSums.CartierCrossingEtaleResidue
 import BinomialPowerSums.CrossingResidueAllFaces
 import BinomialPowerSums.CartierFrameFromAmbient
+import BinomialPowerSums.UniversalExteriorComparison
 
 /-! # The complete local Poincaré residue comparison in étale coordinates -/
 namespace BinomialPowerSums.CartierCrossing
@@ -41,6 +42,18 @@ theorem flatGradedFaceForms_chain {w q:ℕ} (α : ExteriorGrade (K:=K) A u (w+1+
     (injective_chart_localization (k:=K) normal S) (flat_log_commutes (S:=S) normal b hb)
     (fun s => transverse_chartFactor (k:=K) normal s Finset.univ (w+1))
     (fun s => transverse_chartFactor (k:=K) normal s Finset.univ (w+1)) α T
+
+
+/-- On an actual polynomial-coordinate chart the target is the universal
+relative de Rham differential on the scheme-theoretic intersection. -/
+theorem flatGradedFaceForms_universal_chain {w q:ℕ} (α : ExteriorGrade (K:=K) A u (w+1+q) w)
+    (T : ActiveFace (components normal) (w+1)) :
+    flatGradedFaceForms (K:=K) (S:=S) normal b (fun j => hb (normal j)) w (q+1)
+      (exteriorGradeD (logBasis p normal b u) (flat_log_commutes (S:=S) normal b hb) u (w+1+q) w α) T =
+      (-1:ℤ)^(w+1) • deRhamDifferential (A:=K) q
+        (flatGradedFaceForms (K:=K) (S:=S) normal b (fun j => hb (normal j)) w q α T) := by
+  rw [flatGradedFaceForms_chain (S:=S) normal b hb α T]
+  rw [UniversalExterior.frameExteriorD_eq_universal _ (faceFields_commute t T.1.1 b _ _ hb)]
 
 end
 end BinomialPowerSums.CartierCrossing

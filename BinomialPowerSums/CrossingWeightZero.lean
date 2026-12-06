@@ -59,6 +59,7 @@ private theorem free_local_injective {R B X Y ι : Type*} [CommRing R] [CommRing
     (b : Module.Basis ι R X) (hi : Function.Injective (algebraMap R B)) : Function.Injective f := by
   intro x y h
   obtain ⟨s,hs⟩ := IsLocalizedModule.exists_of_eq (S:=L) h
+  change (s:R) • x = (s:R) • y at hs
   apply b.repr.injective
   ext i
   apply hi
