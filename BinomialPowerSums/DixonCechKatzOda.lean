@@ -1,5 +1,6 @@
 import BinomialPowerSums.DixonCechRepresentatives
 import BinomialPowerSums.TwoChartKatzOdaBoundary
+import BinomialPowerSums.AffineKatzOda
 
 /-! # The Katz–Oda boundary on the proper elliptic cover
 
@@ -15,10 +16,7 @@ noncomputable section
 attribute [local instance 2000] Ring.toIntAlgebra
 attribute [local instance] rationalParameter
 
-private instance rationalA : Algebra ℚ A := ((algebraMap K A).comp (algebraMap ℚ K)).toAlgebra
-private instance rationalB : Algebra ℚ B := ((algebraMap K B).comp (algebraMap ℚ K)).toAlgebra
-private instance towerA : IsScalarTower ℚ K A := IsScalarTower.of_algebraMap_eq' rfl
-private instance towerB : IsScalarTower ℚ K B := IsScalarTower.of_algebraMap_eq' rfl
+attribute [local instance 2500] AffineKatzOda.rationalTower
 
 /-- The chosen proper-chart connection is given on every representative
 by the absolute de Rham differential of chart lifts, including its overlap

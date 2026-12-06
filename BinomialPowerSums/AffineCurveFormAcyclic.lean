@@ -19,9 +19,14 @@ universe u
 variable {K A : Type u} [Field K] [CommRing A] [Algebra K A]
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
+attribute [local instance 90] AffineRegular.sectionsAlgebra
+attribute [local instance 1500] StructureSheaf.openAlgebra
 
 private abbrev basic : A → Opens (PrimeSpectrum.Top A) := PrimeSpectrum.basicOpen
 private abbrev S (b : A) := Sections (basic b)
+
+private instance secTower (U : Opens (PrimeSpectrum.Top A)) : IsScalarTower K A (Sections U) :=
+  IsScalarTower.of_algebraMap_eq fun _ => rfl
 
 def sectionSheaf (K A : Type u) [Field K] [CommRing A] [Algebra K A] : VectorSheaf K A :=
   ⟨affineAlgebras K A ⋙ forget₂ (CommAlgCat.{u} K) (AlgCat.{u} K) ⋙ forget₂ (AlgCat.{u} K) (ModuleCat.{u} K), by
@@ -52,7 +57,7 @@ private def scalarForm (b : A) : S b ≃ₗ[S b] Ω[S b⁄K] := by
 
 private theorem scalarForm_apply (b : A) (a : S b) :
     scalarForm e b a = a • pullOne (IsScalarTower.toAlgHom K A (S b)) (e.symm 1) := by
-  letI : IsLocalization.Away b (S b) := StructureSheaf.IsLocalization.to_basicOpen A b
+  let : IsLocalization.Away b (S b) := StructureSheaf.IsLocalization.to_basicOpen A b
   let E := (Module.Basis.singleton (Fin 1) A).map e.symm
   have h := (Module.Basis.singleton (Fin 1) (S b)).equiv_apply
     (E.ofIsLocalizedModule (S b) (Submonoid.powers b) (map K K A (S b))) (Equiv.refl _) (0 : Fin 1)
@@ -74,8 +79,7 @@ private def basisIso :
     let f := (inducedFunctor (basic (A:=A))).map i.unop
     change scalarForm e b.unop (restrictAlg (K:=K) f v) =
       pullOne (restrictAlg (K:=K) f) (scalarForm e a.unop v)
-    rw [scalarForm_apply,scalarForm_apply,pullOne_smul,← pullOne_comp]
-    rfl)
+    simp only [scalarForm_apply,pullOne_smul,← pullOne_comp])
 
 /-- On the whole affine spectrum the sheaf of one-forms is the free
 rank-one sheaf; the isomorphism is induced by the original invariant basis. -/
@@ -84,6 +88,7 @@ def omegaIso :
       (affineAlgebras K A ⋙ omegaFunctor K) ≅ sectionSheaf K A :=
   BasisSheafification.iso basic PrimeSpectrum.isBasis_basic_opens _ _ (basisIso e).symm
 
+include e in
 theorem omegaSheaf_acyclic :
     AcyclicOnPrincipalCovers ((presheafToSheaf (Opens.grothendieckTopology (PrimeSpectrum.Top A))
       (ModuleCat.{u} K)).obj (affineAlgebras K A ⋙ omegaFunctor K)) :=

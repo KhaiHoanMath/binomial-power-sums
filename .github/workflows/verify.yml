@@ -21,9 +21,9 @@ jobs:
           - part: local-katz-oda
             targets: +BinomialPowerSums.TwoChartKatzOdaBoundary +BinomialPowerSums.CanonicalParameterWedge
           - part: canonical-proper
-            targets: +BinomialPowerSums.DixonUniversalProperClass +BinomialPowerSums.AffineCurveFormAcyclic
+            targets: +BinomialPowerSums.DixonUniversalProperClass +BinomialPowerSums.DixonCoverDerivedSections
           - part: cartan
-            targets: +BinomialPowerSums.TwoChartCartanConnection +BinomialPowerSums.KaehlerLieLiftIndependence +BinomialPowerSums.SmoothParameterLift
+            targets: +BinomialPowerSums.TwoChartCartanCohomology +BinomialPowerSums.KaehlerLieLiftIndependence +BinomialPowerSums.SmoothParameterLift
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6

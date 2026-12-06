@@ -50,6 +50,24 @@ private abbrev resDerived {U V : Opens X} (i : V ⟶ U) :=
     (sections K U).rightDerivedFunctorPlusUnit (sections K V).rightDerivedFunctorPlusUnit
     (HomotopyCategory.Plus.quasiIso (Sheaves K X)) (Functor.whiskerRight (resH i) DerivedCategory.Plus.Qh)
 
+/-- The natural transformation between total right derived evaluation
+functors attached to the inclusion of one open in another. -/
+abbrev derivedRestrictionTransformation {U V : Opens X} (i : V ⟶ U) :=
+  resDerived (K := K) i
+
+/-- Naturality of the localization unit for derived restriction, at a
+bounded-below complex of sheaves. -/
+theorem derivedRestriction_unit {U V : Opens X} (i : V ⟶ U) :
+    ((sections K U).rightDerivedFunctorPlusUnit.app (Fh F)).hom ≫
+        ((derivedRestrictionTransformation (K := K) i).app (DerivedCategory.Plus.Qh.obj (Fh F))).hom =
+      DerivedCategory.Qh.map ((HomotopyCategory.quotient _ _).map
+        (((res (K := K) i).mapHomologicalComplex (.up ℤ)).app F.obj)) ≫
+        ((sections K V).rightDerivedFunctorPlusUnit.app (Fh F)).hom := by
+  exact congrArg (fun f ↦ f.hom)
+    (Functor.rightDerivedNatTrans_app (sections K U).rightDerivedFunctorPlus (sections K V).rightDerivedFunctorPlus
+      (sections K U).rightDerivedFunctorPlusUnit (sections K V).rightDerivedFunctorPlusUnit
+      (HomotopyCategory.Plus.quasiIso (Sheaves K X)) (Functor.whiskerRight (resH i) DerivedCategory.Plus.Qh) (Fh F))
+
 /-- Restriction on hypercohomology, obtained by deriving restriction of sections. -/
 def restrict {U V : Opens X} (i : V ⟶ U) (q : ℤ) : group F U q ⟶ group F V q :=
   (DerivedCategory.Plus.ι (C := ModuleCat.{u} K) ⋙ DerivedCategory.homologyFunctor _ q).map
