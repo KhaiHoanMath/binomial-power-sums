@@ -13,7 +13,7 @@ jobs:
       matrix:
         include:
           - part: affine-exterior
-            targets: +BinomialPowerSums.AffineExteriorLocalization
+            targets: +BinomialPowerSums.AffineExteriorStalk
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6

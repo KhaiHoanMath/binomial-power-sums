@@ -1,4 +1,5 @@
-import BinomialPowerSums.UniversalAffineStructure
+import BinomialPowerSums.UniversalDeRhamSheaf
+import BinomialPowerSums.AffineRegularDerivation
 import Mathlib.RingTheory.Etale.Kaehler
 import Mathlib.AlgebraicGeometry.Modules.Tilde
 
@@ -19,13 +20,26 @@ variable {K A B : Type u} [Field K] [CommRing A] [CommRing B]
 set_option backward.isDefEq.respectTransparency false
 attribute [local instance] AffineRegular.sectionsAlgebra
 
-/-- Exterior differentiation in the algebra tower is the pullback used by
-the unrestricted sheaf complex. -/
+private theorem exteriorPullback_generator (q : ℕ) (a : A) (v : Fin q → A) :
+    exteriorPullback K A B q (a • exteriorPower.ιMulti A q (fun i ↦ D K A (v i))) =
+      algebraMap A B a • exteriorPower.ιMulti B q (fun i ↦ D K B (algebraMap A B (v i))) := by
+  rw [map_smul, exteriorPullback_wedge, ← IsScalarTower.algebraMap_smul B a]
+  simp only [map_D]
+
+private theorem pullForm_generator (f : A →ₐ[K] B) (q : ℕ) (a : A) (v : Fin q → A) :
+    pullForm f q (a • exteriorPower.ιMulti A q (fun i ↦ D K A (v i))) =
+      f a • exteriorPower.ιMulti B q (fun i ↦ D K B (f (v i))) := by
+  letI := f.toRingHom.toAlgebra
+  letI : IsScalarTower K A B := IsScalarTower.of_algebraMap_eq fun r ↦ (f.commutes r).symm
+  exact exteriorPullback_generator q a v
+
+/-- The pullback in an algebra tower equals the unrestricted form map of
+the corresponding algebra homomorphism. -/
 theorem pullForm_algebraMap (q : ℕ) :
     pullForm (IsScalarTower.toAlgHom K A B) q = (exteriorPullback K A B q).restrictScalars K := by
-  unfold pullForm
-  have h : (IsScalarTower.toAlgHom K A B).toRingHom.toAlgebra = ‹Algebra A B› := toAlgebra_algebraMap
-  simp only [h]
+  apply LinearMap.toAddMonoidHom_injective
+  apply ext_on_exact_generators
+  exact fun a v ↦ (pullForm_generator (IsScalarTower.toAlgHom K A B) q a v).trans (exteriorPullback_generator q a v).symm
 
 /-- All exterior powers of Kähler differentials commute with localizing the
 coordinate ring, with their actual wedge pullback as localization map. -/
@@ -43,6 +57,9 @@ theorem exteriorPullback_universal_differential (q : ℕ) (w : ⋀[A]^q Ω[A⁄K
       deRhamDifferential (A := K) q (exteriorPullback K A B q w) := by
   have h := LinearMap.congr_fun (pullForm_d (IsScalarTower.toAlgHom K A B) q) w
   simpa only [pullForm_algebraMap, LinearMap.comp_apply,LinearMap.restrictScalars_apply] using h
+
+private instance basicScalarTower (s : A) : IsScalarTower K A (Sections (PrimeSpectrum.basicOpen s)) :=
+  IsScalarTower.of_algebraMap_eq fun _ ↦ rfl
 
 variable (K A) in
 /-- At a principal open, and at a prime of the affine scheme, the Kähler
