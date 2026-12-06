@@ -201,5 +201,100 @@ theorem minimal_alternating_three_pairing {d : ℕ} (Q : Fin (d+1) → RatFunc �
   rw [h, map_add, map_mul, pairing_invariantClass, diagonal_periodKernel]
   simp
 
+local instance : IsScalarTower ℤ L⟦X⟧ Double where
+  smul_assoc n a z := by
+    change (algebraMap L⟦X⟧ Double) (n • a) * z = n • ((algebraMap L⟦X⟧ Double) a * z)
+    simp only [zsmul_eq_mul, map_mul, map_intCast, mul_assoc]
+
+local instance : Algebra.FormallyEtale L⟦X⟧ Double :=
+  Algebra.FormallyEtale.of_isLocalization (nonZeroDivisors L⟦X⟧)
+
+/-- Differentiation in the parameter of the iterated Laurent expansion. -/
+def outerDerivative : Derivation ℤ Double Double :=
+  liftEtale Double ((PowerSeries.derivative L).restrictScalars ℤ)
+
+private theorem coeff_outerDerivative (f : Double) (n : ℤ) :
+    (outerDerivative f).coeff n = ((n : L) + 1) * f.coeff (n+1) := by
+  have e : outerDerivative f = LaurentSeries.derivative L f :=
+    CentralBinomialGeometry.eq_laurentDerivative_of_powerSeries outerDerivative
+      (fun g ↦ liftEtale_algebraMap Double ((PowerSeries.derivative L).restrictScalars ℤ) g) f
+  rw [e]
+  simp [zsmul_eq_mul]
+
+private theorem outer_scalar (z : L) :
+    outerDerivative (scalarLaurent z) = scalarLaurent (CentralBinomialGeometry.expansionDerivative z) := by
+  apply HahnSeries.ext
+  funext i
+  rw [coeff_outerDerivative, scalarLaurent_coeff, scalarLaurent_coeff,
+    CentralBinomialGeometry.coeff_expansionDerivative, map_mul, map_add, map_intCast, map_one]
+
+private theorem outer_x : outerDerivative x = 0 := by
+  apply HahnSeries.ext
+  funext i
+  rw [coeff_outerDerivative]
+  by_cases h : i+1=0
+  · have hi : i = -1 := by omega
+    subst i
+    simp
+  · change ((i : L)+1)*(HahnSeries.single 0 x₀).coeff (i+1) = 0
+    rw [HahnSeries.coeff_single_of_ne h, mul_zero]
+
+private theorem residue_outer (f : Double) :
+    residue (outerDerivative f) = CentralBinomialGeometry.expansionDerivative (residue f) := by
+  apply HahnSeries.ext
+  funext i
+  rw [residue_coeff, coeff_outerDerivative, CentralBinomialGeometry.coeff_expansionDerivative, residue_coeff]
+  have es : (i : L) + 1 = HahnSeries.C ((i : ℚ) + 1) := by
+    rw [map_add, map_intCast, map_one]
+  rw [es, HahnSeries.C_mul_eq_smul, HahnSeries.coeff_smul, smul_eq_mul]
+
+private theorem outer_scalars (k : K) :
+    outerDerivative (scalars k) = scalars (rationalParameter.deriv k) := by
+  change outerDerivative (scalarLaurent (algebraMap K L k)) = _
+  rw [outer_scalar, CentralBinomialGeometry.expansionDerivative_rational]
+  rfl
+
+/-- Parameter differentiation commutes with evaluation on the same formal branch. -/
+theorem evaluate_param (a : A) : outerDerivative (evaluate a) = evaluate (param K A a) := by
+  let u := (outerDerivative).compAlgebraMap A
+  let v := (Algebra.linearMap A Double).compDer (param K A)
+  have huv : u = v := by
+    apply etale_derivation_ext (A := Polynomial K) A
+    intro p
+    let f := u.compAlgebraMap (Polynomial K)
+    let g := v.compAlgebraMap (Polynomial K)
+    change f p = g p
+    have hx : f Polynomial.X = g Polynomial.X := by
+      change outerDerivative (evaluate Affine.x) = evaluate (param K A (EtaleCurveDeRham.x K A))
+      rw [evaluate_x, outer_x, param_x, map_zero]
+    have hc (k : K) : f (Polynomial.C k) = g (Polynomial.C k) := by
+      change outerDerivative (evaluate (algebraMap K A k)) = evaluate (param K A (algebraMap K A k))
+      rw [evaluate_scalar, outer_scalars, param_scalar, evaluate_scalar]
+    induction p using Polynomial.induction_on' with
+    | add p q hp hq => rw [map_add, map_add, hp, hq]
+    | monomial n k =>
+      rw [← Polynomial.C_mul_X_pow_eq_monomial, Derivation.leibniz, Derivation.leibniz, hc,
+        Derivation.leibniz_pow, Derivation.leibniz_pow, hx]
+  exact Derivation.congr_fun huv a
+
+/-- The residue pairing intertwines the de Rham connection and Laurent differentiation. -/
+theorem pairing_horizontal :
+    (connection K A).Horizontal CentralBinomialGeometry.expansionConnection pairing := by
+  intro v
+  obtain ⟨ω, rfl⟩ := (KaehlerDifferential.D K A).toLinearMap.range.mkQ_surjective v
+  obtain ⟨a, rfl⟩ := (formEquiv K A).symm.surjective ω
+  change pairing ((connection K A).deriv (classOf K A a)) =
+    CentralBinomialGeometry.expansionDerivative (pairing (classOf K A a))
+  rw [connection_classOf, pairing_classOf, pairing_classOf, ← evaluate_param, residue_outer]
+
+/-- The differential module of the alternating cubic series is a quotient of the
+cyclic differential module of the invariant form in the affine chart's actual H¹. -/
+theorem cyclic_invariantClass :
+    ((connection K A).cyclic Affine.invariantClass).map pairing =
+      CentralBinomialGeometry.expansionConnection.cyclic
+        (HahnSeries.ofPowerSeries ℤ ℚ (PowerSeries.mk fun n ↦ (alternating 3 n : ℚ))) := by
+  rw [← pairing_invariantClass]
+  exact PeriodSubquotient.cyclic_map _ _ _ pairing_horizontal _
+
 end
 end BinomialPowerSums.DixonElliptic.FormalResidue

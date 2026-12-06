@@ -203,6 +203,7 @@ end
 #check AffineCechLifting.chart_isZero_rightDerived_one
 #check AffineRegular.openTopComparison
 #check AffineRegular.isIso_chartCohomologyComparison_zero
+#check AffineRegular.isIso_chartCohomologyComparison_one
 #check RelativeSheafCech.augmentedCohomology_subsingleton
 #check RelativeSheafCech.totalD_horizontal
 #check HarmonicPeriods.ordinary_minimal_sheaf_period_reduction
@@ -210,10 +211,17 @@ end
 #check HarmonicPeriods.ordinary_minimal_global_period_quotient
 #check HarmonicPeriods.alternating_minimal_global_period_quotient
 #check FaceStratumCech.exact_rows
+#check HarmonicPeriods.ordinary_minimal_face_period_quotient
+#check HarmonicPeriods.alternating_minimal_face_period_quotient
+#check FaceStratumCech.diagonalTotalIso_relative
+#check FaceStratumCech.relativeToTotal_quasiIso
 #check FaceStratumCech.closedFace_augmented_total_exact
 #check FaceStratumCech.relativeFaceDegreeZeroEquiv
 #check FaceStratumCech.relativeFaceCohomologyEquiv_horizontal
 #check FaceStratumCech.affineRelativeFaceCohomologyEquiv
+#check FaceStratumCech.affineRelativeFaceCohomologyEquiv_horizontal
+#check FaceStratumCech.openTopFaceEquiv_horizontal
+#check FaceStratumCech.pointOpenTopFaceEquiv_horizontal
 #check RelativeTopDeRham.faceClosure_linear
 #check RelativeTopDeRham.faceClosure_smooth
 #check RelativeTopDeRham.faceClosure_pullback
@@ -224,6 +232,8 @@ end
 #check LogBoundary.lineGradedResidueEquiv
 #check DixonElliptic.minimal_alternating_three_period
 #check DixonElliptic.Affine.class_picardFuchs
+#check DixonElliptic.FormalResidue.pairing_horizontal
+#check DixonElliptic.FormalResidue.cyclic_invariantClass
 #check DixonElliptic.FormalResidue.pairing_invariantClass
 #check DixonElliptic.FormalResidue.minimal_alternating_three_pairing
 

@@ -7,6 +7,7 @@ import BinomialPowerSums.AffineDerivedSections
 import BinomialPowerSums.AffineFirstVanishing
 import BinomialPowerSums.AffineGeometricReduction
 import BinomialPowerSums.AffineHypercohomologyMap
+import BinomialPowerSums.AffineHypercohomologyOne
 import BinomialPowerSums.AffineHypercohomologyZero
 import BinomialPowerSums.AffineIntrinsicFaceSections
 import BinomialPowerSums.AffineLocalPrimitives
@@ -133,9 +134,11 @@ import BinomialPowerSums.EvenRationalPeriods
 import BinomialPowerSums.EvenRows
 import BinomialPowerSums.EvenSections
 import BinomialPowerSums.ExponentOneGeometry
+import BinomialPowerSums.FaceCategoricalTotal
 import BinomialPowerSums.FaceCohomologyComparison
 import BinomialPowerSums.FaceCohomologyConnection
 import BinomialPowerSums.FaceComparisonTotal
+import BinomialPowerSums.FaceCyclicPeriods
 import BinomialPowerSums.FaceDiagonal
 import BinomialPowerSums.FaceStratumCech
 import BinomialPowerSums.FaceStratumDeRham
@@ -143,6 +146,7 @@ import BinomialPowerSums.FaceStratumDescent
 import BinomialPowerSums.FaceStratumExtension
 import BinomialPowerSums.FaceStratumKaehler
 import BinomialPowerSums.FaceStratumPullback
+import BinomialPowerSums.FaceTopComparison
 import BinomialPowerSums.FactorCriterion
 import BinomialPowerSums.FifthOrder
 import BinomialPowerSums.FifthPowers
@@ -231,6 +235,7 @@ import BinomialPowerSums.MinimalPeriodIsomorphism
 import BinomialPowerSums.MinimalRationalPeriods
 import BinomialPowerSums.MinimalSolutionGrades
 import BinomialPowerSums.MinimalSolutionTransfer
+import BinomialPowerSums.ModuleCatQuasiIsoCriteria
 import BinomialPowerSums.MomentIdentity
 import BinomialPowerSums.MomentSymbol
 import BinomialPowerSums.OddBoundary
