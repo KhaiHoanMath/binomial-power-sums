@@ -10,6 +10,7 @@ uniquely, independently of the auxiliary frame used to compute it. -/
 
 namespace BinomialPowerSums.CartierFrameResidue
 noncomputable section
+set_option backward.isDefEq.respectTransparency false
 open KaehlerDifferential ProductLogResidue.SplitLaurent RelativeTopDeRham LogBoundary CartierLogLocalization
 open scoped ExteriorAlgebra Classical
 universe u
@@ -73,9 +74,6 @@ private theorem normal_coefficient (b : Module.Basis (Fin (d+1)) S Ω[S⁄K])
     change (b.coord 0 (b 0)) * _ = _
     rw [Module.Basis.coord_apply,Module.Basis.repr_self,Finsupp.single_eq_same,one_mul]
     congr 1
-    ext i j
-    change b.coord (normalTuple s ((0:Fin (n+1)).succAbove j)) (z i) = b.coord (s j).succ (z i)
-    simp [normalTuple]
   | zero => simp
   | add x y _ _ hx hy => simp only [map_add,Pi.add_apply,hx,hy]
   | smul a x _ hx => simp only [map_smul,Pi.smul_apply,hx]
@@ -144,27 +142,23 @@ theorem intrinsicLog_ext {M : Type*} [AddCommGroup M] [Module K M] (n : ℕ)
   obtain ⟨η,hη⟩ := divisorPullback_surjective F n (intrinsicResidue F n x)
   let y := normalExtension (S:=S) (t:=t) n η
   have he : intrinsicResidue F n y = intrinsicResidue F n x := (intrinsicResidue_normalExtension F n η).trans hη
-  have hz : intrinsicResidue F n (x-y)=0 := by rw [map_sub,he,sub_self]
+  have hz : intrinsicResidue F n (x-y)=0 := (map_sub (intrinsicResidue F n) x y).trans (sub_eq_zero.mpr he.symm)
   obtain ⟨w,hw⟩ := (intrinsicResidue_exact F n (x-y)).mp hz
+  have hxy : x-y+y=x := sub_add_cancel x y
   calc
-    L x = L (x-y) + L y := by rw [← map_add,sub_add_cancel]
+    L x = L (x-y) + L y := (congrArg L hxy.symm).trans (map_add L _ _)
     _ = R (x-y) + R y := congrArg₂ (·+·) (hreg _ w hw) (hnorm η)
-    _ = R x := by rw [← map_add,sub_add_cancel]
+    _ = R x := (map_add R _ _).symm.trans (congrArg R hxy)
 
 /-- The concrete map on intrinsic logarithmic forms is independent of the
 chosen adapted coframe, including in degree one (functions on the divisor). -/
 theorem intrinsicResidue_independent {e : ℕ} (G : Frame K A t e) (n : ℕ) :
     intrinsicResidue (S:=S) F n = intrinsicResidue (S:=S) G n := by
-  apply LinearMap.ext
-  intro x
-  obtain ⟨η,hη⟩ := divisorPullback_surjective F n (intrinsicResidue F n x)
-  let y := normalExtension (S:=S) (t:=t) n η
-  have hF : intrinsicResidue F n y = intrinsicResidue F n x := (intrinsicResidue_normalExtension F n η).trans hη
-  have hz : intrinsicResidue F n (x-y)=0 := by rw [map_sub,hF,sub_self]
-  have hh := (intrinsicResidue_exact F n (x-y)).mp hz
-  have h := (intrinsicResidue_exact G n (x-y)).mpr hh
-  rw [map_sub,sub_eq_zero] at h
-  exact hη.symm.trans ((intrinsicResidue_normalExtension G n η).symm.trans h.symm)
+  apply intrinsicLog_ext F n
+  · intro x w hw
+    exact ((intrinsicResidue_exact F n x).mpr ⟨w,hw⟩).trans ((intrinsicResidue_exact G n x).mpr ⟨w,hw⟩).symm
+  · intro η
+    exact (intrinsicResidue_normalExtension F n η).trans (intrinsicResidue_normalExtension G n η).symm
 
 end
 end BinomialPowerSums.CartierFrameResidue
