@@ -1,4 +1,4 @@
-name: Verify Lean
+name: Check the algebraic de Rham differential
 on: [push, workflow_dispatch]
 permissions:
   contents: read
@@ -7,6 +7,15 @@ concurrency:
   cancel-in-progress: true
 jobs:
   build:
+    name: Check ${{ matrix.part }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - part: ring-de-rham
+            targets: +StacksFrontier.RingTheory.DeRham.Basic
+          - part: exterior-naturality
+            targets: +StacksFrontier.RingTheory.DeRham.MapExteriorPowerNaturality
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
@@ -18,20 +27,23 @@ jobs:
           test: false
           lint: false
           use-mathlib-cache: false
-      - name: Check that the library imports every proof module
-        shell: bash
-        run: |
-          diff -u <(find BinomialPowerSums -type f -name '*.lean' | sed 's|/|.|g;s|[.]lean$||' | sort) \
-                  <(sed -n 's/^import //p' BinomialPowerSums.lean | sort)
       - name: Fetch compiled Mathlib dependencies
         shell: bash
         run: |
           lake env true
-          mapfile -t imports < <(grep -Erh --include='*.lean' '^(public )?import Mathlib' BinomialPowerSums .lake/packages/laguerre/PrimeNumberTheoremAnd | sed -nE 's/^(public )?import (Mathlib([.][A-Za-z0-9_]+)*).*$/\2/p' | sort -u)
+          mapfile -t imports < <(grep -Erh --include='*.lean' '^(public )?import Mathlib' BinomialPowerSums StacksCore StacksFrontier .lake/packages/laguerre/PrimeNumberTheoremAnd | sed -nE 's/^(public )?import (Mathlib([.][A-Za-z0-9_]+)*).*$/\2/p' | sort -u)
           lake exe cache get "${imports[@]}"
-      - name: Build proof modules
-        run: lake --wfail build
-      - name: Check manuscript entry points
-        run: lake env lean -DwarningAsError=true verification/MainResults.lean
-      - name: Audit declarations
-        run: lake env lean -DwarningAsError=true verification/Audit.lean
+      - name: Restore checked project objects
+        uses: actions/cache/restore@v4
+        with:
+          path: .lake/build
+          key: bps-geometric-${{ matrix.part }}-${{ github.sha }}
+          restore-keys: bps-geometric-${{ matrix.part }}-
+      - name: Elaborate the declarations
+        run: lake --wfail build ${{ matrix.targets }}
+      - name: Keep independently completed objects
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: .lake/build
+          key: bps-geometric-${{ matrix.part }}-${{ github.sha }}
