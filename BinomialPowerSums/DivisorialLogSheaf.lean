@@ -47,7 +47,7 @@ abbrev onComplement (n : ℕ) := (meet U).op ⋙ (formSheaf (SchemeForms.regular
 
 /-- This presheaf is the direct image of the restricted sheaf: the open
 inclusion sends the inverse image of V onto V ∩ U. -/
-theorem onComplement_isSheaf (n : ℕ) : (onComplement p U n).IsSheaf :=
+theorem onComplement_isSheaf (n : ℕ) : CategoryTheory.Presheaf.IsSheaf (Opens.grothendieckTopology (TopCat.of X)) (onComplement p U n) :=
   ((TopCat.Sheaf.pushforward (ModuleCat.{u} K) U.inclusion').obj
     ((U.isOpenEmbedding.sheafPullback (ModuleCat.{u} K)).obj
       (formSheaf (SchemeForms.regularAlgebras p) n))).property
@@ -61,7 +61,8 @@ private theorem onComplementD_squared (n : ℕ) : onComplementD p U n ≫ onComp
     rw [sheafDifferential, sheafDifferential, ← Functor.map_comp, presheafDifferential_squared, Functor.map_zero]
   apply NatTrans.ext
   funext V
-  exact congrArg (fun m => (Sheaf.Hom.hom m).app ((meet U).op.obj V)) h
+  exact congrArg (fun m : formSheaf (SchemeForms.regularAlgebras p) n ⟶
+      formSheaf (SchemeForms.regularAlgebras p) (n+2) => m.hom.app ((meet U).op.obj V)) h
 
 /-- The section on the punctured open associated to an intrinsic weighted wedge. -/
 def generators (w n : ℕ) (V : (Opens X)ᵒᵖ) : Set ((onComplement p U n).obj V) :=
@@ -71,7 +72,9 @@ def generators (w n : ℕ) (V : (Opens X)ᵒᵖ) : Set ((onComplement p U n).obj
     exact inf_le_left)).op
   let f := ((SchemeForms.regularAlgebras p).map i).hom
   let η := (toSheafify (Opens.grothendieckTopology X) (formPresheaf (SchemeForms.regularAlgebras p) n)).app ((meet U).op.obj V)
-  η '' (ringWeight f n w : Set _)
+  let A := (SchemeForms.regularAlgebras p).obj ((meet U).op.obj V)
+  let send : (⋀[A]^n Ω[A⁄K]) → ((onComplement p U n).obj V) := fun a => η a
+  {x | ∃ a : (⋀[A]^n Ω[A⁄K]), a ∈ ringWeight f n w ∧ send a = x}
 
 /-- The weight-w complex of logarithmic sheaves on X constructed from its open complement. -/
 def weightComplex (w : ℕ) : CochainComplex (TopCat.Sheaf (ModuleCat.{u} K) X) ℕ :=
@@ -84,8 +87,9 @@ def inclusion (w : ℕ) := GeneratedFormSheaf.inclusionChain (onComplement p U)
 theorem inclusion_mono (w n : ℕ) : Mono ((inclusion p U w).f n) :=
   GeneratedFormSheaf.inclusion_mono _ _ _ n
 
-theorem generators_mono {v w : ℕ} (h : v ≤ w) (n V) : generators p U v n V ⊆ generators p U w n V :=
-  Set.image_mono (ringWeight_mono _ n h)
+theorem generators_mono {v w : ℕ} (h : v ≤ w) (n V) : generators p U v n V ⊆ generators p U w n V := by
+  rintro x ⟨a,ha,rfl⟩
+  exact ⟨a,ringWeight_mono _ n h ha,rfl⟩
 
 /-- The inclusions of successive weights commute with the map to punctured forms. -/
 def transition {v w : ℕ} (h : v ≤ w) : weightComplex p U v ⟶ weightComplex p U w :=

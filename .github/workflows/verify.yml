@@ -21,9 +21,9 @@ jobs:
           - part: dz-descent
             targets: +BinomialPowerSums.CanonicalDzDifferential
           - part: divisorial-log-sheaf
-            targets: +BinomialPowerSums.DivisorialLogSheaf
+            targets: +BinomialPowerSums.DivisorialWeightTruncation
           - part: sheaf-exactness
-            targets: +BinomialPowerSums.KatzOdaSheafComplex
+            targets: +BinomialPowerSums.KatzOdaDerivedBoundary
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
