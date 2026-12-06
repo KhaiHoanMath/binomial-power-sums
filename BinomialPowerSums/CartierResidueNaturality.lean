@@ -28,12 +28,12 @@ def punctureMap : S →ₐ[K] T :=
     exact (u.isUnit.map _).mul (IsLocalization.Away.algebraMap_isUnit s))
 
 @[simp] theorem punctureMap_apply_base (a : A) :
-    punctureMap (S:=S) (T:=T) f u h (algebraMap A S a) = algebraMap B T (f a) :=
-  IsLocalization.Away.lift_eq _ _ _
+    punctureMap (S:=S) (T:=T) f u h (algebraMap A S a) = algebraMap B T (f a) := by
+  simp [punctureMap]
 
 /-- The induced map of the scheme-theoretic Cartier quotients. -/
 def divisorMap : DivisorRing t →ₐ[K] DivisorRing s :=
-  (Ideal.span ({s} : Set B)).quotientMapₐ f (Ideal.span_le.mpr (Set.singleton_subset_iff.mpr (by
+  Ideal.quotientMapₐ (I:=Ideal.span ({t} : Set A)) (Ideal.span ({s} : Set B)) f (Ideal.span_le.mpr (Set.singleton_subset_iff.mpr (by
     change f t ∈ Ideal.span ({s} : Set B)
     rw [h]
     exact Ideal.mul_mem_left _ _ (Ideal.mem_span_singleton_self s))))
@@ -42,12 +42,27 @@ def divisorMap : DivisorRing t →ₐ[K] DivisorRing s :=
     divisorMap f u h (algebraMap A (DivisorRing t) a) = algebraMap B (DivisorRing s) (f a) := rfl
 
 variable {f u h}
+private theorem pull_generator_value {C E : Type u} [CommRing C] [CommRing E] [Algebra K C] [Algebra K E]
+    (g : C →ₐ[K] E) {n : ℕ} (a : C) (v : Fin n → C) :
+    pullForm g n (a • exteriorPower.ιMulti C n (fun i => D K C (v i))) =
+      g a • exteriorPower.ιMulti E n (fun i => D K E (g (v i))) := by
+  let := g.toRingHom.toAlgebra
+  have : IsScalarTower K C E := IsScalarTower.of_algebraMap_eq fun r => (g.commutes r).symm
+  change exteriorPullback K C E n (a • exteriorPower.ιMulti C n _) = _
+  rw [map_smul,exteriorPullback_wedge,← IsScalarTower.algebraMap_smul E a]
+  simpa only [map_D] using (rfl : g a • exteriorPower.ιMulti E n (fun i => D K E (g (v i))) = _)
+
 private theorem pull_base {C E : Type u} [CommRing C] [CommRing E] [Algebra K C] [Algebra K E]
     [Algebra C E] [IsScalarTower K C E] (n : ℕ) (x : ⋀[C]^n Ω[C⁄K]) :
     pullForm (IsScalarTower.toAlgHom K C E) n x = exteriorPullback K C E n x := by
-  unfold pullForm
-  dsimp only [IsScalarTower.toAlgHom]
-  rw [toAlgebra_algebraMap]
+  have he : (pullForm (IsScalarTower.toAlgHom K C E) n).toAddMonoidHom =
+      (exteriorPullback K C E n).toAddMonoidHom := by
+    apply ext_on_exact_generators
+    intro a v
+    change pullForm _ n (a • exteriorPower.ιMulti C n _) = exteriorPullback K C E n (a • exteriorPower.ιMulti C n _)
+    rw [pull_generator_value,map_smul,exteriorPullback_wedge,← IsScalarTower.algebraMap_smul E a]
+    simp only [map_D,IsScalarTower.toAlgHom_apply]
+  exact DFunLike.congr_fun he x
 
 private theorem pull_comp {C E H : Type u} [CommRing C] [CommRing E] [CommRing H]
     [Algebra K C] [Algebra K E] [Algebra K H] (a : C →ₐ[K] E) (b : E →ₐ[K] H) (n : ℕ)
