@@ -188,6 +188,17 @@ end
 #check PeriodSubquotient.spectralSequence_filtered_abutment
 #check PeriodSubquotient.SerreClosed.corrected_period_sum
 
+/-! ## Affine sheaf comparison, distinguished covers and split logarithmic charts -/
+#check AffineRegular.chartGlobalComplexIso
+#check AffineRegular.chartGlobal_horizontal
+#check AffineCech.polar_augmented_total_exact
+#check AffineCech.parameter_vertical
+#check FaceStratumDeRham.stratumKaehlerFormEquiv
+#check FaceStratumDeRham.stratumExteriorD_restrict
+#check RelativeTopDeRham.block_smoothProperCompactification
+#check RelativeTopDeRham.face_smoothProperCompactification
+#check ProductLogResidue.Iterated.polarRelativeLogComparison_horizontal
+
 /-! ## Appendix A. An actual summation certificate for every minimal recurrence -/
 #check RationalCertificate.ordinary_certificate
 #check RationalCertificate.normalized_alternating_certificate

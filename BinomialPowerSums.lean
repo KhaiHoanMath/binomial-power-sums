@@ -1,5 +1,12 @@
+import BinomialPowerSums.AffineCechAcyclicity
+import BinomialPowerSums.AffineCechDeRham
+import BinomialPowerSums.AffineCechSections
 import BinomialPowerSums.AffineGeometricReduction
 import BinomialPowerSums.AffinePeriodSums
+import BinomialPowerSums.AffineRegularDerivation
+import BinomialPowerSums.AffineRelativeSheaf
+import BinomialPowerSums.AffineRelativeSheafComplex
+import BinomialPowerSums.AffineSheafConnection
 import BinomialPowerSums.AllApery
 import BinomialPowerSums.AlternatingApery
 import BinomialPowerSums.AlternatingAperyDegree
@@ -33,6 +40,7 @@ import BinomialPowerSums.AperyConstants
 import BinomialPowerSums.AperyConvolution
 import BinomialPowerSums.AperyDegree
 import BinomialPowerSums.ArithmeticTransfer
+import BinomialPowerSums.AugmentedCechTotal
 import BinomialPowerSums.Babbage
 import BinomialPowerSums.BackwardLeading
 import BinomialPowerSums.BackwardSymbol
@@ -111,6 +119,9 @@ import BinomialPowerSums.EvenRationalPeriods
 import BinomialPowerSums.EvenRows
 import BinomialPowerSums.EvenSections
 import BinomialPowerSums.ExponentOneGeometry
+import BinomialPowerSums.FaceStratumDeRham
+import BinomialPowerSums.FaceStratumKaehler
+import BinomialPowerSums.FaceStratumPullback
 import BinomialPowerSums.FactorCriterion
 import BinomialPowerSums.FifthOrder
 import BinomialPowerSums.FifthPowers
@@ -162,6 +173,7 @@ import BinomialPowerSums.HigherHarmonicGap
 import BinomialPowerSums.Hypergeometric
 import BinomialPowerSums.IndicialEquation
 import BinomialPowerSums.IntegerLattice
+import BinomialPowerSums.IteratedLogComparison
 import BinomialPowerSums.LaurentExpansionDerivative
 import BinomialPowerSums.LaurentProductLogCohomology
 import BinomialPowerSums.LaurentProductLogComparison
@@ -241,6 +253,8 @@ import BinomialPowerSums.PrincipalAnnihilator
 import BinomialPowerSums.ProductLaurentCoefficients
 import BinomialPowerSums.ProductLaurentCotangent
 import BinomialPowerSums.ProductLogResidue
+import BinomialPowerSums.ProjectivePolynomialChart
+import BinomialPowerSums.ProjectivePolynomialSpace
 import BinomialPowerSums.QuadraticRows
 import BinomialPowerSums.QuadraticTransfer
 import BinomialPowerSums.RankOne
@@ -261,6 +275,7 @@ import BinomialPowerSums.RelativeConeComparison
 import BinomialPowerSums.RelativeCoordinateComplex
 import BinomialPowerSums.RelativeFaceComplex
 import BinomialPowerSums.RelativeFaceKernels
+import BinomialPowerSums.RelativeFaceProjectiveAmbient
 import BinomialPowerSums.RelativeFaceSmooth
 import BinomialPowerSums.RelativeFormFaces
 import BinomialPowerSums.RelativeGeometricFiltration
@@ -293,6 +308,9 @@ import BinomialPowerSums.Spectra
 import BinomialPowerSums.SpectralDescent
 import BinomialPowerSums.SpectralIdentification
 import BinomialPowerSums.SpectralSequenceConnections
+import BinomialPowerSums.SplitLaurentExterior
+import BinomialPowerSums.SplitLogNaturality
+import BinomialPowerSums.SplitTorusRealization
 import BinomialPowerSums.SummationCertificates
 import BinomialPowerSums.TaylorTracking
 import BinomialPowerSums.Telescoping
