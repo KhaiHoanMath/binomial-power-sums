@@ -59,7 +59,7 @@ private theorem zero_d (w : ⋀[A]^0 Ω[A⁄K]) :
     ((D K A).toLinearMap.comp (ε₀ A).toLinearMap).toAddMonoidHom
     ((ε₁ A).toLinearMap.comp (deRhamDifferential (A:=K) 0)).toAddMonoidHom (fun a v => by
       let b : Fin 1 → A := fun _ => a
-      have e : (fun i => D K A (v i)) = (fun i : Fin 0 => D K A (b i.succ)) := funext Fin.elim0
+      have e : (fun i => D K A (v i)) = (fun i : Fin 0 => D K A (b i.succ)) := funext (fun i => Fin.elim0 i)
       change D K A (exteriorPower.zeroEquiv A _ (a • _)) = exteriorPower.oneEquiv A _ (deRhamDifferential (A:=K) 0 _)
       rw [map_smul,exteriorPower.zeroEquiv_ιMulti,smul_eq_mul,mul_one,e,show a = b 0 from rfl,
         deRhamDifferential_smul_ιMulti_D,exteriorPower.oneEquiv_ιMulti])
@@ -106,11 +106,13 @@ def curveComplexIso : sheafDeRhamComplex p ≅ curveComplex p :=
     | zero =>
       change (Sh (K:=K) (X:=X)).map (degreeZero p).hom ≫ (curveComplex p).d 0 1 =
         (sheafDeRhamComplex p).d 0 1 ≫ (Sh (K:=K) (X:=X)).map (degreeOne p).hom
-      rw [fromAlgebraPresheaf_d]
-      change _ ≫ (CochainComplex.of _ _ _).d 0 (0+1) = _
-      rw [CochainComplex.of_d]
-      change (Sh (K:=K) (X:=X)).map _ ≫ (Sh (K:=K) (X:=X)).map _ =
-        (Sh (K:=K) (X:=X)).map _ ≫ (Sh (K:=K) (X:=X)).map _
+      have d : (curveComplex p).d 0 1 = sheafD p :=
+        CochainComplex.of_d (curveTerm p) (curveDifferential p) 0
+      rw [fromAlgebraPresheaf_d,d]
+      change (Sh (K:=K) (X:=X)).map (degreeZero p).hom ≫
+        (Sh (K:=K) (X:=X)).map (presheafD p) =
+        (Sh (K:=K) (X:=X)).map (presheafDifferential (V p) 0) ≫
+        (Sh (K:=K) (X:=X)).map (degreeOne p).hom
       rw [← Functor.map_comp,← Functor.map_comp,degree_d]
     | succ i => exact (Limits.isZero_zero _).eq_of_tgt _ _)
 

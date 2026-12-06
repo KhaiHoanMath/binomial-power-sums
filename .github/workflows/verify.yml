@@ -13,13 +13,13 @@ jobs:
       matrix:
         include:
           - part: projective-cubic
-            targets: +BinomialPowerSums.DixonProperOneForm +BinomialPowerSums.DixonProperPeriod +BinomialPowerSums.DixonHigherForms +BinomialPowerSums.DixonCechRepresentatives +BinomialPowerSums.DixonProperNonzero
+            targets: +BinomialPowerSums.DixonCotangentFrame +BinomialPowerSums.DixonProperOneForm +BinomialPowerSums.DixonProperPeriod +BinomialPowerSums.DixonHigherForms +BinomialPowerSums.DixonCechRepresentatives +BinomialPowerSums.DixonProperNonzero
           - part: flat-crossings
             targets: +BinomialPowerSums.EtaleCrossingFrameCoordinates
           - part: flasque
             targets: +BinomialPowerSums.TwoOpenVectorExact
           - part: local-katz-oda
-            targets: +BinomialPowerSums.TwoChartKatzOdaBoundary
+            targets: +BinomialPowerSums.TwoChartKatzOdaBoundary +BinomialPowerSums.CanonicalParameterWedge
           - part: canonical-proper
             targets: +BinomialPowerSums.DixonUniversalProperClass
           - part: cartan
