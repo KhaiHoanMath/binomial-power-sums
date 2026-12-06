@@ -12,6 +12,7 @@ noncomputable section
 local notation "K" => RatFunc ℚ
 variable {A : Type} [CommRing A] [Algebra ℚ A] [Algebra K A] [IsScalarTower ℚ K A]
 
+omit [Algebra K A] [IsScalarTower ℚ K A] in
 private theorem exactWedge_cons {q : ℕ} (a : A) (v : Fin q → A) :
     exactWedge ℚ (Fin.cons a v) = exteriorPower.ιMulti A (q+1)
       (Matrix.vecCons (D ℚ A a) (fun i => D ℚ A (v i))) := by
@@ -19,6 +20,7 @@ private theorem exactWedge_cons {q : ℕ} (a : A) (v : Fin q → A) :
   funext i
   exact Fin.cases rfl (fun _ => rfl) i
 
+omit [IsScalarTower ℚ K A] in
 private theorem project_exactWedge {q : ℕ} (v : Fin q → A) :
     baseProjection ℚ K A q (exactWedge ℚ v) = exactWedge K v := by
   simp only [baseProjection, exactWedge, exteriorPower.map_apply_ιMulti, Function.comp_def,
@@ -47,6 +49,7 @@ theorem absolute_d_scalar (q : ℕ) (c : K) (w : ⋀[A]^q Ω[A⁄ℚ]) :
       Derivation.leibniz, absoluteD_scalar, AlternatingMap.map_vecCons_add,
       AlternatingMap.map_vecCons_smul, AlternatingMap.map_vecCons_smul, AlternatingMap.map_vecCons_smul,
       smul_comm a (algebraMap K A (rationalParameter.deriv c))]
-  exact AddMonoidHom.congr_fun h w
+    rfl
+  exact DFunLike.congr_fun h w
 end
 end BinomialPowerSums.ParameterCotangent

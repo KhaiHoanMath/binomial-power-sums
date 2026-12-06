@@ -13,7 +13,7 @@ noncomputable section
 universe u
 variable {K : Type u} [Field K] {X : TopCat.{u}} {ι : Type u} (U : ι → Opens X)
 variable (hU : Opens.IsBasis (Set.range U))
-private abbrev P := X.Presheaf (ModuleCat.{u} K)
+private abbrev P := (Opens X)ᵒᵖ ⥤ ModuleCat.{u} K
 private abbrev S := presheafToSheaf (Opens.grothendieckTopology X) (ModuleCat.{u} K)
 private abbrev E (i : ι) := (evaluation (Opens X)ᵒᵖ (ModuleCat.{u} K)).obj (op (U i))
 private instance E_zero (i : ι) : (E (K := K) U i).PreservesZeroMorphisms where map_zero _ _ := rfl

@@ -20,10 +20,13 @@ commutator of the actual derived connecting morphism. -/
 theorem connecting_commutator
     (hπ : k ≫ mappingCone.descShortComplex S = mappingCone.descShortComplex S ≫ b)
     (hδ : k ≫ (mappingCone.triangle S.f).mor₃ =
-      (mappingCone.triangle S.f).mor₃ ≫ a⟦1⟧' + mappingCone.descShortComplex S ≫ t) :
+      ((mappingCone.triangle S.f).mor₃ ≫ a⟦1⟧' : mappingCone S.f ⟶ S.X₁⟦(1 : ℤ)⟧) +
+      (mappingCone.descShortComplex S ≫ t : mappingCone S.f ⟶ S.X₁⟦(1 : ℤ)⟧)) :
     DerivedCategory.Q.map b ≫ DerivedCategory.triangleOfSESδ hS =
-      DerivedCategory.triangleOfSESδ hS ≫ (DerivedCategory.Q.map a)⟦1⟧' +
-      DerivedCategory.Q.map t ≫ (DerivedCategory.Q.commShiftIso (1 : ℤ)).hom.app S.X₁ := by
+      (DerivedCategory.triangleOfSESδ hS ≫ (DerivedCategory.Q.map a)⟦1⟧' :
+        DerivedCategory.Q.obj S.X₃ ⟶ (DerivedCategory.Q.obj S.X₁)⟦(1 : ℤ)⟧) +
+      (DerivedCategory.Q.map t ≫ (DerivedCategory.Q.commShiftIso (1 : ℤ)).hom.app S.X₁ :
+        DerivedCategory.Q.obj S.X₃ ⟶ (DerivedCategory.Q.obj S.X₁)⟦(1 : ℤ)⟧) := by
   let P := mappingCone.descShortComplex S
   let Q := DerivedCategory.Q (C := C)
   have : QuasiIso P := mappingCone.quasiIso_descShortComplex hS

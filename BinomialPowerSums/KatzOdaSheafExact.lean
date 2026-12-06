@@ -22,12 +22,6 @@ private def parameterPresheafSequence (q : ℕ) :=
   ShortComplex.mk (dzP (V p) q) (Functor.whiskerLeft (V p) (baseProjectionNat (k := ℚ) («K» := K) (q+1)))
     (presheaf_proj_zero (V p) q)
 
-private instance (priority := 50) scalarAlgebra (A : CommAlgCat.{0} K) : Algebra ℚ A :=
-  ((algebraMap K A).comp (algebraMap ℚ K)).toAlgebra
-
-private instance (priority := 50) scalarTower (A : CommAlgCat.{0} K) : IsScalarTower ℚ K A :=
-  IsScalarTower.of_algebraMap_eq (R := ℚ) (S := K) (A := A) fun _ => rfl
-
 private theorem exact_on_standard (q : ℕ) (U : Opens X)
     [Algebra.IsStandardSmooth K ((V p).obj (op U))] :
     ((parameterPresheafSequence p q).map

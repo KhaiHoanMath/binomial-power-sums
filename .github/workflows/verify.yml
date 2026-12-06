@@ -13,13 +13,13 @@ jobs:
       matrix:
         include:
           - part: scheme-differential
-            targets: +BinomialPowerSums.UniversalAffineStructure +BinomialPowerSums.RightDegreeDelay +BinomialPowerSums.ConnectingCommutator
+            targets: +BinomialPowerSums.UniversalAffineStructure +BinomialPowerSums.RightDegreeDelay +BinomialPowerSums.ConnectingConeLift
           - part: basis-sheafification
             targets: +BinomialPowerSums.BasisQuasiIsomorphism +BinomialPowerSums.SmoothScalarCharts
           - part: katz-oda
             targets: +BinomialPowerSums.DeRhamProjectionOnSchemes
           - part: dz-descent
-            targets: +BinomialPowerSums.KatzOdaScalarLeibniz
+            targets: +BinomialPowerSums.KatzOdaSheafLeibniz
           - part: divisorial-log-sheaf
             targets: +BinomialPowerSums.DivisorialWeightTruncation +BinomialPowerSums.DivisorialLogDirectImage +BinomialPowerSums.DivisorialFullComplex +BinomialPowerSums.DivisorialLogGenerators
           - part: sheaf-exactness

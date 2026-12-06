@@ -14,12 +14,6 @@ open scoped ExteriorAlgebra
 local notation "K" => RatFunc ℚ
 set_option backward.isDefEq.respectTransparency false
 
-private instance (priority := 50) constants (A : CommAlgCat.{0} K) : Algebra ℚ A :=
-  ((algebraMap K A).comp (algebraMap ℚ K)).toAlgebra
-
-private instance (priority := 50) constantsTower (A : CommAlgCat.{0} K) : IsScalarTower ℚ K A :=
-  IsScalarTower.of_algebraMap_eq (R := ℚ) (S := K) (A := A) fun _ => rfl
-
 private abbrev scal := ModuleCat.restrictScalars (algebraMap ℚ K)
 
 private def dzNat (q : ℕ) :
