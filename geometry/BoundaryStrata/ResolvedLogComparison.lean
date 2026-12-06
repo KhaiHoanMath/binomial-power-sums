@@ -1,0 +1,23 @@
+import BoundaryStrata.EtaleChartSheafComparison
+import BinomialPowerSums.AffineOpenFormSections
+import BinomialPowerSums.DivisorialLogBasisComparison
+
+/-! # The logarithmic de Rham comparison on the resolution
+The cofinal adapted affine basis identifies the full logarithmic sheaf complex
+with the direct image of relative forms on the original open, up to
+quasi-isomorphism. -/
+namespace BinomialPowerSums.BoundaryResolution.ResolvedOpen
+open AlgebraicGeometry CategoryTheory DivisorialLog Opposite
+noncomputable section
+variable {k : Type} [Field k] [CharZero k] {U X : Scheme} {j : U ⟶ X} [IsOpenImmersion j]
+  {f : X ⟶ Spec (.of k)} (R : ResolvedOpen j f)
+
+/-- Comparison for the global sheaf complex on the selected resolution, with
+the canonical map induced by inclusion of logarithmic forms. -/
+theorem logarithmicComparison : QuasiIso (fullToPunctured R.toBase R.boundary.support.compl) :=
+  fullToPunctured_quasiIso_of_basis R.toBase R.boundary.support.compl R.basisOpen R.isBasis_basisOpen
+    (fun i n => UniversalExterior.isIso_exteriorUnit_affineOpen R.toBase _ (R.isAffine_puncturedBasisOpen i) n)
+    R.basisLogComparison
+
+end
+end BinomialPowerSums.BoundaryResolution.ResolvedOpen
