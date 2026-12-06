@@ -39,6 +39,7 @@ def coefficient : (⋀[A]^2 Ω[A⁄ℚ]) →ₗ[A] Ω[A⁄K] :=
 def absoluteDerivative : Ω[A⁄ℚ] →ₗ[ℚ] (⋀[A]^2 Ω[A⁄ℚ]) :=
   (deRhamDifferential (A:=ℚ) 1).comp ((exteriorPower.oneEquiv A Ω[A⁄ℚ]).symm.toLinearMap.restrictScalars ℚ)
 
+omit [IsScalarTower ℚ K A] in
 theorem coefficient_d (c a : A) :
     coefficient P (absoluteDerivative (c • D ℚ A a)) =
       P.P c • D K A a - P.P a • D K A c := by

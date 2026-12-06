@@ -47,8 +47,10 @@ theorem rationalRepresentative {d : ℕ} (Q : Fin (d+1) → RatFunc ℂ)
   have hp : algebraMap K FormalResidue.L (p : K) = HahnSeries.ofPowerSeries ℤ ℚ (p : Inner) :=
     (RatFunc.coe_coe p).symm
   have hc : algebraMap K FormalResidue.L (RatFunc.C c) = HahnSeries.C c := by
-    rw [← RatFunc.algebraMap_C,← Polynomial.coe_C]
-    exact (RatFunc.coe_coe (Polynomial.C c)).symm.trans (HahnSeries.ofPowerSeries_C _ _ c)
+    rw [← RatFunc.algebraMap_C]
+    calc
+      _ = HahnSeries.ofPowerSeries ℤ ℚ ((Polynomial.C c : Polynomial ℚ) : Inner) := (RatFunc.coe_coe (Polynomial.C c)).symm
+      _ = HahnSeries.C c := by rw [Polynomial.coe_C,HahnSeries.ofPowerSeries_C]
   have ha : correctedPeriod a = HahnSeries.ofPowerSeries ℤ ℚ (PowerSeries.mk u) := by
     change algebraMap K FormalResidue.L ((affineDeRhamH0Equiv K K) ((affineDeRhamH0Equiv K K).symm (p : K))) + period ((RatFunc.C c) • invariantClass) = _
     rw [LinearEquiv.apply_symm_apply,map_smul,Algebra.smul_def,hp,hc,period_invariantClass,h,FormalResidue.pairing_invariantClass]

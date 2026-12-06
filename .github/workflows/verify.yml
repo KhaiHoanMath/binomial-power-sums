@@ -15,11 +15,13 @@ jobs:
           - part: projective-cubic
             targets: +BinomialPowerSums.DixonProperOneForm +BinomialPowerSums.DixonProperPeriod +BinomialPowerSums.DixonHigherForms +BinomialPowerSums.DixonCechRepresentatives +BinomialPowerSums.DixonProperNonzero
           - part: flat-crossings
-            targets: +BinomialPowerSums.EtaleCrossingTransversality
+            targets: +BinomialPowerSums.EtaleCrossingFrameCoordinates
           - part: flasque
             targets: +BinomialPowerSums.TwoOpenVectorExact
           - part: local-katz-oda
-            targets: +BinomialPowerSums.TwoChartKatzOdaLocal
+            targets: +BinomialPowerSums.TwoChartKatzOdaBoundary
+          - part: canonical-proper
+            targets: +BinomialPowerSums.DixonUniversalProperClass
           - part: cartan
             targets: +BinomialPowerSums.TwoChartCartanConnection +BinomialPowerSums.KaehlerLieLiftIndependence +BinomialPowerSums.SmoothParameterLift
     runs-on: ubuntu-latest
