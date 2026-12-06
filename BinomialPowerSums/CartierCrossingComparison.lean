@@ -113,13 +113,6 @@ def canonicalComparison (n : ℕ) :
   comparison P normal b r U (fun i => (componentUnit_val (S:=S) r ids all i).symm) hdt hc ids hn
     (canonical_product r ids all) n
 
-/-- On cocycles this equivalence takes the class of a logarithmic form
-to its class in the de Rham complex of the complement. -/
-theorem canonicalComparison_mk (n : ℕ)
-    (x : (weightSpace (A:=A) U (n+1) d).comap (LinearMap.ker (frameExteriorD C (n+1))).subtype) :
-    canonicalComparison normal b r hdt hc ids hn all n (Submodule.Quotient.mk x) =
-      Submodule.Quotient.mk x.1 := rfl
-
 /-- The same canonical comparison in degree zero. -/
 def canonicalComparisonZero :
     (weightSpace (A:=A) U 0 d).comap (LinearMap.ker (frameExteriorD C 0)).subtype ≃ₗ[K]
