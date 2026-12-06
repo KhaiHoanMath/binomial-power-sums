@@ -65,7 +65,11 @@ private theorem quasiIso_biprodMap {A B A' B' : CochainComplex (ModuleCat.{u} K)
   let : PreservesBinaryBiproduct A' B' Q := preservesBinaryBiproduct_of_preservesBinaryProduct Q
   have h : Q.map (biprod.map f g) ≫ (Q.mapBiprod A' B').hom =
       (Q.mapBiprod A B).hom ≫ biprod.map (Q.map f) (Q.map g) := by
-    apply biprod.hom_ext <;> simp [Functor.mapBiprod_hom, ← Q.map_comp]
+    apply biprod.hom_ext
+    · simp only [Functor.mapBiprod_hom, Category.assoc, biprod.map_fst, biprod.lift_fst, biprod.lift_fst_assoc]
+      rw [← Q.map_comp, ← Q.map_comp, biprod.map_fst]
+    · simp only [Functor.mapBiprod_hom, Category.assoc, biprod.map_snd, biprod.lift_snd, biprod.lift_snd_assoc]
+      rw [← Q.map_comp, ← Q.map_comp, biprod.map_snd]
   have hf' : IsIso (Q.map f) := (DerivedCategory.isIso_Q_map_iff_quasiIso _ _).mpr hf
   have hg' : IsIso (Q.map g) := (DerivedCategory.isIso_Q_map_iff_quasiIso _ _).mpr hg
   have : IsIso (biprod.map (Q.map f) (Q.map g)) := (biprod.mapIso (asIso (Q.map f)) (asIso (Q.map g))).isIso_hom
