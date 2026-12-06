@@ -22,7 +22,7 @@ local notation "B" => logBasis p normal b u
 local notation "V" => fun j => frameDerivative B (normal j)
 include hr hdt
 
-private theorem normal_equation (i j : J) : V i (u j:S) = if i=j then (u j:S) else 0 := by
+theorem normal_equation (i j : J) : V i (u j:S) = if i=j then (u j:S) else 0 := by
   rw [← hr j,normal_field p normal b r u hr]
   change (u i:S) * algebraMap A S (b.coord (normal i) (D K A (r j))) = _
   rw [← hdt j,Module.Basis.coord_apply, Module.Basis.repr_self]
@@ -31,7 +31,7 @@ private theorem normal_equation (i j : J) : V i (u j:S) = if i=j then (u j:S) el
     simp [hr]
   · simp [e]
 
-private theorem normal_tangent (i : J) : TangentToBoundary (A:=A) (V i) u where
+theorem normal_tangent (i : J) : TangentToBoundary (A:=A) (V i) u where
   regular a := ⟨r i * frameDerivative b (normal i) a,by rw [normal_field p normal b r u hr,map_mul,hr]⟩
   logarithmic j := by
     by_cases e : i=j
@@ -98,7 +98,7 @@ private theorem product_eq_map_prod (v : J → Sˣ) (xs : List J) :
   | nil => rfl
   | cons i is ih => simp only [PoleOrder.productEquation,List.map_cons,List.prod_cons,ih]
 
-private theorem canonical_product : algebraMap A S P = (PoleOrder.productEquation U ids:S) := by
+theorem canonical_product : algebraMap A S P = (PoleOrder.productEquation U ids:S) := by
   rw [product_eq_map_prod]
   exact (product_units_val r ids (componentUnit_val (S:=S) r ids all)).symm
 

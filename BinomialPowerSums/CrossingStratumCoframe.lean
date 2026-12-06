@@ -168,7 +168,7 @@ theorem faceCoordinate_pullback (i : Survivor T) (z : Ω[A⁄K]) :
     · subst j
       simp
     · have hji : j.1 ≠ i.1 := fun e' => e (Subtype.ext e')
-      simp [Finsupp.single_apply,e,hji]
+      simp [e,hji]
   rw [h]
   exact dual_eval t T b hb i z
 

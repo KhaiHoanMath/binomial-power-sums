@@ -62,7 +62,8 @@ private def dropZero {R ι : Type*} [CommRing R] (M : ι → Type*) [∀i,AddCom
   left_inv a := by
     funext i
     by_cases h : P i
-    · rw [dif_pos h]
+    · change (if _ : P i then a i else 0)=a i
+      exact dif_pos h
     · exact (ht i h).elim _ _
   right_inv a := by funext p; exact dif_pos p.2
   map_add' _ _ := rfl
@@ -83,7 +84,7 @@ def groupFaceForms (t : Fin d→A) (N : Finset (Fin d)) (b : Module.Basis (Fin d
   have hz (T : {F : Finset (Fin d) // F.card=w}) (h : ¬T.1⊆N) : Subsingleton (M T) := by
     obtain ⟨i,hi,hn⟩ := Finset.not_subset.mp h
     have hI : faceIdeal t T.1=⊤ := (Ideal.eq_top_iff_one _).mpr (ht i hn ▸ Ideal.subset_span ⟨i,hi,rfl⟩)
-    haveI : Subsingleton (FaceRing t T.1) := Ideal.Quotient.subsingleton_iff.mpr hI
+    have : Subsingleton (FaceRing t T.1) := Ideal.Quotient.subsingleton_iff.mpr hI
     exact inferInstance
   exact (regroup t w q).trans <| (dropZero M (fun T => T.1⊆N) hz).trans <|
     LinearEquiv.piCongrRight fun T => ((faceExteriorCoframe t T.1.1 b (fun i hi => hb i (T.2 hi)) q).equivFun.restrictScalars A).symm
