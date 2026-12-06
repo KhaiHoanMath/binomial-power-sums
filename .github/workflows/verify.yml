@@ -13,7 +13,7 @@ jobs:
       matrix:
         include:
           - part: strata-and-connections
-            targets: +BinomialPowerSums.TwoOpenAffineChartComparison
+            targets: +BinomialPowerSums.TwoOpenAffineChartComparison +BinomialPowerSums.TwoOpenCechNaturality +BinomialPowerSums.CechCoconeComponents
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6

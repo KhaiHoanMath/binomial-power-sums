@@ -34,6 +34,9 @@ theorem isIso_sectionLocalization_of_adapted (F : CochainComplex (Sheaves K X) �
     | ofNat n => exact H.ofIso (F.extendXIso ComplexShape.embeddingUpNat (i := n) rfl).symm (hF n)
     | negSucc n => exact H.injectives _ (V.obj.isZero_of_isStrictlyGE 0 _ (by omega)).injective
   have hw (q : ℤ) : P (W.obj.X q) := H.injectives _ (I.obj.X q).2
+  let : PreservesFiniteLimits (sections K U) := inferInstanceAs (PreservesFiniteLimits
+    (sheafToPresheaf (Opens.grothendieckTopology X) (ModuleCat.{u} K) ⋙
+      (evaluation _ _).obj (op U)))
   have hisec : QuasiIso (sectionMap i U) :=
     H.quasiIso_map (V := V.obj) (W := W.obj) i.hom hi hv hw
   have : IsIso (DerivedCategory.Q.map (sectionMap i U)) :=

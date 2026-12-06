@@ -1,0 +1,144 @@
+import BinomialPowerSums.TwoOpenCechModel
+import Mathlib.AlgebraicTopology.ModelCategory.FibrantObjectHomotopy
+
+/-! # Naturality of the two-open Čech comparison
+
+One choice of injective replacement for each bounded-below complex supplies
+the comparison on all complexes that are acyclic on the three members of the
+Čech diagram. Lifting a sheaf-complex morphism to these replacements proves
+that the comparison commutes with that morphism in the derived category.
+-/
+
+namespace BinomialPowerSums.OpenHypercohomology
+open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated Opposite TopologicalSpace CochainComplex
+open HomotopicalAlgebra
+open scoped CochainComplex.Plus.modelCategoryQuillen
+noncomputable section
+universe u
+variable {K : Type u} [Field K] {X : TopCat.{u}}
+attribute [local instance] HasDerivedCategory.standard
+set_option backward.isDefEq.respectTransparency false
+variable {F G H : CochainComplex.Plus (Sheaves K X)}
+
+private theorem sectionMap_comp (a : F ⟶ G) (b : G ⟶ H) (U : Opens X) :
+    sectionMap (a ≫ b) U = sectionMap a U ≫ sectionMap b U :=
+  ((sections K U).mapHomologicalComplex (.up ℤ)).map_comp a.hom b.hom
+
+/-- Composition of morphisms induces composition of the actual maps on
+two-open Čech cochain complexes. -/
+theorem twoOpenCechMap_comp (a : F ⟶ G) (b : G ⟶ H) (U V : Opens X) :
+    twoOpenCechMap (a ≫ b) U V = twoOpenCechMap a U V ≫ twoOpenCechMap b U V := by
+  unfold twoOpenCechMap
+  rw [← Functor.map_comp]
+  apply congrArg
+  rw [← mappingCone.map_comp]
+  congr 1
+  · change biprod.map (sectionMap (a ≫ b) U) (sectionMap (a ≫ b) V) =
+      biprod.map (sectionMap a U) (sectionMap a V) ≫ biprod.map (sectionMap b U) (sectionMap b V)
+    apply biprod.hom_ext <;>
+      simp only [sectionMap_comp, Category.assoc, biprod.map_fst, biprod.map_snd,
+        biprod.map_fst_assoc, biprod.map_snd_assoc]
+  · exact sectionMap_comp a b _
+
+/-- The comparison for injective complexes is natural under an
+arbitrary map of those complexes. -/
+theorem injectiveCechIso_naturality (a : F ⟶ G) (U V : Opens X)
+    (hF : ∀ n, Injective (F.obj.X n)) (hG : ∀ n, Injective (G.obj.X n)) :
+    DerivedCategory.Q.map (twoOpenCechMap a U V) ≫ (injectiveCechIso G U V hG).hom =
+      (injectiveCechIso F U V hF).hom ≫ DerivedCategory.Q.map (sectionMap a (U ⊔ V)) := by
+  let S := unionSectionSequence F U V
+  let T := unionSectionSequence G U V
+  let k : S ⟶ T := unionSectionSequenceMap a U V
+  let L := shiftFunctor (CochainComplex (ModuleCat.{u} K) ℤ) (-1 : ℤ) ⋙ DerivedCategory.Q
+  let uS := L.map (CechConeComparison.toCone S)
+  let uT := L.map (CechConeComparison.toCone T)
+  let vS := L.map (CechConeComparison.toShift S)
+  let vT := L.map (CechConeComparison.toShift T)
+  have huS : IsIso uS := (DerivedCategory.isIso_Q_map_iff_quasiIso _ _).mpr
+    ((CochainComplex.quasiIso_shift_iff _ _).mpr (CechConeComparison.quasiIso_toCone S (unionSectionSequence_shortExact F U V hF)))
+  have huT : IsIso uT := (DerivedCategory.isIso_Q_map_iff_quasiIso _ _).mpr
+    ((CochainComplex.quasiIso_shift_iff _ _).mpr (CechConeComparison.quasiIso_toCone T (unionSectionSequence_shortExact G U V hG)))
+  let c := mappingCone.map _ _ k.τ₂ k.τ₃ k.comm₂₃.symm
+  have su : CommSq (L.map (CechConeComparison.rotationMap k)) (asIso uS).hom (asIso uT).hom (L.map c) :=
+    L.map_commSq ⟨CechConeComparison.toCone_naturality k⟩
+  have sv : CommSq (L.map (CechConeComparison.rotationMap k)) vS vT (L.map k.τ₁⟦(1 : ℤ)⟧') :=
+    L.map_commSq ⟨CechConeComparison.toShift_naturality k⟩
+  let η := shiftFunctorCompIsoId (CochainComplex (ModuleCat.{u} K) ℤ) (1 : ℤ) (-1) (by decide)
+  have sw : CommSq (L.map k.τ₁⟦(1 : ℤ)⟧') (DerivedCategory.Q.map (η.hom.app S.X₁))
+      (DerivedCategory.Q.map (η.hom.app T.X₁)) (DerivedCategory.Q.map k.τ₁) :=
+    DerivedCategory.Q.map_commSq ⟨η.hom.naturality k.τ₁⟩
+  exact (su.vert_inv.vert_comp (sv.vert_comp sw)).w
+
+private abbrev rep (F : CochainComplex.Plus (Sheaves K X)) := FibrantObject.HoCat.resolutionObj F
+private abbrev inclusion (F : CochainComplex.Plus (Sheaves K X)) := FibrantObject.HoCat.iResolutionObj F
+private abbrev repI (F : CochainComplex.Plus (Sheaves K X)) :=
+  (CochainComplex.Plus.fibrantObjectEquivalence (Sheaves K X)).inverse.obj (FibrantObject.mk (rep F))
+
+private theorem rep_inj (F : CochainComplex.Plus (Sheaves K X)) (n : ℤ) : Injective ((rep F).obj.X n) :=
+  ((CochainComplex.Plus.modelCategoryQuillen.isFibrant_iff _).mp inferInstance) n
+
+private theorem inclusion_quasiIso (F : CochainComplex.Plus (Sheaves K X)) :
+    CochainComplex.Plus.quasiIso _ (inclusion F) :=
+  (CochainComplex.Plus.modelCategoryQuillen.weakEquivalence_iff _).mp inferInstance
+
+private theorem comparison_isIso (F : CochainComplex.Plus (Sheaves K X)) (U V : Opens X)
+    (hU : IsIso (sectionLocalizationComparison F U)) (hV : IsIso (sectionLocalizationComparison F V))
+    (hW : IsIso (sectionLocalizationComparison F (U ⊓ V))) :
+    IsIso (DerivedCategory.Q.map (twoOpenCechMap (inclusion F) U V)) :=
+  (DerivedCategory.isIso_Q_map_iff_quasiIso _ _).mpr (quasiIso_twoOpenCechMap _ _ _
+    (quasiIso_sectionMap_of_isIso (I := repI F) (inclusion F) (inclusion_quasiIso F) _ hU)
+    (quasiIso_sectionMap_of_isIso (I := repI F) (inclusion F) (inclusion_quasiIso F) _ hV)
+    (quasiIso_sectionMap_of_isIso (I := repI F) (inclusion F) (inclusion_quasiIso F) _ hW))
+
+private theorem repDerived_iso (F : CochainComplex.Plus (Sheaves K X)) (U : Opens X) :
+    IsIso (derivedSectionMap (inclusion F) U) := by
+  let m := DerivedCategory.Plus.Qh.map ((HomotopyCategory.Plus.quotient _).map (inclusion F))
+  have : IsIso m := by
+    apply Localization.inverts DerivedCategory.Plus.Qh (HomotopyCategory.Plus.quasiIso _)
+    exact (HomotopyCategory.quotient_map_mem_quasiIso_iff (inclusion F).hom).mpr (inclusion_quasiIso F)
+  exact (DerivedCategory.Plus.ι (C := ModuleCat K)).map_isIso ((sections K U).rightDerivedFunctorPlus.map m)
+
+/-- The Čech-to-derived isomorphism for fixed open sets, using a single
+choice of injective replacement for each sheaf complex. -/
+def twoOpenCechDerivedIso (F : CochainComplex.Plus (Sheaves K X)) (U V : Opens X)
+    (hU : IsIso (sectionLocalizationComparison F U)) (hV : IsIso (sectionLocalizationComparison F V))
+    (hW : IsIso (sectionLocalizationComparison F (U ⊓ V))) :
+    DerivedCategory.Q.obj (twoOpenCechComplex F U V) ≅ derivedSections F (U ⊔ V) := by
+  have := comparison_isIso F U V hU hV hW
+  have := repDerived_iso F (U ⊔ V)
+  have : IsIso (sectionLocalizationComparison (rep F) (U ⊔ V)) :=
+    sectionLocalization_injective (repI F) _
+  exact asIso (DerivedCategory.Q.map (twoOpenCechMap (inclusion F) U V)) ≪≫
+    injectiveCechIso (rep F) U V (rep_inj F) ≪≫
+    asIso (sectionLocalizationComparison (rep F) (U ⊔ V)) ≪≫
+    (asIso (derivedSectionMap (inclusion F) (U ⊔ V))).symm
+
+/-- The same Čech-to-derived isomorphisms commute with every morphism of
+complexes satisfying the three openwise comparison hypotheses. -/
+theorem twoOpenCechDerivedIso_naturality (a : F ⟶ G) (U V : Opens X)
+    (fu : IsIso (sectionLocalizationComparison F U)) (fv : IsIso (sectionLocalizationComparison F V))
+    (fw : IsIso (sectionLocalizationComparison F (U ⊓ V)))
+    (gu : IsIso (sectionLocalizationComparison G U)) (gv : IsIso (sectionLocalizationComparison G V))
+    (gw : IsIso (sectionLocalizationComparison G (U ⊓ V))) :
+    DerivedCategory.Q.map (twoOpenCechMap a U V) ≫ (twoOpenCechDerivedIso G U V gu gv gw).hom =
+      (twoOpenCechDerivedIso F U V fu fv fw).hom ≫ derivedSectionMap a (U ⊔ V) := by
+  let r := FibrantObject.HoCat.resolutionMap a
+  have hr : a ≫ inclusion G = inclusion F ≫ r := (FibrantObject.HoCat.resolutionMap_fac a).symm
+  have z : CommSq (twoOpenCechMap a U V) (twoOpenCechMap (inclusion F) U V)
+      (twoOpenCechMap (inclusion G) U V) (twoOpenCechMap r U V) := by
+    constructor
+    rw [← twoOpenCechMap_comp, ← twoOpenCechMap_comp, hr]
+  have z₁ := DerivedCategory.Q.map_commSq z
+  have z₂ : CommSq _ _ _ _ := ⟨injectiveCechIso_naturality r U V (rep_inj F) (rep_inj G)⟩
+  let T := U ⊔ V
+  have z₃ : CommSq _ _ _ _ := ⟨sectionLocalization_naturality r T⟩
+  let R := HomotopyCategory.Plus.quotient (Sheaves K X) ⋙ DerivedCategory.Plus.Qh ⋙
+    (sections K T).rightDerivedFunctorPlus ⋙ DerivedCategory.Plus.ι
+  have := repDerived_iso F T
+  have := repDerived_iso G T
+  have z₄ : CommSq (R.map a) (asIso (derivedSectionMap (inclusion F) T)).hom
+      (asIso (derivedSectionMap (inclusion G) T)).hom (R.map r) := R.map_commSq ⟨hr⟩
+  exact (z₁.vert_comp (z₂.vert_comp (z₃.vert_comp z₄.vert_inv))).w
+
+end
+end BinomialPowerSums.OpenHypercohomology

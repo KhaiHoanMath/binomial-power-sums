@@ -120,14 +120,17 @@ theorem sectionLocalization_naturality :
   rw [← Category.assoc, DerivedCategory.quotientCompQhIso_inv_naturality]
   exact (Category.assoc _ _ _).trans ((congrArg (fun k ↦ _ ≫ k) h).trans (Category.assoc _ _ _).symm)
 
-private theorem unit_injective (I : CochainComplex.Plus (InjectiveObject (Sheaves K X))) (U : Opens X) :
+/-- The edge map is invertible on complexes of injective sheaves. -/
+theorem sectionLocalization_injective (I : CochainComplex.Plus (InjectiveObject (Sheaves K X))) (U : Opens X) :
     IsIso (sectionLocalizationComparison ((InjectiveObject.ι _).mapCochainComplexPlus.obj I) U) := by
   change IsIso ((DerivedCategory.quotientCompQhIso _).inv.app _ ≫
     (DerivedCategory.Plus.ι (C := ModuleCat K)).map ((sections K U).rightDerivedFunctorPlusUnit.app
       ((HomotopyCategory.Plus.quotient _).obj ((InjectiveObject.ι _).mapCochainComplexPlus.obj I))))
   infer_instance
 
-private theorem quasiIso_sectionMap_of_isIso {I : CochainComplex.Plus (InjectiveObject (Sheaves K X))}
+/-- On an open where ordinary sections compute derived sections, evaluation
+of a quasi-isomorphism into an injective resolution is a quasi-isomorphism. -/
+theorem quasiIso_sectionMap_of_isIso {I : CochainComplex.Plus (InjectiveObject (Sheaves K X))}
     (i : F ⟶ (InjectiveObject.ι _).mapCochainComplexPlus.obj I) (hi : CochainComplex.Plus.quasiIso _ i)
     (U : Opens X) (hU : IsIso (sectionLocalizationComparison F U)) : QuasiIso (sectionMap i U) := by
   have hloc : IsIso (locMap i) := by
@@ -135,7 +138,7 @@ private theorem quasiIso_sectionMap_of_isIso {I : CochainComplex.Plus (Injective
     exact (HomotopyCategory.quotient_map_mem_quasiIso_iff i.hom).mpr hi
   have hm : IsIso (derivedSectionMap i U) :=
     (DerivedCategory.Plus.ι (C := ModuleCat K)).map_isIso ((sections K U).rightDerivedFunctorPlus.map (locMap i))
-  have htarget := unit_injective I U
+  have htarget := sectionLocalization_injective I U
   apply (DerivedCategory.isIso_Q_map_iff_quasiIso _ _).mp
   apply (isIso_comp_right_iff _ (sectionLocalizationComparison _ U)).mp
   rw [sectionLocalization_naturality]
@@ -157,7 +160,7 @@ theorem nonempty_twoOpenCechIso (F : CochainComplex.Plus (Sheaves K X)) (U V : O
   let T := U ⊔ V
   have hm : IsIso (derivedSectionMap i T) :=
     (DerivedCategory.Plus.ι (C := ModuleCat K)).map_isIso ((sections K T).rightDerivedFunctorPlus.map (locMap i))
-  have hu := unit_injective I T
+  have hu := sectionLocalization_injective I T
   have hcmp := quasiIso_twoOpenCechMap i U V (quasiIso_sectionMap_of_isIso i hi U hU)
     (quasiIso_sectionMap_of_isIso i hi V hV) (quasiIso_sectionMap_of_isIso i hi _ hW)
   have := (DerivedCategory.isIso_Q_map_iff_quasiIso _ _).mpr hcmp
