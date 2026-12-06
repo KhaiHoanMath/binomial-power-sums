@@ -13,7 +13,7 @@ jobs:
       matrix:
         include:
           - part: kähler-sheaves
-            targets: +BinomialPowerSums.CurveFormClass
+            targets: +BinomialPowerSums.CurveClassBoundaries
           - part: derived-parameter
             targets: +BinomialPowerSums.DerivedScalarRestriction
           - part: katz-oda-periods

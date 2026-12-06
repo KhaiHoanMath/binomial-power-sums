@@ -114,24 +114,24 @@ theorem HasAffinePeriodQuotientOn.derived_quotient {b : Fin q → ℚ} {u : ℕ 
 
 /-- Derived relative period quotient for every rational representative of an
 ordinary minimal-recurrence solution of exponent at least three. -/
-theorem ordinary_minimal_derived_period_quotient {d : ℕ} (hs : 1 < s)
+theorem ordinary_minimal_derived_period_quotient {d : ℕ} (hexp : 1 < s)
     (Q : Fin (d+1) → RatFunc ℂ) (hl : Q (Fin.last d) ≠ 0)
     (hm : HasLeastRecurrenceOrder (fun n ↦ (ordinary (s+1) n : ℂ)) d)
     (hf : Ann Q (fun n ↦ (ordinary (s+1) n : ℂ)))
     (u : ℕ → ℚ) (hu : Ann Q (fun n ↦ (u n : ℂ))) :
-    HasDerivedPeriodQuotient (q := ((s+1)+1)/2) (by omega : 0 < s) u ((2:ℝ)^(s+1)) := by
+    HasDerivedPeriodQuotient (q := ((s+1)+1)/2) (Nat.lt_trans Nat.zero_lt_one hexp) u ((2:ℝ)^(s+1)) := by
   obtain ⟨_, _, H⟩ := ordinary_minimal_affine_quotient Q hl hm hf u hu
-  exact H.derived_quotient (by omega)
+  exact H.derived_quotient (Nat.lt_trans Nat.zero_lt_one hexp)
 
 /-- The same derived quotient in the normalized alternating variable. -/
-theorem alternating_minimal_derived_period_quotient {d : ℕ} (hs : 1 < s)
+theorem alternating_minimal_derived_period_quotient {d : ℕ} (hexp : 1 < s)
     (Q : Fin (d+1) → RatFunc ℂ) (hl : Q (Fin.last d) ≠ 0)
     (hm : HasLeastRecurrenceOrder (fun n ↦ (alternating (s+1) n : ℂ)) d)
     (hf : Ann Q (fun n ↦ (alternating (s+1) n : ℂ)))
     (u : ℕ → ℚ) (hu : Ann Q (fun n ↦ (u n : ℂ))) :
-    HasDerivedPeriodQuotient (q := (s+1)/2) (by omega : 0 < s) u (((2:ℝ)^(s+1))^2) := by
-  obtain ⟨_, _, H⟩ := alternating_minimal_affine_quotient (by omega) Q hl hm hf u hu
-  exact H.derived_quotient (by omega)
+    HasDerivedPeriodQuotient (q := (s+1)/2) (Nat.lt_trans Nat.zero_lt_one hexp) u (((2:ℝ)^(s+1))^2) := by
+  obtain ⟨_, _, H⟩ := alternating_minimal_affine_quotient (Nat.lt_trans Nat.zero_lt_one hexp) Q hl hm hf u hu
+  exact H.derived_quotient (Nat.lt_trans Nat.zero_lt_one hexp)
 
 end
 end BinomialPowerSums.HarmonicPeriods
