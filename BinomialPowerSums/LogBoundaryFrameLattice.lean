@@ -32,6 +32,14 @@ private theorem coeff_log_of_generators (b : Module.Basis (Fin d) S Ω[S⁄K]) (
       exact hlog i j
   exact h hx
 
+/-- The logarithmic coordinates of all chart one-forms are regular
+once this holds on exact regular forms and the logarithms of the equations. -/
+theorem logOne_coefficients (b : Module.Basis (Fin d) S Ω[S⁄K]) (u : J → Sˣ)
+    (hreg : ∀ i a, ∃ c:A, algebraMap A S c = frameDerivative b i (algebraMap A S a))
+    (hlog : ∀ i j, ∃ c:A, algebraMap A S c = b.coord i (dlog (K:=K) (u j)))
+    (i : Fin d) (x : Ω[S⁄K]) (hx : x∈logOne (A:=A) u) :
+    ∃ a:A, algebraMap A S a=b.coord i x := coeff_log_of_generators b u hreg hlog i x hx
+
 private theorem determinant_scalars {n : ℕ} (M : Matrix (Fin n) (Fin n) S)
     (hm : ∀ i j, M i j∈scalars (A:=A)) : M.det∈scalars (A:=A) := by
   choose c hc using hm

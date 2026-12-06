@@ -62,25 +62,27 @@ variable (R : ResolvedOpen j f) {x : R.sequence.last}
 variable (C : SncChartAt R.toBase (fun i : R.boundary.support.genericPoints =>
   vanishingIdeal (Closeds.closure {(i : R.sequence.last)})) x)
 
+/-- Every point of the boundary belongs to a reduced irreducible component. -/
+theorem mem_boundary_iff_component (z : R.sequence.last) : z ∈ R.boundary.support ↔ ∃ i : R.boundary.support.genericPoints,
+    z ∈ (vanishingIdeal (Closeds.closure {(i : R.sequence.last)})).support := by
+  have := R.smooth
+  have := R.proper
+  let := R.toBase.isNoetherian_of_field
+  constructor
+  · intro hz
+    obtain ⟨η,hη,hspec⟩ := R.boundary.support.exists_mem_genericPoints_specializes hz
+    refine ⟨⟨η,hη⟩,?_⟩
+    rw [← SetLike.mem_coe,coe_support_vanishingIdeal]
+    exact specializes_iff_mem_closure.mp hspec
+  · rintro ⟨η,hz⟩
+    rw [← SetLike.mem_coe,coe_support_vanishingIdeal] at hz
+    exact (R.boundary.support.isClosed.closure_subset_iff.mpr
+      (Set.singleton_subset_iff.mpr η.2.1)) hz
+
 /-- Pulling the original stratum back to the affine coordinate chart gives
 precisely the open `D(product)` used by the de Rham comparison. -/
 theorem chart_preimage_complement :
     C.specChart ⁻¹ᵁ R.boundary.support.compl = PrimeSpectrum.basicOpen C.product := by
-  have := R.smooth
-  have := R.proper
-  let := R.toBase.isNoetherian_of_field
-  have hs (z : R.sequence.last) : z ∈ R.boundary.support ↔ ∃ i : R.boundary.support.genericPoints,
-      z ∈ (vanishingIdeal (Closeds.closure {(i : R.sequence.last)})).support := by
-    constructor
-    · intro hz
-      obtain ⟨η,hη,hspec⟩ := R.boundary.support.exists_mem_genericPoints_specializes hz
-      refine ⟨⟨η,hη⟩,?_⟩
-      rw [← SetLike.mem_coe,coe_support_vanishingIdeal]
-      exact specializes_iff_mem_closure.mp hspec
-    · rintro ⟨η,hz⟩
-      rw [← SetLike.mem_coe,coe_support_vanishingIdeal] at hz
-      exact (R.boundary.support.isClosed.closure_subset_iff.mpr
-        (Set.singleton_subset_iff.mpr η.2.1)) hz
   apply Opens.ext
   ext y
   have hy : C.U.2.fromSpec y ∈ C.U.1 := by
@@ -90,7 +92,7 @@ theorem chart_preimage_complement :
     rw [← C.U.2.fromSpec_preimage_basicOpen]
     rfl
   change C.ambient.1.ι (C.U.2.fromSpec y) ∉ R.boundary.support ↔ _
-  rw [hs,not_exists]
+  rw [R.mem_boundary_iff_component,not_exists]
   exact (hb.trans (C.mem_punctured_iff _ hy)).symm
 
 /-- The restriction of the resolved period stratum to the affine coordinate

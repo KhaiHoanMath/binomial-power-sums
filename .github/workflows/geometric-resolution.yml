@@ -62,7 +62,7 @@ jobs:
         run: lake --wfail build BoundaryResolution BoundaryStrata +BoundaryStrata.PeriodReduction +BoundaryStrata.DirectImage +BoundaryStrata.LogarithmicComplex
       - name: Check logarithmic comparison on the punctured charts
         working-directory: geometry
-        run: lake --wfail build +BoundaryStrata.EtaleChartApplication +BoundaryStrata.EtaleChartPuncture +BoundaryStrata.EtaleChartCofinal +BoundaryStrata.EtaleChartDivisorial
+        run: lake --wfail build +BoundaryStrata.EtaleChartApplication +BoundaryStrata.EtaleChartPuncture +BoundaryStrata.EtaleChartCofinal +BoundaryStrata.EtaleChartDivisorial +BoundaryStrata.EtaleChartCofinalPuncture +BoundaryStrata.EtaleChartQuasiIso +BoundaryStrata.EtaleChartFaces +BoundaryStrata.EtaleChartGraded
       - name: Preserve the checked period and geometry objects
         if: always()
         uses: actions/cache/save@v4

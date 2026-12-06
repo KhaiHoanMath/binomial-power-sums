@@ -5,7 +5,7 @@ import BinomialPowerSums.DivisorialLogSheaf
 namespace BinomialPowerSums.BoundaryResolution.ResolvedOpen
 open AlgebraicGeometry CategoryTheory TopologicalSpace DivisorialLog
 noncomputable section
-variable {k : Type} [Field k] [CharZero k] {V X : Scheme}
+variable {k : Type} [Field k] {V X : Scheme}
 variable {j : V ⟶ X} [IsOpenImmersion j] {f : X ⟶ Spec (.of k)} (R : ResolvedOpen j f)
 
 /-- The divisorial logarithmic filtration is constructed on the actual resolved

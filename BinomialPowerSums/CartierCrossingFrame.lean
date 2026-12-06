@@ -120,5 +120,21 @@ theorem weight_iff_regular (n : ℕ) (x : ⋀[S]^n Ω[S⁄K]) :
       exact (le_sup_left : regularOne (K:=K) (A:=A) (S:=S) ≤ logOne (A:=A) u)
         (CartierLogLocalization.map_form_regular _)
 
+/-- The chart factor is the boundary equation in a normal direction
+and 1 in every other direction. -/
+def chartFactor (normal : J ↪ Fin d) (r : J → A) : Fin d → A := extend normal r 1
+
+theorem chartFactor_normal (i : J) : chartFactor normal r (normal i)=r i :=
+  extend_at normal r 1 i
+
+theorem chartFactor_other (i : Fin d) (hi : ¬∃ j, normal j=i) : chartFactor normal r i=1 :=
+  extend_off normal r 1 i hi
+
+include hr in
+theorem frameDerivative_chart (i : Fin d) (a : A) :
+    frameDerivative (logBasis p normal b u) i (algebraMap A S a) =
+      algebraMap A S (chartFactor normal r i * frameDerivative b i a) :=
+  derivative_regular p normal b r u hr i a
+
 end
 end BinomialPowerSums.CartierCrossing
