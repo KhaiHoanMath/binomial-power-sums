@@ -31,7 +31,12 @@ private def factor : (v : Option Bool) → Factor k v
   | none => ⟨line, lineMap, 𝟙 _, inferInstance, inferInstance, inferInstance, by simp,
       fun a ↦ ⟨by simp, fun _ ↦ ⟨a, by simp⟩⟩⟩
   | some b => ⟨S, 𝟙 _, endpoint k b, inferInstance, inferInstance, inferInstance, endpoint_over k b,
-      fun a ↦ ⟨by rintro ⟨h,rfl⟩ c e; obtain rfl := Option.some.inj e; simp [endpoint_over],
+      fun a ↦ ⟨by
+        rintro ⟨h,rfl⟩ c e
+        obtain rfl := Option.some.inj e
+        have he : endpoint k b ≫ lineMap ≫ endpoint k b = endpoint k b := by
+          rw [← Category.assoc, endpoint_over, Category.id_comp]
+        simp only [Category.assoc, he],
         fun h ↦ ⟨a ≫ lineMap, by simpa using (h b rfl).symm⟩⟩⟩
 
 /-- The coordinate intersection with its universal factorization property. -/

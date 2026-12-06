@@ -29,6 +29,7 @@ private abbrev δ (i : ℕ) := ((C B E).d i (i+1)).hom
 private abbrev sectionEquiv (i : ℕ) : Form B E i ≃ₗ[K] (C B E).X i :=
   ((HomologicalComplex.eval _ _ i).mapIso (stratumGlobalComplexIso B E)).toLinearEquiv
 
+omit [Differential K] in
 private theorem sectionEquiv_d (i : ℕ) (x : Form B E i) :
     δ B E i (sectionEquiv B E i x) = sectionEquiv B E (i+1) (d B E i x) := by
   let f := (stratumGlobalComplexIso B E).hom

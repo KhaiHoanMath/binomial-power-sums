@@ -23,14 +23,14 @@ private lemma transport_ι {V W : Y.Opens} (h : V = W) :
 /-- The complement isomorphism lies over the original compactification. -/
 @[reassoc]
 theorem complementIso_over :
-    (complementIso j p).hom ≫ j = ((boundaryIdeal j).comap p).radical.support.compl.ι ≫ p := by
+    (complementIso j p).hom ≫ j = Scheme.Opens.ι (X := Y) (((boundaryIdeal j).comap p).radical.support.compl) ≫ p := by
   simp only [complementIso, Iso.trans_hom, Iso.symm_hom, Category.assoc,
     Scheme.Hom.isoOpensRange_inv_comp, asIso_hom, morphismRestrict_ι]
-  rw [← Category.assoc, transport_ι]
+  rw [← Category.assoc, transport_ι (transformed_complement j p)]
 
 /-- The open immersion of the original scheme into the modification. -/
 def liftedOpen : U ⟶ Y :=
-  (complementIso j p).inv ≫ ((boundaryIdeal j).comap p).radical.support.compl.ι
+  (complementIso j p).inv ≫ Scheme.Opens.ι (X := Y) (((boundaryIdeal j).comap p).radical.support.compl)
 
 instance : IsOpenImmersion (liftedOpen j p) := by
   unfold liftedOpen

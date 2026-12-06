@@ -48,8 +48,8 @@ theorem openStrataHypercohomologyMember_iff {P : DifferentialProperty.{u,u} K} (
   · intro h v hv q hq
     cases q with
     | zero => exact hP.equiv _ _ (stratumZeroHyperEquiv B _) (stratumZeroHyperEquiv_horizontal B _) (h v hv).1
-    | succ q => exact hP.equiv _ _ (stratumPositiveHyperEquiv B _ q) (stratumPositiveHyperEquiv_horizontal B _ q)
-        ((h v hv).2 q hq)
+    | succ q =>
+      exact hP.equiv _ _ (stratumPositiveHyperEquiv B _ q) (stratumPositiveHyperEquiv_horizontal B _ q) ((h v hv).2 q hq)
 
 end
 end BinomialPowerSums.FaceStratumCech

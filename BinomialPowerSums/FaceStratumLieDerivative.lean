@@ -38,6 +38,7 @@ theorem basicKaehlerForms_parameter (q : ℕ) (x : form (K := K) (S := S B E b) 
   apply Subtype.ext
   exact (formCoordinates (basicCotangentBasis B E b) q).apply_symm_apply _
 
+omit [Differential K] in
 /-- The differential on each basic open satisfies the defining formula
 for all generators a₀ da₁ ∧ ⋯ ∧ da_q. -/
 theorem basicKaehlerForms_exact_generator (q : ℕ) (a : S B E b) (f : Fin q → S B E b) :
@@ -49,18 +50,29 @@ theorem basicKaehlerForms_exact_generator (q : ℕ) (a : S B E b) (f : Fin q →
     (congrArg (basicKaehlerForms B E b (q+1))
       (frameExteriorD_exact_generator (basicCotangentBasis B E b) (basicFrame_commutes B E b) a f))
 
+omit [Differential K] in
 private theorem cartan_closed {A : Type*} [CommRing A] [Algebra K A] {d : ℕ}
     (e : Module.Basis (Fin d) A Ω[A⁄K]) (V : Derivation K A A) (q : ℕ)
     (x : form (K := K) (S := A) (q+1)) (hx : frameExteriorD e (q+1) x = 0) :
     frameExteriorD e q (contraction V q x) = cartanAll e V (q+1) x := by
-  change _ = _ + contraction V (q+1) (frameExteriorD e (q+1) x)
+  change _ = frameExteriorD e q (contraction V q x) + contraction V (q+1) (frameExteriorD e (q+1) x)
   rw [hx,map_zero,add_zero]
 
+omit [Differential K] in
 private theorem cartan_closed_zero {A : Type*} [CommRing A] [Algebra K A] {d : ℕ}
     (e : Module.Basis (Fin d) A Ω[A⁄K]) (V : Derivation K A A)
     (x : form (K := K) (S := A) 0) (hx : frameExteriorD e 0 x = 0) : cartanAll e V 0 x = 0 := by
   change contraction V 0 (frameExteriorD e 0 x) = 0
   rw [hx,map_zero]
+
+omit [Differential K] in
+private theorem lift_closed_exact {A : Type*} [CommRing A] [Algebra K A] {d : ℕ}
+    (e : Module.Basis (Fin d) A Ω[A⁄K]) (he : ∀ i j, Function.Commute (frameDerivative e i) (frameDerivative e j))
+    {P Q : Derivation ℤ A A} (L : LiftAction e P) (M : LiftAction e Q)
+    (h : ∀ a : K, P (algebraMap K A a) = Q (algebraMap K A a)) (q : ℕ)
+    (x : form (K := K) (S := A) (q+1)) (hx : frameExteriorD e (q+1) x = 0) :
+    ∃ y : form (K := K) (S := A) q, frameExteriorD e q y = L.act (q+1) x - M.act (q+1) x :=
+  ⟨contraction (verticalDifference P Q h) q x, (cartan_closed e _ q x hx).trans (lift_difference he L M h (q+1) x).symm⟩
 
 /-- Positive-degree cohomology is independent of the choice of regular
 parameter lift. The equation displays an actual Kähler primitive for the
@@ -73,9 +85,8 @@ theorem basicLift_difference_exact {P : Derivation ℤ (S B E b) (S B E b)}
     (hx : frameExteriorD (basicCotangentBasis B E b) (q+1) x = 0) :
     ∃ y : form (K := K) (S := S B E b) q, frameExteriorD (basicCotangentBasis B E b) q y =
       L.act (q+1) x - (basicLiftAction B E b).act (q+1) x := by
-  let V := verticalDifference P (sectionDerivation (faceDerivative B E) (U B E b)) h
-  exact ⟨contraction V q x, (cartan_closed (basicCotangentBasis B E b) V q x hx).trans
-    (lift_difference (basicFrame_commutes B E b) L (basicLiftAction B E b) h (q+1) x).symm⟩
+  exact lift_closed_exact (basicCotangentBasis B E b) (basicFrame_commutes B E b)
+    L (basicLiftAction B E b) h q x hx
 
 /-- All regular parameter lifts induce the same action on closed functions. -/
 theorem basicLift_agree_zero {P : Derivation ℤ (S B E b) (S B E b)}
