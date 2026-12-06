@@ -20,3 +20,9 @@ lake env lean -DwarningAsError=true Audit.lean
 ```
 
 The resolution proves the geometric input for the logarithmic comparison. To deduce Theorem 1.3.1 one must still compute the cohomology of the complement by the logarithmic complex and identify the residue maps with the Gauss–Manin connections.
+
+## Development status of the global comparison
+
+The declaration `ResolvedOpen.logarithmicComparison` attempts to deduce the global quasi-isomorphism from a basis of adapted affine opens. Its proof uses the map between the two rings of sections on each basis member and its intersection with the original open. The affine sheafification unit and the criterion for gluing a quasi-isomorphism on a basis have been checked independently. The assembled declaration and its transport along the two chart-ring isomorphisms still require joint verification.
+
+A proof of geometric origin also requires the horizontal identification of the successive logarithmic quotients with the shifted de Rham complexes of the smooth proper boundary intersections. The chart residue formulas supply the local input for that step. [Candidate global comparison](BoundaryStrata/ResolvedLogComparison.lean) · [Comparison on the rings of a basis open](BoundaryStrata/EtaleChartSheafComparison.lean)

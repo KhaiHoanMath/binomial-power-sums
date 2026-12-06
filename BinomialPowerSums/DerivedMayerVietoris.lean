@@ -50,6 +50,12 @@ private theorem resolutionComparison_natural (F : CochainComplex.Plus (Sheaves K
   rw [← Category.assoc, DerivedCategory.quotientCompQhIso_inv_naturality, Category.assoc,
     Category.assoc, derivedRestriction_unit]
 
+/-- Derived restriction commutes with the ordinary-to-derived section comparison. -/
+theorem sectionLocalization_restriction (F : CochainComplex.Plus (Sheaves K X)) {U V : Opens X} (i : V ⟶ U) :
+    sectionLocalizationComparison F U ≫ derivedRestriction F i =
+      DerivedCategory.Q.map (resC F i) ≫ sectionLocalizationComparison F V :=
+  (resolutionComparison_natural F i).symm
+
 /-- A single injective resolution computes derived sections simultaneously
 on every open, naturally for every inclusion. -/
 theorem exists_natural_section_resolution (F : CochainComplex.Plus (Sheaves K X)) :

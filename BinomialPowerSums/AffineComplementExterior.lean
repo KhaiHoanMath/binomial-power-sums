@@ -22,7 +22,7 @@ private abbrev D (a : A) : Opens (Spec (CommRingCat.of A)) := PrimeSpectrum.basi
 private abbrev V := SchemeForms.regularAlgebras (p (K := K) (A := A))
 private abbrev meet (a t : A) := (D t).isOpenEmbedding.functor.obj ((Opens.map (D t).inclusion').obj (D a))
 
-private theorem isIso_regular_basic (a : A) (n : ℕ) :
+theorem isIso_regular_basic (a : A) (n : ℕ) :
     IsIso ((toSheafify (Opens.grothendieckTopology (PrimeSpectrum.Top A)) (formPresheaf (V (K := K) (A := A)) n)).app (op (D a))) := by
   let P := formPresheaf (V (K := K) (A := A)) n
   let Q := formPresheaf (affineAlgebras K A) n
