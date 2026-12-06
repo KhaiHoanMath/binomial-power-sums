@@ -26,14 +26,14 @@ def baseProjection (k K A : Type u) [Field k] [Field K] [Algebra k K]
 
 theorem baseProjection_surjective (q : ℕ) :
     Function.Surjective (baseProjection k K A q) :=
-  exteriorPower.map_surjective q (KaehlerDifferential.map_surjective k K A)
+  exteriorPower.map_surjective (n := q) (KaehlerDifferential.map_surjective k K A)
 
 private abbrev exactWedge (k : Type u) [Field k] {A : Type u} [CommRing A] [Algebra k A]
     {q : ℕ} (v : Fin q → A) := exteriorPower.ιMulti A q (fun i => D k A (v i))
 
 private theorem baseProjection_wedge {q : ℕ} (v : Fin q → A) :
     baseProjection k K A q (exactWedge k v) = exactWedge K v := by
-  simp only [baseProjection, exactWedge, exteriorPower.map_apply_ιMulti, map_D, Algebra.algebraMap_self_apply]
+  simp only [baseProjection, exactWedge, exteriorPower.map_apply_ιMulti, Function.comp_def, map_D, Algebra.algebraMap_self_apply]
 
 private theorem d_exactWedge (F : Type u) [Field F] {T : Type u} [CommRing T] [Algebra F T]
     {q : ℕ} (a : T) (v : Fin q → T) :

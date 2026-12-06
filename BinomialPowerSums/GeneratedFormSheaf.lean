@@ -11,6 +11,7 @@ namespace BinomialPowerSums.GeneratedFormSheaf
 open CategoryTheory CategoryTheory.Limits TopologicalSpace Opposite
 noncomputable section
 universe u
+set_option backward.isDefEq.respectTransparency false
 variable {K : Type u} [Field K] {X : TopCat.{u}}
 abbrev Pre := (Opens X)ᵒᵖ ⥤ ModuleCat.{u} K
 variable (F : ℕ → Pre (K := K) (X := X)) (d : ∀ n, F n ⟶ F (n+1))
@@ -36,31 +37,53 @@ def presheaf (n : ℕ) : Pre (K := K) (X := X) where
   obj U := ModuleCat.of K (term F d g n U)
   map {U V} i := ModuleCat.ofHom <| (((F n).map i).hom.comp (term F d g n U).subtype).codRestrict _
     (fun x => Member.restrict i x.property)
-  map_id U := by ext x; exact congrArg (fun f : (F n).obj U ⟶ _ => f x.val) ((F n).map_id U)
-  map_comp {U V W} i j := by ext x; exact congrArg (fun f : (F n).obj U ⟶ _ => f x.val) ((F n).map_comp i j)
+  map_id U := by
+    apply ModuleCat.hom_ext
+    apply LinearMap.ext
+    intro x
+    apply Subtype.ext
+    exact congrArg (fun f : (F n).obj U ⟶ _ => f x.val) ((F n).map_id U)
+  map_comp {U V W} i j := by
+    apply ModuleCat.hom_ext
+    apply LinearMap.ext
+    intro x
+    apply Subtype.ext
+    exact congrArg (fun f : (F n).obj U ⟶ _ => f x.val) ((F n).map_comp i j)
 
 def inclusion (n : ℕ) : presheaf F d g n ⟶ F n where
   app U := ModuleCat.ofHom (term F d g n U).subtype
+  naturality _ _ _ := rfl
 
 def differential (n : ℕ) : presheaf F d g n ⟶ presheaf F d g (n+1) where
   app U := ModuleCat.ofHom <| (((d n).app U).hom.comp (term F d g n U).subtype).codRestrict _
     (fun x => Member.deriv x.property)
   naturality U V i := by
-    ext x
+    apply ModuleCat.hom_ext
+    apply LinearMap.ext
+    intro x
+    apply Subtype.ext
     exact congrArg (fun f : (F n).obj U ⟶ _ => f x.val) ((d n).naturality i)
 
 variable (hd : ∀ n, d n ≫ d (n+1) = 0)
 
+include hd in
 theorem differential_squared (n : ℕ) : differential F d g n ≫ differential F d g (n+1) = 0 := by
-  ext U x
+  apply NatTrans.ext
+  funext U
+  apply ModuleCat.hom_ext
+  apply LinearMap.ext
+  intro x
+  apply Subtype.ext
   exact congrArg (fun f : F n ⟶ F (n+2) => f.app U x.val) (hd n)
 
 abbrev sheafify := presheafToSheaf (Opens.grothendieckTopology X) (ModuleCat.{u} K)
 
-def complex : CochainComplex (TopCat.Sheaf (ModuleCat.{u} K) X) ℕ :=
-  CochainComplex.of (fun n => sheafify.obj (presheaf F d g n))
-    (fun n => sheafify.map (differential F d g n)) (fun n => by
-      rw [← Functor.map_comp, differential_squared F d g hd, Functor.map_zero])
+private abbrev raw := CochainComplex.of F d hd
+
+private abbrev generated := CochainComplex.of (presheaf F d g) (differential F d g)
+  (differential_squared F d g hd)
+
+def complex := (sheafify.mapHomologicalComplex (ComplexShape.up ℕ)).obj (generated F d g hd)
 
 /-- Inclusions of the generated terms into the sheafified ambient forms are monic. -/
 theorem inclusion_mono (n : ℕ) : Mono (sheafify.map (inclusion F d g n)) := by
@@ -69,17 +92,17 @@ theorem inclusion_mono (n : ℕ) : Mono (sheafify.map (inclusion F d g n)) := by
   infer_instance
 
 /-- The ambient complex of sheafified forms. -/
-def ambientComplex : CochainComplex (TopCat.Sheaf (ModuleCat.{u} K) X) ℕ :=
-  CochainComplex.of (fun n => sheafify.obj (F n)) (fun n => sheafify.map (d n)) (fun n => by
-    rw [← Functor.map_comp, hd, Functor.map_zero])
+def ambientComplex := (sheafify.mapHomologicalComplex (ComplexShape.up ℕ)).obj (raw F d hd)
+
+private def rawInclusion : generated F d g hd ⟶ raw F d hd :=
+  CochainComplex.ofHom (fun n => inclusion F d g n) fun n => by
+    rw [show (generated F d g hd).d n (n+1) = differential F d g n by apply CochainComplex.of_d,
+      show (raw F d hd).d n (n+1) = d n by apply CochainComplex.of_d]
+    rfl
 
 /-- The generated sheaves map to the ambient forms as a map of complexes. -/
 def inclusionChain : complex F d g hd ⟶ ambientComplex F d hd :=
-  CochainComplex.ofHom (fun n => sheafify.map (inclusion F d g n)) fun n => by
-    rw [show (complex F d g hd).d n (n+1) = sheafify.map (differential F d g n) by apply CochainComplex.of_d,
-      show (ambientComplex F d hd).d n (n+1) = sheafify.map (d n) by apply CochainComplex.of_d,
-      ← Functor.map_comp, ← Functor.map_comp]
-    rfl
+  (sheafify.mapHomologicalComplex (ComplexShape.up ℕ)).map (rawInclusion F d g hd)
 
 /-- A family of submodules stable under restriction and differentiation
 contains the generated complex exactly when it contains its generators. -/

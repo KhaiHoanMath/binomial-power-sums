@@ -59,7 +59,8 @@ private theorem onComplementD_squared (n : ℕ) : onComplementD p U n ≫ onComp
   have h : sheafDifferential (SchemeForms.regularAlgebras p) n ≫
       sheafDifferential (SchemeForms.regularAlgebras p) (n+1) = 0 := by
     rw [sheafDifferential, sheafDifferential, ← Functor.map_comp, presheafDifferential_squared, Functor.map_zero]
-  ext V
+  apply NatTrans.ext
+  funext V
   exact congrArg (fun m => (Sheaf.Hom.hom m).app ((meet U).op.obj V)) h
 
 /-- The section on the punctured open associated to an intrinsic weighted wedge. -/
