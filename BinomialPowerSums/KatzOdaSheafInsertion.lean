@@ -64,7 +64,7 @@ theorem insertDzSheaf_d (q : ℕ) :
   rw [← Functor.map_comp, ← Functor.map_comp, presheaf_sign, Functor.map_neg]
 
 theorem presheaf_proj_zero (q : ℕ) :
-    dzP V q ≫ Functor.whiskerLeft V (baseProjectionNat (k := ℚ) (K := K) (q+1)) = 0 := by
+    dzP V q ≫ Functor.whiskerLeft V (baseProjectionNat (k := ℚ) («K» := K) (q+1)) = 0 := by
   apply NatTrans.ext
   funext U
   apply ModuleCat.hom_ext
@@ -73,7 +73,7 @@ theorem presheaf_proj_zero (q : ℕ) :
 /-- The image of dz lies in the kernel of the projection on sheaves. -/
 theorem insertDzSheaf_proj (q : ℕ) :
     insertDzSheaf V q ≫ (baseProjectionSheafComplex (k := ℚ) V).f (q+1) = 0 := by
-  change S.map (dzP V q) ≫ S.map (Functor.whiskerLeft V (baseProjectionNat (k := ℚ) (K := K) (q+1))) = 0
+  change S.map (dzP V q) ≫ S.map (Functor.whiskerLeft V (baseProjectionNat (k := ℚ) («K» := K) (q+1))) = 0
   rw [← Functor.map_comp, presheaf_proj_zero, Functor.map_zero]
 
 end

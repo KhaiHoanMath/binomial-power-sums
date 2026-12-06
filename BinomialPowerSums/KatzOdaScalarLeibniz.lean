@@ -37,7 +37,7 @@ theorem absolute_d_scalar (q : ℕ) (c : K) (w : ⋀[A]^q Ω[A⁄ℚ]) :
   have h : d.comp (m q (algebraMap K A c)) =
       (m (q+1) (algebraMap K A c)).comp d +
         (m (q+1) (algebraMap K A (rationalParameter.deriv c))).comp dzπ := by
-    apply ext_on_exact_generators (K := ℚ)
+    apply ext_on_exact_generators («K» := ℚ)
     intro a v
     change deRhamDifferential q (algebraMap K A c • a • exactWedge ℚ v) =
       algebraMap K A c • deRhamDifferential q (a • exactWedge ℚ v) +

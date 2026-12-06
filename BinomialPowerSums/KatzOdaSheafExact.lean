@@ -19,7 +19,7 @@ variable {X : Scheme.{0}} (p : X ⟶ Spec (CommRingCat.of K))
 private abbrev V := SchemeForms.regularAlgebras p
 
 private def parameterPresheafSequence (q : ℕ) :=
-  ShortComplex.mk (dzP (V p) q) (Functor.whiskerLeft (V p) (baseProjectionNat (k := ℚ) (K := K) (q+1)))
+  ShortComplex.mk (dzP (V p) q) (Functor.whiskerLeft (V p) (baseProjectionNat (k := ℚ) («K» := K) (q+1)))
     (presheaf_proj_zero (V p) q)
 
 private instance (priority := 50) scalarAlgebra (A : CommAlgCat.{0} K) : Algebra ℚ A :=

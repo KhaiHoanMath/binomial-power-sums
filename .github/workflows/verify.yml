@@ -13,9 +13,9 @@ jobs:
       matrix:
         include:
           - part: scheme-differential
-            targets: +BinomialPowerSums.UniversalAffineStructure +BinomialPowerSums.RightDegreeDelay
+            targets: +BinomialPowerSums.UniversalAffineStructure +BinomialPowerSums.RightDegreeDelay +BinomialPowerSums.ConnectingCommutator
           - part: basis-sheafification
-            targets: +BinomialPowerSums.BasisExactSheafification +BinomialPowerSums.SmoothScalarCharts
+            targets: +BinomialPowerSums.BasisQuasiIsomorphism +BinomialPowerSums.SmoothScalarCharts
           - part: katz-oda
             targets: +BinomialPowerSums.DeRhamProjectionOnSchemes
           - part: dz-descent

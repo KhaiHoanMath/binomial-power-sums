@@ -10,6 +10,7 @@ sequence of complexes used to define the Gauss–Manin connection. -/
 
 namespace BinomialPowerSums.UniversalExterior
 open CategoryTheory Limits Opposite AlgebraicGeometry TopologicalSpace
+open scoped ZeroObject
 noncomputable section
 local notation "K" => RatFunc ℚ
 
@@ -30,7 +31,7 @@ private def shiftedInsertion : degreeDelay (F p) ⟶ A p :=
     | succ q =>
       change insertDzSheaf (V p) q ≫ (A p).d (q+1) (q+2) =
         (degreeDelay (F p)).d (q+1) (q+2) ≫ insertDzSheaf (V p) (q+1)
-      rw [degreeDelay_succ_d, neg_comp, insertDzSheaf_d])
+      rw [degreeDelay_succ_d, Preadditive.neg_comp, insertDzSheaf_d])
 
 /-- The canonical Katz–Oda sequence of sheaf complexes over ℚ. -/
 def katzOdaSequence :=

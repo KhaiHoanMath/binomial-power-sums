@@ -63,8 +63,9 @@ def relativeOverBaseIso : relativeOverBase (k := k) V ≅
     intro P Q f h
     change J.W (Functor.whiskerRight f R)
     rw [J.W_iff_isLocallyBijective] at h ⊢
-    exact h
-  let e := sheafComposeNatIso J R (sheafificationAdjunction J (ModuleCat K)) (sheafificationAdjunction J (ModuleCat k))
+    refine ⟨⟨fun x y hxy => h.1.equalizerSieve_mem x y hxy⟩,
+      ⟨fun y => h.2.imageSieve_mem y⟩⟩
+  let e : _ ≅ _ := sheafComposeNatIso J R (sheafificationAdjunction J (ModuleCat K)) (sheafificationAdjunction J (ModuleCat k))
   refine HomologicalComplex.Hom.isoOfComponents (fun q => e.app (formPresheaf V q)) ?_
   rintro q j rfl
   change e.hom.app (formPresheaf V q) ≫ (restrictVectorSheaves k K T).map ((fromAlgebraPresheaf V).d q (q+1)) =

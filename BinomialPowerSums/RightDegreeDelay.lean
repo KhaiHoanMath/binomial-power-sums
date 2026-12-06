@@ -26,7 +26,7 @@ def degreeDelay : CochainComplex C ℕ :=
   CochainComplex.of (delayX F) (delayD F) (fun n => by
     cases n with
     | zero => exact zero_comp
-    | succ i => simp only [delayD, neg_comp, comp_neg, neg_neg, HomologicalComplex.d_comp_d])
+    | succ i => simp only [delayD, Preadditive.neg_comp, Preadditive.comp_neg, neg_neg, HomologicalComplex.d_comp_d])
 
 theorem degreeDelay_zero_d : (degreeDelay F).d 0 1 = 0 :=
   CochainComplex.of_d _ (delayD F) 0
@@ -57,22 +57,26 @@ private def delayIsoAt : (i : ℤ) →
       (F.extendXIso emb (i := n) rfl).symm
   | .negSucc j => (zero_shifted_neg F j).iso (zero_neg F j)
 
+private theorem delayIsoAt_succ (n : ℕ) :
+    (delayIsoAt F (Int.ofNat n + 1)).hom =
+      ((degreeDelay F).extendXIso emb (i := n+2) rfl).hom ≫
+      (F.extendXIso emb (i := n+1) rfl).inv := rfl
+
 /-- Shifting the extended kernel complex left recovers the relative complex. -/
 def shiftDelayIso : (((degreeDelay F).extend emb)⟦(1 : ℤ)⟧) ≅ F.extend emb := by
-  apply HomologicalComplex.isoOfComponents (delayIsoAt F)
+  refine HomologicalComplex.Hom.isoOfComponents (delayIsoAt F) ?_
   intro i j hij
   change i + 1 = j at hij
   subst j
   cases i with
   | negSucc j => exact (zero_shifted_neg F j).eq_of_src _ _
   | ofNat n =>
-    change _ ≫ (F.extend emb).d (n : ℤ) ((n+1 : ℕ) : ℤ) =
-      (1 : ℤ).negOnePow • ((degreeDelay F).extend emb).d ((n+1 : ℕ) : ℤ) ((n+2 : ℕ) : ℤ) ≫ _
-    rw [F.extend_d_eq emb (i := n) (j := n+1) rfl rfl,
+    rw [delayIsoAt_succ, CochainComplex.shiftFunctor_obj_d', Int.negOnePow_one, Units.neg_smul, one_smul]
+    erw [F.extend_d_eq emb (i := n) (j := n+1) rfl rfl,
       (degreeDelay F).extend_d_eq emb (i := n+1) (j := n+2) rfl rfl]
     simp only [delayIsoAt, Iso.trans_hom, Iso.symm_hom, Category.assoc, Iso.inv_hom_id_assoc,
-      Int.negOnePow_one, Units.neg_smul, one_smul, Preadditive.neg_comp]
-    change _ = -(_ ≫ -F.d n (n+1) ≫ _)
+      Preadditive.neg_comp]
+    rw [degreeDelay_succ_d]
     simp
 
 end

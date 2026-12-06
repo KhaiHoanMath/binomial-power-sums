@@ -1,10 +1,8 @@
 import BinomialPowerSums.DivisorialLogSheaf
-import BinomialPowerSums.DivisorialLogEquations
 
 /-! # The punctured de Rham target of the logarithmic filtration
 The target is the ordinary sheaf direct image of the restricted complex.
-On a principal chart the generators are computed by the regular prime
-equations of its boundary.
+The component of the comparison in every degree is a monomorphism.
 -/
 namespace BinomialPowerSums.DivisorialLog
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry TopologicalSpace
@@ -14,21 +12,6 @@ noncomputable section
 universe u
 variable {K : Type u} [Field K]
 set_option backward.isDefEq.respectTransparency false
-
-/-- For the canonical map to the localization, the intrinsic generators
-can be computed with the finite prime equations of a chart. -/
-theorem ringWeight_prime {A S I : Type u} [CommRing A] [CommRing S]
-    [Algebra K A] [Algebra K S] [Algebra A S] [IsScalarTower K A S] [Fintype I]
-    (t : I → A) [IsLocalization.Away (∏ i, t i) S]
-    (ht : ∀ i, Prime (t i)) (hreg : ∀ i, IsLeftRegular (t i)) (n w : ℕ) :
-    ringWeight (IsScalarTower.toAlgHom K A S) n w =
-      (weight (K := K) (A := A) (equationUnit (S := S) t) n w).restrictScalars K := by
-  unfold ringWeight
-  have hAlg : (IsScalarTower.toAlgHom K A S).toRingHom.toAlgebra = (inferInstance : Algebra A S) :=
-    toAlgebra_algebraMap
-  simp only [hAlg, IsScalarTower.coe_toAlgHom']
-  exact congrArg (fun M => Submodule.restrictScalars K M)
-    (divisorialWeight_eq_primeEquations_of_regular (K := K) (S := S) t ht hreg n w)
 
 variable {X : Scheme.{u}} (p : X ⟶ Spec (.of K)) (U : Opens X)
 
@@ -64,7 +47,9 @@ def ambientPuncturedIso : ambientComplex (onComplement p U) (onComplementD p U) 
   rintro n j rfl
   change _ ≫ (puncturedComplex p U).d n (n+1) =
     (presheafToSheaf J D).map ((CochainComplex.of _ _ _).d n (n+1)) ≫ _
-  rw [puncturedComplex_d, CochainComplex.of_d]
+  have hd : (CochainComplex.of (onComplement p U) (onComplementD p U) (onComplementD_squared p U)).d n (n+1) =
+      onComplementD p U n := by apply CochainComplex.of_d
+  rw [puncturedComplex_d, hd]
   exact ((sheafificationAdjunction J D).counit.naturality
     ((puncturedFunctor (K := K) U).map (sheafDifferential (C p) n))).symm
 

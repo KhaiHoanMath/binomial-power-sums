@@ -50,7 +50,7 @@ theorem canonicalWedgeDz_natural (f : A →ₐ[K] B) (q : ℕ) :
     (pullForm (f.restrictScalars ℚ) (q+1)).comp ((canonicalWedgeDz (A := A) q).restrictScalars ℚ) =
       ((canonicalWedgeDz (A := B) q).restrictScalars ℚ).comp ((pullForm f q).restrictScalars ℚ) := by
   apply LinearMap.toAddMonoidHom_injective
-  apply ext_on_exact_generators (K := K)
+  apply ext_on_exact_generators («K» := K)
   intro a v
   change pullForm (f.restrictScalars ℚ) (q+1) (canonicalWedgeDz q (a • exactWedge K v)) =
     canonicalWedgeDz q (pullForm f q (a • exactWedge K v))
@@ -66,7 +66,7 @@ theorem canonicalWedgeDz_d (q : ℕ) :
       -(((canonicalWedgeDz (A := A) (q+1)).restrictScalars ℚ).comp
         ((deRhamDifferential (A := K) (B := A) q).restrictScalars ℚ)) := by
   apply LinearMap.toAddMonoidHom_injective
-  apply ext_on_exact_generators (K := K)
+  apply ext_on_exact_generators («K» := K)
   intro a v
   change deRhamDifferential (q+1) (canonicalWedgeDz q (a • exactWedge K v)) =
     -canonicalWedgeDz (q+1) (deRhamDifferential q (a • exactWedge K v))

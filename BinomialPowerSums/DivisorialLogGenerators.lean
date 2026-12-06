@@ -1,4 +1,4 @@
-import BinomialPowerSums.DivisorialLogRestriction
+import BinomialPowerSums.DivisorialWeightPullback
 import BinomialPowerSums.UniversalLogWeightDifferential
 
 /-! # The divisorial local generators already form a presheaf subcomplex
@@ -51,8 +51,8 @@ private theorem differential_localModule (w n : ℕ) (V : (Opens X)ᵒᵖ) x (hx
   let A := (Γp p).obj V
   let S := (Γp p).obj ((M U).obj V)
   let f := rho p U V
-  letI : Algebra A S := f.toRingHom.toAlgebra
-  letI : IsScalarTower K A S := IsScalarTower.of_algebraMap_eq fun c => (f.commutes c).symm
+  let : Algebra A S := f.toRingHom.toAlgebra
+  let : IsScalarTower K A S := IsScalarTower.of_algebraMap_eq fun c => (f.commutes c).symm
   let v := fun c : {a : A // IsUnit (f a)} => c.property.unit
   refine ⟨KaehlerDifferential.deRhamDifferential (A := K) n a, LogBoundary.universalD_weight (A := A) v n w ha, ?_⟩
   exact congrArg (fun g : (formPresheaf (Γp p) n).obj ((M U).obj V) ⟶ _ => g a)
