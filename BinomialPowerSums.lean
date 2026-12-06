@@ -397,3 +397,13 @@ import BinomialPowerSums.WeightedHarmonicSquare
 import BinomialPowerSums.WindowError
 
 /-! # Minimal recurrences and arithmetic of binomial power sums -/
+import BinomialPowerSums.CubicalCompactification
+import BinomialPowerSums.CubicalBlock
+import BinomialPowerSums.FaceStratumSheaf
+import BinomialPowerSums.FaceStratumSheafRestriction
+import BinomialPowerSums.ParameterKatzOda
+import BinomialPowerSums.LogBoundaryGradedHomotopy
+import BinomialPowerSums.LogBoundaryLiftPullback
+import BinomialPowerSums.LogBoundaryLaurentLift
+import BinomialPowerSums.LogBoundarySplitWeights
+import BinomialPowerSums.LogBoundarySplitLift

@@ -20,7 +20,7 @@ abbrev form (k : ℕ) := ⋀[S]^k Ω[S⁄K]
 def exactWedge {k : ℕ} (f : Fin k → S) : form (K:=K) (S:=S) k :=
   exteriorPower.ιMulti S k (fun i => D K S (f i))
 
-private theorem exactWedge_succ (b : Module.Basis (Fin d) S Ω[S⁄K])
+theorem exactWedge_succ (b : Module.Basis (Fin d) S Ω[S⁄K])
     (hb : ∀ i j, Function.Commute (frameDerivative b i) (frameDerivative b j))
     (f : Fin (k+1) → S) : exactWedge (K:=K) f =
       frameExteriorD b k (f 0 • exactWedge (fun j => f j.succ)) := by
@@ -140,7 +140,7 @@ def frameLie (b : Module.Basis (Fin d) S Ω[S⁄K]) (P : Derivation R S S) (k : 
     ext i
     simp
 
-private theorem frameLie_coeff (b : Module.Basis (Fin d) S Ω[S⁄K]) (P : Derivation R S S)
+theorem frameLie_coeff (b : Module.Basis (Fin d) S Ω[S⁄K]) (P : Derivation R S S)
     (k : ℕ) (x : form (K:=K) (S:=S) k) (s : Fin k ↪o Fin d) :
     formCoordinates b k (frameLie b P k x) s = P (formCoordinates b k x s) :=
   congrFun ((formCoordinates b k).apply_symm_apply _) s

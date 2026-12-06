@@ -259,6 +259,16 @@ end
 #check DixonElliptic.FullAffine.invariantForm_unique
 #check DixonElliptic.FullAffine.value_transition
 
+#check ProjectiveCube.stratum_compactification
+#check ProjectiveCube.opposite_faces_empty
+#check FaceStratumDeRham.basicKaehlerForms_restrict
+#check ParameterCotangent.cotangent_short_exact
+#check ParameterCotangent.d_wedgeDz
+#check ParameterCotangent.katzOda_closed
+#check LogBoundary.SplitDivisor.gradedResidueEquiv_d
+#check LogBoundary.SplitDivisor.residue_laurentLie
+#check LogBoundary.liftAction_overlap_mod_lower
+
 /-! ## Appendix A. An actual summation certificate for every minimal recurrence -/
 #check RationalCertificate.ordinary_certificate
 #check RationalCertificate.normalized_alternating_certificate
