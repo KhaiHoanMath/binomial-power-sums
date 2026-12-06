@@ -48,7 +48,10 @@ theorem span_invariant :
       obtain ⟨i,hi⟩ := j
       cases i with
       | none => exact Or.inl rfl
-      | some s => cases s <;> simp_all
+      | some s =>
+        cases s with
+        | false => exact Or.inr rfl
+        | true => exact (hi rfl).elim
     rcases hj with hj | hj
     · have he : j=⟨none,by simp⟩ := Subtype.ext hj
       subst j
@@ -62,6 +65,7 @@ theorem span_invariant :
       exact M.smul_mem _ hy'
 
 /-- On either full affine chart all relative forms in degrees at least two vanish. -/
+include hΔ in
 theorem higherForm_eq_zero (n : ℕ) (hn : 2 ≤ n) (z : ⋀[Ring t]^n Ω[Ring t⁄k]) : z=0 := by
   have h := exteriorPower.ιMulti_span_of_span (Ring t) n (span_invariant t hΔ)
   have hz : z ∈ (⊥ : Submodule (Ring t) _) := by
@@ -106,8 +110,6 @@ theorem restricted_class : (KaehlerDifferential.D K A).toLinearMap.range.mkQ res
   rw [restrictedForm_eq]
   unfold invariantClass classOf
   congr 1
-  apply (formEquiv K A).injective
-  simp [Affine.x]
 
 /-- The affine de Rham restriction of the regular chart form has Dixon's entire
 alternating cubic power series as its residue period. -/
@@ -143,7 +145,9 @@ theorem pointMap_is_localization :
       change Affine.y = chartEquiv.symm (algebraMap R L (AdjoinRoot.root W.polynomial))
       apply chartEquiv.injective
       rw [AlgEquiv.apply_symm_apply]
-      exact chart.lift_X _ _
+      change chart.equivAwayAdjoinRoot chart.X =
+        algebraMap (AdjoinRoot chart.f) (Localization.Away (AdjoinRoot.mk chart.f chart.g)) (AdjoinRoot.root chart.f)
+      exact chart.lift_X (S := Localization.Away (AdjoinRoot.mk chart.f chart.g)) _ _
   exact congrArg AlgHom.toRingHom h
 
 /-- The period chart is an actual open subscheme of the smooth proper curve. -/

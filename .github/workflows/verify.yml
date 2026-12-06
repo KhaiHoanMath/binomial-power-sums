@@ -1,4 +1,4 @@
-name: Check geometric comparisons
+name: Check the projective Dixon cubic
 on: [push, workflow_dispatch]
 permissions:
   contents: read
@@ -12,14 +12,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - part: kähler-sheaves
-            targets: +BinomialPowerSums.CurveFormClass
           - part: projective-cubic
-            targets: +BinomialPowerSums.DixonProperOneForm +BinomialPowerSums.DixonProperPeriod
-          - part: strata-and-connections
-            targets: +BinomialPowerSums.FaceStratumKatzOda +BinomialPowerSums.OpenStratumHypercohomologyReduction +BinomialPowerSums.AffineKatzOda
-          - part: compactification
-            targets: +BinomialPowerSums.CubicalStrata +BinomialPowerSums.CubicalBlock +BinomialPowerSums.ResolvedComplementMorphisms
+            targets: +BinomialPowerSums.DixonProperOneForm +BinomialPowerSums.DixonProperPeriod +BinomialPowerSums.DixonHigherForms
+          - part: cartan
+            targets: +BinomialPowerSums.TwoChartCartanConnection +BinomialPowerSums.KaehlerLieLiftIndependence +BinomialPowerSums.SmoothParameterLift
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6

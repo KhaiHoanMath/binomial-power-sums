@@ -195,7 +195,8 @@ theorem chartCoordinates_restrict {A B : Type u} [CommRing A] [CommRing B]
     rw [Scheme.Hom.appIso_hom', Scheme.Hom.appIso_hom', Scheme.Hom.map_appLE]
     change _ = f.appLE _ _ _ ≫ g.app ⊤
     rw [g.app_eq_appLE, Scheme.Hom.appLE_comp_appLE]
-    subst d <;> rfl
+    subst d
+    rfl
   have hm : ((Scheme.ΓSpecIso (CommRingCat.of A)).inv ≫ (f.appIso ⊤).inv) ≫ X.presheaf.map i.op =
       CommRingCat.ofHom α.toRingHom ≫ (Scheme.ΓSpecIso (CommRingCat.of B)).inv ≫ (d.appIso ⊤).inv := by
     apply (cancel_mono (d.appIso ⊤).hom).mp

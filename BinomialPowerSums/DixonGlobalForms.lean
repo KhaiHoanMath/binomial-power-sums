@@ -28,7 +28,7 @@ def chartForm (hΔ : t^3*(1-27*t) ≠ 0) (s : Bool) :
 private lemma chartOpens_cover : ⊤ ≤ iSup (chartOpen t ht) := by
   have hc := (cover t ht).iSup_opensRange
   change ⨆ i : Bool, (chartMap t i ht).opensRange = ⊤ at hc
-  simpa only [chartOpen, Scheme.Hom.image_top_eq_opensRange, hc]
+  simpa only [chartOpen, Scheme.Hom.image_top_eq_opensRange] using (le_of_eq hc.symm)
 
 /-- Once the coordinate transition has been evaluated on the intersection
 of the two actual chart images, the invariant differential is a global
