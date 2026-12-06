@@ -71,8 +71,8 @@ theorem isIso_stratum_directImage :
     IsIso (comparison j.base (stratumSheafComplex B E)) := by
   let R (i : Y.affineOpens) := Γ(Spec (CommRingCat.of (FaceRing B E)), j ⁻¹ᵁ i.1)
   let k (i : Y.affineOpens) := (i.2.preimage j).fromSpec
-  apply isIso_comparison_of_affine_charts j.base Y.affineOpens Y.isBasis_affineOpens
-    (fun i => R i) (fun i => (k i).base) (fun i => (k i).isOpenEmbedding) _ (stratumSheafComplex B E)
+  refine isIso_comparison_of_affine_charts j.base Y.affineOpens Y.isBasis_affineOpens
+    (fun i => R i) (fun i => (k i).base) (fun i => (k i).isOpenEmbedding) ?_ (stratumSheafComplex B E) ?_
   · intro i
     change (k i) ''ᵁ ⊤ = j ⁻¹ᵁ i.1
     exact ((k i).image_top_eq_opensRange).trans (i.2.preimage j).opensRange_fromSpec
