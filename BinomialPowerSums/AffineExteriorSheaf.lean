@@ -23,28 +23,37 @@ attribute [local instance 1500] StructureSheaf.openAlgebra
 
 private abbrev basic (a : A) := PrimeSpectrum.basicOpen a
 private abbrev exMod (q : ℕ) := ModuleCat.of A (⋀[A]^q Ω[A⁄K])
-private abbrev tildeA (q : ℕ) := (modulesSpecToSheaf (R := CommRingCat.of A)).obj (tilde (R := CommRingCat.of A) (exMod (K := K) (A := A) q))
+/-- The standard module sheaf of the exterior cotangent module, over A. -/
+def exteriorModuleSheaf (q : ℕ) : (PrimeSpectrum.Top A).Sheaf (ModuleCat A) where
+  obj := structurePresheafInModuleCat A (⋀[A]^q Ω[A⁄K])
+  property := TopCat.Presheaf.isSheaf_of_iso (tilde.modulesSpecToSheafIso
+    (R := CommRingCat.of A) (exMod (K := K) (A := A) q))
+    ((modulesSpecToSheaf (R := CommRingCat.of A)).obj
+      (tilde (R := CommRingCat.of A) (exMod (K := K) (A := A) q))).property
 private abbrev forgetA := ModuleCat.restrictScalars (algebraMap K A)
 
 /-- The tilde sheaf of the ordinary exterior cotangent module, as a sheaf
 of vector spaces over the field. -/
-abbrev tildeExterior (q : ℕ) := (sheafCompose _ (forgetA (K := K) (A := A))).obj (tildeA q)
+abbrev tildeExterior (q : ℕ) := (sheafCompose (Opens.grothendieckTopology (PrimeSpectrum.Top A)) (forgetA (K := K) (A := A))).obj (exteriorModuleSheaf (K := K) (A := A) q)
 
 private instance secTower (U : Opens (PrimeSpectrum.Top A)) : IsScalarTower K A (Sections U) :=
   IsScalarTower.of_algebraMap_eq fun _ ↦ rfl
 
 private abbrev toForm (a : A) (q : ℕ) := exteriorPullback K A (Sections (basic a)) q
-private abbrev toTilde (a : A) (q : ℕ) := (tilde.toOpen (R := CommRingCat.of A) (exMod (K := K) (A := A) q) (basic a)).hom
+private abbrev toTilde (a : A) (q : ℕ) := StructureSheaf.toOpenₗ A (⋀[A]^q Ω[A⁄K]) (basic a)
+
+private instance toTilde_loc (a : A) (q : ℕ) : IsLocalizedModule.Away a (toTilde (K := K) a q) :=
+  inferInstanceAs (IsLocalizedModule.Away a (StructureSheaf.toOpenₗ A (⋀[A]^q Ω[A⁄K]) (PrimeSpectrum.basicOpen a)))
 
 private def basisEquiv (a : A) (q : ℕ) :
-    (tildeA (K := K) q).obj.obj (op (basic a)) ≃ₗ[A] (⋀[Sections (basic a)]^q Ω[Sections (basic a)⁄K]) :=
+    (exteriorModuleSheaf (K := K) q).obj.obj (op (basic a)) ≃ₗ[A] (⋀[Sections (basic a)]^q Ω[Sections (basic a)⁄K]) :=
   letI := isLocalizedModule_exteriorPullback (K := K) (B := Sections (basic a)) (Submonoid.powers a) q
   IsLocalizedModule.linearEquiv (.powers a) (toTilde (K := K) a q) (toForm (K := K) a q)
 
 private theorem basisEquiv_from (a : A) (q : ℕ) (w : exMod (K := K) (A := A) q) :
     basisEquiv a q (toTilde a q w) = toForm a q w := by
   let := isLocalizedModule_exteriorPullback (K := K) (B := Sections (basic a)) (Submonoid.powers a) q
-  exact IsLocalizedModule.linearEquiv_apply _ _ _ _
+  exact IsLocalizedModule.linearEquiv_apply (.powers a) (toTilde (K := K) a q) (toForm (K := K) a q) w
 
 private def basisEquivK (a : A) (q : ℕ) :
     (tildeExterior (K := K) q).obj.obj (op (basic a)) ≃ₗ[K] (⋀[Sections (basic a)]^q Ω[Sections (basic a)⁄K]) where
@@ -76,8 +85,8 @@ private theorem restrict_from {a b : A} (i : basic b ⟶ basic a) (q : ℕ) (w :
   simpa only [f, g, pullForm_algebraMap, LinearMap.restrictScalars_apply] using hv
 
 private theorem basisEquiv_res {a b : A} (i : basic b ⟶ basic a) (q : ℕ)
-    (w : (tildeA (K := K) q).obj.obj (op (basic a))) :
-    basisEquiv b q ((tildeA q).obj.map i.op w) =
+    (w : (exteriorModuleSheaf (K := K) q).obj.obj (op (basic a))) :
+    basisEquiv b q ((exteriorModuleSheaf q).obj.map i.op w) =
       pullForm (restrictAlg (K := K) i) q (basisEquiv a q w) := by
   obtain ⟨n,y,hy⟩ := IsLocalizedModule.Away.surj (toTilde (K := K) a q) a w
   let R := Sections (basic a)
@@ -90,7 +99,7 @@ private theorem basisEquiv_res {a b : A} (i : basic b ⟶ basic a) (q : ℕ)
   apply hu.smul_left_cancel.mp
   rw [algebraMap_smul]
   calc
-    _ = basisEquiv b q ((tildeA q).obj.map i.op (a^n • w)) := by
+    _ = basisEquiv b q ((exteriorModuleSheaf q).obj.map i.op (a^n • w)) := by
       rw [map_smul, map_smul]
     _ = basisEquiv b q (toTilde b q y) := by rw [hy]; rfl
     _ = toForm b q y := basisEquiv_from b q y
