@@ -38,7 +38,6 @@ theorem twoOpenCechMap_comp (a : F ⟶ G) (b : G ⟶ H) (U V : Opens X) :
     apply biprod.hom_ext <;>
       simp only [sectionMap_comp, Category.assoc, biprod.map_fst, biprod.map_snd,
         biprod.map_fst_assoc, biprod.map_snd_assoc]
-  · exact sectionMap_comp a b _
 
 /-- The comparison for injective complexes is natural under an
 arbitrary map of those complexes. -/
@@ -49,7 +48,7 @@ theorem injectiveCechIso_naturality (a : F ⟶ G) (U V : Opens X)
   let S := unionSectionSequence F U V
   let T := unionSectionSequence G U V
   let k : S ⟶ T := unionSectionSequenceMap a U V
-  let L := shiftFunctor (CochainComplex (ModuleCat.{u} K) ℤ) (-1 : ℤ) ⋙ DerivedCategory.Q
+  let L := CategoryTheory.shiftFunctor (CochainComplex (ModuleCat.{u} K) ℤ) (-1 : ℤ) ⋙ DerivedCategory.Q
   let uS := L.map (CechConeComparison.toCone S)
   let uT := L.map (CechConeComparison.toCone T)
   let vS := L.map (CechConeComparison.toShift S)
@@ -61,25 +60,61 @@ theorem injectiveCechIso_naturality (a : F ⟶ G) (U V : Opens X)
   let c := mappingCone.map _ _ k.τ₂ k.τ₃ k.comm₂₃.symm
   have su : CommSq (L.map (CechConeComparison.rotationMap k)) (asIso uS).hom (asIso uT).hom (L.map c) :=
     L.map_commSq ⟨CechConeComparison.toCone_naturality k⟩
-  have sv : CommSq (L.map (CechConeComparison.rotationMap k)) vS vT (L.map k.τ₁⟦(1 : ℤ)⟧') :=
+  have sv : CommSq (L.map (CechConeComparison.rotationMap k)) vS vT (L.map (k.τ₁⟦(1 : ℤ)⟧')) :=
     L.map_commSq ⟨CechConeComparison.toShift_naturality k⟩
   let η := shiftFunctorCompIsoId (CochainComplex (ModuleCat.{u} K) ℤ) (1 : ℤ) (-1) (by decide)
-  have sw : CommSq (L.map k.τ₁⟦(1 : ℤ)⟧') (DerivedCategory.Q.map (η.hom.app S.X₁))
+  have sw : CommSq (L.map (k.τ₁⟦(1 : ℤ)⟧')) (DerivedCategory.Q.map (η.hom.app S.X₁))
       (DerivedCategory.Q.map (η.hom.app T.X₁)) (DerivedCategory.Q.map k.τ₁) :=
     DerivedCategory.Q.map_commSq ⟨η.hom.naturality k.τ₁⟩
   exact (su.vert_inv.vert_comp (sv.vert_comp sw)).w
 
-private abbrev rep (F : CochainComplex.Plus (Sheaves K X)) := FibrantObject.HoCat.resolutionObj F
-private abbrev inclusion (F : CochainComplex.Plus (Sheaves K X)) := FibrantObject.HoCat.iResolutionObj F
-private abbrev repI (F : CochainComplex.Plus (Sheaves K X)) :=
-  (CochainComplex.Plus.fibrantObjectEquivalence (Sheaves K X)).inverse.obj (FibrantObject.mk (rep F))
+section Resolutions
+variable {D : Type*} [Category D] [Abelian D] [EnoughInjectives D]
 
-private theorem rep_inj (F : CochainComplex.Plus (Sheaves K X)) (n : ℤ) : Injective ((rep F).obj.X n) :=
-  ((CochainComplex.Plus.modelCategoryQuillen.isFibrant_iff _).mp inferInstance) n
+/-- A bounded-below injective replacement embedded by a monomorphic
+quasi-isomorphism. The monomorphism permits strict comparison squares. -/
+private structure Resolution (P : CochainComplex.Plus D) where
+  I : CochainComplex.Plus (InjectiveObject D)
+  i : P ⟶ (InjectiveObject.ι D).mapCochainComplexPlus.obj I
+  hi : CochainComplex.Plus.quasiIso D i
+  mono : Mono i
 
+private def resolve (P : CochainComplex.Plus D) : Resolution P := by
+  let n := Classical.choose P.property
+  have : P.obj.IsStrictlyGE n := Classical.choose_spec P.property
+  let h := CochainComplex.modelCategoryQuillen.exists_mono_quasiIso_injective P.obj (n-1) n (by omega)
+  let L := Classical.choose h
+  have hL := Classical.choose_spec h
+  let m := Classical.choose hL
+  have hmono := Classical.choose_spec hL
+  let : Mono m := hmono.choose
+  have hqi := hmono.choose_spec
+  have hinj := hqi.choose_spec.choose
+  have hb := hqi.choose_spec.choose_spec
+  let I := HomologicalComplex.liftObjectProperty _ L hinj
+  have hI : I.IsStrictlyGE (n-1) := by
+    rwa [← CochainComplex.isStrictlyGE_mapHomologicalComplex_obj_iff _ (InjectiveObject.ι _)]
+  let J : CochainComplex.Plus (InjectiveObject D) := ⟨I,n-1,hI⟩
+  let i : P ⟶ (InjectiveObject.ι D).mapCochainComplexPlus.obj J := ObjectProperty.homMk m
+  exact ⟨J,i,hqi.choose,(CochainComplex.Plus.ι D).mono_of_mono_map (f := i) (inferInstanceAs (Mono m))⟩
+
+private theorem lift_resolution {P P' : CochainComplex.Plus D} (a : P ⟶ P') (E : Resolution P) (E' : Resolution P') :
+    ∃ r, a ≫ E'.i = E.i ≫ r := by
+  let W := (InjectiveObject.ι D).mapCochainComplexPlus.obj E'.I
+  have : Cofibration E.i := (CochainComplex.Plus.modelCategoryQuillen.cofibration_iff E.i).mpr E.mono
+  have : WeakEquivalence E.i := (CochainComplex.Plus.modelCategoryQuillen.weakEquivalence_iff E.i).mpr E.hi
+  have : IsFibrant W := (CochainComplex.Plus.modelCategoryQuillen.isFibrant_iff W).mpr (fun n ↦ (E'.I.obj.X n).2)
+  let sq : CommSq (a ≫ E'.i) E.i (terminal.from W) (terminal.from _) := ⟨Subsingleton.elim _ _⟩
+  exact ⟨sq.lift,sq.fac_left.symm⟩
+
+end Resolutions
+
+private abbrev repI (F : CochainComplex.Plus (Sheaves K X)) := (resolve F).I
+private abbrev rep (F : CochainComplex.Plus (Sheaves K X)) := (InjectiveObject.ι _).mapCochainComplexPlus.obj (repI F)
+private abbrev inclusion (F : CochainComplex.Plus (Sheaves K X)) := (resolve F).i
+private theorem rep_inj (F : CochainComplex.Plus (Sheaves K X)) (n : ℤ) : Injective ((rep F).obj.X n) := ((repI F).obj.X n).2
 private theorem inclusion_quasiIso (F : CochainComplex.Plus (Sheaves K X)) :
-    CochainComplex.Plus.quasiIso _ (inclusion F) :=
-  (CochainComplex.Plus.modelCategoryQuillen.weakEquivalence_iff _).mp inferInstance
+    CochainComplex.Plus.quasiIso _ (inclusion F) := (resolve F).hi
 
 private theorem comparison_isIso (F : CochainComplex.Plus (Sheaves K X)) (U V : Opens X)
     (hU : IsIso (sectionLocalizationComparison F U)) (hV : IsIso (sectionLocalizationComparison F V))
@@ -122,8 +157,7 @@ theorem twoOpenCechDerivedIso_naturality (a : F ⟶ G) (U V : Opens X)
     (gw : IsIso (sectionLocalizationComparison G (U ⊓ V))) :
     DerivedCategory.Q.map (twoOpenCechMap a U V) ≫ (twoOpenCechDerivedIso G U V gu gv gw).hom =
       (twoOpenCechDerivedIso F U V fu fv fw).hom ≫ derivedSectionMap a (U ⊔ V) := by
-  let r := FibrantObject.HoCat.resolutionMap a
-  have hr : a ≫ inclusion G = inclusion F ≫ r := (FibrantObject.HoCat.resolutionMap_fac a).symm
+  obtain ⟨r,hr⟩ := lift_resolution a (resolve F) (resolve G)
   have z : CommSq (twoOpenCechMap a U V) (twoOpenCechMap (inclusion F) U V)
       (twoOpenCechMap (inclusion G) U V) (twoOpenCechMap r U V) := by
     constructor

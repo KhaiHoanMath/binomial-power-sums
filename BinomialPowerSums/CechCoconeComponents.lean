@@ -25,7 +25,7 @@ def coordinateIso (n : ℤ) : (mappingCocone g).X n ≅ A.X n ⊞ B.X (n-1) wher
   inv_hom_id := by
     apply biprod.hom_ext' <;> apply biprod.hom_ext <;>
       simp only [Category.assoc, biprod.inl_desc_assoc, biprod.inr_desc_assoc, biprod.lift_fst,
-        biprod.lift_snd, Category.comp_id, Category.id_comp, biprod.inl_fst, biprod.inr_snd,
+        biprod.lift_snd, Category.comp_id, biprod.inl_fst, biprod.inr_snd,
         biprod.inr_fst, biprod.inl_snd, mappingCocone.inl_v_fst_f, mappingCocone.inl_v_snd_v,
         mappingCocone.inr_v_fst_f, mappingCocone.inr_v_snd_v]
 
