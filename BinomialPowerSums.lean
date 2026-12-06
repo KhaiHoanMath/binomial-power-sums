@@ -16,9 +16,11 @@ import BinomialPowerSums.AffineHypercohomologyMap
 import BinomialPowerSums.AffineHypercohomologyOne
 import BinomialPowerSums.AffineHypercohomologyZero
 import BinomialPowerSums.AffineIntrinsicFaceSections
+import BinomialPowerSums.AffineKatzOda
 import BinomialPowerSums.AffineLocalPrimitives
 import BinomialPowerSums.AffinePeriodSums
 import BinomialPowerSums.AffineRegularDerivation
+import BinomialPowerSums.AffineRelativeKatzOda
 import BinomialPowerSums.AffineRelativeSheaf
 import BinomialPowerSums.AffineRelativeSheafComplex
 import BinomialPowerSums.AffineSheafConnection
@@ -70,6 +72,7 @@ import BinomialPowerSums.BoundedDenominators
 import BinomialPowerSums.BulkLimit
 import BinomialPowerSums.CanonicalAperySpace
 import BinomialPowerSums.CanonicalLaurentPeriods
+import BinomialPowerSums.CartierFrameResidue
 import BinomialPowerSums.CenteredMoments
 import BinomialPowerSums.CentralBinomialGeometry
 import BinomialPowerSums.CentralBinomialSeries
@@ -91,6 +94,7 @@ import BinomialPowerSums.ClassicalFranel
 import BinomialPowerSums.ClearedCertificate
 import BinomialPowerSums.ClearedLargestRow
 import BinomialPowerSums.CommonBasis
+import BinomialPowerSums.CompactificationBoundary
 import BinomialPowerSums.CompanionContourPeriods
 import BinomialPowerSums.CompanionGrade
 import BinomialPowerSums.CompanionHeight
@@ -103,6 +107,9 @@ import BinomialPowerSums.ComplexSpectrum
 import BinomialPowerSums.CoordinateLogResidue
 import BinomialPowerSums.CriticalPoints
 import BinomialPowerSums.CubicApery
+import BinomialPowerSums.CubicalBlock
+import BinomialPowerSums.CubicalCompactification
+import BinomialPowerSums.CubicalStrata
 import BinomialPowerSums.CyclotomicCharacteristics
 import BinomialPowerSums.CyclotomicOrders
 import BinomialPowerSums.DeformationBridge
@@ -159,6 +166,8 @@ import BinomialPowerSums.FaceStratumDescent
 import BinomialPowerSums.FaceStratumExtension
 import BinomialPowerSums.FaceStratumKaehler
 import BinomialPowerSums.FaceStratumPullback
+import BinomialPowerSums.FaceStratumSheaf
+import BinomialPowerSums.FaceStratumSheafRestriction
 import BinomialPowerSums.FaceTopComparison
 import BinomialPowerSums.FactorCriterion
 import BinomialPowerSums.FifthOrder
@@ -178,14 +187,6 @@ import BinomialPowerSums.FourierHalfLattice
 import BinomialPowerSums.FourierJetOrder
 import BinomialPowerSums.FourierJets
 import BinomialPowerSums.FourierPeriodization
-import BinomialPowerSums.FranelDenominators
-import BinomialPowerSums.FranelDifferentialOrder
-import BinomialPowerSums.FranelExactDenominators
-import BinomialPowerSums.FranelQuadraticSeries
-import BinomialPowerSums.FranelQuadraticTrace
-import BinomialPowerSums.FranelTraceCoordinates
-import BinomialPowerSums.FranelTraceEquation
-import BinomialPowerSums.FranelTraceIntegrality
 import BinomialPowerSums.FourierRowApproximation
 import BinomialPowerSums.FourierSliceTransform
 import BinomialPowerSums.FourierSlices
@@ -194,6 +195,14 @@ import BinomialPowerSums.FourierTaylor
 import BinomialPowerSums.FourthCoefficient
 import BinomialPowerSums.FourthHarmonicLimits
 import BinomialPowerSums.FourthOrder
+import BinomialPowerSums.FranelDenominators
+import BinomialPowerSums.FranelDifferentialOrder
+import BinomialPowerSums.FranelExactDenominators
+import BinomialPowerSums.FranelQuadraticSeries
+import BinomialPowerSums.FranelQuadraticTrace
+import BinomialPowerSums.FranelTraceCoordinates
+import BinomialPowerSums.FranelTraceEquation
+import BinomialPowerSums.FranelTraceIntegrality
 import BinomialPowerSums.GFunctions
 import BinomialPowerSums.GenericBlockClass
 import BinomialPowerSums.GermGrowth
@@ -209,6 +218,7 @@ import BinomialPowerSums.HarmonicCoefficient
 import BinomialPowerSums.HarmonicPeriods
 import BinomialPowerSums.HarmonicShellIntegral
 import BinomialPowerSums.HigherHarmonicGap
+import BinomialPowerSums.HypercohomologyOpenRestriction
 import BinomialPowerSums.Hypergeometric
 import BinomialPowerSums.IndicialEquation
 import BinomialPowerSums.InjectiveCech
@@ -227,13 +237,20 @@ import BinomialPowerSums.LindemannQuotient
 import BinomialPowerSums.LindemannSymmetric
 import BinomialPowerSums.LindemannTheorem
 import BinomialPowerSums.LogBoundaryCartan
+import BinomialPowerSums.LogBoundaryCohomology
 import BinomialPowerSums.LogBoundaryDifferential
 import BinomialPowerSums.LogBoundaryDivisorResidue
 import BinomialPowerSums.LogBoundaryEquations
 import BinomialPowerSums.LogBoundaryGraded
+import BinomialPowerSums.LogBoundaryGradedHomotopy
+import BinomialPowerSums.LogBoundaryLaurentLift
 import BinomialPowerSums.LogBoundaryLiftActions
+import BinomialPowerSums.LogBoundaryLiftPullback
 import BinomialPowerSums.LogBoundaryLineResidue
 import BinomialPowerSums.LogBoundaryPullback
+import BinomialPowerSums.LogBoundarySplitHomotopy
+import BinomialPowerSums.LogBoundarySplitLift
+import BinomialPowerSums.LogBoundarySplitWeights
 import BinomialPowerSums.LowOrders
 import BinomialPowerSums.Lucas
 import BinomialPowerSums.MainTheorems
@@ -284,6 +301,7 @@ import BinomialPowerSums.OreSymbol
 import BinomialPowerSums.OriginalVariablePeriods
 import BinomialPowerSums.ParameterCotangent
 import BinomialPowerSums.ParameterExterior
+import BinomialPowerSums.ParameterKatzOda
 import BinomialPowerSums.Pascal
 import BinomialPowerSums.PeriodCancellation
 import BinomialPowerSums.PeriodCubeChain
@@ -344,6 +362,7 @@ import BinomialPowerSums.RelativeSheafCechConnection
 import BinomialPowerSums.RelativeTopDeRham
 import BinomialPowerSums.RelativeWedgeBasis
 import BinomialPowerSums.RelativeWedgeCech
+import BinomialPowerSums.ResolvedComplementMorphisms
 import BinomialPowerSums.ReverseTransfer
 import BinomialPowerSums.RowSpecialization
 import BinomialPowerSums.RowSummation
@@ -378,6 +397,7 @@ import BinomialPowerSums.SplitLogNaturality
 import BinomialPowerSums.SplitResidueStrata
 import BinomialPowerSums.SplitResidueWeight
 import BinomialPowerSums.SplitTorusRealization
+import BinomialPowerSums.StratumStalkComparison
 import BinomialPowerSums.SummationCertificates
 import BinomialPowerSums.TaylorTracking
 import BinomialPowerSums.Telescoping
@@ -397,13 +417,3 @@ import BinomialPowerSums.WeightedHarmonicSquare
 import BinomialPowerSums.WindowError
 
 /-! # Minimal recurrences and arithmetic of binomial power sums -/
-import BinomialPowerSums.CubicalCompactification
-import BinomialPowerSums.CubicalBlock
-import BinomialPowerSums.FaceStratumSheaf
-import BinomialPowerSums.FaceStratumSheafRestriction
-import BinomialPowerSums.ParameterKatzOda
-import BinomialPowerSums.LogBoundaryGradedHomotopy
-import BinomialPowerSums.LogBoundaryLiftPullback
-import BinomialPowerSums.LogBoundaryLaurentLift
-import BinomialPowerSums.LogBoundarySplitWeights
-import BinomialPowerSums.LogBoundarySplitLift

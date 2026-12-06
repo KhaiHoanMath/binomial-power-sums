@@ -23,6 +23,7 @@ jobs:
         run: |
           diff -u <(find BinomialPowerSums -type f -name '*.lean' | sed 's|/|.|g;s|[.]lean$||' | sort) \
                   <(sed -n 's/^import //p' BinomialPowerSums.lean | sort)
+          awk '/^import / && ended { print "Import after module documentation at line " NR; exit 1 } /^\/-!/ { ended=1 }' BinomialPowerSums.lean
       - name: Fetch compiled Mathlib dependencies
         shell: bash
         run: |

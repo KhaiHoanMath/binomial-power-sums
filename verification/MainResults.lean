@@ -269,6 +269,17 @@ end
 #check LogBoundary.SplitDivisor.residue_laurentLie
 #check LogBoundary.liftAction_overlap_mod_lower
 
+#check ProjectiveCube.coordinateStratum
+#check BoundaryResolution.complementIso_over
+#check BoundaryResolution.liftedOpen_affine_preimage
+#check AffineKatzOda.connectingClass_eq_parameter
+#check AffineKatzOda.openTop_connectingClass
+#check CartierFrameResidue.numerator_range
+#check CartierFrameResidue.residue_d
+#check LogBoundary.SplitDivisor.logarithmic_homotopy
+#check LogBoundary.SplitDivisor.gradedConnection_horizontal
+#check StratumStalk.quasiIso_iff_stalk
+
 /-! ## Appendix A. An actual summation certificate for every minimal recurrence -/
 #check RationalCertificate.ordinary_certificate
 #check RationalCertificate.normalized_alternating_certificate
