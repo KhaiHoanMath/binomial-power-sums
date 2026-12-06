@@ -40,9 +40,9 @@ theorem wedgeOne_pullback (a : Ω[A⁄K]) (η : ⋀[A]^n Ω[A⁄K]) :
     exact congrArg (exteriorPower.ιMulti S (n+1)) (Fin.comp_cons (map K K A S) a v)
   | zero => simp
   | add x y _ _ hx hy => simp only [map_add,hx,hy]
-  | smul a x _ hx =>
+  | smul c x _ hx =>
     simp only [map_smul,hx]
-    rw [← IsScalarTower.algebraMap_smul S a,map_smul,IsScalarTower.algebraMap_smul]
+    exact ((wedgeOne n (map K K A S a)).map_smul_of_tower c _).symm
 
 variable [IsLocalization.Away t S] (F : Frame K A t d)
 local notation "vL" => (fun _ : Unit => equation (S:=S) t)
