@@ -1,0 +1,16 @@
+name = "binomialPowerSumsGeometry"
+version = "0.1.0"
+defaultTargets = ["BoundaryResolution"]
+
+[[require]]
+name = "binomialPowerSums"
+path = ".."
+
+[[require]]
+name = "hironaka"
+scope = "resolutionorg"
+git = "https://github.com/resolutionorg/hironaka"
+rev = "29f3df958d023a944de44adcca91a18e5dabec88"
+
+[[lean_lib]]
+name = "BoundaryResolution"

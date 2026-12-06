@@ -1,0 +1,47 @@
+name: Verify boundary resolution
+on:
+  push:
+    paths:
+      - 'geometry/**'
+      - '.github/workflows/geometric-resolution.yml'
+      - 'lean-toolchain'
+      - 'lake-manifest.json'
+      - 'BinomialPowerSums/RelativeFaceProjectiveAmbient.lean'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  resolution:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: leanprover/lean-action@v1
+        with:
+          auto-config: false
+          build: false
+          test: false
+          lint: false
+          use-mathlib-cache: false
+      - name: Resolve pinned packages
+        working-directory: geometry
+        run: lake env true
+      - name: Restore the algebraic resolution library
+        uses: actions/cache@v4
+        with:
+          path: geometry/.lake/packages/hironaka/.lake/build
+          key: hironaka-algebraic-v1-${{ hashFiles('lean-toolchain', 'geometry/lakefile.toml') }}
+      - name: Fetch required Mathlib objects
+        working-directory: geometry
+        shell: bash
+        run: |
+          mapfile -t imports < <(grep -Erh --include='*.lean' '^(public )?import Mathlib' ../BinomialPowerSums .lake/packages/hironaka/Hironaka .lake/packages/laguerre/PrimeNumberTheoremAnd | sed -nE 's/^(public )?import (Mathlib([.][A-Za-z0-9_]+)*).*$/\2/p' | sort -u)
+          lake exe cache get "${imports[@]}"
+      - name: Build Hironaka's boundary simplification
+        working-directory: geometry
+        run: lake build +Hironaka.Resolution.Algebraic.Hir64.ComponentwiseCorollaries
+      - name: Check the period strata
+        working-directory: geometry
+        run: lake --wfail build BoundaryResolution
+      - name: Verify the axioms of the geometric application
+        working-directory: geometry
+        run: lake env lean -DwarningAsError=true Audit.lean
