@@ -31,7 +31,7 @@ private def scalarsStalkIso (F : (PrimeSpectrum.Top A).Presheaf (ModuleCat.{u} A
 private def underlyingIso {N : Type u} [AddCommGroup N] [Module A N] [Module K N] [IsScalarTower K A N] :
     (restrictK (K := K)).obj (ModuleCat.of A N) ≅ ModuleCat.of K N :=
   (AddEquiv.toLinearEquiv (R := K) (M := ↑((restrictK (K := K)).obj (ModuleCat.of A N)))
-    (M₂ := N) (AddEquiv.refl N) (fun k n ↦ IsScalarTower.algebraMap_smul A k n)).toModuleIso
+    (M₂ := N) (AddEquiv.refl N) (fun k n ↦ IsScalarTower.algebraMap_smul (M := N) A k n)).toModuleIso
 
 /-- At a prime of the actual affine scheme, the sheaf obtained from its
 structure morphism has stalk the exterior Kähler power of the local
@@ -76,14 +76,14 @@ theorem affineBasicExteriorIso_d (a : A) (q : ℕ) :
   let b (j : ℕ) := (E.hom.f j).hom.app U
   let δ := (sheafDifferential V q).hom.app U
   let d := (presheafDifferential V q).app U
-  let ∂ := ((sheafDeRhamComplex (affineMap (K := K) (A := A))).d q (q+1)).hom.app U
-  have hb : ∂ ≫ b (q+1) = b q ≫ δ := by
+  let dX := ((sheafDeRhamComplex (affineMap (K := K) (A := A))).d q (q+1)).hom.app U
+  have hb : dX ≫ b (q+1) = b q ≫ δ := by
     have h := congrArg (fun m ↦ m.hom.app U) (E.hom.comm q (q+1))
     rw [fromAlgebraPresheaf_d] at h
     exact h.symm
   have hη : d ≫ η (q+1) = η q ≫ δ := NatTrans.congr_app (toSheafify_naturality J (presheafDifferential V q)) U
   have hi (j : ℕ) : IsIso (η j) := isIso_toSheafify_exterior_basic (K := K) a j
-  change ∂ ≫ (b (q+1) ≫ inv (η (q+1))) = (b q ≫ inv (η q)) ≫ d
+  change dX ≫ (b (q+1) ≫ inv (η (q+1))) = (b q ≫ inv (η q)) ≫ d
   apply (cancel_mono (η (q+1))).mp
   simp only [Category.assoc, IsIso.inv_hom_id, Category.comp_id]
   rw [hη, IsIso.inv_hom_id_assoc]

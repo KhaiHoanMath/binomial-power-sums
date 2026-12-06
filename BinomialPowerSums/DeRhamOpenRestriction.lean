@@ -1,5 +1,6 @@
 import BinomialPowerSums.UniversalDeRhamSheaf
 import Mathlib.AlgebraicGeometry.OpenImmersion
+import Mathlib.Algebra.Homology.Additive
 
 /-! # Relative Kähler forms under restriction to an open subscheme
 
@@ -30,7 +31,6 @@ private def openAlgIso (U : X.Opens) :
   have h : Y.presheaf.map v ≫ e.hom = i.appTop ≫ X.presheaf.map u := by
     change _ ≫ (i.appIso U).hom = i.app ⊤ ≫ _
     rw [i.appIso_hom', Scheme.Hom.map_appLE, i.app_eq_appLE, Scheme.Hom.appLE_map]
-    rfl
   have hc : (((Scheme.ΓSpecIso (CommRingCat.of K)).inv ≫ p.appTop) ≫ Y.presheaf.map v) ≫ e.hom =
       ((Scheme.ΓSpecIso (CommRingCat.of K)).inv ≫ (i ≫ p).appTop) ≫ X.presheaf.map u := by
     rw [Category.assoc, h, Scheme.Hom.comp_appTop]
@@ -48,15 +48,32 @@ def openAlgebrasIso : i.opensFunctor.op ⋙ V p ≅ W i p :=
 private abbrev restrictS := i.opensFunctor.sheafPushforwardContinuous (ModuleCat.{u} K)
   (Opens.grothendieckTopology (TopCat.of X)) (Opens.grothendieckTopology (TopCat.of Y))
 
+/-- Every functor of section algebras commutes with open restriction after
+sheafification. The comparison uses the adjunction for the open-image functor. -/
+def openAlgebraFunctorIso (F : CommAlgCat.{u} K ⥤ ModuleCat.{u} K) :
+    (restrictS (K := K) i).obj ((presheafToSheaf (Opens.grothendieckTopology (TopCat.of Y)) _).obj (V p ⋙ F)) ≅
+      (presheafToSheaf (Opens.grothendieckTopology (TopCat.of X)) _).obj (W i p ⋙ F) :=
+  ((i.opensFunctor.pushforwardContinuousSheafificationCompatibility (ModuleCat.{u} K)
+    (Opens.grothendieckTopology (TopCat.of X)) (Opens.grothendieckTopology (TopCat.of Y))).app
+      (V p ⋙ F)).symm ≪≫
+    (presheafToSheaf (Opens.grothendieckTopology (TopCat.of X)) _).mapIso
+      ((Functor.associator _ _ _).symm ≪≫ Functor.isoWhiskerRight (openAlgebrasIso i p) F)
+
+/-- The sheafified relative cotangent module on an open subscheme. -/
+def openOmegaSheafIso :
+    (restrictS (K := K) i).obj (SchemeForms.omegaSheaf p) ≅ SchemeForms.omegaSheaf (i ≫ p) :=
+  openAlgebraFunctorIso i p (SchemeForms.omegaFunctor K)
+
+/-- Restriction of the sheaf of regular functions as a sheaf of K-vector spaces. -/
+def openFunctionsSheafIso :
+    (restrictS (K := K) i).obj (SchemeForms.functionsSheaf p) ≅ SchemeForms.functionsSheaf (i ≫ p) :=
+  openAlgebraFunctorIso i p (forget₂ (CommAlgCat.{u} K) (AlgCat.{u} K) ⋙ forget₂ (AlgCat.{u} K) (ModuleCat.{u} K))
+
 /-- The canonical sheaf of exterior Kähler forms pulls back to that of the
 open subscheme. -/
 def openFormSheafIso (n : ℕ) :
     (restrictS (K := K) i).obj (formSheaf (V p) n) ≅ formSheaf (W i p) n :=
-  ((i.opensFunctor.pushforwardContinuousSheafificationCompatibility (ModuleCat.{u} K)
-    (Opens.grothendieckTopology (TopCat.of X)) (Opens.grothendieckTopology (TopCat.of Y))).app
-      (formPresheaf (V p) n)).symm ≪≫
-    (presheafToSheaf (Opens.grothendieckTopology (TopCat.of X)) _).mapIso
-      ((Functor.associator _ _ _).symm ≪≫ Functor.isoWhiskerRight (openAlgebrasIso i p) (formFunctor K n))
+  openAlgebraFunctorIso i p (formFunctor K n)
 
 /-- Compatibility of the sheaf comparison with the exterior differential. -/
 theorem openFormSheafIso_d (n : ℕ) :
@@ -73,10 +90,17 @@ theorem openFormSheafIso_d (n : ℕ) :
     apply NatTrans.ext
     funext U
     apply ModuleCat.hom_ext
-    exact (pullForm_d ((openAlgebrasIso i p).hom.app U).hom n).symm
+    exact pullForm_d ((openAlgebrasIso i p).hom.app U).hom n
   change _ ≫ (J.inv.app _ ≫ S.map (e (n+1)).hom) = (J.inv.app _ ≫ S.map (e n).hom) ≫ _
-  rw [← Category.assoc, J.inv.naturality, Category.assoc, Category.assoc, ← S.map_comp, ← S.map_comp]
-  exact congrArg (fun m ↦ J.inv.app _ ≫ S.map m) h
+  have hJ : (restrictS (K := K) i).map (sheafDifferential (V p) n) ≫ J.inv.app _ =
+      J.inv.app _ ≫ S.map (Functor.whiskerLeft G.op (presheafDifferential (V p) n)) :=
+    J.inv.naturality (presheafDifferential (V p) n)
+  rw [← Category.assoc, hJ, Category.assoc, Category.assoc]
+  change J.inv.app _ ≫ S.map _ ≫ S.map _ = J.inv.app _ ≫ S.map _ ≫ S.map _
+  rw [← S.map_comp, ← S.map_comp, h]
+
+private instance : (restrictS (K := K) i).PreservesZeroMorphisms where
+  map_zero _ _ := rfl
 
 /-- The whole relative de Rham complex restricts canonically along an open immersion. -/
 def openDeRhamComplexIso :
