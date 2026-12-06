@@ -41,7 +41,7 @@ variable {X : TopCat.{u}} {V W : (Opens X)ᵒᵖ ⥤ CommAlgCat.{u} K}
 /-- An isomorphism of algebra presheaves acts on their full de Rham complexes. -/
 def algebraPresheafComplexIso (e : V ≅ W) : fromAlgebraPresheaf V ≅ fromAlgebraPresheaf W := by
   let S := presheafToSheaf (Opens.grothendieckTopology X) (ModuleCat.{u} K)
-  refine HomologicalComplex.Hom.isoOfComponents (fun q => S.mapIso (isoWhiskerRight e (formFunctor K q))) ?_
+  refine HomologicalComplex.Hom.isoOfComponents (fun q => S.mapIso (Functor.isoWhiskerRight e (formFunctor K q))) ?_
   rintro q j rfl
   rw [fromAlgebraPresheaf_d, fromAlgebraPresheaf_d]
   change S.map _ ≫ S.map _ = S.map _ ≫ S.map _
@@ -66,7 +66,8 @@ def faceStructureHyperIso {t c : ℕ} (B : MvPolynomial (Index t c) K) (E : Set 
     hypercohomology (sheafDeRhamComplex (affineStructure K (FaceRing B E))) q ≅
       hypercohomology (stratumSheafComplex B E) q := by
   let e := faceStructureComplexIso B E
-  let e' : boundedSheafComplex _ ≅ boundedSheafComplex _ := ObjectProperty.isoMk
+  let e' : boundedSheafComplex (sheafDeRhamComplex (affineStructure K (FaceRing B E))) ≅
+      boundedSheafComplex (stratumSheafComplex B E) := ObjectProperty.isoMk _
     ((ComplexShape.embeddingUpNat.extendFunctor _).mapIso e)
   exact (HomotopyCategory.Plus.quotient _ ⋙ DerivedCategory.Plus.Qh ⋙
     (globalSectionsFunctor K (FaceRing B E)).rightDerivedFunctorPlus ⋙

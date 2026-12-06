@@ -20,6 +20,8 @@ jobs:
             targets: +BinomialPowerSums.BasisSheafificationIso
           - part: ring-to-sheaf
             targets: +BinomialPowerSums.UniversalDeRhamSheaf
+          - part: divisorial-log-sheaf
+            targets: +BinomialPowerSums.DivisorialLogSheaf
           - part: chart-differentials
             targets: +BinomialPowerSums.UniversalExteriorComparison
     runs-on: ubuntu-latest
