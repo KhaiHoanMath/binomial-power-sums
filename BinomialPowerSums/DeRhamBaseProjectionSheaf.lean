@@ -34,7 +34,8 @@ private abbrev scalars := ModuleCat.restrictScalars (algebraMap k K)
 /-- Changing the field of constants is natural on all algebra-valued points. -/
 def baseProjectionNat (q : ℕ) :
     lowerAlgebras k K ⋙ formFunctor k q ⟶ formFunctor K q ⋙ scalars (k := k) where
-  app A := ModuleCat.ofHom
+  app A := ModuleCat.ofHom (X := ((lowerAlgebras k K ⋙ formFunctor k q).obj A))
+    (Y := ((formFunctor K q ⋙ scalars (k := k)).obj A))
     { toFun := baseProjection k K A q
       map_add' := map_add _
       map_smul' := fun c x => by
@@ -96,6 +97,18 @@ theorem baseProjectionSheafComplex_epi (q : ℕ) :
     intro U
     exact (ModuleCat.epi_iff_surjective _).2 (baseProjection_surjective (k := k) (K := K) (A := V.obj U) q)
   change Epi ((S (k := k)).map (projP (k := k) V q))
+  infer_instance
+
+/-- In degree zero the projection is the identity on regular functions,
+expressed through the two degree-zero exterior powers. -/
+theorem baseProjectionSheafComplex_iso_zero :
+    IsIso ((baseProjectionSheafComplex (k := k) V).f 0) := by
+  have h : IsIso (projP (k := k) V 0) := by
+    apply NatIso.isIso_of_isIso_app
+    intro U
+    exact (ConcreteCategory.isIso_iff_bijective _).2
+      (baseProjection_zero_bijective (k := k) (K := K) (A := V.obj U))
+  change IsIso ((S (k := k)).map (projP (k := k) V 0))
   infer_instance
 
 /-- The absolute-to-relative projection on the scheme with structure morphism p. -/

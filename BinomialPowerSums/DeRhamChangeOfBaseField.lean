@@ -28,6 +28,15 @@ theorem baseProjection_surjective (q : ℕ) :
     Function.Surjective (baseProjection k K A q) :=
   exteriorPower.map_surjective (n := q) (KaehlerDifferential.map_surjective k K A)
 
+/-- The projection on degree-zero exterior powers is bijective. -/
+theorem baseProjection_zero_bijective : Function.Bijective (baseProjection k K A 0) := by
+  refine ⟨?_, baseProjection_surjective 0⟩
+  intro x y h
+  apply (exteriorPower.zeroEquiv A Ω[A⁄k]).injective
+  have hz := exteriorPower.zeroEquiv_naturality (KaehlerDifferential.map k K A A)
+  exact (LinearMap.congr_fun hz x).symm.trans
+    ((congrArg (exteriorPower.zeroEquiv A Ω[A⁄K]) h).trans (LinearMap.congr_fun hz y))
+
 /-- A wedge of exact one-forms. -/
 abbrev exactWedge (k : Type u) [Field k] {A : Type u} [CommRing A] [Algebra k A]
     {q : ℕ} (v : Fin q → A) := exteriorPower.ιMulti A q (fun i => D k A (v i))

@@ -24,7 +24,8 @@ private abbrev scal := ModuleCat.restrictScalars (algebraMap ℚ K)
 
 private def dzNat (q : ℕ) :
     formFunctor K q ⋙ scal ⟶ lowerAlgebras ℚ K ⋙ formFunctor ℚ (q+1) where
-  app A := ModuleCat.ofHom
+  app A := ModuleCat.ofHom (X := ((formFunctor K q ⋙ scal).obj A))
+    (Y := ((lowerAlgebras ℚ K ⋙ formFunctor ℚ (q+1)).obj A))
     { toFun := canonicalWedgeDz (A := A) q
       map_add' := map_add _
       map_smul' := fun c x => by

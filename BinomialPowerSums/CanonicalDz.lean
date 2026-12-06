@@ -23,7 +23,7 @@ private theorem baseOmega_cyclic (u : Ω[K⁄ℚ]) : ∃ c : K, u = c • D ℚ 
   have h : Submodule.span K (Set.range (D ℚ K)) ≤ K ∙ D ℚ K RatFunc.X := by
     apply Submodule.span_le.mpr
     rintro _ ⟨r,rfl⟩
-    exact Submodule.mem_span_singleton.mpr ⟨_, (rational_chain_rule (D ℚ K) r).symm⟩
+    exact Submodule.mem_span_singleton.mpr ⟨_, (absoluteD_scalar K r).symm⟩
   have hu : u ∈ Submodule.span K (Set.range (D ℚ K)) := by
     rw [span_range_derivation]
     trivial
@@ -34,6 +34,7 @@ private theorem baseOmega_cyclic (u : Ω[K⁄ℚ]) : ∃ c : K, u = c • D ℚ 
 theorem cotangent_kernel_dz (u : Ω[A⁄ℚ]) (hu : map ℚ K A A u = 0) :
     ∃ c : A, u = c • dz A := by
   obtain ⟨v,rfl⟩ := ((exact_mapBaseChange_map ℚ K A) u).1 hu
+  clear hu
   induction v using TensorProduct.induction_on with
   | zero => exact ⟨0, by simp⟩
   | add x y hx hy =>
@@ -76,7 +77,7 @@ theorem canonical_short_exact_of_formallySmooth [Algebra.FormallySmooth K A] {d 
     Function.Injective (canonicalWedgeDz (A := A) q) ∧
     Function.Exact (canonicalWedgeDz (A := A) q) (projection (S := A) (q+1)) ∧
     Function.Surjective (projection (S := A) (q+1)) := by
-  letI : Differential K := rationalParameter
+  let : Differential K := rationalParameter
   obtain ⟨P,hP⟩ := SmoothParameterLift.exists_derivation K A
   rw [canonicalWedgeDz_eq_lift P hP q]
   exact cotangent_short_exact P hP b q
@@ -88,7 +89,7 @@ theorem canonical_short_exact_of_standardSmooth [Algebra.IsStandardSmooth K A] (
     Function.Surjective (projection (S := A) (q+1)) := by
   classical
   obtain ⟨ι, σ, hσ, hι, ⟨P⟩⟩ := (inferInstance : Algebra.IsStandardSmooth K A).out
-  letI := Fintype.ofFinite ((Set.range P.map)ᶜ : Set ι)
+  let := Fintype.ofFinite ((Set.range P.map)ᶜ : Set ι)
   exact canonical_short_exact_of_formallySmooth (P.basisKaehler.reindex (Fintype.equivFin _)) q
 
 end

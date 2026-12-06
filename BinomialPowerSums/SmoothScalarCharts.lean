@@ -26,7 +26,7 @@ theorem exists_standardSmooth_neighborhood [Smooth p] (x : X) :
   refine ⟨V,hx,hV,RingHom.isStandardSmooth_algebraMap.mp ?_⟩
   let e := (Scheme.ΓSpecIso (CommRingCat.of K)).symm.commRingCatIsoToRingEquiv
   have he : e.toRingHom.IsStandardSmooth :=
-    RingHom.IsStandardSmoothOfRelativeDimension.isStandardSmooth _ (RingHom.IsStandardSmoothOfRelativeDimension.equiv e)
+    RingHom.IsStandardSmoothOfRelativeDimension.isStandardSmooth 0 _ (RingHom.IsStandardSmoothOfRelativeDimension.equiv e)
   exact h.comp he
 
 /-- Standard-smooth affine opens form a basis, with their actual structure
@@ -40,9 +40,9 @@ theorem isBasis_standardSmooth [Smooth p] : Opens.IsBasis
   let W := X.basicOpen s
   refine ⟨W, ⟨hV.basicOpen s, ?_⟩, hxs, hVU⟩
   let ρ := ((regularAlgebras p).map (homOfLE (X.basicOpen_le s)).op).hom
-  letI := hV.isLocalization_basicOpen s
+  let := hV.isLocalization_basicOpen s
   have hρ : ρ.toRingHom.IsStandardSmooth :=
-    RingHom.IsStandardSmoothOfRelativeDimension.isStandardSmooth _
+    RingHom.IsStandardSmoothOfRelativeDimension.isStandardSmooth 0 _
       (RingHom.IsStandardSmoothOfRelativeDimension.algebraMap_isLocalizationAway
         (Rᵣ := Γ(X, X.basicOpen s)) s)
   have he : algebraMap K ((regularAlgebras p).obj (op W)) =
