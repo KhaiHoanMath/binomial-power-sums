@@ -27,15 +27,18 @@ def functions : Connection K A where
   leibniz c a := by
     change L.P (c • a)=_
     rw [Algebra.smul_def,Derivation.leibniz,L.onBase]
-    simp [Algebra.smul_def,smul_eq_mul,mul_comm]
+    simp [Algebra.smul_def,smul_eq_mul,mul_comm,add_comm]
 
 /-- The first derivative of a module element under L. -/
-private def Jet (L : Lift K A) := Ω[A⁄K] × Ω[A⁄K]
+private def Jet (_L : Lift K A) := Ω[A⁄K] × Ω[A⁄K]
 private instance jetAdd : AddCommGroup (Jet L) := inferInstanceAs (AddCommGroup (Ω[A⁄K] × Ω[A⁄K]))
 
 private instance jetModule : Module A (Jet L) where
   smul a z := (a • z.1,a • z.2+L.P a • z.1)
-  one_smul z := by change (1 • z.1,1 • z.2+L.P 1 • z.1)=_; simp
+  one_smul z := by
+    obtain ⟨v,w⟩ := z
+    change (1 • v,1 • w+L.P 1 • v)=(v,w)
+    simp
   mul_smul a b z := by
     apply Prod.ext
     · change (a*b) • z.1=a • b • z.1; rw [mul_smul]
@@ -43,10 +46,22 @@ private instance jetModule : Module A (Jet L) where
           a • (b • z.2+L.P b • z.1)+L.P a • (b • z.1)
       rw [Derivation.leibniz,smul_eq_mul,smul_eq_mul]
       module
-  smul_zero _ := by apply Prod.ext <;> simp
-  smul_add _ _ _ := by apply Prod.ext <;> simp [smul_add] <;> abel
-  add_smul _ _ _ := by apply Prod.ext <;> simp [add_smul] <;> abel
-  zero_smul _ := by apply Prod.ext <;> simp
+  smul_zero a := by
+    change (a • (0 : Ω[A⁄K]),a • (0 : Ω[A⁄K])+L.P a • (0 : Ω[A⁄K]))=(0,0)
+    simp
+  smul_add a u v := by
+    apply Prod.ext
+    · change a • (u.1+v.1) = a • u.1+a • v.1; rw [smul_add]
+    · change a • (u.2+v.2)+L.P a • (u.1+v.1) = (a • u.2+L.P a • u.1)+(a • v.2+L.P a • v.1)
+      rw [smul_add,smul_add]; abel
+  add_smul a b v := by
+    apply Prod.ext
+    · change (a+b) • v.1 = a • v.1+b • v.1; rw [add_smul]
+    · change (a+b) • v.2+L.P (a+b) • v.1 = (a • v.2+L.P a • v.1)+(b • v.2+L.P b • v.1)
+      rw [add_smul,map_add,add_smul]; abel
+  zero_smul v := by
+    change ((0 : A) • v.1,(0 : A) • v.2+L.P 0 • v.1)=(0,0)
+    simp
 
 private instance jetBase : Module K (Jet L) := Module.compHom (Jet L) (algebraMap K A)
 private instance jetTower : IsScalarTower K A (Jet L) :=
@@ -56,16 +71,19 @@ private instance jetTower : IsScalarTower K A (Jet L) :=
 
 private def jetD : Derivation K A (Jet L) := Derivation.mk'
   { toFun := fun a => (D K A a,D K A (L.P a))
-    map_add' := fun _ _ => Prod.ext (map_add _ _ _) (by simp)
+    map_add' := fun a b => Prod.ext (map_add _ _ _) (by
+      change D K A (L.P (a+b)) = D K A (L.P a)+D K A (L.P b)
+      rw [map_add,map_add])
     map_smul' := fun c a => by
       apply Prod.ext
       · change D K A (c • a) = algebraMap K A c • D K A a
         rw [Algebra.smul_def,Derivation.leibniz,Derivation.map_algebraMap,smul_zero,add_zero]
       · change D K A (L.P (c • a)) =
           algebraMap K A c • D K A (L.P a) + L.P (algebraMap K A c) • D K A a
-        simp only [Algebra.smul_def,Derivation.leibniz,L.onBase,smul_eq_mul,map_add,Derivation.map_algebraMap,
-          smul_zero,zero_smul,add_zero,zero_add]
-        abel }
+        rw [Algebra.smul_def,Derivation.leibniz,L.onBase]
+        change D K A (algebraMap K A c*L.P a+a*algebraMap K A c′) = _
+        rw [map_add,Derivation.leibniz,Derivation.leibniz,Derivation.map_algebraMap,
+          Derivation.map_algebraMap,smul_zero,smul_zero,zero_add,add_zero] }
   (fun a b => by
     apply Prod.ext
     · exact (D K A).leibniz a b
@@ -100,6 +118,7 @@ theorem lie_smul (a : A) (w : Ω[A⁄K]) : lie L (a • w) = a • lie L w + L.P
   rw [map_smul]
   change _ + L.P a • ((jetD L).liftKaehlerDifferential w).1=_
   rw [jet_first]
+  rfl
 
 /-- The intrinsic Lie connection on relative one-forms associated to the chart lift. -/
 def forms : Connection K Ω[A⁄K] where

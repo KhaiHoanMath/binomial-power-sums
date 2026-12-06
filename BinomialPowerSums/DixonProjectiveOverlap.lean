@@ -26,20 +26,20 @@ private theorem represented (s : Bool) (c : Idx → R) (w : R) (hw : c (some s)*
   apply CommRingCat.hom_ext
   apply MvPolynomial.ringHom_ext
   · intro a
-    change φ ((toRing t s) (C a))=_
+    change φ ((toRing t s) (C a)) = (eval₂Hom (algebraMap k R) (fun j : V s => c j.val*w)) (C a)
     rw [show toRing t s (C a)=algebraMap k (FullAffine.Ring t) a from (toRing t s).commutes a,
       φ.commutes,eval₂Hom_C]
   · rintro ⟨j,hj⟩
     cases j with
     | none =>
-      change φ ((toRing t s) (u s))=_
-      rw [toRing_u,map_mul,φ.commutes,eval₂Hom_X]
+      change φ ((toRing t s) (u s)) = (eval₂Hom (algebraMap k R) (fun j : V s => c j.val*w)) (X ⟨none,hj⟩)
+      rw [toRing_u,map_mul,φ.commutes,eval₂Hom_X']
       exact hu
     | some j =>
       have he : j = !s := by cases s <;> cases j <;> simp_all
       subst j
-      change φ ((toRing t s) (v s))=_
-      rw [toRing_v,map_mul,φ.commutes,eval₂Hom_X]
+      change φ ((toRing t s) (v s)) = (eval₂Hom (algebraMap k R) (fun j : V s => c j.val*w)) (X ⟨some (!s),hj⟩)
+      rw [toRing_v,map_mul,φ.commutes,eval₂Hom_X']
       exact hv
 
 /-- The two evaluated chart morphisms agree as maps to the projective scheme. -/
@@ -110,7 +110,9 @@ theorem overlap_opensRange (ht : t≠0) :
     (firstMap t ≫ chartMap t true ht).opensRange =
       (chartMap t true ht).opensRange ⊓ (chartMap t false ht).opensRange := by
   let := chart_open t true ht
-  rw [Scheme.Hom.opensRange_comp,firstMap,Scheme.Hom.opensRange_localizationAway,
+  have hr : (firstMap t).opensRange = PrimeSpectrum.basicOpen (y t) :=
+    Scheme.Hom.opensRange_localizationAway (R := .of (FullAffine.Ring t)) (y t)
+  rw [Scheme.Hom.opensRange_comp,hr,
     ← chart_intersection t true ht,Scheme.Hom.image_preimage_eq_opensRange_inf]
 
 /-- The localized coordinate ring represents the actual fiber product of the affine charts. -/
@@ -118,7 +120,8 @@ theorem overlap_isPullback (ht : t≠0) :
     IsPullback (secondMap t) (firstMap t) (chartMap t false ht) (chartMap t true ht) := by
   let := chart_open t false ht
   refine IsOpenImmersion.isPullback _ _ _ _ (overlap_square t ht) ?_
-  rw [chart_intersection,firstMap,Scheme.Hom.opensRange_localizationAway]
+  exact (chart_intersection t true ht).trans
+    (Scheme.Hom.opensRange_localizationAway (R := .of (FullAffine.Ring t)) (y t)).symm
 
 end
 end BinomialPowerSums.DixonElliptic.ProjectiveModel

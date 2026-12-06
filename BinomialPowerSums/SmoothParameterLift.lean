@@ -18,7 +18,9 @@ def scalarJet : K →+* TrivSqZeroExt A A where
   toFun c := (algebraMap K A c,algebraMap K A c′)
   map_zero' := TrivSqZeroExt.ext (map_zero _) (by simp)
   map_one' := TrivSqZeroExt.ext (map_one _) (by simp)
-  map_add' a b := TrivSqZeroExt.ext (map_add _ _ _) (by simp)
+  map_add' a b := TrivSqZeroExt.ext (map_add _ _ _) (by
+    change algebraMap K A (a+b)′ = algebraMap K A a′ + algebraMap K A b′
+    simp)
   map_mul' a b := by
     apply TrivSqZeroExt.ext (map_mul _ _ _)
     change algebraMap K A (a*b)′ =

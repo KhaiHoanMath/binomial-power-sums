@@ -64,10 +64,10 @@ theorem span_invariant :
       rw [ProjectiveModel.toRing_v,Derivation.leibniz,D.map_algebraMap,smul_zero,add_zero]
       exact M.smul_mem _ hy'
 
-/-- On either full affine chart all relative forms in degrees at least two vanish. -/
 include hΔ in
+/-- On either full affine chart all relative forms in degrees at least two vanish. -/
 theorem higherForm_eq_zero (n : ℕ) (hn : 2 ≤ n) (z : ⋀[Ring t]^n Ω[Ring t⁄k]) : z=0 := by
-  have h := exteriorPower.ιMulti_span_of_span (Ring t) n (span_invariant t hΔ)
+  have h := exteriorPower.ιMulti_span_of_span (Ring t) n Ω[Ring t⁄k] (span_invariant t hΔ)
   have hz : z ∈ (⊥ : Submodule (Ring t) _) := by
     apply (show (⊤ : Submodule (Ring t) (⋀[Ring t]^n Ω[Ring t⁄k])) ≤ ⊥ from ?_) Submodule.mem_top
     rw [← h,Submodule.span_le]
@@ -147,7 +147,10 @@ theorem pointMap_is_localization :
       rw [AlgEquiv.apply_symm_apply]
       change chart.equivAwayAdjoinRoot chart.X =
         algebraMap (AdjoinRoot chart.f) (Localization.Away (AdjoinRoot.mk chart.f chart.g)) (AdjoinRoot.root chart.f)
-      exact chart.lift_X (S := Localization.Away (AdjoinRoot.mk chart.f chart.g)) _ _
+      exact chart.lift_X (S := Localization.Away (AdjoinRoot.mk chart.f chart.g)) _ ⟨by
+        rw [Polynomial.aeval_algebraMap_apply,AdjoinRoot.aeval_eq,AdjoinRoot.mk_self,map_zero], by
+        rw [Polynomial.aeval_algebraMap_apply,AdjoinRoot.aeval_eq]
+        exact IsLocalization.Away.algebraMap_isUnit ..⟩
   exact congrArg AlgHom.toRingHom h
 
 /-- The period chart is an actual open subscheme of the smooth proper curve. -/

@@ -60,7 +60,7 @@ abbrev exteriorSheaf {X : Scheme.{u}} (p : X ⟶ Spec (CommRingCat.of K)) (n : �
 theorem exterior_subsingleton_of_cyclic {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
     (v : M) (hv : Submodule.span R {v} = ⊤) (n : ℕ) (hn : 2 ≤ n) :
     Subsingleton (⋀[R]^n M) := by
-  have h := exteriorPower.ιMulti_span_of_span R n hv
+  have h := exteriorPower.ιMulti_span_of_span R n M hv
   have hz : (⊤ : Submodule R (⋀[R]^n M)) ≤ ⊥ := by
     rw [← h,Submodule.span_le]
     rintro _ ⟨w,hw,rfl⟩
