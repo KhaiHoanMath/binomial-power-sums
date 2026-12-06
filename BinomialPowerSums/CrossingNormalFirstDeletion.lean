@@ -91,4 +91,15 @@ theorem normalFirst_differential_sign (T : Finset (Fin (w+(q+1)))) (U : Finset (
       (-1:ℤˣ)^w * (-1:ℤˣ)^ℓ.val * Perm.sign (normalFirst U hU) :=
   sign_residue_derivative _ _ _ _ hk (normalFirst_delete T U hT hU k ℓ hk hu)
 
+/-- Restricting to the survivor block commutes with deleting one of its
+slots, as an equality in the larger ambient tuple. -/
+theorem normalFirst_survivor_delete (T : Finset (Fin (w+(q+1)))) (U : Finset (Fin (w+q)))
+    (hT : T.card=w) (hU : U.card=w) (k : Fin (w+(q+1))) (ℓ : Fin (q+1))
+    (hk : normalFirst T hT (Fin.natAdd w ℓ)=k) (hu : ∀ j,j∈U ↔ k.succAbove j∈T)
+    (a : Fin q) :
+    normalFirst T hT (Fin.natAdd w (ℓ.succAbove a)) =
+      k.succAbove (normalFirst U hU (Fin.natAdd w a)) := by
+  rw [← delete_right]
+  exact normalFirst_delete T U hT hU k ℓ hk hu _
+
 end BinomialPowerSums.CrossingResidue
