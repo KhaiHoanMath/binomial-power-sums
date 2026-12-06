@@ -15,7 +15,9 @@ jobs:
           - part: kähler-sheaves
             targets: +BinomialPowerSums.CurveFormClass
           - part: derived-parameter
-            targets: +BinomialPowerSums.DerivedSheafConnection
+            targets: +BinomialPowerSums.DerivedScalarRestriction
+          - part: katz-oda-periods
+            targets: +BinomialPowerSums.DerivedKatzOdaPeriods
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
@@ -38,7 +40,9 @@ jobs:
         with:
           path: .lake/build
           key: bps-geometric-${{ matrix.part }}-${{ github.sha }}
-          restore-keys: bps-geometric-${{ matrix.part }}-
+          restore-keys: |
+            bps-geometric-${{ matrix.part }}-
+            bps-geometric-derived-parameter-
       - name: Elaborate the declarations
         run: lake --wfail build ${{ matrix.targets }}
       - name: Keep independently completed objects
