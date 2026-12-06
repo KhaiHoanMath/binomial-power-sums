@@ -13,7 +13,7 @@ jobs:
       matrix:
         include:
           - part: strata-and-connections
-            targets: +BinomialPowerSums.AffineDirectImageComparison +BinomialPowerSums.FaceStratumKatzOda +BinomialPowerSums.OpenStratumHypercohomologyReduction +BinomialPowerSums.AffineKatzOda
+            targets: +BinomialPowerSums.FaceStratumAffineDirectImage +BinomialPowerSums.FaceStratumKatzOda +BinomialPowerSums.OpenStratumHypercohomologyReduction +BinomialPowerSums.AffineKatzOda
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6

@@ -138,6 +138,14 @@ private theorem contract_cocycle {p : ℕ} (a : Row (G T) f (p+2))
   rw [value_d]
   exact (sub_eq_zero.mp (by simpa [sub_eq_add_neg] using eqn.symm)).symm
 
+/-- The Čech rows of discontinuous sections of any family of fibers
+are exact in every positive degree. The contraction inserts an index
+chosen pointwise on the covered locus. -/
+theorem discontinuous_row_exact (p : ℕ) (a : Row (discontinuousSheaf T) f (p+2))
+    (ha : differential _ f a = 0) :
+    ∃ b : Row (discontinuousSheaf T) f (p+1), differential _ f b = a :=
+  ⟨contract T f a, contract_cocycle T f a ha⟩
+
 /-- Positive Čech cohomology of an injective sheaf of vector spaces vanishes on
 every family of distinguished opens, including a standard covering of any
 distinguished subopen. Tuple length is one more than Čech degree. -/
