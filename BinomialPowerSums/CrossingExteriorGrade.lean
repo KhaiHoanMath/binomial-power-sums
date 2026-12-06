@@ -185,5 +185,33 @@ theorem exteriorResidueEquiv_class (b : Module.Basis (Fin d) S Ω[S⁄K]) (u : J
   exact (F.apply_symm_apply _).trans ((congrFun hL s).trans
     (coefficientResidueEquiv_mk (fun j => t (s j)) Finset.univ w (ht s) (c s)).symm)
 
+/-- Every residue class has a representative whose coefficients have the
+exact squarefree expansion. The construction chooses lifts only of the
+finite array of face classes. -/
+theorem exteriorGrade_representative (b : Module.Basis (Fin d) S Ω[S⁄K]) (u : J → Sˣ) (t : Fin d → A)
+    (hl : ∀ i x, x∈logOne (A:=A) u → ∃ a:A, algebraMap A S a=b.coord i x)
+    (hr : ∀ i x, x∈regularOne (A:=A) → ∃ a:A, algebraMap A S (t i*a)=b.coord i x)
+    (hB : ∀ i, b i∈logOne (A:=A) u) (hreg : ∀ i, algebraMap A S (t i) • b i∈regularOne (A:=A))
+    (hinj : Function.Injective (algebraMap A S)) (n w : ℕ)
+    (ht : ∀ s : Fin n ↪o Fin d, transverse (fun i => t (s i)) Finset.univ (w+1))
+    (α : ExteriorGrade (K:=K) A u n w) :
+    ∃ (x : weight (K:=K) (A:=A) u n (w+1))
+      (c : (s : Fin n ↪o Fin d) → Stratum (Finset.univ : Finset (Fin n)) (w+1) → A),
+      α=Submodule.Quotient.mk x ∧ ∀ s,formCoordinates b n x.1 s =
+        algebraMap A S (insertSum (fun j => t (s j)) Finset.univ (w+1) (c s)) := by
+  let F := exteriorResidueEquiv b u t hl hr hB hreg hinj n w ht
+  choose c hc using fun (s : Fin n ↪o Fin d) (T : Stratum (Finset.univ : Finset (Fin n)) (w+1)) =>
+    Ideal.Quotient.mk_surjective (I:=faceIdeal (fun j => t (s j)) T.1) (F α s T)
+  let a (s : Fin n ↪o Fin d) := insertSum (fun j => t (s j)) Finset.univ (w+1) (c s)
+  let x := (formCoordinates b n).symm (fun s => algebraMap A S (a s))
+  have he (s : Fin n ↪o Fin d) : formCoordinates b n x s=algebraMap A S (a s) :=
+    congrFun ((formCoordinates b n).apply_symm_apply _) s
+  have hx : x∈weight (A:=A) u n (w+1) := by
+    rw [weight_eq_exteriorLattice b u t hl hr hB hreg n (w+1)]
+    exact fun s => ⟨a s,insert_mem _ _ _ _,(he s).symm⟩
+  refine ⟨⟨x,hx⟩,c,F.injective ?_,he⟩
+  exact (funext fun s => funext fun T => (hc s T).symm).trans
+    (exteriorResidueEquiv_class b u t hl hr hB hreg hinj n w ht ⟨x,hx⟩ c he).symm
+
 end
 end BinomialPowerSums.CrossingResidue

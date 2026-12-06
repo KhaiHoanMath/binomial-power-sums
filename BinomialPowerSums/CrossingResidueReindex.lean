@@ -89,5 +89,43 @@ def groupFaceForms (t : Fin d→A) (N : Finset (Fin d)) (b : Module.Basis (Fin d
   exact (regroup t w q).trans <| (dropZero M (fun T => T.1⊆N) hz).trans <|
     LinearEquiv.piCongrRight fun T => ((faceExteriorCoframe t T.1.1 b (fun i hi => hb i (T.2 hi)) q).equivFun.restrictScalars A).symm
 
+private theorem markedFace_class (t : Fin d→A) (w q : ℕ)
+    (c : (s : Fin (w+q) ↪o Fin d) → Stratum (Finset.univ : Finset (Fin (w+q))) w → A)
+    (p : MarkedWedge d w q) :
+    markedFace t w q (fun s T => Ideal.Quotient.mk (faceIdeal (fun j => t (s j)) T.1) (c s T)) p =
+      Equiv.Perm.sign (normalFirst p.2.1 p.2.2) •
+        Ideal.Quotient.mk (faceIdeal t (markedWedgeEquiv d w q p).1.1)
+          (c p.1 ⟨p.2.1,Finset.subset_univ _,p.2.2⟩) := by
+  change (Equiv.Perm.sign (normalFirst p.2.1 p.2.2)) • ((Ideal.quotientEquivAlgOfEq A (faceIdeal_map t p.1 p.2.1)) (Ideal.Quotient.mk _ _)) = _
+  rw [Ideal.quotientEquivAlgOfEq_mk]
+  rfl
+
+/-- The residue coordinates of a lifted form, evaluated on an actual
+ordered cotangent wedge of its face. The permutation moves the marked
+logarithmic factors to the front and supplies the geometric sign. -/
+theorem groupFaceForms_class (t : Fin d→A) (N : Finset (Fin d)) (b : Module.Basis (Fin d) A Ω[A⁄K])
+    (ht : ∀ i∉N, t i=1) (hb : ∀ i∈N, b i=D K A (t i)) (w q : ℕ)
+    (c : (s : Fin (w+q) ↪o Fin d) → Stratum (Finset.univ : Finset (Fin (w+q))) w → A)
+    (p : MarkedWedge d w q) (g : FaceWedge d w q) (hg : g.1.1⊆N)
+    (hp : markedWedgeEquiv d w q p = faceWedgeEquiv d w q g) :
+    (faceExteriorCoframe t g.1.1 b (fun i hi => hb i (hg hi)) q).equivFun
+      (groupFaceForms t N b ht hb w q (fun s T => Ideal.Quotient.mk _ (c s T)) ⟨g.1,hg⟩) g.2 =
+      Equiv.Perm.sign (normalFirst p.2.1 p.2.2) • Ideal.Quotient.mk (faceIdeal t g.1.1)
+        (c p.1 ⟨p.2.1,Finset.subset_univ _,p.2.2⟩) := by
+  let V (a : ResiduePair d w q) := A ⧸ faceIdeal t a.1.1
+  let e := markedWedgeEquiv d w q
+  let f := faceWedgeEquiv d w q
+  let m := markedFace t w q (fun s T => Ideal.Quotient.mk _ (c s T))
+  let h := (LinearEquiv.piCongrLeft A V e) m
+  have point : h (e p)=Equiv.Perm.sign (normalFirst p.2.1 p.2.2) •
+      Ideal.Quotient.mk (faceIdeal t (e p).1.1) (c p.1 ⟨p.2.1,Finset.subset_univ _,p.2.2⟩) :=
+    (Equiv.piCongrLeft_apply_apply V e m p).trans (markedFace_class t w q c p)
+  have h' : e p=f g := hp
+  rw [h'] at point
+  let B := (faceExteriorCoframe t g.1.1 b (fun i hi => hb i (hg hi)) q).equivFun
+  let z (l : Fin q ↪o Survivor g.1.1) : FaceRing t g.1.1 := ((LinearEquiv.piCongrLeft A V f).symm h) ⟨g.1,l⟩
+  change B (B.symm z) g.2 = _
+  exact (congrFun (B.apply_symm_apply z) g.2).trans ((Equiv.piCongrLeft_symm_apply V f h g).trans point)
+
 end
 end BinomialPowerSums.CrossingResidue

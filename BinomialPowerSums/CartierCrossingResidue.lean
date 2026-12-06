@@ -83,5 +83,28 @@ def residueCoordinates (hinj : Function.Injective (algebraMap A S)) (n w : ℕ)
       ((s : Fin n ↪o Fin d) → (T : Stratum (Finset.univ : Finset (Fin n)) (w+1)) → A ⧸ faceIdeal (fun j => t (s j)) T.1) :=
   exteriorResidueEquiv B u t (coefficient_log p normal b r u hr hdt) (coefficient_regular p normal b r u hr)
     (basis_log p normal b r u hr hdt) (basis_regular p normal b r u hr hdt) hinj n w ht
+/-- Compute the chart residue on the class of an actual form with a
+specified coefficient lift. -/
+theorem residueCoordinates_class (hinj : Function.Injective (algebraMap A S)) (n w : ℕ)
+    (ht : ∀ s : Fin n ↪o Fin d, transverse (fun j => t (s j)) Finset.univ (w+1))
+    (x : weight (K:=K) (A:=A) u n (w+1))
+    (c : (s : Fin n ↪o Fin d) → Stratum (Finset.univ : Finset (Fin n)) (w+1) → A)
+    (hc : ∀s,formCoordinates B n x.1 s=algebraMap A S (insertSum (fun j => t (s j)) Finset.univ (w+1) (c s))) :
+    residueCoordinates p normal b r u hr hdt hinj n w ht (Submodule.Quotient.mk x) =
+      fun s T => Ideal.Quotient.mk (faceIdeal (fun j => t (s j)) T.1) (c s T) :=
+  exteriorResidueEquiv_class B u t (coefficient_log p normal b r u hr hdt) (coefficient_regular p normal b r u hr)
+    (basis_log p normal b r u hr hdt) (basis_regular p normal b r u hr hdt) hinj n w ht x c hc
+
+/-- Every class on the actual crossing has squarefree coefficient lifts. -/
+theorem residue_representative (hinj : Function.Injective (algebraMap A S)) (n w : ℕ)
+    (ht : ∀ s : Fin n ↪o Fin d, transverse (fun j => t (s j)) Finset.univ (w+1))
+    (α : ExteriorGrade (K:=K) A u n w) :
+    ∃ (x : weight (K:=K) (A:=A) u n (w+1))
+      (c : (s : Fin n ↪o Fin d) → Stratum (Finset.univ : Finset (Fin n)) (w+1) → A),
+      α=Submodule.Quotient.mk x ∧ ∀ s,formCoordinates B n x.1 s =
+        algebraMap A S (insertSum (fun j => t (s j)) Finset.univ (w+1) (c s)) :=
+  exteriorGrade_representative B u t (coefficient_log p normal b r u hr hdt) (coefficient_regular p normal b r u hr)
+    (basis_log p normal b r u hr hdt) (basis_regular p normal b r u hr hdt) hinj n w ht α
+
 end
 end BinomialPowerSums.CartierCrossing

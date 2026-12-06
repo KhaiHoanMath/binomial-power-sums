@@ -13,9 +13,9 @@ jobs:
       matrix:
         include:
           - part: cartier-residue
-            targets: +BinomialPowerSums.CartierFrameResidueComplex +BinomialPowerSums.CartierFrameFromAmbient +BinomialPowerSums.CartierCrossingFaceForms +BinomialPowerSums.CrossingStratumCoframe +BinomialPowerSums.EtaleCrossingFrameCoordinates +BinomialPowerSums.CrossingResidueDerivative +BinomialPowerSums.CartierCrossingEtaleResidue +BinomialPowerSums.CrossingNormalFirstDeletion +BinomialPowerSums.CrossingResidueCofactor +BinomialPowerSums.CrossingResidueCochainCoordinates +BinomialPowerSums.CrossingResidueOrderedFace
+            targets: +BinomialPowerSums.CartierFrameResidueComplex +BinomialPowerSums.CartierFrameFromAmbient +BinomialPowerSums.CartierCrossingFaceForms +BinomialPowerSums.CrossingStratumCoframe +BinomialPowerSums.EtaleCrossingFrameCoordinates +BinomialPowerSums.CrossingResidueDerivative +BinomialPowerSums.CartierCrossingEtaleResidue +BinomialPowerSums.CrossingNormalFirstDeletion +BinomialPowerSums.CrossingResidueCofactor +BinomialPowerSums.CrossingResidueCochainCoordinates +BinomialPowerSums.CrossingResidueOrderedFace +BinomialPowerSums.CrossingFaceDifferentialCoordinates +BinomialPowerSums.CrossingSignedResidueDifferential +BinomialPowerSums.CrossingResidueDeletedFace
           - part: pole-comparison
-            targets: +BinomialPowerSums.CartierLogComparison +BinomialPowerSums.CartierResidueNormalization +BinomialPowerSums.LogBoundaryCrossingPoles +BinomialPowerSums.CartierCrossingComparison +BinomialPowerSums.CartierResidueNaturality +BinomialPowerSums.CartierCrossingQuasiIso +BinomialPowerSums.UniversalLogWeightDifferential
+            targets: +BinomialPowerSums.CartierLogComparison +BinomialPowerSums.CartierResidueNormalization +BinomialPowerSums.LogBoundaryCrossingPoles +BinomialPowerSums.CartierCrossingComparison +BinomialPowerSums.CartierResidueNaturality +BinomialPowerSums.CartierCrossingQuasiIso +BinomialPowerSums.UniversalLogWeightDifferential +BinomialPowerSums.DivisorialRingWeight
           - part: split-homotopy
             targets: +BinomialPowerSums.LogBoundarySplitHomotopy +BinomialPowerSums.LogBoundarySplitLift
           - part: derived-direct-image
