@@ -46,22 +46,46 @@ variable [Differential K] {t c d : ℕ} (B : MvPolynomial (Index t c) K) (e : In
 private def ratMorphism (M : ModuleCat ℚ) (f : M →+ M) : M ⟶ M :=
   ModuleCat.ofHom f.toRatLinearMap
 
-private abbrev rationalChartTerm (k : ℕ) :=
-  (rationalSheaves K (OpenRing B)).obj
-    (formSheaf K (fun j : Fin c ↦ e (.inr j)) (fun j ↦ RelativeTopDeRham.coordinate B (.inr j)) k)
+private abbrev AdditiveOnOpens (F : VectorSheaf K A) :=
+  ∀ U, F.obj.obj U →+ F.obj.obj U
 
-/-- Parameter differentiation on sections is rational-linear and commutes
-with the restriction to each Zariski open. -/
-def chartParameterSheafMap (k : ℕ) : rationalChartTerm B e k ⟶ rationalChartTerm B e k where
-  hom :=
-    { app := fun U ↦ ratMorphism ((rationalChartTerm B e k).obj.obj U) (chartSectionConnection B e k U.unop).deriv
-      naturality := by
-        intro U V i
-        apply ModuleCat.hom_ext
-        apply LinearMap.ext
-        intro x
-        exact (sectionConnection_restrict _ (fun j : Fin c ↦ e (.inr j)) _ (parameter_algebraMap (polarPolynomial B))
-          (fun j : Fin c ↦ parameter_coordinate (polarPolynomial B) (.inr j)) k i.unop x).symm }
+private def RespectsRestriction (F : VectorSheaf K A) (D : AdditiveOnOpens F) : Prop :=
+  ∀ ⦃U V⦄ (i : U ⟶ V) (w : F.obj.obj U), F.obj.map i (D U w) = D V (F.obj.map i w)
+
+private def rationalSheafEnd (F : VectorSheaf K A) (D : AdditiveOnOpens F)
+    (hD : RespectsRestriction F D) : (rationalSheaves K A).obj F ⟶ (rationalSheaves K A).obj F where
+  hom := { app := fun U ↦ ratMorphism (((rationalSheaves K A).obj F).obj.obj U) (D U)
+           naturality := fun _ _ i ↦ ModuleCat.hom_ext <| LinearMap.ext fun s ↦ (hD i s).symm }
+
+omit [Differential K] in
+private theorem rationalSheafEnd_square {F G : VectorSheaf K A} (d : F ⟶ G)
+    (D : AdditiveOnOpens F) (E : AdditiveOnOpens G)
+    (hD : RespectsRestriction F D) (hE : RespectsRestriction G E)
+    (h : ∀ U (w : F.obj.obj U), d.hom.app U (D U w) = E U (d.hom.app U w)) :
+    rationalSheafEnd F D hD ≫ (rationalSheaves K A).map d =
+      (rationalSheaves K A).map d ≫ rationalSheafEnd G E hE := by
+  apply CategoryTheory.Sheaf.hom_ext
+  apply NatTrans.ext
+  funext U
+  exact ModuleCat.hom_ext (LinearMap.ext (h U))
+
+private abbrev chartTerm (k : ℕ) := formSheaf K
+  (fun j : Fin c ↦ e (.inr j)) (fun j ↦ RelativeTopDeRham.coordinate B (.inr j)) k
+
+private def chartSectionEnd (k : ℕ) : AdditiveOnOpens (chartTerm B e k) :=
+  fun U ↦ (chartSectionConnection B e k U.unop).deriv
+
+omit [CharZero K] in
+private theorem chartSectionEnd_res (k : ℕ) :
+    RespectsRestriction (chartTerm B e k) (chartSectionEnd B e k) :=
+  fun _ _ i x ↦ sectionConnection_restrict _ (fun j : Fin c ↦ e (.inr j)) _ (parameter_algebraMap (polarPolynomial B))
+    (fun j : Fin c ↦ parameter_coordinate (polarPolynomial B) (.inr j)) k i.unop x
+
+/-- The coefficientwise parameter derivative as an endomorphism of
+the sheaf of rational vector spaces of the relative forms. -/
+def chartParameterSheafMap (k : ℕ) :
+    (rationalSheaves K (OpenRing B)).obj (chartTerm B e k) ⟶ (rationalSheaves K (OpenRing B)).obj (chartTerm B e k) :=
+  rationalSheafEnd _ (chartSectionEnd B e k) (chartSectionEnd_res B e k)
 
 private abbrev chartSheafD (k : ℕ) :=
   sheafD (fun i ↦ fiberDerivative (polarPolynomial B) (e.symm i)) _ _ (frame_tangent_coordinate B e) k
@@ -71,28 +95,28 @@ private theorem chartD_eq (k : ℕ) :
     (chartSheafComplex B e).d k (k+1) = chartSheafD B e k :=
   CochainComplex.of_d _ (chartSheafD B e) k
 
-omit [Differential K] in
-private theorem square_of_sections (F G : VectorSheaf K A) (d : F ⟶ G)
-    (a : (rationalSheaves K A).obj F ⟶ (rationalSheaves K A).obj F)
-    (b : (rationalSheaves K A).obj G ⟶ (rationalSheaves K A).obj G)
-    (h : ∀ U, ∀ s : ((rationalSheaves K A).obj F).obj.obj U,
-      (((rationalSheaves K A).map d).hom.app U) (a.hom.app U s) =
-        b.hom.app U ((((rationalSheaves K A).map d).hom.app U) s)) :
-    a ≫ (rationalSheaves K A).map d = (rationalSheaves K A).map d ≫ b := by
-  apply CategoryTheory.Sheaf.hom_ext
-  apply NatTrans.ext
-  funext U
-  exact ModuleCat.hom_ext (LinearMap.ext (h U))
+omit [CharZero K] in
+private theorem chartSectionEnd_d (k : ℕ) (U) (w : (chartTerm B e k).obj.obj U) :
+    (chartSheafD B e k).hom.app U (chartSectionEnd B e k U w) =
+      chartSectionEnd B e (k+1) U ((chartSheafD B e k).hom.app U w) := by
+  let P := polarPolynomial B
+  let D := fun i : Fin d ↦ fiberDerivative P (e.symm i)
+  let normal := fun j : Fin c ↦ e (.inr j)
+  let x := fun j : Fin c ↦ RelativeTopDeRham.coordinate B (.inr j)
+  have h : (chartSectionConnection B e k U.unop).Horizontal (chartSectionConnection B e (k+1) U.unop)
+      (moduleD D normal x (frame_tangent_coordinate B e) k U.unop) :=
+    sectionConnection_differential (K := K) (A := OpenRing B)
+      (parameterDerivative P) normal x (parameter_algebraMap P)
+      (fun j : Fin c ↦ parameter_coordinate P (.inr j)) D
+      (fun i : Fin d ↦ parameter_fiber_commute P (e.symm i))
+      (frame_tangent_coordinate B e) k U.unop
+  exact h w
 
 private theorem chartParameter_comm (k : ℕ) :
     chartParameterSheafMap B e k ≫ (rationalSheaves K (OpenRing B)).map (chartSheafD B e k) =
       (rationalSheaves K (OpenRing B)).map (chartSheafD B e k) ≫ chartParameterSheafMap B e (k+1) :=
-  square_of_sections _ _ _ _ _ fun U w ↦
-    sectionConnection_differential (parameterDerivative (polarPolynomial B))
-      (fun j : Fin c ↦ e (.inr j)) (fun j ↦ RelativeTopDeRham.coordinate B (.inr j))
-      (parameter_algebraMap _) (fun j ↦ parameter_coordinate _ (.inr j))
-      (fun i ↦ fiberDerivative _ (e.symm i)) (fun i ↦ parameter_fiber_commute _ (e.symm i))
-      (frame_tangent_coordinate B e) k U.unop w
+  rationalSheafEnd_square (chartSheafD B e k) (chartSectionEnd B e k) (chartSectionEnd B e (k+1))
+    (chartSectionEnd_res B e k) (chartSectionEnd_res B e (k+1)) (chartSectionEnd_d B e k)
 
 /-- The sheafwise parameter derivative is a morphism of the whole rational
 relative de Rham complex. -/
