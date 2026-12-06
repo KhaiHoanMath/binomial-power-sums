@@ -1,4 +1,5 @@
 import BoundaryStrata.EtaleChartSheafComparison
+import BoundaryStrata.PeriodOpen
 import BinomialPowerSums.AffineOpenFormSections
 import BinomialPowerSums.DivisorialLogBasisComparison
 
@@ -21,3 +22,19 @@ theorem logarithmicComparison : QuasiIso (fullToPunctured R.toBase R.boundary.su
 
 end
 end BinomialPowerSums.BoundaryResolution.ResolvedOpen
+
+
+namespace BinomialPowerSums.BoundaryResolution
+open AlgebraicGeometry CategoryTheory RelativeTopDeRham DivisorialLog
+noncomputable section
+variable {k : Type} [Field k] [CharZero k] {t c : ℕ}
+
+/-- In particular the comparison holds on each of the actual resolved
+polynomial strata entering either binomial power sum period. -/
+theorem faceModel_logarithmicComparison (B : MvPolynomial (Index t c) k) (v : Fin c → Option Bool)
+    (hB : restrictPolynomial v B ≠ 0) :
+    QuasiIso (fullToPunctured (faceModel B v hB).toBase (faceModel B v hB).boundary.support.compl) :=
+  (faceModel B v hB).logarithmicComparison
+
+end
+end BinomialPowerSums.BoundaryResolution

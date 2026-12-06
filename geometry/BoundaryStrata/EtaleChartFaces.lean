@@ -115,7 +115,7 @@ theorem actualFace_smoothProper [CharZero k] (F : Finset C.Active) :
   · obtain ⟨m,hm⟩ := Nat.exists_eq_succ_of_ne_zero (Finset.card_ne_zero.mpr hF)
     let e : Fin (m+1) ≃ {j : C.Active // j∈F} := (finCongr hm.symm).trans F.equivFin.symm
     have he : componentIntersection R.boundary (fun i => (e i).1.1) = C.selectedIdeal (reducedComponent R) F :=
-      e.iSup_comp
+      e.iSup_comp (g := fun i => reducedComponent R i.1.1)
     rw [← he]
     exact R.strata m (fun i => (e i).1.1)
   · have hI : C.selectedIdeal (reducedComponent R) F = ⊥ :=
