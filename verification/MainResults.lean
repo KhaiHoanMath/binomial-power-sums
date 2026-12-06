@@ -279,6 +279,18 @@ end
 #check LogBoundary.SplitDivisor.logarithmic_homotopy
 #check LogBoundary.SplitDivisor.gradedConnection_horizontal
 #check StratumStalk.quasiIso_iff_stalk
+#check HarmonicPeriods.ordinary_minimal_open_stratum_hypercohomology_reduction
+#check HarmonicPeriods.alternating_minimal_open_stratum_hypercohomology_reduction
+#check DerivedOpenDirectImage.comparison
+#check SmoothParameterLift.exists_derivation
+#check KaehlerLie.Lift.differential_horizontal
+#check AffineRegular.chartParameter_derivedComparison
+#check AffineRegular.restrictHypercohomologyIso
+#check CartierFrameResidue.Frame.ofParameters
+#check CartierFrameResidue.residueSequence_shortExact
+#check CartierFrameResidue.intrinsicResidue_d
+#check CartierLogLocalization.comparison
+#check LogBoundary.PoleOrder.affine_crossing_comparison
 
 /-! ## Appendix A. An actual summation certificate for every minimal recurrence -/
 #check RationalCertificate.ordinary_certificate

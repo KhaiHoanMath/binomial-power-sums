@@ -72,7 +72,12 @@ import BinomialPowerSums.BoundedDenominators
 import BinomialPowerSums.BulkLimit
 import BinomialPowerSums.CanonicalAperySpace
 import BinomialPowerSums.CanonicalLaurentPeriods
+import BinomialPowerSums.CartierFrameFromAmbient
 import BinomialPowerSums.CartierFrameResidue
+import BinomialPowerSums.CartierFrameResidueComplex
+import BinomialPowerSums.CartierIntrinsicResidue
+import BinomialPowerSums.CartierLogComparison
+import BinomialPowerSums.CartierLogLocalization
 import BinomialPowerSums.CenteredMoments
 import BinomialPowerSums.CentralBinomialGeometry
 import BinomialPowerSums.CentralBinomialSeries
@@ -110,6 +115,7 @@ import BinomialPowerSums.CubicApery
 import BinomialPowerSums.CubicalBlock
 import BinomialPowerSums.CubicalCompactification
 import BinomialPowerSums.CubicalStrata
+import BinomialPowerSums.CurveFormClass
 import BinomialPowerSums.CyclotomicCharacteristics
 import BinomialPowerSums.CyclotomicOrders
 import BinomialPowerSums.DeformationBridge
@@ -119,6 +125,9 @@ import BinomialPowerSums.DeformedRows
 import BinomialPowerSums.DeformedSummation
 import BinomialPowerSums.Denominators
 import BinomialPowerSums.DerivedCyclicPeriods
+import BinomialPowerSums.DerivedOpenDirectImage
+import BinomialPowerSums.DerivedScalarRestriction
+import BinomialPowerSums.DerivedSheafConnection
 import BinomialPowerSums.DiagonalProducts
 import BinomialPowerSums.DifferentialArithmetic
 import BinomialPowerSums.DifferentialEquation
@@ -164,7 +173,9 @@ import BinomialPowerSums.FaceStratumCech
 import BinomialPowerSums.FaceStratumDeRham
 import BinomialPowerSums.FaceStratumDescent
 import BinomialPowerSums.FaceStratumExtension
+import BinomialPowerSums.FaceStratumHypercohomology
 import BinomialPowerSums.FaceStratumKaehler
+import BinomialPowerSums.FaceStratumLieDerivative
 import BinomialPowerSums.FaceStratumPullback
 import BinomialPowerSums.FaceStratumSheaf
 import BinomialPowerSums.FaceStratumSheafRestriction
@@ -224,6 +235,7 @@ import BinomialPowerSums.IndicialEquation
 import BinomialPowerSums.InjectiveCech
 import BinomialPowerSums.IntegerLattice
 import BinomialPowerSums.IteratedLogComparison
+import BinomialPowerSums.KaehlerLieDerivative
 import BinomialPowerSums.LaurentExpansionDerivative
 import BinomialPowerSums.LaurentProductLogCohomology
 import BinomialPowerSums.LaurentProductLogComparison
@@ -238,15 +250,18 @@ import BinomialPowerSums.LindemannSymmetric
 import BinomialPowerSums.LindemannTheorem
 import BinomialPowerSums.LogBoundaryCartan
 import BinomialPowerSums.LogBoundaryCohomology
+import BinomialPowerSums.LogBoundaryCrossingPoles
 import BinomialPowerSums.LogBoundaryDifferential
 import BinomialPowerSums.LogBoundaryDivisorResidue
 import BinomialPowerSums.LogBoundaryEquations
+import BinomialPowerSums.LogBoundaryFrameLattice
 import BinomialPowerSums.LogBoundaryGraded
 import BinomialPowerSums.LogBoundaryGradedHomotopy
 import BinomialPowerSums.LogBoundaryLaurentLift
 import BinomialPowerSums.LogBoundaryLiftActions
 import BinomialPowerSums.LogBoundaryLiftPullback
 import BinomialPowerSums.LogBoundaryLineResidue
+import BinomialPowerSums.LogBoundaryPoleOrder
 import BinomialPowerSums.LogBoundaryPullback
 import BinomialPowerSums.LogBoundarySplitHomotopy
 import BinomialPowerSums.LogBoundarySplitLift
@@ -277,6 +292,7 @@ import BinomialPowerSums.MomentSymbol
 import BinomialPowerSums.OddBoundary
 import BinomialPowerSums.OddOrders
 import BinomialPowerSums.OddQuadraticOrders
+import BinomialPowerSums.OpenStratumHypercohomologyReduction
 import BinomialPowerSums.OpenStratumReduction
 import BinomialPowerSums.OrdinaryCharacteristic
 import BinomialPowerSums.OrdinaryConcentration
@@ -325,6 +341,7 @@ import BinomialPowerSums.PrincipalAnnihilator
 import BinomialPowerSums.ProductLaurentCoefficients
 import BinomialPowerSums.ProductLaurentCotangent
 import BinomialPowerSums.ProductLogResidue
+import BinomialPowerSums.ProjectiveCoordinateEvaluation
 import BinomialPowerSums.ProjectiveFaceClosure
 import BinomialPowerSums.ProjectiveLinearFaces
 import BinomialPowerSums.ProjectivePolynomialChart
@@ -354,6 +371,7 @@ import BinomialPowerSums.RelativeFaceProjectiveAmbient
 import BinomialPowerSums.RelativeFaceSmooth
 import BinomialPowerSums.RelativeFormFaces
 import BinomialPowerSums.RelativeGeometricFiltration
+import BinomialPowerSums.RelativeKaehlerSheaf
 import BinomialPowerSums.RelativePeriodAlgebra
 import BinomialPowerSums.RelativePeriodConnection
 import BinomialPowerSums.RelativePeriodPairing
@@ -385,6 +403,7 @@ import BinomialPowerSums.SignedReverseTransfer
 import BinomialPowerSums.SignedSparseRows
 import BinomialPowerSums.SliceModulation
 import BinomialPowerSums.SlicePoissonSupport
+import BinomialPowerSums.SmoothParameterLift
 import BinomialPowerSums.SolutionGerms
 import BinomialPowerSums.Spectra
 import BinomialPowerSums.SpectralDescent
@@ -410,6 +429,7 @@ import BinomialPowerSums.TorusSpectrum
 import BinomialPowerSums.TorusSymbol
 import BinomialPowerSums.TranslatedMoments
 import BinomialPowerSums.TrigonometricJets
+import BinomialPowerSums.TwoChartCartanConnection
 import BinomialPowerSums.UpperBounds
 import BinomialPowerSums.WeierstrassProjectiveClosure
 import BinomialPowerSums.WeightedHarmonicGap
