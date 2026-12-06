@@ -46,8 +46,8 @@ private theorem res_colimits (k : Z ⟶ X) (hk : Topology.IsOpenEmbedding k) : P
   preservesFiniteColimits_of_natIso (hk.sheafPullbackIso (ModuleCat K))
 private theorem res_limits (k : Z ⟶ X) (hk : Topology.IsOpenEmbedding k) : PreservesFiniteLimits (res (K := K) k hk) := by
   let G := sheafToPresheaf (Opens.grothendieckTopology Z) (ModuleCat.{u} K)
-  letI : G.Full := (fullyFaithfulSheafToPresheaf _ _).full
-  letI : G.Faithful := (fullyFaithfulSheafToPresheaf _ _).faithful
+  let : G.Full := (fullyFaithfulSheafToPresheaf _ _).full
+  let : G.Faithful := (fullyFaithfulSheafToPresheaf _ _).faithful
   have : PreservesFiniteLimits (res (K := K) k hk ⋙ G) :=
     inferInstanceAs (PreservesFiniteLimits (sheafToPresheaf (Opens.grothendieckTopology X) (ModuleCat.{u} K) ⋙
       (Functor.whiskeringLeft _ _ _).obj hk.functor.op))
@@ -93,15 +93,17 @@ open image of an affine chart. -/
 theorem affineChart_adapted (k : PrimeSpectrum.Top A ⟶ X) (hk : Topology.IsOpenEmbedding k) :
     AdaptedClass (eval (hk.functor.obj ⊤)) (AcyclicOnChart (K := K) k hk) := by
   let L := res (K := K) k hk
-  letI : L.Additive := res_additive k hk
-  letI : L.PreservesZeroMorphisms := res_zero k hk
-  letI : PreservesFiniteLimits L := res_limits k hk
-  letI : PreservesFiniteColimits L := res_colimits k hk
+  let : L.Additive := res_additive k hk
+  let : L.PreservesZeroMorphisms := res_zero k hk
+  let : PreservesFiniteLimits L := res_limits k hk
+  let : PreservesFiniteColimits L := res_colimits k hk
   exact {
     ofIso := fun e hF => acyclicOnPrincipalCovers_of_iso (L.mapIso e) hF
     injectives := fun F _ => restrict_injective_acyclic k hk F
-    biprod := fun {F G} hF hG => acyclicOnPrincipalCovers_of_iso (L.mapBiprod F G).symm
-      (acyclicOnPrincipalCovers_biprod hF hG)
+    biprod := by
+      intro F G hF hG
+      have : PreservesBinaryBiproduct F G L := preservesBinaryBiproduct_of_preservesBinaryProduct L
+      exact acyclicOnPrincipalCovers_of_iso (L.mapBiprod F G).symm (acyclicOnPrincipalCovers_biprod hF hG)
     cokernel := fun S hS h₁ h₂ => acyclicOnPrincipalCovers_of_cokernel (S.map L) (hS.map_of_exact L) h₁ h₂
     epi := fun S hS h₁ => epi_sections_of_principal_acyclic (S.map L) (hS.map_of_exact L) h₁ }
 

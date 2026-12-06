@@ -85,7 +85,7 @@ separated over that base. This supplies the direct-image comparison
 for each of the face immersions into its proper compactification. -/
 theorem isIso_stratum_directImage_over_affine {Z : Scheme.{u}} [IsAffine Z]
     (p : Y ⟶ Z) [IsSeparated p] : IsIso (comparison j.base (stratumSheafComplex B E)) := by
-  letI : IsAffineHom j := IsAffineHom.of_comp j p
+  let : IsAffineHom j := IsAffineHom.of_comp j p
   exact isIso_stratum_directImage B E j
 
 end
