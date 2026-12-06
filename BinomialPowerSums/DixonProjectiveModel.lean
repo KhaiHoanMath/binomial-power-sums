@@ -1,8 +1,12 @@
 import BinomialPowerSums.DixonAffineSmooth
 import BinomialPowerSums.ReducedProjectiveCharts
 /-! # A smooth proper model of the Dixon elliptic curve
-The projective cubic YZ(X+Y+Z)=tX³ is invariant under exchanging Y and Z.
-Its two affine charts at Y and Z are copies of the same smooth cubic.
+Over a field with t nonzero, the change of coordinates [x:y:z] ↦ [x:y:tz]
+takes the projective Weierstrass equation y²z+xyz+tyz²=x³ to
+YZ(X+Y+Z)=tX³. Exchanging Y and Z preserves this cubic. The coordinate
+opens D₊(Y) and D₊(Z) therefore admit the same affine equation.
+We identify both opens of the reduced projective zero locus with the full
+Weierstrass coordinate ring and verify smoothness on their union.
 -/
 namespace BinomialPowerSums.DixonElliptic.ProjectiveModel
 open AlgebraicGeometry CategoryTheory MvPolynomial ProjectivePolynomialChart
@@ -227,6 +231,51 @@ private theorem covers (ht : t≠0) (p : model t) :
 def cover (ht : t≠0) : (model t).OpenCover :=
   Scheme.Cover.mkOfCovers Bool (fun _ => Spec (.of (Ring t))) (fun s => chartMap t s ht)
     (covers t ht) (fun s => chart_open t s ht)
+
+/-- Each chart image is the inverse image of the corresponding projective
+coordinate open. -/
+theorem chart_opensRange (s : Bool) (ht : t≠0) :
+    (chartMap t s ht).opensRange = (ReducedCharts.inclusion (closedLocus t)) ⁻¹ᵁ
+      (Proj.basicOpen (Grading Idx k) (X (some s))) := by
+  let i := ReducedCharts.inclusion (closedLocus t)
+  have hside : (chartInclusion Idx k (some s)).opensRange =
+      Proj.basicOpen _ (X (some s)) :=
+    (Scheme.Hom.opensRange_comp_of_isIso _ _).trans (Proj.opensRange_awayι _ _ _ _)
+  rw [← hside]
+  ext p
+  have hz : i p ∈ (closedLocus t : Set _) := by
+    rw [← ReducedCharts.range_inclusion]
+    exact Set.mem_range_self p
+  have h : chartMap t s ht ≫ i = planeMap t s := ReducedCharts.lift_fac .. 
+  change (∃ z,chartMap t s ht z=p) ↔ i p ∈ (chartInclusion Idx k (some s)).opensRange
+  constructor
+  · rintro ⟨z,rfl⟩
+    rw [show i (chartMap t s ht z)=planeMap t s z from congr($h z)]
+    exact ((planeRange t s ht ▸ Set.mem_range_self z) :
+      planeMap t s z ∈ (closedLocus t : Set _) ∩ (chartInclusion Idx k (some s)).opensRange).2
+  · intro hp
+    obtain ⟨z,hz'⟩ : i p ∈ Set.range (planeMap t s) := by rw [planeRange t s ht]; exact ⟨hz,hp⟩
+    exact ⟨z,i.isClosedEmbedding.injective ((congr($h z)).trans hz')⟩
+
+/-- The common open of the two charts is D(y) in the first Weierstrass ring. -/
+theorem chart_intersection (s : Bool) (ht : t≠0) :
+    (chartMap t s ht) ⁻¹ᵁ (chartMap t (!s) ht).opensRange = PrimeSpectrum.basicOpen (y t) := by
+  rw [chart_opensRange,← Scheme.Hom.comp_preimage,chartMap,ReducedCharts.lift_fac,planeMap,
+    Scheme.Hom.comp_preimage,chartInclusion,Scheme.Hom.comp_preimage,
+    Proj.awayι_preimage_basicOpen (𝒜 := Grading Idx k) (isHomogeneous_X k (some s)) one_pos
+      (isHomogeneous_X k (some (!s))) one_pos]
+  rw [SpecMap_preimage_basicOpen]
+  change _ ⁻¹ᵁ PrimeSpectrum.basicOpen ((chartEquiv k (some s)) _) = _
+  rw [chartEquiv_mk]
+  simp only [eval₂Hom_X]
+  have hn : (some (!s) : Idx) ≠ some s := by simp
+  simp only [dif_neg hn,SpecMap_preimage_basicOpen]
+  change PrimeSpectrum.basicOpen (toRing t s (v s))=_
+  rw [toRing_v,PrimeSpectrum.basicOpen_mul]
+  have hunit : IsUnit (algebraMap k (Ring t) t⁻¹) := ((isUnit_iff_ne_zero.mpr (inv_ne_zero ht)).map _)
+  ext p
+  change (algebraMap k (Ring t) t⁻¹ ∉ p.asIdeal ∧ y t ∉ p.asIdeal) ↔ y t ∉ p.asIdeal
+  exact and_iff_right (fun h => p.isPrime.ne_top (p.asIdeal.eq_top_of_isUnit_mem h hunit))
 
 /-- The proper projective cubic is smooth over the parameter field everywhere. -/
 theorem smooth_proper (hΔ : t^3*(1-27*t)≠0) : Smooth (toBase t) ∧ IsProper (toBase t) := by

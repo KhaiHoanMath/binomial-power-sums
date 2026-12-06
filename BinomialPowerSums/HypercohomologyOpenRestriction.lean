@@ -69,7 +69,8 @@ private def ordinaryIso (U : Opens X) (q : ℤ) :
 def comparison (U : Opens X) (q : ℤ) : (sectionComplex F U).homology q ⟶ group F U q :=
   (ordinaryIso F U q).inv ≫ unitMap F U q
 
-private abbrev resC {U V : Opens X} (i : V ⟶ U) : sectionComplex F U ⟶ sectionComplex F V :=
+/-- Restriction between the ordinary section complexes, degree by degree. -/
+abbrev resC {U V : Opens X} (i : V ⟶ U) : sectionComplex F U ⟶ sectionComplex F V :=
   ((res (K := K) i).mapHomologicalComplex (.up ℤ)).app F.obj
 
 /-- The comparison is natural for restriction to a smaller open. -/
@@ -101,6 +102,17 @@ def closedClass (U : Opens X) (q : ℤ) {T : ModuleCat.{u} K}
   (sectionComplex F U).liftCycles w (q+1) (by simp) hw ≫
     (sectionComplex F U).homologyπ q ≫ comparison F U q
 
+/-- A linear combination of closed sections induces the same linear combination
+of hypercohomology classes. -/
+theorem precomp_closedClass (U : Opens X) (q : ℤ) {T S : ModuleCat.{u} K}
+    (w : T ⟶ (sectionComplex F U).X q) (hw : w ≫ (sectionComplex F U).d q (q+1) = 0)
+    (a : S ⟶ T) :
+    a ≫ closedClass F U q w hw =
+      closedClass F U q (a ≫ w) (by rw [Category.assoc, hw, Limits.comp_zero]) := by
+  unfold closedClass
+  exact (Category.assoc _ _ _).symm.trans (congrArg (fun m ↦ m ≫ _)
+    ((sectionComplex F U).comp_liftCycles w (q+1) (by simp) hw a))
+
 /-- Restricting the hypercohomology class of a closed section gives the
 class of its restricted section, for every open inclusion. -/
 theorem closedClass_restrict {U V : Opens X} (i : V ⟶ U) (q : ℤ) {T : ModuleCat.{u} K}
@@ -115,7 +127,7 @@ theorem closedClass_boundary (U : Opens X) (q : ℤ) {T : ModuleCat.{u} K} {s : 
     closedClass F U q (w ≫ (sectionComplex F U).d s q) (by simp) = 0 := by
   unfold closedClass
   exact (Category.assoc _ _ _).symm.trans ((congrArg (fun m ↦ m ≫ comparison F U q)
-    ((sectionComplex F U).liftCycles_homologyπ_eq_zero_of_boundary _ (q+1) (by simp) w rfl)).trans (Limits.zero_comp _))
+    ((sectionComplex F U).liftCycles_homologyπ_eq_zero_of_boundary _ (q+1) (by simp) w rfl)).trans Limits.zero_comp)
 
 end
 end BinomialPowerSums.OpenHypercohomology

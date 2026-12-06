@@ -46,10 +46,12 @@ theorem regularFormClass_restrict {U V : Opens X} (i : V ⟶ U) :
       (omegaSheaf p).obj.map i.op ≫ regularFormClass p V := by
   unfold regularFormClass
   rw [closedClass_restrict]
-  have h := (((curveComplex p).extendXIso emb (i := 1) rfl).inv.hom.naturality i.op).symm
-  unfold closedClass
-  rw [← Category.assoc, ← Category.assoc, HomologicalComplex.comp_liftCycles]
-  simp only [Category.assoc]
-  congr 2
+  rw [precomp_closedClass]
+  have h : (omegaSheaf p).obj.map i.op ≫ formInput p V =
+      formInput p U ≫ (resC (boundedCurve p) i).f 1 :=
+    ((curveComplex p).extendXIso emb (i := 1) rfl).inv.hom.naturality i.op
+  congr 1
+  exact h.symm
+
 end
 end BinomialPowerSums.SchemeForms
