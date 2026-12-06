@@ -35,7 +35,7 @@ jobs:
         working-directory: geometry
         shell: bash
         run: |
-          mapfile -t imports < <(grep -Erh --include='*.lean' '^(public )?import Mathlib' ../BinomialPowerSums .lake/packages/hironaka/Hironaka .lake/packages/laguerre/PrimeNumberTheoremAnd | sed -nE 's/^(public )?import (Mathlib([.][A-Za-z0-9_]+)*).*$/\2/p' | sort -u)
+          mapfile -t imports < <(grep -Erh --include='*.lean' '^(public )?import Mathlib' ../BinomialPowerSums ../StacksCore ../StacksFrontier .lake/packages/hironaka/Hironaka .lake/packages/laguerre/PrimeNumberTheoremAnd | sed -nE 's/^(public )?import (Mathlib([.][A-Za-z0-9_]+)*).*$/\2/p' | sort -u)
           lake exe cache get "${imports[@]}"
       - name: Build Hironaka's boundary simplification
         working-directory: geometry
@@ -59,7 +59,7 @@ jobs:
         run: lake --wfail build +BoundaryStrata.EtaleCoframe
       - name: Check the period strata
         working-directory: geometry
-        run: lake --wfail build BoundaryResolution BoundaryStrata +BoundaryStrata.PeriodReduction
+        run: lake --wfail build BoundaryResolution BoundaryStrata +BoundaryStrata.PeriodReduction +BoundaryStrata.DirectImage
       - name: Check logarithmic comparison on the punctured charts
         working-directory: geometry
         run: lake --wfail build +BoundaryStrata.EtaleChartApplication +BoundaryStrata.EtaleChartPuncture +BoundaryStrata.EtaleChartCofinal +BoundaryStrata.EtaleChartDivisorial

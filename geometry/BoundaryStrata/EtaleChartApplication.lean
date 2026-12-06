@@ -34,10 +34,10 @@ theorem indices_all (i : C.Active) : i ∈ C.indices := by
   unfold indices
   simp
 
-def product : C.Ring := (C.indices.map C.parameters).prod
+abbrev product : C.Ring := (C.indices.map C.parameters).prod
 abbrev Punctured := Localization.Away C.product
 
-local instance : IsLocalization.Away (C.indices.map C.parameters).prod C.Punctured := by
+instance listProductLocalization : IsLocalization.Away (C.indices.map C.parameters).prod C.Punctured := by
   change IsLocalization.Away C.product (Localization.Away C.product)
   infer_instance
 

@@ -1,4 +1,5 @@
 import BoundaryStrata.PeriodReduction
+import BoundaryStrata.DirectImage
 import BoundaryStrata.EtaleChartDivisorial
 import BoundaryStrata.PrimeComponentEquation
 import Lean.Util.CollectAxioms
@@ -12,6 +13,10 @@ run_cmd do
       ``BinomialPowerSums.BoundaryResolution.stratumMap_over, ``BinomialPowerSums.BoundaryResolution.stratumMap_affine,
       ``BinomialPowerSums.BoundaryResolution.ResolvedOpen.exactChart,
       ``BinomialPowerSums.BoundaryResolution.puncturedComparison,
+      ``BinomialPowerSums.BoundaryResolution.stratumMap_directImage_unit,
+      ``BinomialPowerSums.BoundaryResolution.stratumMap_universal_directImage_unit,
+      ``BinomialPowerSums.BoundaryResolution.regularDirectImageUniversalIso,
+      ``BinomialPowerSums.BoundaryResolution.regularDirectImage_horizontal,
       ``BinomialPowerSums.BoundaryResolution.ResolvedOpen.chart_preimage_complement,
       ``BinomialPowerSums.BoundaryResolution.ResolvedOpen.comparedChart_in_every_neighborhood,
       ``BinomialPowerSums.BoundaryResolution.ResolvedOpen.divisorial_weights_on_chart,
