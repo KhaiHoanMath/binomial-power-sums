@@ -44,13 +44,14 @@ private def tangentDerivation (i : Fin d) : Derivation K (DivisorRing t) (Diviso
   toLinearMap := tangentLinear b hb i
   map_one_eq_zero' := by
     change tangentLinear b hb i (ρ (K:=K) 1) = 0
-    rw [tangentLinear_mk,map_one_eq_zero,map_zero]
+    rw [tangentLinear_mk,(frameDerivative b i.succ).map_one_eq_zero,map_zero]
   leibniz' x y := by
     obtain ⟨x,rfl⟩ := Ideal.Quotient.mk_surjective x
     obtain ⟨y,rfl⟩ := Ideal.Quotient.mk_surjective y
     change tangentLinear b hb i (ρ (K:=K) (x*y)) =
       ρ (K:=K) x • tangentLinear b hb i (ρ (K:=K) y) + ρ (K:=K) y • tangentLinear b hb i (ρ (K:=K) x)
-    simp only [tangentLinear_mk,Derivation.leibniz,smul_eq_mul,map_add,map_mul]
+    rw [tangentLinear_mk b hb i (x*y),tangentLinear_mk b hb i y,tangentLinear_mk b hb i x,Derivation.leibniz]
+    simp only [smul_eq_mul,map_add,map_mul]
 
 private abbrev cotMap := KaehlerDifferential.map K K A (DivisorRing t)
 private def imageCovector (i : Fin d) : Ω[DivisorRing t⁄K] := cotMap (b i.succ)
@@ -117,7 +118,9 @@ def Frame.ofAmbient (ht : Function.Injective (t * ·))
   divisor := divisorBasis b hb
   regular := ht
   normal := hb
-  tangent i := (Module.Basis.mk_apply _ _ i).symm
+  tangent i := by
+    change imageCovector (t:=t) b i = (divisorBasis b hb) i
+    exact (Module.Basis.mk_apply (image_independent b hb) (image_span b hb) i).symm
   closed := hc
 
 
@@ -132,7 +135,7 @@ theorem exactFrame_commutes {e : ℕ} (c : Module.Basis (Fin e) A Ω[A⁄K]) (x 
     by_cases e : k=v
     · subst k
       simp
-    · simp [Finsupp.single_apply,e]
+    · simp [e]
   let δ := ⁅frameDerivative c i,frameDerivative c j⁆
   have hz : δ.liftKaehlerDifferential = 0 := by
     apply c.ext
@@ -150,7 +153,7 @@ include hb in
 for the logarithmic residue sequence on the chart. -/
 def Frame.ofParameters (x : Fin (d+1) → A) (h : ∀ i, b i = D K A (x i))
     (ht : Function.Injective (t * ·)) : Frame K A t d :=
-  Frame.ofAmbient b hb ht (exactFrame_commutes b x h)
+  Frame.ofAmbient (b:=b) (hb:=hb) ht (exactFrame_commutes b x h)
 
 end
 end BinomialPowerSums.CartierFrameResidue

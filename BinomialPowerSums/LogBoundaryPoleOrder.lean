@@ -91,7 +91,8 @@ theorem lower_pole [CharZero K] (b : Module.Basis (Fin d) S Ω[S⁄K])
   change (frameExteriorD b n (contraction V n x) + contraction V (n+1) (frameExteriorD b (n+1) x) +
     (m+1) • x) - _ ∈ P at ht
   have hq : frameExteriorD b n (contraction V n x) + (m+1) • x ∈ P := by
-    convert ht using 1 <;> abel
+    convert ht using 1
+    abel
   have hs := P.smul_mem j⁻¹ hq
   have hcast : (m+1) • x = j • x := (Nat.cast_smul_eq_nsmul K (m+1) x).symm
   rw [smul_add,hcast,smul_smul,inv_mul_cancel₀ hj,one_smul] at hs
@@ -145,6 +146,7 @@ private theorem cartan_eq_frameLie (b : Module.Basis (Fin d) S Ω[S⁄K])
   rw [hv,hz,sub_zero] at he
   exact he.symm
 
+omit [Algebra K A] [IsScalarTower K A S] in
 /-- In a commuting logarithmic coframe the numerator condition follows
 from divisibility of V(a) for regular functions a on the chart. The
 coframe need not arise from a product decomposition of either ring. -/
@@ -195,6 +197,7 @@ theorem logarithmic_primitive [CharZero K] (b : Module.Basis (Fin d) S Ω[S⁄K]
     obtain ⟨t,ht,he⟩ := ih _ hz (hd ▸ hc)
     exact ⟨t,ht,he.trans hd⟩
 
+omit [Algebra K A] [IsScalarTower K A S] in
 /-- A principal open has finite pole order on every exterior form in a
 finite logarithmic coframe, by a common denominator for its coordinates. -/
 theorem finite_pole_order (p : A) [IsLocalization.Away p S]

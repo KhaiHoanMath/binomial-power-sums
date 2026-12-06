@@ -25,11 +25,11 @@ instance : (sections K X).Additive where map_add := rfl
 instance : (direct K j).Additive where map_add := rfl
 
 instance : (direct K j).PreservesInjectiveObjects := by
-  have : PreservesFiniteLimits (TopCat.Sheaf.pullback (ModuleCat K) j) := by
+  have : PreservesFiniteLimits (TopCat.Sheaf.pullback (ModuleCat.{u} K) j) := by
     unfold TopCat.Sheaf.pullback
     infer_instance
   exact Functor.preservesInjectiveObjects_of_adjunction_of_preservesMonomorphisms
-    (TopCat.Sheaf.pullbackPushforwardAdjunction (ModuleCat K) j)
+    (TopCat.Sheaf.pullbackPushforwardAdjunction (ModuleCat.{u} K) j)
 
 /-- Sections on the target of the direct image are sections on the source. -/
 def directSections : direct K j ⋙ sections K Y ≅ sections K X :=

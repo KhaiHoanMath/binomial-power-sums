@@ -1,5 +1,6 @@
 import BinomialPowerSums.LogBoundarySplitWeights
 import BinomialPowerSums.LogBoundaryGradedHomotopy
+import BinomialPowerSums.LogBoundaryCohomology
 
 /-! # Logarithmic comparison on the punctured split product
 
@@ -186,6 +187,16 @@ theorem exists_logarithmic_primitive (b : Module.Basis (Fin d) A Ω[A⁄K])
     ∃ y ∈ weight (A:=P) (divisorEquation A) n 1, frameExteriorD (orderedFrame b) n y = x := by
   refine ⟨projectLog b n z,projectLog_mem b _ _,?_⟩
   rw [← projectLog_d,hz,projectLog_fixed b _ _ hx]
+
+/-- The inclusion of the logarithmic lattice induces a linear isomorphism
+on positive-degree de Rham cohomology. -/
+def logarithmicCohomEquiv [CharZero K] (b : Module.Basis (Fin d) A Ω[A⁄K])
+    (hb : ∀ i j, Function.Commute (frameDerivative b i) (frameDerivative b j)) (n : ℕ) :
+    subcomplexCohom (frameExteriorD (orderedFrame b) n) (frameExteriorD (orderedFrame b) (n+1))
+      (weightSpace (A:=P) (divisorEquation A) n 1) (weightSpace (A:=P) (divisorEquation A) (n+1) 1) ≃ₗ[K]
+    FaceStratumCech.LinearCohom (frameExteriorD (orderedFrame b) n) (frameExteriorD (orderedFrame b) (n+1)) :=
+  inclusionCohomEquiv _ _ _ _ (exists_logarithmic_representative b hb n)
+    (fun x hx _ => exists_logarithmic_primitive b n x hx)
 
 /-- In degree zero, every closed function already belongs to the
 logarithmic lattice. -/

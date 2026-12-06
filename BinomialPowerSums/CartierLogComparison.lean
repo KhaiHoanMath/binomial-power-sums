@@ -25,6 +25,7 @@ local notation "v" => (fun _ : Unit => u)
 
 include hb
 
+omit [CharZero K] in
 private theorem normal_equation : V (u:S) = u := by
   have hz : frameDerivative b 0 t = 1 := by
     change b.coord 0 (D K A t) = 1
@@ -35,6 +36,7 @@ private theorem normal_equation : V (u:S) = u := by
     _ = (u:S) * algebraMap A S (frameDerivative b 0 t) := normal_field b t
     _ = u := by rw [hz,map_one,mul_one]
 
+omit [CharZero K] in
 private theorem normal_tangent : TangentToBoundary (A:=A) V v where
   regular a := ⟨t * frameDerivative b 0 a,by rw [map_mul,normal_field,equation_val]⟩
   logarithmic _ := ⟨1,by rw [map_one,one_mul]; exact normal_equation b hb⟩
