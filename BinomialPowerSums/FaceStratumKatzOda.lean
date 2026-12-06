@@ -94,11 +94,17 @@ theorem stratumHyperConnection_katzOda (q : ℕ) (w : ⋀[oneRing B E]^(q+1) Ω[
     ∃ hy : y ∈ LinearMap.ker (sheafD B E (q+1)),
       (stratumHyperConnection B E (q+1)).deriv (stratumGlobalCycleClass B E q ⟨x,hw⟩) =
         stratumGlobalCycleClass B E q ⟨y,hy⟩ := by
-  dsimp only
-  let v := parameterCoefficient (Dₜ B E 1) (base_rule B E 1) (cot B E 1) w
-  apply stratumGlobalCycleClass_of_boundary B E q _ _ (globalKaehlerForms B E q v)
-  rw [← globalKaehlerForms_d, ← globalKaehlerForms_parameter,stratumAbsoluteFrame,katzOda_any_lift,map_sub]
-  exact (sub_add_cancel _ _).symm
+  let P := Dₜ B E 1
+  let e := cot B E 1
+  let g := globalKaehlerForms B E (q+1)
+  let u := exteriorPower.map (q+1) (KaehlerDifferential.map ℚ K (oneRing B E) (oneRing B E)) w
+  let v := parameterCoefficient P (base_rule B E 1) e w
+  let y := g (parameterCoefficient P (base_rule B E 1) e (frameExteriorD (stratumAbsoluteFrame B E 1) (q+1) w))
+  have h : y = g (parameterAction P e u) - g (frameExteriorD e q v) :=
+    (congrArg g (katzOda_any_lift P (base_rule B E 1) e w)).trans (map_sub g _ _)
+  have he := (globalKaehlerForms_parameter B E (q+1) u).symm.trans (eq_sub_iff_add_eq.mp h).symm
+  exact stratumGlobalCycleClass_of_boundary B E q ⟨g u,hw⟩ y (globalKaehlerForms B E q v)
+    (he.trans (congrArg (y + ·) (globalKaehlerForms_d B E q v)))
 
 /-- In degree zero the dz coefficient computes the induced action on
 closed regular functions. -/
@@ -109,10 +115,18 @@ theorem stratumHyperConnection_zero_katzOda (v : ⋀[oneRing B E]^0 Ω[oneRing B
     ∃ hy : y ∈ LinearMap.ker (sheafD B E 0),
       (stratumHyperConnection B E 0).deriv (stratumGlobalZeroClass B E ⟨globalKaehlerForms B E 0 v,hv⟩) =
         stratumGlobalZeroClass B E ⟨y,hy⟩ := by
-  dsimp only
-  rw [stratumAbsoluteFrame,katzOda_liftForm,globalKaehlerForms_parameter]
-  refine ⟨(stratumSectionConnection_d B E 0 ⊤).ker_stable _ hv,?_⟩
-  exact stratumGlobalZeroClass_parameter B E _
+  let e := cot B E 1
+  let P := Dₜ B E 1
+  let g := globalKaehlerForms B E 0
+  let y := g (parameterCoefficient P (base_rule B E 1) e
+    (frameExteriorD (stratumAbsoluteFrame B E 1) 0 (liftForm P (base_rule B E 1) e v)))
+  have hy : y = (stratumSectionConnection B E 0 ⊤).deriv (g v) :=
+    (congrArg g (katzOda_liftForm P (base_rule B E 1) e v)).trans (globalKaehlerForms_parameter B E 0 v)
+  have hc : (stratumSectionConnection B E 0 ⊤).deriv (g v) ∈ LinearMap.ker (sheafD B E 0) :=
+    (stratumSectionConnection_d B E 0 ⊤).ker_stable (g v) hv
+  have hcy : y ∈ LinearMap.ker (sheafD B E 0) := (congrArg (fun z => z ∈ LinearMap.ker (sheafD B E 0)) hy).mpr hc
+  exact ⟨hcy,(stratumGlobalZeroClass_parameter B E ⟨g v,hv⟩).trans
+    (congrArg (stratumGlobalZeroClass B E) (Subtype.ext hy.symm))⟩
 
 end
 end BinomialPowerSums.FaceStratumDeRham
