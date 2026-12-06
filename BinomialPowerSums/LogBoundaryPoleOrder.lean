@@ -30,7 +30,7 @@ theorem lattice_zero (u : Sˣ) {n : ℕ} (W : Submodule K (form (K:=K) (S:=S) n)
 
 private theorem derivative_inverse (V : Derivation K S S) (u : Sˣ) (hu : V (u:S) = u) :
     V (↑u⁻¹ : S) = -(↑u⁻¹ : S) := by
-  rw [V.leibniz_of_mul_eq_one u.inv_val,hu,smul_eq_mul,neg_mul,pow_two,mul_assoc,u.inv_val,mul_one]
+  rw [V.leibniz_of_mul_eq_one u.inv_mul,hu,smul_eq_mul,neg_mul,pow_two,mul_assoc,u.inv_mul,mul_one]
 
 private theorem derivative_inverse_pow (V : Derivation K S S) (u : Sˣ) (hu : V (u:S) = u) (m : ℕ) :
     V ((↑u⁻¹ : S)^m) = -(m • (↑u⁻¹ : S)^m) := by
@@ -56,9 +56,10 @@ theorem cartan_eigen_mod_lower (b : Module.Basis (Fin d) S Ω[S⁄K])
   apply (mem_lattice ..).mpr
   refine ⟨z,hz,?_⟩
   have hcancel : (↑u⁻¹:S)^(m+1) • ((u:S) • z) = (↑u⁻¹:S)^m • z := by
-    rw [← mul_smul,pow_succ,mul_assoc,u.inv_val,mul_one]
+    rw [← mul_smul,pow_succ,mul_assoc,u.inv_mul,mul_one]
   have hneg : (-((m+1) • (↑u⁻¹:S)^(m+1))) • a = -((m+1) • ((↑u⁻¹:S)^(m+1) • a)) := by
-    rw [neg_smul,smul_assoc]
+    exact (neg_smul (((m+1) • (↑u⁻¹:S)^(m+1)):S) a).trans
+      (congrArg Neg.neg (smul_assoc (m+1) ((↑u⁻¹:S)^(m+1)) a))
   rw [cartanAll_leibniz b hb,he,derivative_inverse_pow V u hu,hneg,hcancel]
   abel
 
@@ -95,7 +96,7 @@ theorem lower_pole [CharZero K] (b : Module.Basis (Fin d) S Ω[S⁄K])
   have hcast : (m+1) • x = j • x := (Nat.cast_smul_eq_nsmul K (m+1) x).symm
   rw [smul_add,hcast,smul_smul,inv_mul_cancel₀ hj,one_smul] at hs
   refine ⟨-(j⁻¹ • contraction V n x),Submodule.neg_mem _ (Submodule.smul_mem _ _ (contraction_lattice V v hv u n w (m+1) x hx)),?_⟩
-  rw [map_neg,map_smul,sub_neg_eq_add,add_comm]
+  rw [map_neg,map_smul,sub_neg_eq_add,add_comm x]
   exact hs
 
 /-- In characteristic zero every closed form of finite pole order is
@@ -171,7 +172,7 @@ theorem logarithmic_mem_lattice (v : I → Sˣ) (u : Sˣ) (p : A) (hp : algebraM
     x ∈ lattice u m (weightSpace (K:=K) (A:=A) v n w) := by
   apply (mem_lattice ..).mpr
   refine ⟨p^m • x,(weight (A:=A) v n w).smul_mem (p^m) hx,?_⟩
-  rw [← IsScalarTower.algebraMap_smul S (p^m),map_pow,hp,← mul_smul,← mul_pow,u.inv_val,one_pow,one_smul]
+  rw [← IsScalarTower.algebraMap_smul S (p^m),map_pow,hp,← mul_smul,← mul_pow,u.inv_mul,one_pow,one_smul]
 
 /-- If a logarithmic form is exact in the meromorphic complex, its
 positive-degree primitive can be made logarithmic while preserving its
@@ -214,7 +215,7 @@ theorem finite_pole_order (p : A) [IsLocalization.Away p S]
       _ = ((u:S)^(m-k s)*(u:S)^(k s)) * f s := by ring
       _ = (u:S)^m * f s := by rw [← pow_add,Nat.sub_add_cancel (h s)]
       _ = formCoordinates b n ((u:S)^m • x) s := by rw [map_smul]; rfl
-  · rw [← mul_smul,← mul_pow,u.inv_val,one_pow,one_smul]
+  · rw [← mul_smul,← mul_pow,u.inv_mul,one_pow,one_smul]
 
 /-- The pole comparison on the complement of a principal divisor,
 expressed without a product presentation for the ambient algebra.
@@ -230,7 +231,8 @@ theorem chart_logarithmic_representative [CharZero K] (p : A) [IsLocalization.Aw
     (x : form (K:=K) (S:=S) (n+1)) (hc : frameExteriorD b (n+1) x = 0) :
     ∃ y ∈ weight (A:=A) v (n+1) w, frameExteriorD b (n+1) y = 0 ∧ ∃ z, frameExteriorD b n z = x-y := by
   obtain ⟨m,hm⟩ := finite_pole_order p u hp b (n+1) (weightSpace (A:=A) v (n+1) w) (fun z => (hW z).mpr) x
-  exact logarithmic_representative b hb V v hv u hu n w (numerator_divisible_of_coframe b hb V hV u hA _ _ hW) m x hm hc
+  exact logarithmic_representative b hb V v hv u hu n w (fun a ha =>
+    numerator_divisible_of_coframe b hb V hV u hA (n+1) (weightSpace (K:=K) (A:=A) v (n+1) w) hW a ha) m x hm hc
 
 /-- With the same chart data, a primitive of positive degree on the
 complement may be replaced by a logarithmic primitive if its exterior
@@ -245,7 +247,8 @@ theorem chart_logarithmic_primitive [CharZero K] (p : A) [IsLocalization.Away p 
     (x : form (K:=K) (S:=S) (n+1)) (hc : frameExteriorD b (n+1) x ∈ weight (A:=A) v (n+2) w) :
     ∃ y ∈ weight (A:=A) v (n+1) w, frameExteriorD b (n+1) y = frameExteriorD b (n+1) x := by
   obtain ⟨m,hm⟩ := finite_pole_order p u hp b (n+1) (weightSpace (A:=A) v (n+1) w) (fun z => (hW z).mpr) x
-  exact logarithmic_primitive b hb V v hv u hu p hp n w (numerator_divisible_of_coframe b hb V hV u hA _ _ hW) m x hm hc
+  exact logarithmic_primitive b hb V v hv u hu p hp n w (fun a ha =>
+    numerator_divisible_of_coframe b hb V hV u hA (n+1) (weightSpace (K:=K) (A:=A) v (n+1) w) hW a ha) m x hm hc
 
 /-- A function whose differential already has order at most m cannot
 have a genuine pole of order m+1. This is the bottom-degree Cartan formula. -/
@@ -286,7 +289,8 @@ theorem chart_logarithmic_function [CharZero K] (p : A) [IsLocalization.Away p S
   | zero => rw [lattice_zero] at hm; exact hm
   | succ m ih =>
     apply ih
-    exact lower_pole_function b hb V v hv u hu w m (numerator_divisible_of_coframe b hb V hV u hA _ _ hW) x hm
+    exact lower_pole_function b hb V v hv u hu w m (fun a ha =>
+      numerator_divisible_of_coframe b hb V hV u hA 0 (weightSpace (K:=K) (A:=A) v 0 w) hW a ha) x hm
       (logarithmic_mem_lattice v u p hp _ _ _ _ hc)
 
 end

@@ -16,11 +16,13 @@ variable {K A : Type u} [Field K] [CommRing A] [Algebra K A] {d : ℕ} {t : A}
 variable (b : Module.Basis (Fin (d+1)) A Ω[A⁄K]) (hb : b 0 = D K A t)
 private abbrev ρ : A →ₐ[K] DivisorRing t := Ideal.Quotient.mkₐ K _
 
+include hb in
 private theorem tangent_kills_t (i : Fin d) : frameDerivative b i.succ t = 0 := by
   change b.coord i.succ (D K A t) = 0
   rw [← hb]
   simp [Module.Basis.coord_apply]
 
+include hb in
 private def tangentLinear (i : Fin d) : DivisorRing t →ₗ[K] DivisorRing t :=
   let I := Ideal.span ({t} : Set A)
   let f : A →ₗ[K] DivisorRing t := (ρ (K:=K)).toLinearMap.comp (frameDerivative b i.succ).toLinearMap
@@ -33,9 +35,11 @@ private def tangentLinear (i : Fin d) : DivisorRing t →ₗ[K] DivisorRing t :=
     rw [Derivation.leibniz, tangent_kills_t b hb,smul_zero,zero_add,smul_eq_mul,map_mul,ht,zero_mul]
   ((I.restrictScalars K).liftQ f h).comp (Submodule.Quotient.restrictScalarsEquiv K I).symm.toLinearMap
 
+include hb in
 private theorem tangentLinear_mk (i : Fin d) (z : A) :
     tangentLinear b hb i (ρ (K:=K) z) = ρ (K:=K) (frameDerivative b i.succ z) := rfl
 
+include hb in
 private def tangentDerivation (i : Fin d) : Derivation K (DivisorRing t) (DivisorRing t) where
   toLinearMap := tangentLinear b hb i
   map_one_eq_zero' := by
@@ -51,6 +55,7 @@ private def tangentDerivation (i : Fin d) : Derivation K (DivisorRing t) (Diviso
 private abbrev cotMap := KaehlerDifferential.map K K A (DivisorRing t)
 private def imageCovector (i : Fin d) : Ω[DivisorRing t⁄K] := cotMap (b i.succ)
 
+include hb in
 private theorem dual_eval (i : Fin d) (x : Ω[A⁄K]) :
     (tangentDerivation b hb i).liftKaehlerDifferential (cotMap x) =
       ρ (K:=K) (b.coord i.succ x) := by
@@ -66,7 +71,8 @@ private theorem dual_eval (i : Fin d) (x : Ω[A⁄K]) :
     rfl
   exact LinearMap.congr_fun h x
 
-private theorem image_independent : LinearIndependent (DivisorRing t) (imageCovector b) := by
+include hb in
+private theorem image_independent : LinearIndependent (DivisorRing t) (imageCovector (t:=t) b) := by
   classical
   apply Fintype.linearIndependent_iff.mpr
   intro f h i
@@ -75,8 +81,9 @@ private theorem image_independent : LinearIndependent (DivisorRing t) (imageCove
   simp only [map_smul,imageCovector,dual_eval,Module.Basis.coord_apply,Module.Basis.repr_self] at hc
   simpa [Finsupp.single_apply, Fin.succ_inj, smul_eq_mul, apply_ite] using hc
 
-private theorem image_span : ⊤ ≤ Submodule.span (DivisorRing t) (Set.range (imageCovector b)) := by
-  let V := Submodule.span (DivisorRing t) (Set.range (imageCovector b))
+include hb in
+private theorem image_span : ⊤ ≤ Submodule.span (DivisorRing t) (Set.range (imageCovector (t:=t) b)) := by
+  let V := Submodule.span (DivisorRing t) (Set.range (imageCovector (t:=t) b))
   have spanEach (i : Fin (d+1)) : cotMap (b i) ∈ V := by
     induction i using Fin.cases with
     | zero =>
@@ -96,10 +103,12 @@ private theorem image_span : ⊤ ≤ Submodule.span (DivisorRing t) (Set.range (
   rw [map_smul]
   exact (V.restrictScalars A).smul_mem _ (spanEach i)
 
+include hb in
 /-- Closed coframe on A/(t) induced by a free cotangent frame starting with dt. -/
 def divisorBasis : Module.Basis (Fin d) (DivisorRing t) Ω[DivisorRing t⁄K] :=
   Module.Basis.mk (image_independent b hb) (image_span b hb)
 
+include hb in
 /-- An ambient closed coframe starting with dt supplies all coframe data for
 the nonsplit Cartier residue sequence. -/
 def Frame.ofAmbient (ht : Function.Injective (t * ·))
@@ -110,6 +119,38 @@ def Frame.ofAmbient (ht : Function.Injective (t * ·))
   normal := hb
   tangent i := (Module.Basis.mk_apply _ _ i).symm
   closed := hc
+
+
+/-- A Kähler basis of exact differentials has commuting dual derivations. -/
+theorem exactFrame_commutes {e : ℕ} (c : Module.Basis (Fin e) A Ω[A⁄K]) (x : Fin e → A)
+    (h : ∀ i, c i = D K A (x i)) (i j : Fin e) :
+    Function.Commute (frameDerivative c i) (frameDerivative c j) := by
+  have constant (V : Derivation K A A) (v k : Fin e) :
+      V (frameDerivative c v (x k)) = 0 := by
+    change V (c.coord v (D K A (x k))) = 0
+    rw [← h k,Module.Basis.coord_apply,Module.Basis.repr_self]
+    by_cases e : k=v
+    · subst k
+      simp
+    · simp [Finsupp.single_apply,e]
+  let δ := ⁅frameDerivative c i,frameDerivative c j⁆
+  have hz : δ.liftKaehlerDifferential = 0 := by
+    apply c.ext
+    intro k
+    rw [h k,Derivation.liftKaehlerDifferential_comp_D,LinearMap.zero_apply]
+    change frameDerivative c i (frameDerivative c j (x k)) - frameDerivative c j (frameDerivative c i (x k)) = 0
+    rw [constant,constant,sub_zero]
+  intro a
+  have e := LinearMap.congr_fun hz (D K A a)
+  rw [Derivation.liftKaehlerDifferential_comp_D,LinearMap.zero_apply] at e
+  exact sub_eq_zero.mp e
+
+include hb in
+/-- A regular parameter and an ambient basis of exact differentials suffice
+for the logarithmic residue sequence on the chart. -/
+def Frame.ofParameters (x : Fin (d+1) → A) (h : ∀ i, b i = D K A (x i))
+    (ht : Function.Injective (t * ·)) : Frame K A t d :=
+  Frame.ofAmbient b hb ht (exactFrame_commutes b x h)
 
 end
 end BinomialPowerSums.CartierFrameResidue

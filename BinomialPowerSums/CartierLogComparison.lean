@@ -23,6 +23,8 @@ local notation "V" => frameDerivative B 0
 local notation "u" => equation (S:=S) t
 local notation "v" => (fun _ : Unit => u)
 
+include hb
+
 private theorem normal_equation : V (u:S) = u := by
   have hz : frameDerivative b 0 t = 1 := by
     change b.coord 0 (D K A t) = 1
@@ -36,6 +38,8 @@ private theorem normal_equation : V (u:S) = u := by
 private theorem normal_tangent : TangentToBoundary (A:=A) V v where
   regular a := ⟨t * frameDerivative b 0 a,by rw [map_mul,normal_field,equation_val]⟩
   logarithmic _ := ⟨1,by rw [map_one,one_mul]; exact normal_equation b hb⟩
+
+include hc
 
 /-- Every closed form of positive degree on the complement has a
 logarithmic representative on the ambient affine chart. -/

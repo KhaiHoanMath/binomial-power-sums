@@ -33,6 +33,7 @@ private def scale (t : A) [IsLocalization.Away t S] (i : Fin (d+1)) : Sˣ :=
 def logBasis : Module.Basis (Fin (d+1)) S Ω[S⁄K] :=
   (b.ofIsLocalizedModule S (Submonoid.powers t) (KaehlerDifferential.map K K A S)).unitsSMul (scale t)
 
+include hb in
 theorem logBasis_zero : logBasis (S:=S) (t:=t) b 0 = dlog (K:=K) (equation t) := by
   simp [logBasis,Module.Basis.unitsSMul_apply, scale, hb,KaehlerDifferential.map_D,dlog,Units.smul_def]
 
@@ -77,16 +78,18 @@ theorem tangent_field (i : Fin d) (a : A) :
     Module.Basis.ofIsLocalizedModule_repr_apply]
   simp [scale,frameDerivative,Module.Basis.coord_apply]
 
+include hb in
 private theorem tangent_vanish (i : Fin d) : frameDerivative b i.succ t = 0 := by
   change b.coord i.succ (D K A t) = 0
   rw [← hb]
   simp [Module.Basis.coord_apply]
 
+include hb in
 /-- The log-dual fields commute after localization. -/
 theorem logBasis_closed (hc : ∀ i j, Function.Commute (frameDerivative b i) (frameDerivative b j))
     (i j : Fin (d+1)) : Function.Commute (frameDerivative (logBasis (S:=S) (t:=t) b) i)
       (frameDerivative (logBasis (S:=S) (t:=t) b) j) := by
-  letI : Algebra.FormallyEtale A S := Algebra.FormallyEtale.of_isLocalization (Submonoid.powers t)
+  let : Algebra.FormallyEtale A S := Algebra.FormallyEtale.of_isLocalization (Submonoid.powers t)
   let δ := frameDerivative (logBasis (S:=S) (t:=t) b)
   have comm (i j : Fin (d+1)) (a : A) : δ i (δ j (algebraMap A S a)) =
       δ j (δ i (algebraMap A S a)) := by
@@ -130,6 +133,7 @@ private theorem coeff_regular (i : Fin (d+1)) {x : Ω[S⁄K]} (hx : x∈regularO
     Submodule.span_le.mpr (fun _ ⟨a,ha⟩ => ha ▸ coeff_D b i a)
   exact h hx
 
+include hb in
 private theorem coeff_log (i : Fin (d+1)) {x : Ω[S⁄K]}
     (hx : x∈logOne (A:=A) (fun _ : Unit => equation (S:=S) t)) :
     (logBasis (S:=S) (t:=t) b).coord i x ∈ chart (A:=A) := by
@@ -162,6 +166,7 @@ private def lattice : Submodule A (⋀[S]^n Ω[S⁄K]) where
     rw [← IsScalarTower.algebraMap_smul S a,map_smul,Pi.smul_apply,IsScalarTower.algebraMap_smul]
     exact Submodule.smul_mem _ a (hx s)
 
+include hb in
 private theorem weight_le_lattice (w : ℕ) : weight (K:=K) (A:=A) (fun _ : Unit => equation (S:=S) t) n w ≤
     lattice (t:=t) b := by
   apply Submodule.span_le.mpr
@@ -176,6 +181,7 @@ private theorem weight_le_lattice (w : ℕ) : weight (K:=K) (A:=A) (fun _ : Unit
 private abbrev basisWedges (n : ℕ) :=
   ((logBasis (S:=S) (t:=t) b).exteriorPower n).reindex Set.powersetCard.ofFinEmbEquiv.symm
 
+include hb in
 private theorem basis_wedge_mem (s : Fin n ↪o Fin (d+1)) :
     basisWedges (S:=S) (t:=t) b n s ∈ weight (A:=A) (fun _ : Unit => equation t) n 1 := by
   have ht (i : Fin (d+1)) (hi : i ≠ 0) : (logBasis (S:=S) (t:=t) b) i ∈ regularOne (A:=A) := by
@@ -196,6 +202,7 @@ private theorem basis_wedge_mem (s : Fin n ↪o Fin (d+1)) :
       exact ht _ (fun e => hi (Finset.mem_singleton.mpr (s.injective (e.trans hj.symm))))
   · exact ⟨_,∅,by simp,by simp,fun j _ => ht _ (fun e=>h ⟨j,e⟩),rfl⟩
 
+include hb in
 /-- On a single nonsplit adapted divisor, the logarithmic weight consists
 exactly of forms with chart-regular coefficients in the genuine Kähler log frame. -/
 theorem weight_iff_regular_coefficients (w : ℕ) (hw : 1≤w) (x : ⋀[S]^n Ω[S⁄K]) :

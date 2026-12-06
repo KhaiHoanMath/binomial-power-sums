@@ -25,7 +25,7 @@ instance : (sections K X).Additive where map_add := rfl
 instance : (direct K j).Additive where map_add := rfl
 
 instance : (direct K j).PreservesInjectiveObjects := by
-  have : (TopCat.Sheaf.pullback (ModuleCat K) j).PreservesFiniteLimits := by
+  have : PreservesFiniteLimits (TopCat.Sheaf.pullback (ModuleCat K) j) := by
     unfold TopCat.Sheaf.pullback
     infer_instance
   exact Functor.preservesInjectiveObjects_of_adjunction_of_preservesMonomorphisms

@@ -6,7 +6,7 @@ import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
 
 namespace BinomialPowerSums.CartierFrameResidue
 noncomputable section
-open CategoryTheory
+open CategoryTheory CategoryTheory.Limits
 open scoped ExteriorAlgebra
 open KaehlerDifferential ProductLogResidue.SplitLaurent RelativeTopDeRham
 universe u
@@ -52,7 +52,8 @@ def shiftedDivisorComplex : CochainComplex (ModuleCat K) ℕ :=
       apply LinearMap.ext
       intro a
       change -(frameExteriorD _ _ (-(frameExteriorD _ _ a))) = 0
-      rw [map_neg,neg_neg,divisorD_sq]
+      rw [map_neg,neg_neg]
+      exact divisorD_sq F n a
 
 def inclusionChain : regularComplex F ⟶ logComplex F :=
   CochainComplex.ofHom (fun n => ModuleCat.ofHom (incl F n)) fun n => by
@@ -89,7 +90,11 @@ def residueSequence : ShortComplex (CochainComplex (ModuleCat K) ℕ) :=
     apply HomologicalComplex.hom_ext
     intro n
     cases n with
-    | zero => simp [inclusionChain,residueChain,residueAt]
+    | zero =>
+      apply ModuleCat.hom_ext
+      apply LinearMap.ext
+      intro a
+      rfl
     | succ n =>
       apply ModuleCat.hom_ext
       apply LinearMap.ext
