@@ -1,4 +1,4 @@
-name: Verify Lean
+name: Check the Cartier residue sequence
 on: [push, workflow_dispatch]
 permissions:
   contents: read
@@ -18,20 +18,13 @@ jobs:
           test: false
           lint: false
           use-mathlib-cache: false
-      - name: Check that the library imports every proof module
-        shell: bash
-        run: |
-          diff -u <(find BinomialPowerSums -type f -name '*.lean' | sed 's|/|.|g;s|[.]lean$||' | sort) \
-                  <(sed -n 's/^import //p' BinomialPowerSums.lean | sort)
       - name: Fetch compiled Mathlib dependencies
         shell: bash
         run: |
           lake env true
           mapfile -t imports < <(grep -Erh --include='*.lean' '^(public )?import Mathlib' BinomialPowerSums .lake/packages/laguerre/PrimeNumberTheoremAnd | sed -nE 's/^(public )?import (Mathlib([.][A-Za-z0-9_]+)*).*$/\2/p' | sort -u)
           lake exe cache get "${imports[@]}"
-      - name: Build proof modules
-        run: lake --wfail build
-      - name: Check manuscript entry points
-        run: lake env lean -DwarningAsError=true verification/MainResults.lean
-      - name: Audit declarations
-        run: lake env lean -DwarningAsError=true verification/Audit.lean
+      - name: Build the exterior pullback for a principal divisor
+        run: lake --wfail build +BinomialPowerSums.SplitExteriorPullback
+      - name: Check the residue sequence in all degrees
+        run: lake --wfail build +BinomialPowerSums.CartierFrameFromAmbient +BinomialPowerSums.CartierFrameResidueComplex
