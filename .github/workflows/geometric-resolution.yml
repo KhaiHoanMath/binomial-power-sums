@@ -46,12 +46,31 @@ jobs:
         with:
           path: geometry/.lake/packages/hironaka/.lake/build
           key: ${{ steps.resolution-cache.outputs.cache-primary-key }}
+      - name: Restore period and geometry objects
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            .lake/build
+            geometry/.lake/build
+          key: period-geometry-v1-${{ github.sha }}
+          restore-keys: period-geometry-v1-
       - name: Check the local SNC coordinates
         working-directory: geometry
         run: lake --wfail build +BoundaryStrata.EtaleCoframe
       - name: Check the period strata
         working-directory: geometry
         run: lake --wfail build BoundaryResolution BoundaryStrata +BoundaryStrata.PeriodReduction
+      - name: Check logarithmic comparison on the punctured charts
+        working-directory: geometry
+        run: lake --wfail build +BoundaryStrata.EtaleChartPuncture
+      - name: Preserve the checked period and geometry objects
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            .lake/build
+            geometry/.lake/build
+          key: period-geometry-v1-${{ github.sha }}
       - name: Verify the axioms of the geometric application
         working-directory: geometry
         run: lake env lean -DwarningAsError=true Audit.lean

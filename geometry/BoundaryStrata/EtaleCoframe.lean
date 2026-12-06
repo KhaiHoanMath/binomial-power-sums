@@ -109,7 +109,7 @@ theorem exists_sncChartAt (f : X ⟶ Spec (.of k)) [Smooth f]
     (fun i => (E.component i).comap V.1.ι) hy₀ hw.1.symm s hZw c' hc'i hc'
   have hxV := hs.mem_open V.1.isOpen hV
   have hspecial : (⟨x,hxV⟩ : (V.1 : Scheme)) ⤳ y₀ := by
-    apply V.1.ι.isOpenEmbedding.isInducing.specializes_iff.mpr
+    apply V.1.ι.isOpenEmbedding.isInducing.specializes_iff.mp
     exact hs
   exact ⟨⟨V,hxV,y₀,T.U,hspecial.mem_open T.U.1.isOpen T.mem,T.mem,n,T.v,T.etale,
     ⟨e,hei⟩,hD,hno⟩⟩
