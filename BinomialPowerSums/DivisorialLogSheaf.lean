@@ -1,6 +1,7 @@
 import BinomialPowerSums.GeneratedFormSheaf
 import BinomialPowerSums.UniversalDeRhamSheaf
 import BinomialPowerSums.LogBoundaryEquations
+import Mathlib.Topology.Sheaves.Functors
 
 /-! # Divisorial logarithmic forms on a compactification
 
@@ -24,26 +25,32 @@ def ringWeight {A B : Type u} [CommRing A] [CommRing B] [Algebra K A] [Algebra K
     (f : A →ₐ[K] B) (n w : ℕ) : Submodule K (⋀[B]^n Ω[B⁄K]) := by
   let : Algebra A B := f.toRingHom.toAlgebra
   let : IsScalarTower K A B := IsScalarTower.of_algebraMap_eq fun a => (f.commutes a).symm
-  let M := {b : Bˣ // ∃ a : A, f a = (b : B)}
-  exact (weight (K:=K) (A:=A) (fun b : M => b.val) n w).restrictScalars K
+  let M := {a : A // IsUnit (f a)}
+  exact (weight (K:=K) (A:=A) (fun a : M => a.property.unit) n w).restrictScalars K
 
 theorem ringWeight_mono {A B : Type u} [CommRing A] [CommRing B] [Algebra K A] [Algebra K B]
     (f : A →ₐ[K] B) (n : ℕ) {v w : ℕ} (hv : v ≤ w) : ringWeight f n v ≤ ringWeight f n w := by
   let : Algebra A B := f.toRingHom.toAlgebra
   let : IsScalarTower K A B := IsScalarTower.of_algebraMap_eq fun a => (f.commutes a).symm
-  let M := {b : Bˣ // ∃ a : A, f a = (b : B)}
-  change ∀ ⦃x⦄, x ∈ weight (K:=K) (A:=A) (fun b : M => b.val) n v →
-    x ∈ weight (K:=K) (A:=A) (fun b : M => b.val) n w
+  let M := {a : A // IsUnit (f a)}
+  change ∀ ⦃x⦄, x ∈ weight (K:=K) (A:=A) (fun a : M => a.property.unit) n v →
+    x ∈ weight (K:=K) (A:=A) (fun a : M => a.property.unit) n w
   exact Submodule.span_mono (by rintro _ ⟨a,J,h,h₁,h₂,rfl⟩; exact ⟨a,J,h.trans hv,h₁,h₂,rfl⟩)
 
 variable {X : Scheme.{u}} (p : X ⟶ Spec (.of K)) (U : Opens X)
 
-private def meet : Opens X ⥤ Opens X where
-  obj V := V ⊓ U
-  map i := homOfLE (inf_le_inf_right _ (leOfHom i))
+private abbrev meet : Opens X ⥤ Opens X :=
+  Opens.map U.inclusion' ⋙ U.isOpenEmbedding.functor
 
 /-- Sections of ambient de Rham forms over the intersection with the complement. -/
 abbrev onComplement (n : ℕ) := (meet U).op ⋙ (formSheaf (SchemeForms.regularAlgebras p) n).obj
+
+/-- This presheaf is the direct image of the restricted sheaf: the open
+inclusion sends the inverse image of V onto V ∩ U. -/
+theorem onComplement_isSheaf (n : ℕ) : (onComplement p U n).IsSheaf :=
+  ((TopCat.Sheaf.pushforward (ModuleCat.{u} K) U.inclusion').obj
+    ((U.isOpenEmbedding.sheafPullback (ModuleCat.{u} K)).obj
+      (formSheaf (SchemeForms.regularAlgebras p) n))).property
 
 def onComplementD (n : ℕ) : onComplement p U n ⟶ onComplement p U (n+1) :=
   Functor.whiskerLeft (meet U).op (sheafDifferential (SchemeForms.regularAlgebras p) n).hom
@@ -57,7 +64,10 @@ private theorem onComplementD_squared (n : ℕ) : onComplementD p U n ≫ onComp
 
 /-- The section on the punctured open associated to an intrinsic weighted wedge. -/
 def generators (w n : ℕ) (V : (Opens X)ᵒᵖ) : Set ((onComplement p U n).obj V) :=
-  let i : V ⟶ (meet U).op.obj V := (homOfLE inf_le_left).op
+  let i : V ⟶ (meet U).op.obj V := (homOfLE (show (meet U).obj V.unop ≤ V.unop by
+    change U.isOpenEmbedding.functor.obj ((Opens.map U.inclusion').obj V.unop) ≤ V.unop
+    rw [Opens.functor_map_eq_inf]
+    exact inf_le_left)).op
   let f := ((SchemeForms.regularAlgebras p).map i).hom
   let η := (toSheafify (Opens.grothendieckTopology X) (formPresheaf (SchemeForms.regularAlgebras p) n)).app ((meet U).op.obj V)
   η '' (ringWeight f n w : Set _)
@@ -65,6 +75,10 @@ def generators (w n : ℕ) (V : (Opens X)ᵒᵖ) : Set ((onComplement p U n).obj
 /-- The weight-w complex of logarithmic sheaves on X constructed from its open complement. -/
 def weightComplex (w : ℕ) : CochainComplex (TopCat.Sheaf (ModuleCat.{u} K) X) ℕ :=
   GeneratedFormSheaf.complex (onComplement p U) (onComplementD p U) (generators p U w) (onComplementD_squared p U)
+
+/-- The inclusion of the weight-w logarithmic complex into the forms on the complement. -/
+def inclusion (w : ℕ) := GeneratedFormSheaf.inclusionChain (onComplement p U)
+  (onComplementD p U) (generators p U w) (onComplementD_squared p U)
 
 theorem generators_mono {v w : ℕ} (h : v ≤ w) (n V) : generators p U v n V ⊆ generators p U w n V :=
   Set.image_mono (ringWeight_mono _ n h)
