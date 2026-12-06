@@ -8,7 +8,9 @@ import BinomialPowerSums.AffineCechLifting
 import BinomialPowerSums.AffineCechSections
 import BinomialPowerSums.AffineDerivedSections
 import BinomialPowerSums.AffineDimensionShift
+import BinomialPowerSums.AffineDirectImageCharts
 import BinomialPowerSums.AffineDirectImageComparison
+import BinomialPowerSums.AffineExteriorLocalization
 import BinomialPowerSums.AffineFirstVanishing
 import BinomialPowerSums.AffineGeometricReduction
 import BinomialPowerSums.AffineHigherVanishing
@@ -77,6 +79,7 @@ import BinomialPowerSums.CanonicalAperySpace
 import BinomialPowerSums.CanonicalLaurentPeriods
 import BinomialPowerSums.CartierCrossingComparison
 import BinomialPowerSums.CartierCrossingFrame
+import BinomialPowerSums.CartierCrossingResidue
 import BinomialPowerSums.CartierFrameFromAmbient
 import BinomialPowerSums.CartierFrameResidue
 import BinomialPowerSums.CartierFrameResidueComplex
@@ -84,6 +87,8 @@ import BinomialPowerSums.CartierIntrinsicExact
 import BinomialPowerSums.CartierIntrinsicResidue
 import BinomialPowerSums.CartierLogComparison
 import BinomialPowerSums.CartierLogLocalization
+import BinomialPowerSums.CartierResidueEquation
+import BinomialPowerSums.CartierResidueNaturality
 import BinomialPowerSums.CartierResidueNormalization
 import BinomialPowerSums.CenteredMoments
 import BinomialPowerSums.CentralBinomialGeometry
@@ -118,8 +123,15 @@ import BinomialPowerSums.Companions
 import BinomialPowerSums.ComplexSpectrum
 import BinomialPowerSums.CoordinateLogResidue
 import BinomialPowerSums.CriticalPoints
+import BinomialPowerSums.CrossingExteriorGrade
 import BinomialPowerSums.CrossingExteriorWeights
 import BinomialPowerSums.CrossingResidueCoefficients
+import BinomialPowerSums.CrossingResidueDerivative
+import BinomialPowerSums.CrossingResidueIndex
+import BinomialPowerSums.CrossingResidueOrientation
+import BinomialPowerSums.CrossingResidueReindex
+import BinomialPowerSums.CrossingResidueShuffle
+import BinomialPowerSums.CrossingStratumCoframe
 import BinomialPowerSums.CubicApery
 import BinomialPowerSums.CubicalBlock
 import BinomialPowerSums.CubicalCompactification
@@ -150,7 +162,11 @@ import BinomialPowerSums.DigitFactors
 import BinomialPowerSums.DigitRationalFunctions
 import BinomialPowerSums.DividedGeometric
 import BinomialPowerSums.DivisorialLogEquations
+import BinomialPowerSums.DivisorialLogSheaf
+import BinomialPowerSums.DivisorialWeightTruncation
 import BinomialPowerSums.DixonAffineSmooth
+import BinomialPowerSums.DixonCechPeriod
+import BinomialPowerSums.DixonChartDetection
 import BinomialPowerSums.DixonDifferentialOverlap
 import BinomialPowerSums.DixonEllipticDeRham
 import BinomialPowerSums.DixonEllipticPeriod
@@ -160,11 +176,13 @@ import BinomialPowerSums.DixonHigherForms
 import BinomialPowerSums.DixonInvariantForm
 import BinomialPowerSums.DixonProjectiveModel
 import BinomialPowerSums.DixonProjectiveOverlap
+import BinomialPowerSums.DixonProperNonzero
 import BinomialPowerSums.DixonProperOneForm
 import BinomialPowerSums.DixonProperPeriod
 import BinomialPowerSums.DominantRoot
 import BinomialPowerSums.DoubleLaurentResidue
 import BinomialPowerSums.EndpointMoments
+import BinomialPowerSums.EtaleCrossingTransversality
 import BinomialPowerSums.EtaleCurveDeRham
 import BinomialPowerSums.EtaleDerivations
 import BinomialPowerSums.EulerEquation
@@ -178,6 +196,7 @@ import BinomialPowerSums.EvenRationalPeriods
 import BinomialPowerSums.EvenRows
 import BinomialPowerSums.EvenSections
 import BinomialPowerSums.ExponentOneGeometry
+import BinomialPowerSums.ExteriorDescent
 import BinomialPowerSums.FaceCategoricalTotal
 import BinomialPowerSums.FaceCohomologyComparison
 import BinomialPowerSums.FaceCohomologyConnection
@@ -186,9 +205,11 @@ import BinomialPowerSums.FaceColumnFiltration
 import BinomialPowerSums.FaceComparisonTotal
 import BinomialPowerSums.FaceCyclicPeriods
 import BinomialPowerSums.FaceDiagonal
+import BinomialPowerSums.FaceStratumAffineDirectImage
 import BinomialPowerSums.FaceStratumCech
 import BinomialPowerSums.FaceStratumDeRham
 import BinomialPowerSums.FaceStratumDescent
+import BinomialPowerSums.FaceStratumDirectSections
 import BinomialPowerSums.FaceStratumExtension
 import BinomialPowerSums.FaceStratumHypercohomology
 import BinomialPowerSums.FaceStratumKaehler
@@ -233,6 +254,7 @@ import BinomialPowerSums.FranelTraceCoordinates
 import BinomialPowerSums.FranelTraceEquation
 import BinomialPowerSums.FranelTraceIntegrality
 import BinomialPowerSums.GFunctions
+import BinomialPowerSums.GeneratedFormSheaf
 import BinomialPowerSums.GenericBlockClass
 import BinomialPowerSums.GermGrowth
 import BinomialPowerSums.GermRates
@@ -252,6 +274,7 @@ import BinomialPowerSums.HypercohomologyOpenRestriction
 import BinomialPowerSums.Hypergeometric
 import BinomialPowerSums.IndicialEquation
 import BinomialPowerSums.InjectiveCech
+import BinomialPowerSums.InjectiveVectorFlasque
 import BinomialPowerSums.IntegerLattice
 import BinomialPowerSums.IteratedLogComparison
 import BinomialPowerSums.KaehlerLieCartan
@@ -451,6 +474,8 @@ import BinomialPowerSums.TorusSymbol
 import BinomialPowerSums.TranslatedMoments
 import BinomialPowerSums.TrigonometricJets
 import BinomialPowerSums.TwoChartCartanConnection
+import BinomialPowerSums.TwoChartKatzOdaOverlap
+import BinomialPowerSums.TwoOpenVectorExact
 import BinomialPowerSums.UniversalAffineStructure
 import BinomialPowerSums.UniversalDeRhamSheaf
 import BinomialPowerSums.UniversalExteriorComparison

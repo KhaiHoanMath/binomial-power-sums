@@ -301,6 +301,14 @@ end
 #check LogBoundary.divisorialWeight_eq_primeEquations
 #check CrossingResidue.coefficientResidueEquiv
 #check CartierFrameResidue.intrinsicResidue_independent
+#check AffineDirectImage.isIso_stratum_directImage_over_affine
+#check AffineDirectImage.directHypercohomologyIso
+#check DivisorialLog.weightComplex
+#check DivisorialLog.transition_inclusion
+#check DivisorialLog.term_stabilizes
+#check CrossingResidue.exteriorResidueEquiv
+#check CartierFrameResidue.intrinsicResidue_changedEquation
+#check DixonElliptic.Affine.properInvariantClass_ne_zero
 #check KaehlerLie.cechLifts
 
 /-! ## Appendix A. An actual summation certificate for every minimal recurrence -/
