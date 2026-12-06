@@ -50,7 +50,8 @@ private theorem pull_generator_value {C E : Type u} [CommRing C] [CommRing E] [A
   have : IsScalarTower K C E := IsScalarTower.of_algebraMap_eq fun r => (g.commutes r).symm
   change exteriorPullback K C E n (a • exteriorPower.ιMulti C n _) = _
   rw [map_smul,exteriorPullback_wedge,← IsScalarTower.algebraMap_smul E a]
-  simpa only [map_D] using (rfl : g a • exteriorPower.ιMulti E n (fun i => D K E (g (v i))) = _)
+  simp only [map_D]
+  rfl
 
 private theorem pull_base {C E : Type u} [CommRing C] [CommRing E] [Algebra K C] [Algebra K E]
     [Algebra C E] [IsScalarTower K C E] (n : ℕ) (x : ⋀[C]^n Ω[C⁄K]) :

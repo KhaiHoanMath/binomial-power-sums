@@ -96,6 +96,7 @@ abbrev ExteriorGrade (A : Type*) [CommRing A] [Algebra K A] [Algebra A S] [IsSca
     (u : J → Sˣ) (n w : ℕ) :=
   moduleGrade (weight (K:=K) (A:=A) u n (w+1)) (weight (K:=K) (A:=A) u n w)
 
+set_option maxHeartbeats 900000 in
 /-- Each coordinate of the true Kähler grade is the coordinate ring
 of the intersection specified by its surviving logarithmic factors.
 The affine chart embeds in its open, and each omitted coordinate is a
@@ -108,8 +109,9 @@ def exteriorResidueEquiv (b : Module.Basis (Fin d) S Ω[S⁄K]) (u : J → Sˣ) 
     (ht : ∀ s : Fin n ↪o Fin d, transverse (fun i => t (s i)) Finset.univ (w+1)) :
     ExteriorGrade (K:=K) A u n w ≃ₗ[A]
       ((s : Fin n ↪o Fin d) → (T : Stratum (Finset.univ : Finset (Fin n)) (w+1)) → A ⧸ faceIdeal (fun i => t (s i)) T.1) := by
-  let e := termEquiv b t n (w+1) (weight (A:=A) u n (w+1))
-    (weight_eq_exteriorLattice b u t hl hr hB hreg n (w+1)) hinj
+  let U := weight (K:=K) (A:=A) u n (w+1)
+  have hU : U=exteriorLattice b t n (w+1) := weight_eq_exteriorLattice b u t hl hr hB hreg n (w+1)
+  let e := termEquiv b t n (w+1) U hU hinj
   let P := Submodule.comap (Submodule.subtype (weight (K:=K) (A:=A) u n (w+1))) (weight (K:=K) (A:=A) u n w)
   let Q (s : Fin n ↪o Fin d) := Submodule.comap (Submodule.subtype (I t s (w+1) : Submodule A A)) (I t s w)
   have he (c) : e c∈P ↔ ∀ s, c s∈Q s := by
@@ -118,11 +120,11 @@ def exteriorResidueEquiv (b : Module.Basis (Fin d) S Ω[S⁄K]) (u : J → Sˣ) 
     constructor
     · intro h s
       obtain ⟨a,ha,he⟩ := h s
-      have he' : algebraMap A S a = algebraMap A S (c s) := he.trans (termEquiv_apply b t n (w+1) _ _ hinj c s)
+      have he' : algebraMap A S a = algebraMap A S (c s) := he.trans (termEquiv_apply b t n (w+1) U hU hinj c s)
       change (c s).1∈I t s w
       rwa [← hinj he']
     · intro h s
-      exact ⟨(c s).1,h s,(termEquiv_apply b t n (w+1) _ _ hinj c s).symm⟩
+      exact ⟨(c s).1,h s,(termEquiv_apply b t n (w+1) U hU hinj c s).symm⟩
   exact (quotientProduct P Q e he).trans (LinearEquiv.piCongrRight fun s =>
     (coefficientResidueEquiv (fun i => t (s i)) Finset.univ w (ht s)).symm)
 

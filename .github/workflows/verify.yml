@@ -13,13 +13,13 @@ jobs:
       matrix:
         include:
           - part: cartier-residue
-            targets: +BinomialPowerSums.CartierFrameResidueComplex +BinomialPowerSums.CartierFrameFromAmbient +BinomialPowerSums.CartierCrossingResidue +BinomialPowerSums.CrossingStratumCoframe
+            targets: +BinomialPowerSums.CartierFrameResidueComplex +BinomialPowerSums.CartierFrameFromAmbient +BinomialPowerSums.CartierCrossingFaceForms +BinomialPowerSums.CrossingStratumCoframe +BinomialPowerSums.EtaleCrossingFrameCoordinates
           - part: pole-comparison
             targets: +BinomialPowerSums.CartierLogComparison +BinomialPowerSums.CartierResidueNormalization +BinomialPowerSums.LogBoundaryCrossingPoles +BinomialPowerSums.CartierCrossingComparison +BinomialPowerSums.CartierResidueNaturality
           - part: split-homotopy
             targets: +BinomialPowerSums.LogBoundarySplitHomotopy +BinomialPowerSums.LogBoundarySplitLift
           - part: derived-direct-image
-            targets: +BinomialPowerSums.DerivedOpenDirectImage
+            targets: +BinomialPowerSums.DerivedOpenDirectImage +BinomialPowerSums.InjectiveVectorFlasque
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6

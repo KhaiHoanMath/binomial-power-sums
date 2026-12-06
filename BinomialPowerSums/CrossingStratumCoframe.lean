@@ -93,7 +93,9 @@ private theorem image_independent : LinearIndependent (FaceRing t T) (imageCovec
   have he := congrArg (tangentDerivation t T b hb i).liftKaehlerDifferential hc
   rw [map_sum,map_zero] at he
   simp only [map_smul,imageCovector,dual_eval,Module.Basis.coord_apply,Module.Basis.repr_self] at he
-  simpa [Finsupp.single_apply,smul_eq_mul,apply_ite] using he
+  have eqVal (x y : Survivor T) : (x : Fin d) = y ↔ x=y :=
+    ⟨fun h => Subtype.ext h,fun h => congrArg Subtype.val h⟩
+  simpa [Finsupp.single_apply,smul_eq_mul,apply_ite,eqVal] using he
 
 include hb in
 private theorem image_span : ⊤ ≤ Submodule.span (FaceRing t T) (Set.range (imageCovector t T b)) := by
@@ -148,6 +150,7 @@ theorem faceFields_commute (z : Fin d → A) (hz : ∀ i, b i = D K A (z i))
   refine CartierFrameResidue.exactFrame_commutes _ (fun l => algebraMap A (FaceRing t T) (z (survivorOrder T l).1)) ?_ i j
   intro l
   rw [orderedFaceCoframe,Module.Basis.reindex_apply,faceCoframe_apply,hz,KaehlerDifferential.map_D]
+  rfl
 
 end
 end BinomialPowerSums.CrossingResidue
