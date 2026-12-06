@@ -41,8 +41,9 @@ theorem basicKaehlerForms_universal (b : FaceRing B E) (q : ℕ)
     basicKaehlerForms B E b (q+1) (deRhamDifferential (A := F) q v) =
       (((stratumSheafComplex B E).d q (q+1)).hom.app (op (PrimeSpectrum.basicOpen b)))
         (basicKaehlerForms B E b q v) := by
-  rw [← frameExteriorD_eq_universal (basicCotangentBasis B E b) (basicFrame_commutes B E b)]
-  exact basicKaehlerForms_d B E b q v
+  have h := LinearMap.congr_fun
+    (frameExteriorD_eq_universal (basicCotangentBasis B E b) (basicFrame_commutes B E b) q) v
+  exact (congrArg (basicKaehlerForms B E b (q+1)) h.symm).trans (basicKaehlerForms_d B E b q v)
 
 end
 end BinomialPowerSums.UniversalExterior

@@ -1,4 +1,5 @@
-import BinomialPowerSums.UniversalExteriorComparison
+import StacksFrontier.RingTheory.DeRham.Basic
+import BinomialPowerSums.SplitExteriorPullback
 import BinomialPowerSums.RelativeKaehlerSheaf
 
 /-! # The full sheafified relative de Rham complex

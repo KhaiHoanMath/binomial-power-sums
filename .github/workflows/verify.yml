@@ -18,8 +18,10 @@ jobs:
             targets: +BinomialPowerSums.UniversalAffineStructure
           - part: basis-sheafification
             targets: +BinomialPowerSums.BasisSheafificationIso
-          - part: exterior-naturality
-            targets: +StacksFrontier.RingTheory.DeRham.MapExteriorPowerNaturality
+          - part: ring-to-sheaf
+            targets: +BinomialPowerSums.UniversalDeRhamSheaf
+          - part: chart-differentials
+            targets: +BinomialPowerSums.UniversalExteriorComparison
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6

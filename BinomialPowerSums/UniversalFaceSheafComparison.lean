@@ -1,4 +1,5 @@
 import BinomialPowerSums.UniversalDeRhamSheaf
+import BinomialPowerSums.UniversalExteriorComparison
 import BinomialPowerSums.BasisSheafificationIso
 import BinomialPowerSums.FaceStratumSheafRestriction
 
