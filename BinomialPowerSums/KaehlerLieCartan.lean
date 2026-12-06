@@ -18,12 +18,13 @@ variable {K A B : Type*} [Field K] [Differential K] [CommRing A] [Algebra K A]
 variable (f : A →ₐ[K] B) (P : Lift K A) (Q : Lift K B)
 
 /-- The discrepancy between chart lifts is a vertical derivation along f. -/
-def defect : letI := f.toAlgebra; Derivation K A B := by
+def defect (P : Lift K A) (Q : Lift K B) : letI := f.toAlgebra; Derivation K A B := by
   let := f.toAlgebra
   let := IsScalarTower.of_algebraMap_eq' (R:=K) (S:=A) (A:=B) f.comp_algebraMap.symm
-  refine Derivation.mk' { toFun := fun a => f (P.P a)-Q.P (f a)
-                         map_add' := ?_
-                         map_smul' := ?_ } ?_
+  refine Derivation.mk'
+    { toFun := fun a => f (P.P a)-Q.P (f a)
+      map_add' := ?_
+      map_smul' := ?_ } ?_
   · intro a b; simp; abel
   · intro c a
     simp only [Algebra.smul_def,Derivation.leibniz,P.onBase,Q.onBase,map_mul,AlgHom.commutes,map_add,smul_eq_mul]
@@ -47,6 +48,7 @@ theorem homotopy_smul (a : A) (w : Ω[A⁄K]) :
   let := IsScalarTower.of_algebraMap_eq' (R:=K) (S:=A) (A:=B) f.comp_algebraMap.symm
   exact (defect f P Q).liftKaehlerDifferential.map_smul a w
 
+omit [Differential K] in
 theorem pull_smul (a : A) (w : Ω[A⁄K]) : pull f (a • w) = f a • pull f w := by
   let := f.toAlgebra
   let := IsScalarTower.of_algebraMap_eq' (R:=K) (S:=A) (A:=B) f.comp_algebraMap.symm
@@ -100,8 +102,8 @@ theorem pull_lie (h : ∀ a : A, f (P.P a) = Q.P (f a)) (w : Ω[A⁄K]) :
   · intro a v _ hv
     change pull f (P.lie (a • v))=Q.lie (pull f (a • v))
     rw [Lift.lie_smul,pull_smul,Lift.lie_smul,map_add,pull_smul,pull_smul,h]
-    change _ + _ = _ + _
-    rw [← hv]
+    change pull f (P.lie v) = Q.lie (pull f v) at hv
+    rw [hv]
 
 /-- Actual parameter lifts and the rank-one cotangent identity supply all
 Cartan data required by the Čech–de Rham construction. -/
@@ -119,7 +121,9 @@ def cechLifts (l r : A →ₐ[K] B) (L R : Lift K A) (O : Lift K B)
   rightD := R.differential_horizontal
   overlapD := O.differential_horizontal
   leftRestrictFun := hl
-  rightRestrictFun a := by change _ = O.P _ + _; rw [homotopy_D]; abel
+  rightRestrictFun a := by
+    change r (R.P a) = O.P (r a) + homotopy r R O (D K A a)
+    rw [homotopy_D]; abel
   leftRestrictForm := pull_lie l L O hl
   rightRestrictForm w := by
     have h := cartan r R O u hu w

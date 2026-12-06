@@ -114,6 +114,7 @@ theorem overlap_opensRange (ht : t≠0) :
     Scheme.Hom.opensRange_localizationAway (R := .of (FullAffine.Ring t)) (y t)
   rw [Scheme.Hom.opensRange_comp,hr,
     ← chart_intersection t true ht,Scheme.Hom.image_preimage_eq_opensRange_inf]
+  rfl
 
 /-- The localized coordinate ring represents the actual fiber product of the affine charts. -/
 theorem overlap_isPullback (ht : t≠0) :

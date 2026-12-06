@@ -85,13 +85,13 @@ theorem cyclic_of_algEquiv (e : A ≃ₐ[K] B) (v : Ω[A⁄K]) (hv : Submodule.s
     (hv ▸ (Submodule.mem_top : pullOne e.symm.toAlgHom w ∈ (⊤ : Submodule A Ω[A⁄K])))
   apply Submodule.mem_span_singleton.mpr
   refine ⟨e a,?_⟩
-  rw [← pullOne_smul,ha,← pullOne_comp]
+  rw [← pullOne_smul e.toAlgHom a v,ha,← pullOne_comp]
   simpa using pullOne_id (K:=K) w
 
 /-- Sheafification of a vector-space presheaf vanishes when its sections vanish
 on a neighborhood basis at every point. -/
 theorem sheafification_zero_of_locally_zero {X : TopCat.{u}}
-    (F : (Opens X)ᵒᵖ ⥤ ModuleCat.{u} K)
+    (F : X.Presheaf (ModuleCat.{u} K))
     (h : ∀ (x : X) (U : Opens X), x ∈ U → ∃ V ≤ U, x ∈ V ∧ Subsingleton (F.obj (op V))) :
     IsZero ((presheafToSheaf (Opens.grothendieckTopology X) (ModuleCat.{u} K)).obj F) := by
   apply (TopCat.Sheaf.isZero_iff_stalkFunctor_obj_isZero _).mpr
@@ -105,10 +105,7 @@ theorem sheafification_zero_of_locally_zero {X : TopCat.{u}}
       obtain ⟨U,hx,s,rfl⟩ := F.exists_germ_eq a
       obtain ⟨V,hVU,hxV,hV⟩ := h x U hx
       have hm : F.map (homOfLE hVU).op s = 0 := hV.elim _ _
-      have he := F.germ_res (homOfLE hVU) x hxV
-      rw [← he]
-      change F.germ V x hxV (F.map (homOfLE hVU).op s)=0
-      rw [hm,map_zero]
+      rw [← F.germ_res_apply (homOfLE hVU) x hxV s,hm,map_zero]
     exact ⟨fun a b => (zero a).trans (zero b).symm⟩
   exact hz.of_iso (asIso m).symm
 
@@ -116,7 +113,7 @@ end
 end BinomialPowerSums.SchemeForms
 
 namespace BinomialPowerSums.DixonElliptic.ProjectiveModel
-open CategoryTheory AlgebraicGeometry Opposite TopologicalSpace
+open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite TopologicalSpace
 open SchemeForms FullAffine
 noncomputable section
 variable {k : Type} [Field k] (t : k)
