@@ -13,13 +13,13 @@ jobs:
       matrix:
         include:
           - part: cartier-residue
-            targets: +BinomialPowerSums.CartierFrameResidueComplex +BinomialPowerSums.CartierFrameFromAmbient +BinomialPowerSums.CartierCrossingFaceForms +BinomialPowerSums.CrossingStratumCoframe +BinomialPowerSums.EtaleCrossingFrameCoordinates +BinomialPowerSums.CrossingResidueDerivative +BinomialPowerSums.CartierCrossingEtaleResidue +BinomialPowerSums.CrossingNormalFirstDeletion +BinomialPowerSums.CrossingResidueCofactor
+            targets: +BinomialPowerSums.CartierFrameResidueComplex +BinomialPowerSums.CartierFrameFromAmbient +BinomialPowerSums.CartierCrossingFaceForms +BinomialPowerSums.CrossingStratumCoframe +BinomialPowerSums.EtaleCrossingFrameCoordinates +BinomialPowerSums.CrossingResidueDerivative +BinomialPowerSums.CartierCrossingEtaleResidue +BinomialPowerSums.CrossingNormalFirstDeletion +BinomialPowerSums.CrossingResidueCofactor +BinomialPowerSums.CrossingResidueCochainCoordinates
           - part: pole-comparison
-            targets: +BinomialPowerSums.CartierLogComparison +BinomialPowerSums.CartierResidueNormalization +BinomialPowerSums.LogBoundaryCrossingPoles +BinomialPowerSums.CartierCrossingComparison +BinomialPowerSums.CartierResidueNaturality +BinomialPowerSums.CartierCrossingQuasiIso
+            targets: +BinomialPowerSums.CartierLogComparison +BinomialPowerSums.CartierResidueNormalization +BinomialPowerSums.LogBoundaryCrossingPoles +BinomialPowerSums.CartierCrossingComparison +BinomialPowerSums.CartierResidueNaturality +BinomialPowerSums.CartierCrossingQuasiIso +BinomialPowerSums.UniversalLogWeightDifferential
           - part: split-homotopy
             targets: +BinomialPowerSums.LogBoundarySplitHomotopy +BinomialPowerSums.LogBoundarySplitLift
           - part: derived-direct-image
-            targets: +BinomialPowerSums.DerivedOpenDirectImage +BinomialPowerSums.TwoOpenVectorExact
+            targets: +BinomialPowerSums.DerivedOpenDirectImage +BinomialPowerSums.TwoOpenVectorExact +BinomialPowerSums.AffineClosedChart
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6

@@ -120,7 +120,8 @@ theorem latticeInclusion_congr {I : Type u} (v' : I → Sˣ) (w' : ℕ)
       deRhamDifferential (A:=K) q a ∈ weight (A:=A) v' (q+1) w')
     (he : ∀ q, weight (K:=K) (A:=A) v q w = weight v' q w') :
     QuasiIso (latticeInclusion v w hd) ↔ QuasiIso (latticeInclusion v' w' hd') := by
-  let e (q : ℕ) := (LinearEquiv.ofEq (weightSpace (K:=K) (A:=A) v q w)
+  let e (q : ℕ) : ModuleCat.of K (weightSpace (K:=K) (A:=A) v q w) ≅
+      ModuleCat.of K (weightSpace (K:=K) (A:=A) v' q w') := (LinearEquiv.ofEq (weightSpace (K:=K) (A:=A) v q w)
     (weightSpace (A:=A) v' q w') (congrArg (Submodule.restrictScalars K) (he q))).toModuleIso
   let H : latticeComplex v w hd ≅ latticeComplex v' w' hd' :=
     HomologicalComplex.Hom.isoOfComponents e (by
@@ -166,7 +167,7 @@ theorem canonical_quasiIso :
   have hp := canonical_product (S:=S) r ids all
   let V := fun j => frameDerivative c (normal j)
   have hdia (j : J) : V j (v j : S) = v j := by
-    simpa only [if_pos rfl] using normal_equation p normal b r v hr hdt j j
+    exact (normal_equation p normal b r v hr hdt j j).trans (if_pos rfl)
   have hoff (i j : J) (he : i≠j) : V i (v j : S) = 0 := by
     simpa only [if_neg he] using normal_equation p normal b r v hr hdt i j
   have hcomm (i : J) (a : Fin d) := hc' (normal i) a

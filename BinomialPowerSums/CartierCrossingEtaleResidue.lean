@@ -27,6 +27,7 @@ def flatUnit (j : J) : Sˣ :=
   (IsLocalization.Away.isUnit_of_dvd (S:=S) (∏j,flatEquation (K:=K) (A:=A) normal j)
     (Finset.dvd_prod_of_mem (flatEquation (K:=K) (A:=A) normal) (Finset.mem_univ j))).unit
 
+omit [Algebra K A] [Algebra K S] [IsScalarTower K A S] [Module.Flat (MvPolynomial (Fin d) K) A] in
 theorem flatUnit_val (j : J) : (flatUnit (K:=K) (A:=A) (S:=S) normal j:S) =
     algebraMap A S (flatEquation (K:=K) normal j) := IsUnit.unit_spec _
 

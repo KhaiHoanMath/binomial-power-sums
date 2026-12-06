@@ -12,14 +12,16 @@ private theorem left_increasing (T : Finset (Fin (w+q))) (hT : T.card=w) :
   intro i j hij
   simp only [normalFirst,Equiv.trans_apply,finSumFinEquiv_symm_apply_castAdd,
     Equiv.sumCongr_apply,Sum.map_inl,Equiv.sumCompl_apply_inl]
-  exact (Fintype.orderIsoFinOfCardEq {v : Fin (w+q) // v∈T} _).strictMono hij
+  exact (Fintype.orderIsoFinOfCardEq {v : Fin (w+q) // v∈T} ((Fintype.card_coe T).trans hT)).strictMono hij
 
 private theorem right_increasing (T : Finset (Fin (w+q))) (hT : T.card=w) :
     StrictMono (fun i : Fin q => normalFirst T hT (Fin.natAdd w i)) := by
   intro i j hij
   simp only [normalFirst,Equiv.trans_apply,finSumFinEquiv_symm_apply_natAdd,
     Equiv.sumCongr_apply,Sum.map_inr,Equiv.sumCompl_apply_inr]
-  exact (Fintype.orderIsoFinOfCardEq {v : Fin (w+q) // v∉T} _).strictMono hij
+  have hc : Fintype.card {v : Fin (w+q) // v∉T}=q := by
+    rw [Fintype.card_subtype_compl,Fintype.card_fin,Fintype.card_coe,hT]; omega
+  exact (Fintype.orderIsoFinOfCardEq {v : Fin (w+q) // v∉T} hc).strictMono hij
 
 private theorem delete_left (ℓ : Fin (q+1)) (i : Fin w) :
     (Fin.natAdd w ℓ).succAbove (Fin.castAdd q i) = Fin.castAdd (q+1) i := by

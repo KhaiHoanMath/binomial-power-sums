@@ -18,8 +18,8 @@ private theorem omitComplement (i : Fin (n+1)) (T : Finset (Fin n)) :
   ext j
   refine Fin.succAboveCases i ?_ (fun a => ?_) j
   · simp
-  · simp only [Finset.mem_sdiff,Finset.mem_univ,true_and,Finset.mem_insert,Fin.succAbove_ne,
-      false_or,← Fin.coe_succAboveEmb,Finset.mem_map']
+  · have h : i.succAboveEmb a ≠ i := i.succAbove_ne a
+    simp only [Finset.mem_sdiff,Finset.mem_univ,true_and,Finset.mem_insert,← Fin.coe_succAboveEmb,Finset.mem_map',h,false_or]
 
 private theorem monomial_ambient {A : Type*} [CommRing A] (t : Fin d→A)
     (s : Fin n ↪o Fin d) (T : Finset (Fin n)) :
@@ -65,6 +65,8 @@ theorem exteriorD_residue_coefficients (p:A) [IsLocalization.Away p S] (normal :
         algebraMap A S (monomial (fun j => chartFactor normal r (s j)) Finset.univ (T.1.map i.succAboveEmb) *
           frameDerivative b (s i) (c (omitDirection s i) T)) := by
   rw [frameExteriorD_coords]
+  change (∑ i : Fin (n+1), (-1:ℤ)^i.val • frameDerivative (logBasis p normal b u) (s i)
+    (formCoordinates (logBasis p normal b u) n x (omitDirection s i))) = _
   apply Finset.sum_congr rfl
   intro i _
   apply congrArg (((-1:ℤ)^i.val) • ·)
