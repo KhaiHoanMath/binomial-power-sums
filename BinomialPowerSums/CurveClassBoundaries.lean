@@ -19,16 +19,18 @@ theorem closedClass_one_eq_zero_iff (F : CochainComplex.Plus (Sheaves k X)) [F.o
     (hw : w ≫ (sectionComplex F U).d 1 2 = 0) (a : T) :
     closedClass F U 1 w hw a = 0 ↔ ∃ b, (sectionComplex F U).d 0 1 b = w a := by
   let C := sectionComplex F U
-  let v := C.liftCycles w 2 (by decide) hw
+  have hn : (ComplexShape.up ℤ).next 1 = 2 := (ComplexShape.up ℤ).next_eq' (by decide)
+  have hp : (ComplexShape.up ℤ).prev 1 = 0 := (ComplexShape.up ℤ).prev_eq' (by decide)
+  let v := C.liftCycles w 2 hn hw
   let S := ShortComplex.mk (C.toCycles 0 1) (C.homologyπ 1) (C.toCycles_comp_homologyπ 0 1)
-  have hs : S.Exact := ShortComplex.exact_of_g_is_cokernel S (C.homologyIsCokernel 0 1 (by decide))
+  have hs : S.Exact := ShortComplex.exact_of_g_is_cokernel S (C.homologyIsCokernel 0 1 hp)
   have hi := (ModuleCat.mono_iff_injective (comparison F U 1)).mp (mono_comparison_one F U)
   have hcy (b : C.X 0) : C.toCycles 0 1 b = v a ↔ C.d 0 1 b = w a := by
     have inj := (ModuleCat.mono_iff_injective (C.iCycles 1)).mp inferInstance
     have h₁ : C.iCycles 1 (C.toCycles 0 1 b) = C.d 0 1 b :=
       congrArg (fun m : C.X 0 ⟶ C.X 1 ↦ m b) (C.toCycles_i 0 1)
     have h₂ : C.iCycles 1 (v a) = w a :=
-      congrArg (fun m : T ⟶ C.X 1 ↦ m a) (C.liftCycles_i w 2 (by decide) hw)
+      congrArg (fun m : T ⟶ C.X 1 ↦ m a) (C.liftCycles_i w 2 hn hw)
     rw [← h₁, ← h₂, inj.eq_iff]
   change comparison F U 1 (C.homologyπ 1 (v a)) = 0 ↔ _
   constructor

@@ -33,6 +33,8 @@ theorem locally_equal_of_regularize {X : Scheme.{u}} (p : X ⟶ Spec (CommRingCa
     rw [TopCat.Presheaf.stalkFunctor_map_germ_apply,TopCat.Presheaf.stalkFunctor_map_germ_apply]
     exact congrArg _ h
   obtain ⟨V,hV,i,j,hi⟩ := F.germ_eq x hx hx v w hs
+  have hij : j = i := Subsingleton.elim _ _
+  subst j
   exact ⟨V,hV,i,hi⟩
 
 variable {A : Type u} [CommRing A] [Algebra K A]
@@ -60,7 +62,19 @@ theorem principal_pull_injective [IsDomain A] (e : Ω[A⁄K] ≃ₗ[A] A) (s : A
     Function.Injective (pullOne (IsScalarTower.toAlgHom K A (Localization.Away s))) := by
   intro v w he
   let g := KaehlerDifferential.map K K A (Localization.Away s)
-  change g v = g w at he
+  let α := IsScalarTower.toAlgHom K A (Localization.Away s)
+  have hmap (z : Ω[A⁄K]) : pullOne α z = g z := by
+    have hz : z ∈ Submodule.span A (Set.range (D K A)) := span_range_derivation K A ▸ Submodule.mem_top
+    refine Submodule.span_induction (p := fun z _ => pullOne α z = g z) ?_ (by simp) ?_ ?_ hz
+    · rintro _ ⟨a,rfl⟩
+      rw [pullOne_D]
+      exact (KaehlerDifferential.map_D K K A (Localization.Away s) a).symm
+    · intro a b _ _ ha hb; simp only [map_add,ha,hb]
+    · intro a z _ h
+      rw [pullOne_smul,map_smul,h]
+      exact IsScalarTower.algebraMap_smul _ _ _
+  change pullOne α v = pullOne α w at he
+  rw [hmap,hmap] at he
   obtain ⟨c,hc⟩ := (IsLocalizedModule.eq_iff_exists (Submonoid.powers s) g).mp he
   obtain ⟨n,hn⟩ := c.property
   apply e.injective
@@ -84,7 +98,9 @@ theorem regularized_chart_injective {X : Scheme.{u}} (p : X ⟶ Spec (CommRingCa
   let B := Localization.Away s
   let l := IsScalarTower.toAlgHom K A B
   let a := Spec.map (CommRingCat.ofHom l.toRingHom)
+  have : IsOpenImmersion a := inferInstanceAs (IsOpenImmersion (Spec.map (CommRingCat.ofHom (algebraMap A (Localization.Away s)))))
   let d := a ≫ j
+  have : IsOpenImmersion d := IsOpenImmersion.comp a j
   let W := d ''ᵁ ⊤
   have hr : a.opensRange = PrimeSpectrum.basicOpen s := Scheme.Hom.opensRange_localizationAway (R:=.of A) s
   have hW : W ≤ V := by

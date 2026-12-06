@@ -104,7 +104,9 @@ def period : ČechH1 →ₗ[K] FormalResidue.L :=
 theorem period_horizontal : connection.Horizontal CentralBinomialGeometry.expansionConnection period := by
   intro a
   change FormalResidue.pairing (toEtale (restrictLeft (localLifts.connection.deriv a)))=_
-  rw [restrictLeft_horizontal localLifts,toEtale_horizontal,FormalResidue.pairing_horizontal]
+  rw [restrictLeft_horizontal localLifts]
+  change FormalResidue.pairing (toEtale ((chartLift.forms.quotient _ chartLift.differential_horizontal.range_stable).deriv (restrictLeft a))) = _
+  rw [toEtale_horizontal,FormalResidue.pairing_horizontal]
   rfl
 
 theorem period_invariantClass : period invariantClass =
