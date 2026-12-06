@@ -22,7 +22,7 @@ def wedgeOne {B : Type u} [CommRing B] [Algebra K B] (n : ℕ) :
     Ω[B⁄K] →ₗ[B] (⋀[B]^n Ω[B⁄K]) →ₗ[B] ⋀[B]^(n+1) Ω[B⁄K] :=
   exteriorPower.alternatingMapLinearEquiv.toLinearMap.comp (exteriorPower.ιMulti B (n+1)).curryLeft
 
-private theorem wedgeOne_wedge {B : Type u} [CommRing B] [Algebra K B] (a : Ω[B⁄K]) (z : Fin n → Ω[B⁄K]) :
+theorem wedgeOne_wedge {B : Type u} [CommRing B] [Algebra K B] (a : Ω[B⁄K]) (z : Fin n → Ω[B⁄K]) :
     wedgeOne n a (exteriorPower.ιMulti B n z) = exteriorPower.ιMulti B (n+1) (Fin.cons a z) := by
   change exteriorPower.alternatingMapLinearEquiv ((exteriorPower.ιMulti B (n+1)).curryLeft a) (exteriorPower.ιMulti B n z) = _
   rw [exteriorPower.alternatingMapLinearEquiv_apply_ιMulti]

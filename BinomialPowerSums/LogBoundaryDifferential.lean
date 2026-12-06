@@ -17,7 +17,7 @@ variable {K A S I : Type*} [Field K] [CommRing A] [CommRing S]
   [Algebra K A] [Algebra A S] [Algebra K S] [IsScalarTower K A S]
 variable {n d : ℕ}
 
-private theorem wedge_repeated_span (v : Fin n → Ω[S⁄K]) (x : Ω[S⁄K])
+theorem wedge_repeated_span (v : Fin n → Ω[S⁄K]) (x : Ω[S⁄K])
     (hx : x ∈ Submodule.span S (Set.range v)) :
     exteriorPower.ιMulti S (n+1) (Fin.cons x v) = 0 := by
   let p := Fin.cons (α := fun _ : Fin (n+1) => Ω[S⁄K]) 0 v
@@ -63,7 +63,7 @@ private theorem basic_wedge_closed (b : Module.Basis (Fin d) S Ω[S⁄K])
 
 /-- Expanding generators in each slot of a wedge works also for chart
 coefficients, although the exterior power itself is over the complement. -/
-private theorem wedge_of_slot_spans (P : Submodule A (⋀[S]^n Ω[S⁄K])) (U : Fin n → Set Ω[S⁄K])
+theorem wedge_of_slot_spans (P : Submodule A (⋀[S]^n Ω[S⁄K])) (U : Fin n → Set Ω[S⁄K])
     (hU : ∀ a : Fin n → Ω[S⁄K], (∀ i, a i ∈ U i) → exteriorPower.ιMulti S n a ∈ P)
     (a : Fin n → Ω[S⁄K]) (ha : ∀ i, a i ∈ Submodule.span A (U i)) : exteriorPower.ιMulti S n a ∈ P := by
   have aux (J : Finset (Fin n)) : ∀ f : Fin n → Ω[S⁄K], (∀ i ∈ J, f i ∈ Submodule.span A (U i)) →

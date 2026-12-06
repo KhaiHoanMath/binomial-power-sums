@@ -306,6 +306,14 @@ end
 #check DivisorialLog.weightComplex
 #check DivisorialLog.transition_inclusion
 #check DivisorialLog.term_stabilizes
+#check DivisorialLog.fullToPunctured
+#check DivisorialLog.member_iff_generator
+#check DivisorialLog.ringWeight_eq_finiteChart
+#check CartierCrossing.canonical_quasiIso
+#check CartierCrossing.flatGradedFaceForms
+#check UniversalExterior.absoluteRelativeProjection
+#check DixonElliptic.Affine.canonicalInvariantClass_ne_zero
+#check DixonElliptic.ProperCech.rationalRepresentative
 #check CrossingResidue.exteriorResidueEquiv
 #check CartierFrameResidue.intrinsicResidue_changedEquation
 #check DixonElliptic.Affine.properInvariantClass_ne_zero

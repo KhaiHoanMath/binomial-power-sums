@@ -10,10 +10,12 @@ Every point of the resolved scheme has an affine étale coordinate chart on whic
 
 If $j$ denotes the immersion of the original affine stratum, Lean computes its de Rham hypercohomology on the proper ambient as $H^q R\Gamma(\bar U,Rj_*\Omega_U^\bullet)$. The theorem constructs the comparison in every integer degree by an injective resolution. For every rational representative of either family the resulting connection belongs to any Serre class containing the scalar connection and these specific cohomologies, with their transported parameter actions. [Derived direct image](BoundaryStrata/PeriodCohomology.lean) · [The two family reductions](BoundaryStrata/PeriodReduction.lean)
 
+For each resolved face, the ordinary direct image also calculates this cohomology. The canonical comparison from the ordinary to the derived direct image is an isomorphism for the complex of universal relative Kähler forms of the original structure morphism. The resulting isomorphism on hypercohomology is defined in every degree. [Ordinary direct images of the open faces](BoundaryStrata/DirectImage.lean)
+
 Run these commands in this directory.
 
 ```sh
-lake --wfail build BoundaryResolution BoundaryStrata +BoundaryStrata.PeriodReduction +BoundaryStrata.EtaleCoframe
+lake --wfail build BoundaryResolution BoundaryStrata +BoundaryStrata.LogarithmicComplex +BoundaryStrata.DirectImage +BoundaryStrata.EtaleChartApplication
 lake env lean -DwarningAsError=true Audit.lean
 ```
 

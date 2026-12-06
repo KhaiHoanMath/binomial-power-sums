@@ -92,7 +92,7 @@ private theorem insert_single (t : J → A) (N : Finset J) (w : ℕ) (T : Stratu
     simp [Pi.single_eq_of_ne hu]
   · simp
 
-private theorem insert_mem (t : J → A) (N : Finset J) (w : ℕ) (c : Stratum N w → A) :
+theorem insert_mem (t : J → A) (N : Finset J) (w : ℕ) (c : Stratum N w → A) :
     insertSum t N w c∈coefficientIdeal t N w := (coefficientIdeal t N w).sum_mem (fun T _ =>
       (coefficientIdeal t N w).mul_mem_right _ (monomial_mem t N T.1 w T.2.1 T.2.2.le))
 
