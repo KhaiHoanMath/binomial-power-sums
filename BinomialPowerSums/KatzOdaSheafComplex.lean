@@ -1,4 +1,5 @@
 import BinomialPowerSums.KatzOdaSheafExact
+import BinomialPowerSums.RightDegreeDelay
 
 /-! # The canonical short exact sequence of de Rham complexes
 
@@ -12,31 +13,6 @@ open CategoryTheory Limits Opposite AlgebraicGeometry TopologicalSpace
 noncomputable section
 local notation "K" => RatFunc ℚ
 
-section Shift
-variable {C : Type*} [Category* C] [Preadditive C] [HasZeroObject C] (F : CochainComplex C ℕ)
-
-private def delayX : ℕ → C
-  | 0 => 0
-  | n+1 => F.X n
-
-private def delayD : (n : ℕ) → delayX F n ⟶ delayX F (n+1)
-  | 0 => 0
-  | n+1 => -F.d n (n+1)
-
-/-- The cochain complex shifted right by one in nonnegative degrees. -/
-def degreeDelay : CochainComplex C ℕ :=
-  CochainComplex.of (delayX F) (delayD F) (fun n => by
-    cases n with
-    | zero => exact zero_comp
-    | succ i => simp only [delayD, neg_comp, comp_neg, neg_neg, HomologicalComplex.d_comp_d])
-
-private theorem degreeDelay_zero_d : (degreeDelay F).d 0 1 = 0 :=
-  CochainComplex.of_d _ (delayD F) 0
-
-private theorem degreeDelay_succ_d (q : ℕ) :
-    (degreeDelay F).d (q+1) (q+2) = -F.d q (q+1) :=
-  CochainComplex.of_d _ (delayD F) (q+1)
-end Shift
 
 variable {X : Scheme.{0}} (p : X ⟶ Spec (CommRingCat.of K))
 private abbrev V := SchemeForms.regularAlgebras p

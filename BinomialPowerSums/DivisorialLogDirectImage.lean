@@ -24,7 +24,9 @@ theorem ringWeight_prime {A S I : Type u} [CommRing A] [CommRing S]
     ringWeight (IsScalarTower.toAlgHom K A S) n w =
       (weight (K := K) (A := A) (equationUnit (S := S) t) n w).restrictScalars K := by
   unfold ringWeight
-  simp only [IsScalarTower.coe_toAlgHom', toAlgebra_algebraMap]
+  have hAlg : (IsScalarTower.toAlgHom K A S).toRingHom.toAlgebra = (inferInstance : Algebra A S) :=
+    toAlgebra_algebraMap
+  simp only [hAlg, IsScalarTower.coe_toAlgHom']
   exact congrArg (fun M => Submodule.restrictScalars K M)
     (divisorialWeight_eq_primeEquations_of_regular (K := K) (S := S) t ht hreg n w)
 
@@ -47,6 +49,10 @@ def puncturedComplex : CochainComplex (TopCat.Sheaf (ModuleCat.{u} K) X) ℕ :=
       rw [h]
       rfl)
 
+private theorem puncturedComplex_d (n : ℕ) : (puncturedComplex p U).d n (n+1) =
+    (puncturedFunctor (K := K) U).map (sheafDifferential (C p) n) := by
+  apply CochainComplex.of_d
+
 /-- Sheafifying forms on the open intersection recovers their ordinary direct image. -/
 def ambientPuncturedIso : ambientComplex (onComplement p U) (onComplementD p U) (onComplementD_squared p U) ≅
     puncturedComplex p U := by
@@ -58,7 +64,7 @@ def ambientPuncturedIso : ambientComplex (onComplement p U) (onComplementD p U) 
   rintro n j rfl
   change _ ≫ (puncturedComplex p U).d n (n+1) =
     (presheafToSheaf J D).map ((CochainComplex.of _ _ _).d n (n+1)) ≫ _
-  rw [puncturedComplex, CochainComplex.of_d, CochainComplex.of_d]
+  rw [puncturedComplex_d, CochainComplex.of_d]
   exact ((sheafificationAdjunction J D).counit.naturality
     ((puncturedFunctor (K := K) U).map (sheafDifferential (C p) n))).symm
 
@@ -68,7 +74,7 @@ def toPunctured (w : ℕ) : weightComplex p U w ⟶ puncturedComplex p U :=
 
 theorem toPunctured_mono (w n : ℕ) : Mono ((toPunctured p U w).f n) := by
   change Mono (((inclusion p U w).f n) ≫ ((ambientPuncturedIso p U).hom.f n))
-  haveI := inclusion_mono p U w n
+  have := inclusion_mono p U w n
   infer_instance
 
 theorem transition_toPunctured {v w : ℕ} (h : v ≤ w) :

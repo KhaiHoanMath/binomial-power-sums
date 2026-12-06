@@ -22,6 +22,12 @@ variable (hU : Opens.IsBasis (Set.range U))
 private abbrev Pre := X.Presheaf (ModuleCat.{u} K)
 private abbrev Sh := presheafToSheaf (Opens.grothendieckTopology X) (ModuleCat.{u} K)
 private abbrev ev (i : ι) := (evaluation (Opens X)ᵒᵖ (ModuleCat.{u} K)).obj (op (U i))
+private instance ev_zero (i : ι) : (ev (K := K) U i).PreservesZeroMorphisms where
+  map_zero _ _ := rfl
+
+private instance Sh_zero : (Sh (K := K) (X := X)).PreservesZeroMorphisms where
+  map_zero _ _ := (presheafToSheaf (Opens.grothendieckTopology X) (ModuleCat.{u} K)).map_zero _ _
+
 set_option backward.isDefEq.respectTransparency false
 include hU
 

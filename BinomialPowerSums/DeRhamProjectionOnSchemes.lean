@@ -1,6 +1,8 @@
 import BinomialPowerSums.DeRhamBaseProjectionSheaf
 import BinomialPowerSums.UniversalAffineStructure
 import Mathlib.CategoryTheory.Sites.PreservesSheafification
+import Mathlib.CategoryTheory.Sites.LocallyBijective
+import Mathlib.Algebra.Category.ModuleCat.FilteredColimits
 import Mathlib.Algebra.Category.ModuleCat.ChangeOfRings
 
 /-! # The absolute and relative structure morphisms
@@ -29,8 +31,8 @@ private theorem sameConstant (U : (Opens X)ᵒᵖ) (a : k) :
   have h : ((Scheme.ΓSpecIso (CommRingCat.of k)).inv ≫ (absoluteStructure p k).appTop) ≫ ρ =
       CommRingCat.ofHom (algebraMap k K) ≫ ((Scheme.ΓSpecIso (CommRingCat.of K)).inv ≫ p.appTop) ≫ ρ := by
     dsimp only [absoluteStructure]
-    rw [Scheme.Hom.comp_appTop, Category.assoc, Category.assoc,
-      Scheme.ΓSpecIso_inv_naturality_assoc]
+    rw [Scheme.Hom.comp_appTop]
+    simp only [Category.assoc, ← Scheme.ΓSpecIso_inv_naturality_assoc]
   exact congrArg (fun m : CommRingCat.of k ⟶ _ => m.hom a) h
 
 /-- Restricting the sheaf of regular K-algebras to k gives the structure
@@ -56,6 +58,12 @@ def relativeOverBaseIso : relativeOverBase (k := k) V ≅
     ((restrictVectorSheaves k K T).mapHomologicalComplex (.up ℕ)).obj (fromAlgebraPresheaf V) := by
   let J := Opens.grothendieckTopology T
   let R := ModuleCat.restrictScalars (algebraMap k K)
+  have : J.PreservesSheafification R := by
+    constructor
+    intro P Q f h
+    change J.W (Functor.whiskerRight f R)
+    rw [J.W_iff_isLocallyBijective] at h ⊢
+    exact h
   let e := sheafComposeNatIso J R (sheafificationAdjunction J (ModuleCat K)) (sheafificationAdjunction J (ModuleCat k))
   refine HomologicalComplex.Hom.isoOfComponents (fun q => e.app (formPresheaf V q)) ?_
   rintro q j rfl

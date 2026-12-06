@@ -19,19 +19,24 @@ attribute [local instance 2000] Ring.toIntAlgebra
 local notation "K" => RatFunc ℚ
 variable {A : Type*} [CommRing A] [Algebra ℚ A] [Algebra K A] [IsScalarTower ℚ K A]
 
-private theorem baseOmega_cyclic (u : Ω[K⁄ℚ]) : ∃ c : K, u = c • D ℚ K RatFunc.X := by
-  have h : Submodule.span K (Set.range (D ℚ K)) ≤ K ∙ D ℚ K RatFunc.X := by
-    apply Submodule.span_le.mpr
-    rintro _ ⟨r,rfl⟩
-    letI : IsScalarTower ℚ K K := IsScalarTower.of_algebraMap_eq (R := ℚ) (S := K) (A := K) fun _ => rfl
-    exact Submodule.mem_span_singleton.mpr ⟨_, (absoluteD_scalar K r).symm⟩
-  have hu : u ∈ Submodule.span K (Set.range (D ℚ K)) := by
+private theorem mapped_baseOmega (v : Ω[K⁄ℚ]) :
+    ∃ c : A, map ℚ ℚ K A v = c • dz A := by
+  have hv : v ∈ Submodule.span K (Set.range (D ℚ K)) := by
     rw [span_range_derivation]
     trivial
-  obtain ⟨c,hc⟩ := Submodule.mem_span_singleton.mp (h hu)
-  exact ⟨c,hc.symm⟩
+  induction hv using Submodule.span_induction with
+  | mem u hu =>
+    obtain ⟨r,rfl⟩ := hu
+    exact ⟨_, (map_D ℚ ℚ K A r).trans (absoluteD_scalar A r)⟩
+  | zero => exact ⟨0, by simp⟩
+  | add x y _ _ hx hy =>
+    obtain ⟨c,hc⟩ := hx
+    obtain ⟨e,he⟩ := hy
+    exact ⟨c+e, by rw [map_add, hc, he, add_smul]⟩
+  | smul a x _ hx =>
+    obtain ⟨c,hc⟩ := hx
+    exact ⟨algebraMap K A a * c, by rw [map_smul, ← IsScalarTower.algebraMap_smul A a, hc, smul_smul]⟩
 
-include ‹IsScalarTower ℚ K A› in
 /-- The parameter differential generates the entire kernel, over every algebra. -/
 theorem cotangent_kernel_dz (u : Ω[A⁄ℚ]) (hu : map ℚ K A A u = 0) :
     ∃ c : A, u = c • dz A := by
@@ -44,10 +49,8 @@ theorem cotangent_kernel_dz (u : Ω[A⁄ℚ]) (hu : map ℚ K A A u = 0) :
     obtain ⟨b,hb⟩ := hy
     exact ⟨a+b,by rw [map_add, ha, hb, add_smul]⟩
   | tmul a v =>
-    obtain ⟨b,rfl⟩ := baseOmega_cyclic v
-    refine ⟨a * algebraMap K A b,?_⟩
-    rw [mapBaseChange_tmul, map_smul, map_D, ← IsScalarTower.algebraMap_smul A b, smul_smul]
-    rfl
+    obtain ⟨b,hb⟩ := mapped_baseOmega (A := A) v
+    exact ⟨a*b, by rw [mapBaseChange_tmul, hb, smul_smul]⟩
 
 /-- The canonical left arrow in degree q+1. Its definition requires no
 lift of the parameter and no smoothness hypothesis. -/

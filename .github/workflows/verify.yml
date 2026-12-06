@@ -13,17 +13,17 @@ jobs:
       matrix:
         include:
           - part: scheme-differential
-            targets: +BinomialPowerSums.UniversalAffineStructure
+            targets: +BinomialPowerSums.UniversalAffineStructure +BinomialPowerSums.RightDegreeDelay
           - part: basis-sheafification
             targets: +BinomialPowerSums.BasisExactSheafification +BinomialPowerSums.SmoothScalarCharts
           - part: katz-oda
             targets: +BinomialPowerSums.DeRhamProjectionOnSchemes
           - part: dz-descent
-            targets: +BinomialPowerSums.CanonicalDzDifferential
+            targets: +BinomialPowerSums.KatzOdaScalarLeibniz
           - part: divisorial-log-sheaf
-            targets: +BinomialPowerSums.DivisorialWeightTruncation +BinomialPowerSums.DivisorialLogDirectImage +BinomialPowerSums.DivisorialFullComplex
+            targets: +BinomialPowerSums.DivisorialWeightTruncation +BinomialPowerSums.DivisorialLogDirectImage +BinomialPowerSums.DivisorialFullComplex +BinomialPowerSums.DivisorialLogGenerators
           - part: sheaf-exactness
-            targets: +BinomialPowerSums.KatzOdaDerivedBoundary
+            targets: +BinomialPowerSums.KatzOdaEndomorphism
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
