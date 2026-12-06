@@ -245,6 +245,20 @@ end
 #check DixonElliptic.FormalResidue.pairing_invariantClass
 #check DixonElliptic.FormalResidue.minimal_alternating_three_pairing
 
+/-! ## The face filtration, the parameter connection and the cubic model -/
+#check FaceStratumCech.faceHConnection_mem_of_open_strata
+#check HarmonicPeriods.ordinary_minimal_open_stratum_reduction
+#check HarmonicPeriods.alternating_minimal_open_stratum_reduction
+#check ParameterCotangent.split
+#check ParameterCotangent.katzOda_any_lift
+#check ProductLogResidue.Iterated.Strata.iteratedResidue_d
+#check ProductLogResidue.Iterated.Strata.iteratedResidue_horizontal
+#check ProductLogResidue.Iterated.Strata.exteriorResidue
+#check LogBoundary.divisorGradedResidueEquiv
+#check DixonElliptic.ProjectiveModel.smooth_proper
+#check DixonElliptic.FullAffine.invariantForm_unique
+#check DixonElliptic.FullAffine.value_transition
+
 /-! ## Appendix A. An actual summation certificate for every minimal recurrence -/
 #check RationalCertificate.ordinary_certificate
 #check RationalCertificate.normalized_alternating_certificate

@@ -71,14 +71,14 @@ def normalTuple (s : Fin k ↪o Fin d) : Fin (k+1) ↪o Fin (d+1) :=
   OrderEmbedding.ofStrictMono (Fin.cons 0 (fun i => (s i).succ))
     (Fin.strictMono_cons.mpr ⟨fun _ => Fin.succ_pos _, Fin.strictMono_succ.comp s.strictMono⟩)
 
-private theorem omit_normal_zero (s : Fin (k+1) ↪o Fin d) :
+theorem omit_normal_zero (s : Fin k ↪o Fin d) :
     omitDirection (normalTuple s) 0 = tangentTuple s := by
   apply DFunLike.ext
   intro i
-  change Fin.cons (α := fun _ : Fin (k+2) => Fin (d+1)) 0 (fun i => (s i).succ) ((0 : Fin (k+2)).succAbove i) = (s i).succ
+  change Fin.cons (α := fun _ : Fin (k+1) => Fin (d+1)) 0 (fun i => (s i).succ) ((0 : Fin (k+1)).succAbove i) = (s i).succ
   simp
 
-private theorem omit_normal_succ (s : Fin (k+1) ↪o Fin d) (i : Fin (k+1)) :
+theorem omit_normal_succ (s : Fin (k+1) ↪o Fin d) (i : Fin (k+1)) :
     omitDirection (normalTuple s) i.succ = normalTuple (omitDirection s i) := by
   apply DFunLike.ext
   intro j
@@ -92,7 +92,7 @@ private theorem omit_normal_succ (s : Fin (k+1) ↪o Fin d) (i : Fin (k+1)) :
 
 /-- Every positive-degree ordered wedge is uniquely determined by the
 directions after the split normal direction is omitted or prepended. -/
-private theorem tuple_cases (s : Fin (k+1) ↪o Fin (d+1)) :
+theorem tuple_cases (s : Fin (k+1) ↪o Fin (d+1)) :
     (∃ t, s = tangentTuple t) ∨ (∃ t, s = normalTuple t) := by
   by_cases h : s 0 = 0
   · right
@@ -200,12 +200,12 @@ def frameExteriorD (b : Module.Basis (Fin d) A Ω[A⁄K]) (k : ℕ) :
   (((formCoordinates b (k+1)).symm.toLinearMap.restrictScalars K).comp
     (coordinateD (frameDerivative b))).comp ((formCoordinates b k).toLinearMap.restrictScalars K)
 
-private theorem frameExteriorD_coords (b : Module.Basis (Fin d) A Ω[A⁄K]) (w : ⋀[A]^k Ω[A⁄K]) :
+theorem frameExteriorD_coords (b : Module.Basis (Fin d) A Ω[A⁄K]) (w : ⋀[A]^k Ω[A⁄K]) :
     formCoordinates b (k+1) (frameExteriorD b k w) =
       coordinateD (frameDerivative b) (formCoordinates b k w) :=
   (formCoordinates b (k+1)).apply_symm_apply _
 
-private theorem formCoordinates_wedge (b : Module.Basis (Fin d) A Ω[A⁄K]) (v : Fin k → Ω[A⁄K])
+theorem formCoordinates_wedge (b : Module.Basis (Fin d) A Ω[A⁄K]) (v : Fin k → Ω[A⁄K])
     (s : Fin k ↪o Fin d) :
     formCoordinates b k (exteriorPower.ιMulti A k v) s = (Matrix.of fun i j => b.coord (s j) (v i)).det := by
   simp only [formCoordinates, Module.Basis.equivFun_apply, Module.Basis.repr_reindex_apply,

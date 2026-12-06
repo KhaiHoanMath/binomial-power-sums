@@ -122,9 +122,13 @@ import BinomialPowerSums.DifferentialWindows
 import BinomialPowerSums.DigitFactors
 import BinomialPowerSums.DigitRationalFunctions
 import BinomialPowerSums.DividedGeometric
+import BinomialPowerSums.DixonAffineSmooth
+import BinomialPowerSums.DixonDifferentialOverlap
 import BinomialPowerSums.DixonEllipticDeRham
 import BinomialPowerSums.DixonEllipticPeriod
 import BinomialPowerSums.DixonEllipticResidue
+import BinomialPowerSums.DixonInvariantForm
+import BinomialPowerSums.DixonProjectiveModel
 import BinomialPowerSums.DominantRoot
 import BinomialPowerSums.DoubleLaurentResidue
 import BinomialPowerSums.EndpointMoments
@@ -144,6 +148,8 @@ import BinomialPowerSums.ExponentOneGeometry
 import BinomialPowerSums.FaceCategoricalTotal
 import BinomialPowerSums.FaceCohomologyComparison
 import BinomialPowerSums.FaceCohomologyConnection
+import BinomialPowerSums.FaceColumnCohomology
+import BinomialPowerSums.FaceColumnFiltration
 import BinomialPowerSums.FaceComparisonTotal
 import BinomialPowerSums.FaceCyclicPeriods
 import BinomialPowerSums.FaceDiagonal
@@ -157,6 +163,7 @@ import BinomialPowerSums.FaceTopComparison
 import BinomialPowerSums.FactorCriterion
 import BinomialPowerSums.FifthOrder
 import BinomialPowerSums.FifthPowers
+import BinomialPowerSums.FilteredCohomologyDevissage
 import BinomialPowerSums.FirstApery
 import BinomialPowerSums.FirstAperyIsomorphism
 import BinomialPowerSums.FirstDifferenceRoot
@@ -221,6 +228,7 @@ import BinomialPowerSums.LindemannSymmetric
 import BinomialPowerSums.LindemannTheorem
 import BinomialPowerSums.LogBoundaryCartan
 import BinomialPowerSums.LogBoundaryDifferential
+import BinomialPowerSums.LogBoundaryDivisorResidue
 import BinomialPowerSums.LogBoundaryEquations
 import BinomialPowerSums.LogBoundaryGraded
 import BinomialPowerSums.LogBoundaryLiftActions
@@ -246,11 +254,13 @@ import BinomialPowerSums.MinimalRationalPeriods
 import BinomialPowerSums.MinimalSolutionGrades
 import BinomialPowerSums.MinimalSolutionTransfer
 import BinomialPowerSums.ModuleCatQuasiIsoCriteria
+import BinomialPowerSums.ModuleCochainCohomology
 import BinomialPowerSums.MomentIdentity
 import BinomialPowerSums.MomentSymbol
 import BinomialPowerSums.OddBoundary
 import BinomialPowerSums.OddOrders
 import BinomialPowerSums.OddQuadraticOrders
+import BinomialPowerSums.OpenStratumReduction
 import BinomialPowerSums.OrdinaryCharacteristic
 import BinomialPowerSums.OrdinaryConcentration
 import BinomialPowerSums.OrdinaryCubes
@@ -272,6 +282,8 @@ import BinomialPowerSums.OreDivision
 import BinomialPowerSums.OreProduct
 import BinomialPowerSums.OreSymbol
 import BinomialPowerSums.OriginalVariablePeriods
+import BinomialPowerSums.ParameterCotangent
+import BinomialPowerSums.ParameterExterior
 import BinomialPowerSums.Pascal
 import BinomialPowerSums.PeriodCancellation
 import BinomialPowerSums.PeriodCubeChain
@@ -282,6 +294,7 @@ import BinomialPowerSums.PeriodRepresentativeJets
 import BinomialPowerSums.PeriodSubquotient
 import BinomialPowerSums.PeriodTranscendentalSpecialization
 import BinomialPowerSums.PiSquare
+import BinomialPowerSums.PolarResidueExterior
 import BinomialPowerSums.PolynomialResidues
 import BinomialPowerSums.PolynomialRows
 import BinomialPowerSums.PositiveConstants
@@ -312,6 +325,7 @@ import BinomialPowerSums.RationalTransfer
 import BinomialPowerSums.RecurrenceDescent
 import BinomialPowerSums.RecurrenceTrimming
 import BinomialPowerSums.Recurrences
+import BinomialPowerSums.ReducedProjectiveCharts
 import BinomialPowerSums.RegularPeriodKernel
 import BinomialPowerSums.RelativeAffineCone
 import BinomialPowerSums.RelativeConeComparison
@@ -361,6 +375,8 @@ import BinomialPowerSums.SplitExteriorPullback
 import BinomialPowerSums.SplitLaurentDifferential
 import BinomialPowerSums.SplitLaurentExterior
 import BinomialPowerSums.SplitLogNaturality
+import BinomialPowerSums.SplitResidueStrata
+import BinomialPowerSums.SplitResidueWeight
 import BinomialPowerSums.SplitTorusRealization
 import BinomialPowerSums.SummationCertificates
 import BinomialPowerSums.TaylorTracking
