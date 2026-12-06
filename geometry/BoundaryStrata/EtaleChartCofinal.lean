@@ -13,7 +13,7 @@ namespace BinomialPowerSums.BoundaryResolution
 open AlgebraicGeometry CategoryTheory Scheme Scheme.IdealSheafData TopologicalSpace
 noncomputable section
 set_option backward.isDefEq.respectTransparency false
-variable {k : Type} [Field k] [CharZero k] {X : Scheme} {ι : Type}
+variable {k : Type} [Field k] {X : Scheme} {ι : Type}
 
 /-- Each coordinate chart spectrum maps onto a neighborhood of the point
 at which it was constructed. -/
@@ -24,6 +24,8 @@ theorem SncChartAt.mem_range_specChart {f : X ⟶ Spec (.of k)} {D : ι → X.Id
     exact C.mem
   obtain ⟨y,hy⟩ := hx
   exact ⟨y,congrArg (fun z => C.ambient.1.ι z) hy⟩
+
+variable [CharZero k]
 
 /-- In every prescribed open neighborhood there is a chart comparing all
 the de Rham groups of the puncture with logarithmic cohomology. It compares

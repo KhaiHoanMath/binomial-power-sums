@@ -59,7 +59,7 @@ jobs:
         run: lake --wfail build +BoundaryStrata.EtaleCoframe
       - name: Check the period strata
         working-directory: geometry
-        run: lake --wfail build BoundaryResolution BoundaryStrata +BoundaryStrata.PeriodReduction +BoundaryStrata.DirectImage
+        run: lake --wfail build BoundaryResolution BoundaryStrata +BoundaryStrata.PeriodReduction +BoundaryStrata.DirectImage +BoundaryStrata.LogarithmicComplex
       - name: Check logarithmic comparison on the punctured charts
         working-directory: geometry
         run: lake --wfail build +BoundaryStrata.EtaleChartApplication +BoundaryStrata.EtaleChartPuncture +BoundaryStrata.EtaleChartCofinal +BoundaryStrata.EtaleChartDivisorial

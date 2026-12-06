@@ -18,7 +18,7 @@ open AlgebraicGeometry CategoryTheory Scheme Scheme.IdealSheafData TopologicalSp
 open scoped ExteriorAlgebra Classical
 noncomputable section
 set_option backward.isDefEq.respectTransparency false
-variable {k : Type} [Field k] [CharZero k] {X Y : Scheme} {ι : Type}
+variable {k : Type} [Field k] {X Y : Scheme} {ι : Type}
 namespace SncChartAt
 variable {f : Y ⟶ Spec (.of k)} {D : ι → Y.IdealSheafData} {y : Y} (C : SncChartAt f D y)
 local instance : Algebra k C.Ring := C.algebra
@@ -83,6 +83,7 @@ theorem divisorial_weights (ht : ∀ i, Prime (C.parameters i)) (n w : ℕ) :
 
 end SncChartAt
 namespace ResolvedOpen
+variable [CharZero k]
 variable {U X : Scheme} {j : U ⟶ X} [IsOpenImmersion j] {f : X ⟶ Spec (.of k)} (R : ResolvedOpen j f)
 
 /-- The finite logarithmic lattice is the intrinsic divisorial lattice

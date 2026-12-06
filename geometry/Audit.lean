@@ -1,3 +1,4 @@
+import BoundaryStrata.LogarithmicComplex
 import BoundaryStrata.PeriodReduction
 import BoundaryStrata.DirectImage
 import BoundaryStrata.EtaleChartDivisorial
@@ -10,6 +11,8 @@ run_cmd do
       ``BinomialPowerSums.BoundaryResolution.face_resolution,
       ``BinomialPowerSums.BoundaryResolution.ResolvedOpen.openIso,
       ``BinomialPowerSums.BoundaryResolution.ResolvedOpen.strata,
+      ``BinomialPowerSums.BoundaryResolution.ResolvedOpen.logInclusion_mono,
+      ``BinomialPowerSums.BoundaryResolution.ResolvedOpen.logWeight_compare,
       ``BinomialPowerSums.BoundaryResolution.stratumMap_over, ``BinomialPowerSums.BoundaryResolution.stratumMap_affine,
       ``BinomialPowerSums.BoundaryResolution.ResolvedOpen.exactChart,
       ``BinomialPowerSums.BoundaryResolution.puncturedComparison,

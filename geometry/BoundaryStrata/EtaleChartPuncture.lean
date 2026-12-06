@@ -71,14 +71,20 @@ theorem chart_preimage_complement :
   let := R.toBase.isNoetherian_of_field
   have hs (z : R.sequence.last) : z ∈ R.boundary.support ↔ ∃ i : R.boundary.support.genericPoints,
       z ∈ (vanishingIdeal (Closeds.closure {(i : R.sequence.last)})).support := by
-    have he := Set.ext_iff.mp (DivisorFamily.coe_support_eq_iUnion R.boundary.componentFamily) z
-    rw [support_componentFamily] at he
-    simpa only [Set.mem_iUnion] using he
+    constructor
+    · intro hz
+      obtain ⟨η,hη,hspec⟩ := R.boundary.support.exists_mem_genericPoints_specializes hz
+      refine ⟨⟨η,hη⟩,?_⟩
+      rw [← SetLike.mem_coe,coe_support_vanishingIdeal]
+      exact specializes_iff_mem_closure.mp hspec
+    · rintro ⟨η,hz⟩
+      rw [← SetLike.mem_coe,coe_support_vanishingIdeal] at hz
+      exact (R.boundary.support.isClosed.closure_subset_iff.mpr
+        (Set.singleton_subset_iff.mpr η.2.1)) hz
   apply Opens.ext
   ext y
   have hy : C.U.2.fromSpec y ∈ C.U.1 := by
-    rw [← C.U.2.range_fromSpec]
-    exact ⟨y,rfl⟩
+    exact (Set.ext_iff.mp C.U.2.range_fromSpec _).mp ⟨y,rfl⟩
   have hb : y ∈ PrimeSpectrum.basicOpen C.product ↔
       C.U.2.fromSpec y ∈ (C.ambient.1 : Scheme).basicOpen C.product := by
     rw [← C.U.2.fromSpec_preimage_basicOpen]
