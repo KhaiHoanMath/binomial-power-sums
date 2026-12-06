@@ -61,6 +61,15 @@ private def multiplier (c : (Fin n ↪o Fin (d+1)) → A) :
 def incl (n : ℕ) : (⋀[A]^n Ω[A⁄K]) →ₗ[K] LogForms A d n :=
   (multiplier (regularScale t)).comp ((formCoordinates F.ambient n).restrictScalars K).toLinearMap
 
+/-- In the logarithmic coframe the coefficient of a regular form picks up
+a factor t exactly in wedge directions that contain the normal cotangent. -/
+theorem incl_coordinates (n : ℕ) (x : ⋀[A]^n Ω[A⁄K]) (s : Fin n ↪o Fin (d+1)) :
+    incl F n x s = (if ∃ i, s i=0 then t else 1) * formCoordinates F.ambient n x s := by
+  change regularScale t s * _ = _
+  by_cases h : ∃ i, s i=0
+  · simp only [regularScale,hasNormal,if_pos h]
+  · simp only [regularScale,hasNormal,if_neg h]
+
 /-- Numerator of the genuine form with denominator t. The image lies in
 the ordinary exterior power of the ambient algebra. -/
 def numerator (n : ℕ) : LogForms A d n →ₗ[K] ⋀[A]^n Ω[A⁄K] :=

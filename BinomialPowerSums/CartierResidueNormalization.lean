@@ -28,18 +28,6 @@ private theorem leftWedge_decomposable (x : Ω[S⁄K]) (w : Fin n → Ω[S⁄K])
 private def wedgeOnComplement (n : ℕ) : (⋀[A]^n Ω[A⁄K]) →ₗ[A] ⋀[S]^(n+1) Ω[S⁄K] :=
   ((leftWedge n (dlog (K:=K) (equation (S:=S) t))).restrictScalars A).comp (exteriorPullback K A S n)
 
-private theorem regular_pullback_one (η : Ω[A⁄K]) :
-    KaehlerDifferential.map K K A S η ∈ regularOne (A:=A) := by
-  have h := (span_range_derivation K A).ge (show η ∈ ⊤ from trivial)
-  induction h using Submodule.span_induction with
-  | mem x hx =>
-    obtain ⟨a,rfl⟩ := hx
-    rw [KaehlerDifferential.map_D]
-    exact Submodule.subset_span ⟨a,rfl⟩
-  | zero => simp
-  | add x y _ _ hx hy => rw [map_add]; exact Submodule.add_mem _ hx hy
-  | smul a x _ hx => rw [map_smul]; exact Submodule.smul_mem _ a hx
-
 private theorem wedgeOnComplement_mem (η : ⋀[A]^n Ω[A⁄K]) :
     wedgeOnComplement (t:=t) n η ∈ weight (A:=A) vL (n+1) 1 := by
   have h : η ∈ Submodule.span A (Set.range (exteriorPower.ιMulti A n (M:=Ω[A⁄K]))) := by
@@ -57,7 +45,7 @@ private theorem wedgeOnComplement_mem (η : ⋀[A]^n Ω[A⁄K]) :
     · intro i hi
       obtain ⟨j,rfl⟩ := Fin.exists_succ_eq.mpr (fun e => hi (Finset.mem_singleton.mpr e))
       change KaehlerDifferential.map K K A S (w j) ∈ _
-      exact regular_pullback_one _
+      exact map_form_regular _
   | zero => rw [map_zero]; exact Submodule.zero_mem _
   | add x y _ _ hx hy => rw [map_add]; exact Submodule.add_mem _ hx hy
   | smul a x _ hx => rw [map_smul]; exact Submodule.smul_mem _ a hx
@@ -97,7 +85,7 @@ local notation "bL" => (logBasis (S:=S) (t:=t) F.ambient)
 
 private theorem tangential_incl (η : ⋀[A]^n Ω[A⁄K]) (s : Fin n ↪o Fin d) :
     incl F n η (tangentTuple s) = formCoordinates F.ambient n η (tangentTuple s) := by
-  change @ite A (∃ i, tangentTuple s i=0) _ t 1 * _ = _
+  rw [incl_coordinates]
   have h : ¬∃ i, tangentTuple s i=0 := fun ⟨_,hz⟩ => Fin.succ_ne_zero _ hz
   rw [if_neg h,one_mul]
 

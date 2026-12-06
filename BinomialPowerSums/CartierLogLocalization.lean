@@ -48,7 +48,8 @@ private theorem chart_iff {z : S} :
   rw [chart,Submodule.mem_span_singleton]
   simp only [Algebra.smul_def,mul_one]
 
-private theorem map_form_regular (z : Ω[A⁄K]) :
+/-- Restriction of any ambient Kähler one-form is regular for the boundary lattice. -/
+theorem map_form_regular (z : Ω[A⁄K]) :
     KaehlerDifferential.map K K A S z ∈ regularOne (A:=A) := by
   have hz := (span_range_derivation K A).ge (show z ∈ ⊤ from trivial)
   induction hz using Submodule.span_induction with

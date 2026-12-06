@@ -28,12 +28,13 @@ instance : (direct K j).Additive where map_add := rfl
 to image opens. It therefore preserves monomorphisms section by section. -/
 theorem direct_preserves_injectives (hj : Topology.IsOpenEmbedding j) :
     (direct K j).PreservesInjectiveObjects := by
-  have : (hj.sheafPullback (ModuleCat.{u} K)).PreservesMonomorphisms where
-    preserves {M N} a ha := by
-      apply (Sheaf.Hom.mono_iff_presheaf_mono _ _ _).mpr
-      apply (NatTrans.mono_iff_mono_app _).mpr
-      intro V
-      exact (NatTrans.mono_iff_mono_app a.hom).mp
+  have : (hj.sheafPullback (ModuleCat.{u} K)).PreservesMonomorphisms := by
+    constructor
+    intro M N a ha
+    apply (Sheaf.Hom.mono_iff_presheaf_mono _ _ _).mpr
+    apply (NatTrans.mono_iff_mono_app _).mpr
+    intro V
+    exact (NatTrans.mono_iff_mono_app a.hom).mp
         ((Sheaf.Hom.mono_iff_presheaf_mono _ _ a).mp ha) (hj.functor.op.obj V)
   have : (TopCat.Sheaf.pullback (ModuleCat.{u} K) j).PreservesMonomorphisms :=
     Functor.PreservesMonomorphisms.of_iso (hj.sheafPullbackIso (ModuleCat.{u} K)).symm

@@ -68,10 +68,7 @@ theorem onComplement_incl (n : ℕ) (x : ⋀[A]^n Ω[A⁄K]) :
     onComplement (S:=S) F n (incl F n x) = exteriorPullback K A S n x := by
   apply (formCoordinates bL n).injective
   funext s
-  rw [onComplement_coords,localized_coords]
-  apply congrArg (algebraMap A S)
-  apply congrArg (· * formCoordinates F.ambient n x s)
-  change @ite A (∃ i, s i=0) _ t 1 = normalFactor t s
+  rw [onComplement_coords,localized_coords,incl_coordinates]
   by_cases h : ∃ i, s i=0 <;> simp [normalFactor,h]
 
 /-- A logarithmic form has zero residue exactly when it extends over the chart.
