@@ -38,6 +38,11 @@ private abbrev resolutionComparison (F : CochainComplex.Plus (Sheaves K X)) (U :
   (DerivedCategory.quotientCompQhIso _).inv.app _ ≫
     ((sections K U).rightDerivedFunctorPlusUnit.app ((HomotopyCategory.Plus.quotient _).obj F)).hom
 
+/-- The comparison from ordinary sections, localized in the derived category,
+to total right derived sections on the same open. -/
+abbrev sectionLocalizationComparison (F : CochainComplex.Plus (Sheaves K X)) (U : Opens X) :=
+  resolutionComparison F U
+
 private theorem resolutionComparison_natural (F : CochainComplex.Plus (Sheaves K X)) {U V : Opens X} (i : V ⟶ U) :
     DerivedCategory.Q.map (resC F i) ≫ resolutionComparison F V =
       resolutionComparison F U ≫ derivedRestriction F i := by
@@ -110,6 +115,9 @@ theorem exists_distinguished_mayerVietoris (F : CochainComplex.Plus (Sheaves K X
   obtain ⟨W, hW, e, he⟩ := exists_natural_section_resolution F
   let T := DerivedCategory.triangleOfSES (unionSectionSequence_shortExact W U V hW)
   let Q := DerivedCategory.Q (C := ModuleCat.{u} K)
+  letI : Q.Additive := inferInstanceAs (DerivedCategory.Q (C := ModuleCat K)).Additive
+  letI : PreservesBinaryBiproduct (sectionComplex W U) (sectionComplex W V) Q :=
+    preservesBinaryBiproduct_of_preservesBinaryProduct Q
   let e₁ := e (U ⊔ V)
   let e₃ := e (U ⊓ V)
   let e₂ := Q.mapBiprod (sectionComplex W U) (sectionComplex W V) ≪≫ biprod.mapIso (e U) (e V)
@@ -117,7 +125,7 @@ theorem exists_distinguished_mayerVietoris (F : CochainComplex.Plus (Sheaves K X
   refine ⟨δ, isomorphic_distinguished T (unionSectionTriangle_distinguished W U V hW) _ ?_⟩
   refine Iso.symm (Triangle.isoMk T _ e₁ e₂ e₃ ?_ ?_ ?_)
   · change Q.map (biprod.lift (resC W _) (resC W _)) ≫
-      (Q.mapBiprod _ _).hom ≫ biprod.map (e U).hom (e V).hom = e₁.hom ≫ unionRestrictions F U V
+      (Q.mapBiprod (sectionComplex W U) (sectionComplex W V)).hom ≫ biprod.map (e U).hom (e V).hom = e₁.hom ≫ unionRestrictions F U V
     rw [← Category.assoc, biprod.map_lift_mapBiprod]
     apply biprod.hom_ext
     · simpa only [unionRestrictions, Category.assoc, biprod.map_fst, biprod.lift_fst,
@@ -127,9 +135,9 @@ theorem exists_distinguished_mayerVietoris (F : CochainComplex.Plus (Sheaves K X
   · let c := resC W (leftInter U V)
     let d := resC W (rightInter U V)
     change Q.map (biprod.desc c (-d)) ≫ e₃.hom =
-      ((Q.mapBiprod _ _).hom ≫ biprod.map (e U).hom (e V).hom) ≫ intersectionDifference F U V
+      ((Q.mapBiprod (sectionComplex W U) (sectionComplex W V)).hom ≫ biprod.map (e U).hom (e V).hom) ≫ intersectionDifference F U V
     rw [← biprod.mapBiprod_hom_desc, Category.assoc, Category.assoc]
-    apply congrArg (fun k ↦ (Q.mapBiprod _ _).hom ≫ k)
+    apply congrArg (fun k ↦ (Q.mapBiprod (sectionComplex W U) (sectionComplex W V)).hom ≫ k)
     apply biprod.hom_ext'
     · simpa only [intersectionDifference, biprod.inl_desc_assoc, biprod.inl_map_assoc,
         Category.assoc, biprod.inl_desc] using he (leftInter U V)
