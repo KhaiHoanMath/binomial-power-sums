@@ -79,31 +79,38 @@ def formFunctor (K : Type u) [Field K] (k : ℕ) : CommAlgCat.{u} K ⥤ ModuleCa
   map_id A := ModuleCat.hom_ext <| pullForm_id (K := K) (A := A) k
   map_comp f g := ModuleCat.hom_ext <| pullForm_comp f.hom g.hom k
 
-variable {X : Scheme.{u}} (p : X ⟶ Spec (CommRingCat.of K))
+section Presheaf
+variable {X : TopCat.{u}} (V : (Opens X)ᵒᵖ ⥤ CommAlgCat.{u} K)
 
-abbrev formPresheaf (k : ℕ) := SchemeForms.regularAlgebras p ⋙ formFunctor K k
+abbrev formPresheaf (k : ℕ) := V ⋙ formFunctor K k
 
 /-- The de Rham differential before sheafification. -/
-def presheafDifferential (k : ℕ) : formPresheaf p k ⟶ formPresheaf p (k+1) where
-  app U := ModuleCat.ofHom (deRhamDifferential (A := K) (B := (SchemeForms.regularAlgebras p).obj U) k)
-  naturality _ _ i := ModuleCat.hom_ext <| (pullForm_d ((SchemeForms.regularAlgebras p).map i).hom k).symm
+def presheafDifferential (k : ℕ) : formPresheaf V k ⟶ formPresheaf V (k+1) where
+  app U := ModuleCat.ofHom (deRhamDifferential (A := K) (B := V.obj U) k)
+  naturality _ _ i := ModuleCat.hom_ext <| (pullForm_d (V.map i).hom k).symm
 
-theorem presheafDifferential_squared (k : ℕ) : presheafDifferential p k ≫ presheafDifferential p (k+1) = 0 := by
+theorem presheafDifferential_squared (k : ℕ) : presheafDifferential V k ≫ presheafDifferential V (k+1) = 0 := by
   apply NatTrans.ext
   funext U
   apply ModuleCat.hom_ext
-  exact deRhamDifferential_comp_deRhamDifferential (A := K) (B := (SchemeForms.regularAlgebras p).obj U) k
+  exact deRhamDifferential_comp_deRhamDifferential (A := K) (B := V.obj U) k
 
-abbrev formSheaf (k : ℕ) := (presheafToSheaf (Opens.grothendieckTopology X) (ModuleCat.{u} K)).obj (formPresheaf p k)
+abbrev formSheaf (k : ℕ) := (presheafToSheaf (Opens.grothendieckTopology X) (ModuleCat.{u} K)).obj (formPresheaf V k)
 
 /-- Exterior differentiation on the sheaf of relative Kähler forms. -/
-def sheafDifferential (k : ℕ) : formSheaf p k ⟶ formSheaf p (k+1) :=
-  (presheafToSheaf (Opens.grothendieckTopology X) _).map (presheafDifferential p k)
+def sheafDifferential (k : ℕ) : formSheaf V k ⟶ formSheaf V (k+1) :=
+  (presheafToSheaf (Opens.grothendieckTopology X) _).map (presheafDifferential V k)
 
-/-- The relative sheaf de Rham complex in all degrees on any scheme over K. -/
-def sheafDeRhamComplex := CochainComplex.of (formSheaf p) (sheafDifferential p) (by
+/-- The relative de Rham complex associated to a presheaf of K-algebras. -/
+def fromAlgebraPresheaf := CochainComplex.of (formSheaf V) (sheafDifferential V) (by
   intro k
   rw [sheafDifferential, sheafDifferential, ← Functor.map_comp, presheafDifferential_squared, Functor.map_zero])
+
+end Presheaf
+
+/-- The relative sheaf de Rham complex in all degrees on a scheme over K. -/
+abbrev sheafDeRhamComplex {X : Scheme.{u}} (p : X ⟶ Spec (CommRingCat.of K)) :=
+  fromAlgebraPresheaf (X := TopCat.of X) (SchemeForms.regularAlgebras p)
 
 end
 end BinomialPowerSums.UniversalExterior

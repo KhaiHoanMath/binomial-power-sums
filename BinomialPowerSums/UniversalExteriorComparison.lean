@@ -29,7 +29,7 @@ theorem frameExteriorD_eq_universal (b : Module.Basis (Fin d) S Ω[S⁄K])
 
 open CategoryTheory AlgebraicGeometry Opposite AffineRegular RelativeTopDeRham FaceStratumDeRham
 universe u
-variable {F : Type u} [Field F] [Differential F] {t c : ℕ}
+variable {F : Type u} [Field F] {t c : ℕ}
 variable (B : MvPolynomial (Index t c) F) (E : Set (Fin c × Bool))
 
 /-- On all principal opens of a face stratum the chart sheaf differential
