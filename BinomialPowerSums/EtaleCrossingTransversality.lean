@@ -42,7 +42,7 @@ private theorem variable_mod_span (S : Set σ) (j : σ) (hj : j ∉ S) :
   obtain ⟨i,hi,hne⟩ := h _ hmp
   refine ⟨i,hi,?_⟩
   have hij : j ≠ i := fun e => hj (e ▸ hi)
-  simpa [Finsupp.add_apply,Finsupp.single_eq_of_ne hij] using hne
+  simpa only [Finsupp.add_apply,Finsupp.single_eq_of_ne hij.symm,zero_add] using hne
 
 /-- Flat base change preserves the cancellation law modulo an ideal. -/
 theorem cancel_mod_flat_baseChange {R : Type*} [CommRing R] [Algebra R A] [Module.Flat R A]

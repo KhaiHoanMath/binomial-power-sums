@@ -83,7 +83,6 @@ theorem properInvariantClass_ne_zero :
   have hV := LinearMap.congr_fun (congrArg ModuleCat.Hom.hom (regularFormClass_restrict p i)) (regularize p U g)
   apply hne
   rw [← hres]
-  change _ = 0
   apply hV.symm.trans
   change restrict (boundedCurve p) i 1 (regularFormClass p U (regularize p U g)) = 0
   have h0 : regularFormClass p U (regularize p U g) = 0 := hz'.symm

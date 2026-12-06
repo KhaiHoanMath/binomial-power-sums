@@ -16,6 +16,8 @@ jobs:
             targets: +BinomialPowerSums.DixonProperOneForm +BinomialPowerSums.DixonProperPeriod +BinomialPowerSums.DixonHigherForms +BinomialPowerSums.DixonCechPeriod +BinomialPowerSums.DixonProperNonzero
           - part: flat-crossings
             targets: +BinomialPowerSums.EtaleCrossingTransversality
+          - part: flasque
+            targets: +BinomialPowerSums.InjectiveVectorFlasque
           - part: cartan
             targets: +BinomialPowerSums.TwoChartCartanConnection +BinomialPowerSums.KaehlerLieLiftIndependence +BinomialPowerSums.SmoothParameterLift
     runs-on: ubuntu-latest
