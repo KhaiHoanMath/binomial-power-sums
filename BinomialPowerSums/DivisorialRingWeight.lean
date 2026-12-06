@@ -38,13 +38,14 @@ variable [Algebra A S] [IsScalarTower K A S]
 
 /-- The local linear space of the scheme-level definition is the actual
 intrinsic divisorial lattice on the punctured ring of an affine chart. -/
+set_option maxHeartbeats 1800000 in
 theorem ringWeight_toAlgHom (n w : ℕ) :
     ringWeight (IsScalarTower.toAlgHom K A S) n w =
       weightSpace (K:=K) (A:=A) (divisorialUnit (A:=A) (S:=S)) n w := by
   let f := IsScalarTower.toAlgHom K A S
   let a := f.toRingHom.toAlgebra
   have h : Compatible (K:=K) a := by
-    letI : Algebra A S := a
+    let : Algebra A S := a
     exact IsScalarTower.of_algebraMap_eq (fun c => (f.commutes c).symm)
   exact intrinsic_eq (K:=K) (a₁:=a) (a₂:=‹Algebra A S›) toAlgebra_algebraMap h ‹IsScalarTower K A S› n w
 

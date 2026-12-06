@@ -52,7 +52,10 @@ theorem signed_residueCoefficientD {K A : Type*} [Field K] [CommRing A] [Algebra
                        let U := omitMarked k.1 T k.2
                        (-1:ℤ)^ℓ.val • frameDerivative b (s k.1)
                          (Perm.sign (normalFirst U.1 U.2.2) • c (omitDirection s k.1) U) := by
-  rw [residueCoefficientD,← (unmarkedEquiv T.1 T.2.2).sum_comp,Finset.smul_sum,Finset.smul_sum]
+  let f (k : {i : Fin (w+(q+1)) // i∉T.1}) := (-1:ℤ)^k.1.val • frameDerivative b (s k.1)
+    (c (omitDirection s k.1) (omitMarked k.1 T k.2))
+  change Perm.sign (normalFirst T.1 T.2.2) • (∑ k,f k) = _
+  rw [← (unmarkedEquiv T.1 T.2.2).sum_comp f,Finset.smul_sum,Finset.smul_sum]
   apply Finset.sum_congr rfl
   intro ℓ _
   exact signed_term (frameDerivative b (s (unmarkedEquiv T.1 T.2.2 ℓ).1)).toAddMonoidHom _ T ℓ
