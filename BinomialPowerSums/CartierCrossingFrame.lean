@@ -80,7 +80,7 @@ logarithmic basis, also on nonproduct intersections. -/
 theorem logBasis_closed (hc : ∀ i j, Function.Commute (frameDerivative b i) (frameDerivative b j))
     (i j : Fin d) : Function.Commute (frameDerivative (logBasis p normal b u) i)
       (frameDerivative (logBasis p normal b u) j) := by
-  letI : Algebra.FormallyEtale A S := Algebra.FormallyEtale.of_isLocalization (Submonoid.powers p)
+  let : Algebra.FormallyEtale A S := Algebra.FormallyEtale.of_isLocalization (Submonoid.powers p)
   let δ := frameDerivative (logBasis p normal b u)
   by_cases e : i=j
   · subst j
@@ -88,7 +88,7 @@ theorem logBasis_closed (hc : ∀ i j, Function.Commute (frameDerivative b i) (f
   have h (a : A) : δ i (δ j (algebraMap A S a)) = δ j (δ i (algebraMap A S a)) := by
     change frameDerivative _ i (frameDerivative _ j _) = frameDerivative _ j (frameDerivative _ i _)
     simp only [derivative_regular p normal b r u hr,Derivation.leibniz,derivative_factor normal b r hdt e,
-      derivative_factor normal b r hdt e.symm,smul_eq_mul,mul_zero,add_zero,hc i j a]
+      derivative_factor normal b r hdt (Ne.symm e),smul_eq_mul,mul_zero,add_zero,hc i j a]
     congr 1
     ring
   have he : ⁅δ i,δ j⁆ = 0 := by
@@ -101,7 +101,7 @@ include hr hdt in
 /-- In every degree, the full intrinsic logarithmic lattice consists
 of the forms whose coefficients in the localized ambient log basis
 belong to the chart ring. -/
-theorem weight_iff_regular (n : ℕ) (x : form (K:=K) (S:=S) n) :
+theorem weight_iff_regular (n : ℕ) (x : ⋀[S]^n Ω[S⁄K]) :
     x ∈ weight (A:=A) u n d ↔ ∀ s, ∃ a:A, algebraMap A S a = formCoordinates (logBasis p normal b u) n x s := by
   apply fullWeight_iff_coefficients
   · exact fun i a => ⟨_,(derivative_regular p normal b r u hr i a).symm⟩

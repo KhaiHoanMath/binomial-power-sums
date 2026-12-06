@@ -15,7 +15,7 @@ jobs:
           - part: cartier-residue
             targets: +BinomialPowerSums.CartierFrameResidueComplex +BinomialPowerSums.CartierFrameFromAmbient
           - part: pole-comparison
-            targets: +BinomialPowerSums.CartierLogComparison +BinomialPowerSums.CartierResidueNormalization +BinomialPowerSums.LogBoundaryCrossingPoles +BinomialPowerSums.CartierCrossingFrame
+            targets: +BinomialPowerSums.CartierLogComparison +BinomialPowerSums.CartierResidueNormalization +BinomialPowerSums.LogBoundaryCrossingPoles +BinomialPowerSums.CartierCrossingComparison
           - part: split-homotopy
             targets: +BinomialPowerSums.LogBoundarySplitHomotopy +BinomialPowerSums.LogBoundarySplitLift
           - part: derived-direct-image

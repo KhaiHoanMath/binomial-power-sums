@@ -128,6 +128,29 @@ theorem divisorPullback_surjective (n : ℕ) : Function.Surjective (exteriorPull
   rw [pullback_coords,LinearEquiv.apply_symm_apply,hi.extend_apply]
   exact hf s
 
+
+include F in
+/-- Linear maps out of the intrinsic logarithmic lattice are determined by
+their restrictions to regular forms and to dlog(t) wedged with regular forms.
+This reduces functoriality of residue under chart changes to two canonical
+families of generators. -/
+theorem intrinsicLog_ext {M : Type*} [AddCommGroup M] [Module K M] (n : ℕ)
+    (L R : weightSpace (K:=K) (A:=A) vL (n+1) 1 →ₗ[K] M)
+    (hreg : ∀ (x : weightSpace (K:=K) (A:=A) vL (n+1) 1) (w : ⋀[A]^(n+1) Ω[A⁄K]),
+      exteriorPullback K A S (n+1) w = x.val → L x = R x)
+    (hnorm : ∀ η, L (normalExtension (t:=t) n η) = R (normalExtension (t:=t) n η)) : L=R := by
+  apply LinearMap.ext
+  intro x
+  obtain ⟨η,hη⟩ := divisorPullback_surjective F n (intrinsicResidue F n x)
+  let y := normalExtension (S:=S) (t:=t) n η
+  have he : intrinsicResidue F n y = intrinsicResidue F n x := (intrinsicResidue_normalExtension F n η).trans hη
+  have hz : intrinsicResidue F n (x-y)=0 := by rw [map_sub,he,sub_self]
+  obtain ⟨w,hw⟩ := (intrinsicResidue_exact F n (x-y)).mp hz
+  calc
+    L x = L (x-y) + L y := by rw [← map_add,sub_add_cancel]
+    _ = R (x-y) + R y := congrArg₂ (·+·) (hreg _ w hw) (hnorm η)
+    _ = R x := by rw [← map_add,sub_add_cancel]
+
 /-- The concrete map on intrinsic logarithmic forms is independent of the
 chosen adapted coframe, including in degree one (functions on the divisor). -/
 theorem intrinsicResidue_independent {e : ℕ} (G : Frame K A t e) (n : ℕ) :
