@@ -36,9 +36,6 @@ theorem faceCoordinates_order {q:ℕ} (x : ⋀[FaceRing t T]^q Ω[FaceRing t T�
   rw [show B l=exteriorPower.ιMulti (FaceRing t T) q (fun i => faceCoframe t T b hb (l i)) from faceExterior_basis_wedge t T b hb l,
     formCoordinates_wedge,faceCoordinates_wedge]
   congr 1
-  ext i j
-  simp only [Matrix.of_apply,orderedFaceCoframe,Module.Basis.coord_apply,Module.Basis.repr_reindex_apply,
-    Equiv.symm_symm]
 
 /-- The ordinary de Rham differential on the face is the alternating
 sum of its true surviving coordinate fields. -/
@@ -62,6 +59,7 @@ theorem faceExteriorD_coordinates {q:ℕ} (x : ⋀[FaceRing t T]^q Ω[FaceRing t
     intro j
     exact e.apply_symm_apply (s (i.succAbove j))
   rw [ho]
+  rfl
 
 end
 end BinomialPowerSums.CrossingResidue

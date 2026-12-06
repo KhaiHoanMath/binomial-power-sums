@@ -1,6 +1,5 @@
 import BinomialPowerSums.DivisorialWeightPullback
-import BinomialPowerSums.DivisorialRingWeight
-import BinomialPowerSums.CartierCrossingQuasiIso
+import BinomialPowerSums.LogBoundaryDifferential
 
 /-! # Changing the two coordinate rings of a logarithmic chart -/
 namespace BinomialPowerSums.DivisorialLog

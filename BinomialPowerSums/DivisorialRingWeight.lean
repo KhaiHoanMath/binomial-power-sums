@@ -26,28 +26,21 @@ private def intrinsic (a : Algebra A S) (h : Compatible (K:=K) a) (n w : ℕ) :
   letI : IsScalarTower K A S := h
   weightSpace (K:=K) (A:=A) (divisorialUnit (A:=A) (S:=S)) n w
 
-/-- Explicit transport avoids changing the tower proof independently of the
-algebra action on the exterior Kähler module. -/
-private theorem intrinsic_eq {a₁ a₂ : Algebra A S} (h : a₁=a₂)
-    (h₁ : Compatible (K:=K) a₁) (h₂ : Compatible (K:=K) a₂) (n w : ℕ) :
-    intrinsic a₁ h₁ n w = intrinsic a₂ h₂ n w := by
-  subst a₂
+private theorem intrinsic_of_hom (f : A →ₐ[K] S) (a : Algebra A S)
+    (h : Compatible (K:=K) a) (e : f.toRingHom.toAlgebra = a) (n w : ℕ) :
+    ringWeight f n w = intrinsic a h n w := by
+  subst a
   rfl
 
 variable [Algebra A S] [IsScalarTower K A S]
 
 /-- The local linear space of the scheme-level definition is the actual
 intrinsic divisorial lattice on the punctured ring of an affine chart. -/
-set_option maxHeartbeats 1800000 in
 theorem ringWeight_toAlgHom (n w : ℕ) :
     ringWeight (IsScalarTower.toAlgHom K A S) n w =
       weightSpace (K:=K) (A:=A) (divisorialUnit (A:=A) (S:=S)) n w := by
-  let f := IsScalarTower.toAlgHom K A S
-  let a := f.toRingHom.toAlgebra
-  have h : Compatible (K:=K) a := by
-    let : Algebra A S := a
-    exact IsScalarTower.of_algebraMap_eq (fun c => (f.commutes c).symm)
-  exact intrinsic_eq (K:=K) (a₁:=a) (a₂:=‹Algebra A S›) toAlgebra_algebraMap h ‹IsScalarTower K A S› n w
+  exact intrinsic_of_hom (IsScalarTower.toAlgHom K A S) ‹Algebra A S› ‹IsScalarTower K A S›
+    (toAlgebra_algebraMap (R:=A) (S:=S)) n w
 
 /-- On a chart with a list of regular equations which are prime or units, the
 scheme-level weight consists of forms logarithmic in that very list. -/
