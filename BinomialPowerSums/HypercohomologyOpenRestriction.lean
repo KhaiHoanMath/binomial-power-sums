@@ -52,14 +52,16 @@ private abbrev resDerived {U V : Opens X} (i : V ⟶ U) :=
 
 /-- Restriction on hypercohomology, obtained by deriving restriction of sections. -/
 def restrict {U V : Opens X} (i : V ⟶ U) (q : ℤ) : group F U q ⟶ group F V q :=
-  (DerivedCategory.homologyFunctor _ q).map ((resDerived (K := K) i).app (DerivedCategory.Plus.Qh.obj (Fh F))).hom
+  (DerivedCategory.Plus.ι (C := ModuleCat.{u} K) ⋙ DerivedCategory.homologyFunctor _ q).map
+    ((resDerived (K := K) i).app (DerivedCategory.Plus.Qh.obj (Fh F)))
 
 private abbrev underived (U : Opens X) (q : ℤ) : ModuleCat.{u} K :=
   (DerivedCategory.homologyFunctor _ q).obj
     ((DerivedCategory.Plus.Qh.obj ((sections K U).mapHomotopyCategoryPlus.obj (Fh F))).obj)
 
 private def unitMap (U : Opens X) (q : ℤ) : underived F U q ⟶ group F U q :=
-  (DerivedCategory.homologyFunctor _ q).map ((sections K U).rightDerivedFunctorPlusUnit.app (Fh F)).hom
+  (DerivedCategory.Plus.ι (C := ModuleCat.{u} K) ⋙ DerivedCategory.homologyFunctor _ q).map
+    ((sections K U).rightDerivedFunctorPlusUnit.app (Fh F))
 
 private def ordinaryIso (U : Opens X) (q : ℤ) :
     underived F U q ≅ (sectionComplex F U).homology q :=
@@ -83,7 +85,10 @@ theorem comparison_restrict {U V : Opens X} (i : V ⟶ U) (q : ℤ) :
     have hh := Functor.rightDerivedNatTrans_app (sections K U).rightDerivedFunctorPlus (sections K V).rightDerivedFunctorPlus
       (sections K U).rightDerivedFunctorPlusUnit (sections K V).rightDerivedFunctorPlusUnit
       (HomotopyCategory.Plus.quasiIso (Sheaves K X)) (Functor.whiskerRight (resH i) DerivedCategory.Plus.Qh) (Fh F)
-    simpa only [Functor.map_comp] using congrArg H.map hh
+    unfold unitMap restrict
+    change H.map _ ≫ H.map _ = H.map _ ≫ H.map _
+    rw [← H.map_comp, ← H.map_comp]
+    exact congrArg H.map hh
   have hn : (ordinaryIso F U q).inv ≫ H.map a =
       HomologicalComplex.homologyMap (resC F i) q ≫ (ordinaryIso F V q).inv := by
     let b := (HomotopyCategory.quotient _ _).map (resC F i)
@@ -124,7 +129,7 @@ theorem closedClass_restrict {U V : Opens X} (i : V ⟶ U) (q : ℤ) {T : Module
 /-- Exact forms give the zero hypercohomology class, without an acyclicity assumption. -/
 theorem closedClass_boundary (U : Opens X) (q : ℤ) {T : ModuleCat.{u} K} {s : ℤ}
     (w : T ⟶ (sectionComplex F U).X s) :
-    closedClass F U q (w ≫ (sectionComplex F U).d s q) (by simp) = 0 := by
+    closedClass F U q (w ≫ (sectionComplex F U).d s q) (by rw [Category.assoc, (sectionComplex F U).d_comp_d, Limits.comp_zero]) = 0 := by
   unfold closedClass
   exact (Category.assoc _ _ _).symm.trans ((congrArg (fun m ↦ m ≫ comparison F U q)
     ((sectionComplex F U).liftCycles_homologyπ_eq_zero_of_boundary _ (q+1) (by simp) w rfl)).trans Limits.zero_comp)

@@ -32,9 +32,9 @@ private instance (b : FaceRing B E) : IsScalarTower ℚ K (S B E b) :=
 
 private theorem base_rule (b : FaceRing B E) (k : K) :
     Dₜ B E b (algebraMap K (S B E b) k) = algebraMap K (S B E b) (rationalParameter.deriv k) := by
-  change sectionDerivation _ _ (algebraMap (FaceRing B E) _ (algebraMap K _ k)) = _
-  rw [sectionDerivation_algebraMap,faceDerivative_base]
-  rfl
+  exact (sectionDerivation_algebraMap (faceDerivative B E) (PrimeSpectrum.basicOpen b)
+    (algebraMap K (FaceRing B E) k)).trans
+    (congrArg (algebraMap (FaceRing B E) (S B E b)) (faceDerivative_base B E k))
 
 /-- The absolute frame with dz first and the lifted tangential frame after it. -/
 def stratumAbsoluteFrame (b : FaceRing B E) := absoluteFrame (Dₜ B E b) (base_rule B E b) (cot B E b)
@@ -52,8 +52,9 @@ theorem stratumBasic_katzOda (b : FaceRing B E) (q : ℕ) (x : ⋀[S B E b]^q Ω
     basicKaehlerForms B E b q (parameterCoefficient (Dₜ B E b) (base_rule B E b) (cot B E b)
       (frameExteriorD (stratumAbsoluteFrame B E b) q (liftForm (Dₜ B E b) (base_rule B E b) (cot B E b) x))) =
     (stratumSectionConnection B E q (PrimeSpectrum.basicOpen b)).deriv (basicKaehlerForms B E b q x) := by
-  rw [stratumAbsoluteFrame,katzOda_liftForm]
-  exact basicKaehlerForms_parameter B E b q x
+  exact (congrArg (basicKaehlerForms B E b q)
+    (katzOda_liftForm (Dₜ B E b) (base_rule B E b) (cot B E b) x)).trans
+    (basicKaehlerForms_parameter B E b q x)
 
 private abbrev oneRing := S B E 1
 private abbrev oneIncl := (eqToIso (PrimeSpectrum.basicOpen_one (R := FaceRing B E)).symm)
@@ -99,7 +100,7 @@ theorem stratumHyperConnection_katzOda (q : ℕ) (w : ⋀[oneRing B E]^(q+1) Ω[
   exact (sub_add_cancel _ _).symm
 
 /-- In degree zero the dz coefficient computes the induced action on
-closed regular functions; there is no incoming boundary. -/
+closed regular functions. -/
 theorem stratumHyperConnection_zero_katzOda (v : ⋀[oneRing B E]^0 Ω[oneRing B E⁄K])
     (hv : sheafD B E 0 (globalKaehlerForms B E 0 v) = 0) :
     let y := globalKaehlerForms B E 0 (parameterCoefficient (Dₜ B E 1) (base_rule B E 1) (cot B E 1)

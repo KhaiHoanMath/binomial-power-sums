@@ -24,8 +24,8 @@ abbrev boundedCurve : CochainComplex.Plus (OpenHypercohomology.Sheaves K (TopCat
 private theorem d₁_zero : (boundedCurve p).obj.d 1 2 = 0 := by
   have hd : (curveComplex p).d 1 2 = 0 := CochainComplex.of_d (curveTerm p) (curveDifferential p) 1
   change ((curveComplex p).extend emb).d 1 2 = 0
-  rw [(curveComplex p).extend_d_eq emb (i := 1) (j := 2) rfl rfl, hd,
-    Limits.comp_zero, Limits.zero_comp]
+  rw [(curveComplex p).extend_d_eq emb (i := 1) (j := 2) rfl rfl, hd]
+  simp only [Limits.comp_zero, Limits.zero_comp]
 
 private abbrev formInput (U : Opens X) :
     (omegaSheaf p).obj.obj (op U) ⟶ (sectionComplex (boundedCurve p) U).X 1 :=

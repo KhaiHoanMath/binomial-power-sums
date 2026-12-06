@@ -61,8 +61,6 @@ theorem atPivot_eq (i j : σ) (u v : R) (hi : c i*u=1) (hj : c j*v=1) :
   unfold atPivot
   rw [← e₁, ← e₂]
   simp only [CommRingCat.ofHom_comp, Spec.map_comp,Category.assoc,Proj.SpecMap_awayMap_awayι]
-  congr 2
-  exact mul_comm _ _
 
 /-- Evaluation in a pivot chart divides each remaining coordinate by that pivot. -/
 theorem atPivot_normalized (i : σ) (u : R) (hi : c i*u=1) :

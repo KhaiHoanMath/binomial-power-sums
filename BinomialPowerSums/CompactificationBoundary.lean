@@ -22,7 +22,12 @@ theorem support_boundaryIdeal : ((boundaryIdeal j).support : Set X) = (Set.range
 theorem nowhereDense_boundary [IsDominant j] : IsNowhereDense ((boundaryIdeal j).support : Set X) := by
   rw [support_boundaryIdeal]
   exact (isClosed_isNowhereDense_iff_compl.mpr (by
-    simpa only [compl_compl] using And.intro j.opensRange.isOpen j.denseRange)).2
+    rw [compl_compl]
+    exact ⟨IsOpenImmersion.isOpen_range j, j.denseRange⟩)).2
+
+lemma disjoint_boundary_open : Disjoint ((boundaryIdeal j).support : Set X) (Set.range j) := by
+  rw [support_boundaryIdeal]
+  exact disjoint_compl_left
 
 /-- Even after taking the radical of the inverse-image ideal, its complement
 is exactly the inverse image of the original open. -/

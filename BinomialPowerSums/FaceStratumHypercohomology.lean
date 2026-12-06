@@ -34,7 +34,8 @@ private theorem sectionEquiv_d (i : ℕ) (x : Form B E i) :
   let f := (stratumGlobalComplexIso B E).hom
   have h := LinearMap.congr_fun (congrArg ModuleCat.Hom.hom (f.comm i (i+1))) x
   change δ B E i (sectionEquiv B E i x) = sectionEquiv B E (i+1) (((stratumComplex B E).d i (i+1)).hom x) at h
-  have hd : (stratumComplex B E).d i (i+1) = ModuleCat.ofHom (d B E i) := CochainComplex.of_d _ _ _
+  have hd : (stratumComplex B E).d i (i+1) = ModuleCat.ofHom (d B E i) := by
+    simp only [stratumComplex, CochainComplex.of_d]
   rw [hd] at h
   exact h
 
@@ -138,12 +139,13 @@ form by an explicit boundary, that form represents the derivative of the
 class. Closedness of the new representative follows from this equation. -/
 theorem stratumGlobalCycleClass_of_boundary (i : ℕ) (x : LinearMap.ker (δ B E (i+1)))
     (y : (C B E).X (i+1)) (z : (C B E).X i)
-    (h : (stratumSectionConnection B E (i+1) ⊤).deriv x = y + δ B E i z) :
+    (h : (stratumSectionConnection B E (i+1) ⊤).deriv x.1 = y + δ B E i z) :
     ∃ hy : y ∈ LinearMap.ker (δ B E (i+1)),
       (stratumHyperConnection B E (i+1)).deriv (stratumGlobalCycleClass B E i x) =
         stratumGlobalCycleClass B E i ⟨y,hy⟩ := by
-  let w := ((stratumSectionConnection B E (i+1) ⊤).restrict _ (stratumSectionConnection_d B E (i+1) ⊤).ker_stable).deriv x
-  have hw : (w : (C B E).X (i+1)) = y + δ B E i z := h
+  let w : LinearMap.ker (δ B E (i+1)) :=
+    ((stratumSectionConnection B E (i+1) ⊤).restrict _ (stratumSectionConnection_d B E (i+1) ⊤).ker_stable).deriv x
+  have hw : w.1 = y + δ B E i z := h
   have hs : δ B E (i+1) (δ B E i z) = 0 :=
     LinearMap.congr_fun (congrArg ModuleCat.Hom.hom ((C B E).d_comp_d i (i+1) (i+2))) z
   have hy : y ∈ LinearMap.ker (δ B E (i+1)) := by

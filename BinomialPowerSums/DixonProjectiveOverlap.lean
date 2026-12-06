@@ -10,7 +10,7 @@ product. Its second projection takes (x,y) to (tx/y,t²/y).
 namespace BinomialPowerSums.DixonElliptic.ProjectiveModel
 open MvPolynomial AlgebraicGeometry CategoryTheory ProjectivePolynomialChart FullAffine
 noncomputable section
-attribute [local instance] MvPolynomial.gradedAlgebra
+attribute [local instance] MvPolynomial.gradedAlgebra chart_open
 set_option backward.isDefEq.respectTransparency false
 variable {k R : Type} [Field k] [CommRing R] [Algebra k R] (t : k)
 

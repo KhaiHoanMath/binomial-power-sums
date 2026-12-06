@@ -45,7 +45,22 @@ theorem basicKaehlerForms_exact_generator (q : ℕ) (a : S B E b) (f : Fin q →
       (basicKaehlerForms B E b q (a • exactWedge (K := K) f)) =
       basicKaehlerForms B E b (q+1) (exteriorPower.ιMulti _ _
         (Fin.cons (D K _ a) (fun i => D K _ (f i)))) := by
-  rw [← basicKaehlerForms_d,exactWedge,frameExteriorD_exact_generator _ (basicFrame_commutes B E b)]
+  exact (basicKaehlerForms_d B E b q (a • exactWedge f)).symm.trans
+    (congrArg (basicKaehlerForms B E b (q+1))
+      (frameExteriorD_exact_generator (basicCotangentBasis B E b) (basicFrame_commutes B E b) a f))
+
+private theorem cartan_closed {A : Type*} [CommRing A] [Algebra K A] {d : ℕ}
+    (e : Module.Basis (Fin d) A Ω[A⁄K]) (V : Derivation K A A) (q : ℕ)
+    (x : form (K := K) (S := A) (q+1)) (hx : frameExteriorD e (q+1) x = 0) :
+    frameExteriorD e q (contraction V q x) = cartanAll e V (q+1) x := by
+  change _ = _ + contraction V (q+1) (frameExteriorD e (q+1) x)
+  rw [hx,map_zero,add_zero]
+
+private theorem cartan_closed_zero {A : Type*} [CommRing A] [Algebra K A] {d : ℕ}
+    (e : Module.Basis (Fin d) A Ω[A⁄K]) (V : Derivation K A A)
+    (x : form (K := K) (S := A) 0) (hx : frameExteriorD e 0 x = 0) : cartanAll e V 0 x = 0 := by
+  change contraction V 0 (frameExteriorD e 0 x) = 0
+  rw [hx,map_zero]
 
 /-- Positive-degree cohomology is independent of the choice of regular
 parameter lift. The equation displays an actual Kähler primitive for the
@@ -59,11 +74,8 @@ theorem basicLift_difference_exact {P : Derivation ℤ (S B E b) (S B E b)}
     ∃ y : form (K := K) (S := S B E b) q, frameExteriorD (basicCotangentBasis B E b) q y =
       L.act (q+1) x - (basicLiftAction B E b).act (q+1) x := by
   let V := verticalDifference P (sectionDerivation (faceDerivative B E) (U B E b)) h
-  refine ⟨contraction V q x,?_⟩
-  rw [lift_difference (basicFrame_commutes B E b) L (basicLiftAction B E b) h]
-  change _ = frameExteriorD (basicCotangentBasis B E b) q (contraction V q x) +
-    contraction V (q+1) (frameExteriorD (basicCotangentBasis B E b) (q+1) x)
-  rw [hx,map_zero,add_zero]
+  exact ⟨contraction V q x, (cartan_closed (basicCotangentBasis B E b) V q x hx).trans
+    (lift_difference (basicFrame_commutes B E b) L (basicLiftAction B E b) h (q+1) x).symm⟩
 
 /-- All regular parameter lifts induce the same action on closed functions. -/
 theorem basicLift_agree_zero {P : Derivation ℤ (S B E b) (S B E b)}
@@ -72,10 +84,8 @@ theorem basicLift_agree_zero {P : Derivation ℤ (S B E b) (S B E b)}
       sectionDerivation (faceDerivative B E) (U B E b) (algebraMap K _ a))
     (x : form (K := K) (S := S B E b) 0) (hx : frameExteriorD (basicCotangentBasis B E b) 0 x = 0) :
     L.act 0 x = (basicLiftAction B E b).act 0 x := by
-  apply sub_eq_zero.mp
-  rw [lift_difference (basicFrame_commutes B E b) L (basicLiftAction B E b) h]
-  change contraction _ 0 (frameExteriorD (basicCotangentBasis B E b) 0 x) = 0
-  rw [hx,map_zero]
+  exact sub_eq_zero.mp ((lift_difference (basicFrame_commutes B E b) L (basicLiftAction B E b) h 0 x).trans
+    (cartan_closed_zero (basicCotangentBasis B E b) _ x hx))
 
 end
 end BinomialPowerSums.FaceStratumDeRham

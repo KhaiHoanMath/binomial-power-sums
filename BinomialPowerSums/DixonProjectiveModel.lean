@@ -4,7 +4,7 @@ import BinomialPowerSums.ReducedProjectiveCharts
 Over a field with t nonzero, the change of coordinates [x:y:z] ↦ [x:y:tz]
 takes the projective Weierstrass equation y²z+xyz+tyz²=x³ to
 YZ(X+Y+Z)=tX³. Exchanging Y and Z preserves this cubic. The coordinate
-opens D₊(Y) and D₊(Z) therefore admit the same affine equation.
+opens D₊(Y) and D₊(Z) therefore have the same affine equation.
 We identify both opens of the reduced projective zero locus with the full
 Weierstrass coordinate ring and verify smoothness on their union.
 -/
@@ -232,6 +232,8 @@ def cover (ht : t≠0) : (model t).OpenCover :=
   Scheme.Cover.mkOfCovers Bool (fun _ => Spec (.of (Ring t))) (fun s => chartMap t s ht)
     (covers t ht) (fun s => chart_open t s ht)
 
+attribute [local instance] chart_open
+
 /-- Each chart image is the inverse image of the corresponding projective
 coordinate open. -/
 theorem chart_opensRange (s : Bool) (ht : t≠0) :
@@ -260,16 +262,17 @@ theorem chart_opensRange (s : Bool) (ht : t≠0) :
 /-- The common open of the two charts is D(y) in the first Weierstrass ring. -/
 theorem chart_intersection (s : Bool) (ht : t≠0) :
     (chartMap t s ht) ⁻¹ᵁ (chartMap t (!s) ht).opensRange = PrimeSpectrum.basicOpen (y t) := by
+  have hh : (chartInclusion Idx k (some s)) ⁻¹ᵁ
+      Proj.basicOpen (Grading Idx k) (X (some (!s))) = PrimeSpectrum.basicOpen (v (k:=k) s) := by
+    rw [chartInclusion,Scheme.Hom.comp_preimage,
+      Proj.awayι_preimage_basicOpen (𝒜 := Grading Idx k) (isHomogeneous_X k (some s)) one_pos
+        (isHomogeneous_X k (some (!s))) one_pos]
+    change PrimeSpectrum.basicOpen ((chartEquiv k (some s)) _) = _
+    congr 1
+    rw [chartEquiv_mk]
+    cases s <;> simp [v]
   rw [chart_opensRange,← Scheme.Hom.comp_preimage,chartMap,ReducedCharts.lift_fac,planeMap,
-    Scheme.Hom.comp_preimage,chartInclusion,Scheme.Hom.comp_preimage,
-    Proj.awayι_preimage_basicOpen (𝒜 := Grading Idx k) (isHomogeneous_X k (some s)) one_pos
-      (isHomogeneous_X k (some (!s))) one_pos]
-  rw [SpecMap_preimage_basicOpen]
-  change _ ⁻¹ᵁ PrimeSpectrum.basicOpen ((chartEquiv k (some s)) _) = _
-  rw [chartEquiv_mk]
-  simp only [eval₂Hom_X]
-  have hn : (some (!s) : Idx) ≠ some s := by simp
-  simp only [dif_neg hn,SpecMap_preimage_basicOpen]
+    Scheme.Hom.comp_preimage,hh]
   change PrimeSpectrum.basicOpen (toRing t s (v s))=_
   rw [toRing_v,PrimeSpectrum.basicOpen_mul]
   have hunit : IsUnit (algebraMap k (Ring t) t⁻¹) := ((isUnit_iff_ne_zero.mpr (inv_ne_zero ht)).map _)

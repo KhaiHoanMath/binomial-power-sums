@@ -21,7 +21,7 @@ noncomputable section
 universe u
 variable {K : Type u} [Field K]
 set_option backward.isDefEq.respectTransparency false
-open scoped AlgebraicGeometry
+open scoped AlgebraicGeometry ZeroObject
 
 section Pullback
 variable {A B C : Type u} [CommRing A] [CommRing B] [CommRing C]
@@ -67,7 +67,7 @@ end Pullback
 def omegaFunctor (K : Type u) [Field K] : CommAlgCat.{u} K ⥤ ModuleCat.{u} K where
   obj A := ModuleCat.of K Ω[A⁄K]
   map f := ModuleCat.ofHom (pullOne f.hom)
-  map_id A := ModuleCat.hom_ext <| LinearMap.ext (pullOne_id (K := K))
+  map_id _ := ModuleCat.hom_ext <| LinearMap.ext (pullOne_id (K := K))
   map_comp f g := ModuleCat.hom_ext <| LinearMap.ext (pullOne_comp f.hom g.hom)
 
 /-- The regular functions on each open, with the scalar action obtained
@@ -101,7 +101,7 @@ abbrev functionsPresheaf := regularAlgebras p ⋙ forget₂ (CommAlgCat.{u} K) (
 /-- The universal derivations on opens commute with restriction. -/
 def presheafD : functionsPresheaf p ⟶ omegaPresheaf p where
   app U := ModuleCat.ofHom (KaehlerDifferential.D K ((regularAlgebras p).obj U)).toLinearMap
-  naturality U V i := ModuleCat.hom_ext <| LinearMap.ext fun a ↦ (pullOne_D ((regularAlgebras p).map i).hom a).symm
+  naturality _ _ i := ModuleCat.hom_ext <| LinearMap.ext fun a ↦ (pullOne_D ((regularAlgebras p).map i).hom a).symm
 
 /-- The relative sheaf of Kähler differentials. -/
 abbrev omegaSheaf := (presheafToSheaf (Opens.grothendieckTopology X) (ModuleCat.{u} K)).obj (omegaPresheaf p)
@@ -194,7 +194,8 @@ theorem chartCoordinates_restrict {A B : Type u} [CommRing A] [CommRing B]
   have hs : X.presheaf.map i.op ≫ (d.appIso ⊤).hom = (f.appIso ⊤).hom ≫ g.appTop := by
     rw [Scheme.Hom.appIso_hom', Scheme.Hom.appIso_hom', Scheme.Hom.map_appLE]
     change _ = f.appLE _ _ _ ≫ g.app ⊤
-    rw [g.app_eq_appLE, Scheme.Hom.appLE_comp_appLE, hc]
+    rw [g.app_eq_appLE, Scheme.Hom.appLE_comp_appLE]
+    subst d <;> rfl
   have hm : ((Scheme.ΓSpecIso (CommRingCat.of A)).inv ≫ (f.appIso ⊤).inv) ≫ X.presheaf.map i.op =
       CommRingCat.ofHom α.toRingHom ≫ (Scheme.ΓSpecIso (CommRingCat.of B)).inv ≫ (d.appIso ⊤).inv := by
     apply (cancel_mono (d.appIso ⊤).hom).mp
