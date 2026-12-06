@@ -44,7 +44,8 @@ private def imageTermIso (q : ℕ) :
 
 private def stalkRestrict (F : (Spec (.of A)).Presheaf (ModuleCat.{u} A)) (x : PrimeSpectrum A) :
     TopCat.Presheaf.stalk (X := PrimeSpectrum.Top A) (F ⋙ res K A) x ≅ (res K A).obj (F.stalk x) :=
-  colimit.isoColimitCocone ⟨_, isColimitOfPreserves (res K A) (colimit.isColimit ((OpenNhds.inclusion x).op ⋙ F))⟩
+  let j := (OpenNhds.inclusion (X := PrimeSpectrum.Top A) x).op
+  colim.mapIso (Functor.associator j F (res K A)).symm ≪≫ (preservesColimitIso (res K A) (j ⋙ F)).symm
 
 /-- The stalk of the direct image of Kähler forms for an affine morphism,
 expressed using an arbitrary model for the localized ring. -/
@@ -68,7 +69,7 @@ def affineImageExteriorStalkIso (x : PrimeSpectrum A) (S : Type u) [CommRing S] 
   let scalarIso : (res K A).obj (ModuleCat.of A (⋀[S]^q Ω[S⁄K])) ≅ ModuleCat.of K (⋀[S]^q Ω[S⁄K]) :=
     LinearEquiv.toModuleIso { __ := AddEquiv.refl _
                               map_smul' k v := IsScalarTower.algebraMap_smul A k v }
-  exact (TopCat.Presheaf.stalkFunctor (ModuleCat K) x).mapIso (imageTermIso q) ≪≫
+  exact (TopCat.Presheaf.stalkFunctor (X := PrimeSpectrum.Top A) (ModuleCat.{u} K) x).mapIso (imageTermIso q) ≪≫
     stalkRestrict P x ≪≫ (res K A).mapIso k ≪≫ scalarIso
 
 end

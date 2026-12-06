@@ -28,7 +28,7 @@ private theorem isIso_regular_basic (a : A) (n : ℕ) :
   let Q := formPresheaf (affineAlgebras K A) n
   let J := Opens.grothendieckTopology (PrimeSpectrum.Top A)
   let e : P ≅ Q := Functor.isoWhiskerRight (affineAlgebrasIso K A) (formFunctor K n)
-  haveI := isIso_toSheafify_exterior_basic (K := K) a n
+  have := isIso_toSheafify_exterior_basic (K := K) a n
   let s := ((sheafToPresheaf _ _).mapIso ((presheafToSheaf J _).mapIso e)).app (op (D a))
   have h := NatTrans.congr_app (toSheafify_naturality J e.hom) (op (D a))
   apply (isIso_comp_right_iff ((toSheafify J P).app (op (D a))) s.hom).mp

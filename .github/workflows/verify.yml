@@ -13,9 +13,9 @@ jobs:
       matrix:
         include:
           - part: affine-exterior
-            targets: +BinomialPowerSums.AffinePunctureStalk +BinomialPowerSums.AffineComplementExterior
+            targets: +BinomialPowerSums.PuncturedDivisorialStalk +BinomialPowerSums.AffineComplementExterior
           - part: direct-image
-            targets: +BinomialPowerSums.AffineDirectImageStalk
+            targets: +BinomialPowerSums.AffineDirectImageStalk +BinomialPowerSums.DeRhamOpenRestriction
           - part: divisorial-chart
             targets: +BinomialPowerSums.DivisorialLogRestriction +BinomialPowerSums.DivisorialAffineEquations
     runs-on: ubuntu-latest

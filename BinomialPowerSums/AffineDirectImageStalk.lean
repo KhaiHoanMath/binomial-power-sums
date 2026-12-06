@@ -42,7 +42,7 @@ def stalkIso (x : PrimeSpectrum A) :
       ((modulesSpecToSheaf (R := B)).obj (tilde M))).obj ⋙ discard f) x ≅
       ModuleCat.of A (LocalizedModule x.asIdeal.primeCompl ((discard f).obj M)) := by
   let j := (sheafToPresheaf _ _).mapIso ((pushforwardCompModulesSpecToSheafIso f).app (tilde M))
-  exact (TopCat.Presheaf.stalkFunctor (ModuleCat A) x).mapIso (j.symm ≪≫ presheafIso f M) ≪≫
+  exact (TopCat.Presheaf.stalkFunctor (X := PrimeSpectrum.Top A) (ModuleCat.{u} A) x).mapIso (j.symm ≪≫ presheafIso f M) ≪≫
     AffineModuleStalk.iso A ((discard f).obj M) x
 
 end

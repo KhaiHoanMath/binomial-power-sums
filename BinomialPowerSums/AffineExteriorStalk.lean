@@ -24,12 +24,13 @@ private def structureTerm (q : ℕ) :
 
 private def scalarsStalkIso (F : (PrimeSpectrum.Top A).Presheaf (ModuleCat.{u} A)) (x : PrimeSpectrum A) :
     TopCat.Presheaf.stalk (X := PrimeSpectrum.Top A) (F ⋙ restrictK (K := K)) x ≅ (restrictK (K := K)).obj (F.stalk x) :=
-  colimit.isoColimitCocone ⟨_, isColimitOfPreserves (restrictK (K := K))
-    (colimit.isColimit ((OpenNhds.inclusion x).op ⋙ F))⟩
+  let j := (OpenNhds.inclusion (X := PrimeSpectrum.Top A) x).op
+  colim.mapIso (Functor.associator j F (restrictK (K := K))).symm ≪≫
+    (preservesColimitIso (restrictK (K := K)) (j ⋙ F)).symm
 
 private def underlyingIso {N : Type u} [AddCommGroup N] [Module A N] [Module K N] [IsScalarTower K A N] :
     (restrictK (K := K)).obj (ModuleCat.of A N) ≅ ModuleCat.of K N :=
-  (AddEquiv.toLinearEquiv (M := ↑((restrictK (K := K)).obj (ModuleCat.of A N)))
+  (AddEquiv.toLinearEquiv (R := K) (M := ↑((restrictK (K := K)).obj (ModuleCat.of A N)))
     (M₂ := N) (AddEquiv.refl N) (fun k n ↦ IsScalarTower.algebraMap_smul A k n)).toModuleIso
 
 /-- At a prime of the actual affine scheme, the sheaf obtained from its
@@ -47,7 +48,7 @@ def affineExteriorStalkIso (x : PrimeSpectrum A) (S : Type u) [CommRing S] [Alge
   let e := IsLocalizedModule.linearEquiv L (LocalizedModule.mkLinearMap L M) P
   let h := AffineModuleStalk.iso A M x ≪≫ e.toModuleIso
   let j := structureTerm (K := K) (A := A) q ≪≫ sheafExteriorTildeIso q
-  exact (TopCat.Presheaf.stalkFunctor (ModuleCat K) x).mapIso ((sheafToPresheaf _ _).mapIso j) ≪≫
+  exact (TopCat.Presheaf.stalkFunctor (X := PrimeSpectrum.Top A) (ModuleCat.{u} K) x).mapIso ((sheafToPresheaf _ _).mapIso j) ≪≫
     scalarsStalkIso F.obj x ≪≫ (restrictK (K := K)).mapIso h ≪≫ underlyingIso
 
 /-- Evaluation of the sheafified de Rham complex on a distinguished open
@@ -70,17 +71,23 @@ theorem affineBasicExteriorIso_d (a : A) (q : ℕ) :
   let U := op (PrimeSpectrum.basicOpen a)
   let V := affineAlgebras K A
   let E := algebraPresheafComplexIso (affineAlgebrasIso K A)
-  have h₁ := congrArg (fun m ↦ m.hom.app U) (E.hom.comm q (q+1))
-  have h₂ := NatTrans.congr_app (toSheafify_naturality (Opens.grothendieckTopology (PrimeSpectrum.Top A))
-    (presheafDifferential V q)) U
-  haveI := isIso_toSheafify_exterior_basic (K := K) a q
-  haveI := isIso_toSheafify_exterior_basic (K := K) a (q+1)
-  apply (cancel_mono ((toSheafify (Opens.grothendieckTopology (PrimeSpectrum.Top A)) (formPresheaf V (q+1))).app U)).mp
-  simp only [affineBasicExteriorIso, Iso.trans_hom, Category.assoc, Iso.symm_hom, asIso_inv,
-    IsIso.inv_hom_id, Category.comp_id]
-  rw [h₂]
-  simp only [IsIso.inv_hom_id_assoc]
-  exact h₁.symm
+  let J := Opens.grothendieckTopology (PrimeSpectrum.Top A)
+  let η (j : ℕ) := (toSheafify J (formPresheaf V j)).app U
+  let b (j : ℕ) := (E.hom.f j).hom.app U
+  let δ := (sheafDifferential V q).hom.app U
+  let d := (presheafDifferential V q).app U
+  let ∂ := ((sheafDeRhamComplex (affineMap (K := K) (A := A))).d q (q+1)).hom.app U
+  have hb : ∂ ≫ b (q+1) = b q ≫ δ := by
+    have h := congrArg (fun m ↦ m.hom.app U) (E.hom.comm q (q+1))
+    rw [fromAlgebraPresheaf_d] at h
+    exact h.symm
+  have hη : d ≫ η (q+1) = η q ≫ δ := NatTrans.congr_app (toSheafify_naturality J (presheafDifferential V q)) U
+  have hi (j : ℕ) : IsIso (η j) := isIso_toSheafify_exterior_basic (K := K) a j
+  change ∂ ≫ (b (q+1) ≫ inv (η (q+1))) = (b q ≫ inv (η q)) ≫ d
+  apply (cancel_mono (η (q+1))).mp
+  simp only [Category.assoc, IsIso.inv_hom_id, Category.comp_id]
+  rw [hη, IsIso.inv_hom_id_assoc]
+  exact hb
 
 end
 end BinomialPowerSums.UniversalExterior

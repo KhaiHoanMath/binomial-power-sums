@@ -19,7 +19,7 @@ variable {K : Type u} [Field K] {X : Scheme.{u}} (p : X ⟶ Spec (.of K)) (U V :
 set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 650000
 private abbrev cut := U.isOpenEmbedding.functor.obj ((Opens.map U.inclusion').obj V)
-private def cutLe : cut U V ≤ V := (Opens.functor_map_eq_inf U V).le.trans inf_le_left
+private theorem cutLe : cut U V ≤ V := (Opens.functor_map_eq_inf U V).le.trans inf_le_left
 private abbrev ringAt (W : Opens X) := (SchemeForms.regularAlgebras p).obj (op W)
 private abbrev ρ : ringAt p V →ₐ[K] ringAt p (cut U V) :=
   ((SchemeForms.regularAlgebras p).map (homOfLE (cutLe U V)).op).hom
@@ -46,7 +46,7 @@ def finiteChartWeight (n w : ℕ) : Submodule K (⋀[ringAt p (cut U V)]^n Ω[ri
 theorem ringWeight_eq_finiteChart (ht : ∀ i, Prime (t i) ∨ IsUnit (t i))
     (hr : ∀ i, IsLeftRegular (t i)) (n w : ℕ) :
     ringWeight (ρ p U V) n w = finiteChartWeight p U V t hV hcut n w := by
-  haveI := cutLocalization p U V t hV hcut
+  have := cutLocalization p U V t hV hcut
   exact congrArg (fun m : Submodule (ringAt p V) (⋀[ringAt p (cut U V)]^n Ω[ringAt p (cut U V)⁄K]) ↦
     m.restrictScalars K) (divisorialWeight_eq_primeEquations_of_regular_prime_or_unit t ht hr n w)
 
