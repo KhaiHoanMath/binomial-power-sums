@@ -1,4 +1,4 @@
-name: Check the Cartier residue sequence
+name: Check logarithmic comparison and residue
 on: [push, workflow_dispatch]
 permissions:
   contents: read
@@ -7,6 +7,19 @@ concurrency:
   cancel-in-progress: true
 jobs:
   build:
+    name: Check ${{ matrix.part }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - part: cartier-residue
+            targets: +BinomialPowerSums.CartierFrameResidueComplex +BinomialPowerSums.CartierFrameFromAmbient
+          - part: pole-comparison
+            targets: +BinomialPowerSums.CartierLogComparison
+          - part: split-homotopy
+            targets: +BinomialPowerSums.LogBoundarySplitHomotopy +BinomialPowerSums.LogBoundarySplitLift
+          - part: derived-direct-image
+            targets: +BinomialPowerSums.DerivedOpenDirectImage
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
@@ -24,7 +37,17 @@ jobs:
           lake env true
           mapfile -t imports < <(grep -Erh --include='*.lean' '^(public )?import Mathlib' BinomialPowerSums .lake/packages/laguerre/PrimeNumberTheoremAnd | sed -nE 's/^(public )?import (Mathlib([.][A-Za-z0-9_]+)*).*$/\2/p' | sort -u)
           lake exe cache get "${imports[@]}"
-      - name: Build the exterior pullback for a principal divisor
-        run: lake --wfail build +BinomialPowerSums.SplitExteriorPullback
-      - name: Check the residue sequence in all degrees
-        run: lake --wfail build +BinomialPowerSums.CartierFrameFromAmbient +BinomialPowerSums.CartierFrameResidueComplex
+      - name: Restore checked project objects
+        uses: actions/cache/restore@v4
+        with:
+          path: .lake/build
+          key: bps-geometric-${{ matrix.part }}-${{ github.sha }}
+          restore-keys: bps-geometric-${{ matrix.part }}-
+      - name: Elaborate the declarations
+        run: lake --wfail build ${{ matrix.targets }}
+      - name: Keep independently completed objects
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: .lake/build
+          key: bps-geometric-${{ matrix.part }}-${{ github.sha }}

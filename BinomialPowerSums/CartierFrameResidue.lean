@@ -37,7 +37,7 @@ variable {t : A} (F : Frame K A t d)
 
 private def hasNormal (s : Fin n ↪o Fin (d+1)) : Prop := ∃ i, s i = 0
 private theorem noNormal_tangent (s : Fin n ↪o Fin d) : ¬hasNormal (tangentTuple s) :=
-  fun ⟨i,hi⟩ => (Fin.succ_ne_zero _) hi
+  fun ⟨_,hi⟩ => (Fin.succ_ne_zero _) hi
 private theorem hasNormal_normal (s : Fin n ↪o Fin d) : hasNormal (normalTuple s) := ⟨0,rfl⟩
 private theorem normal_injective : Function.Injective (@normalTuple d n) := by
   intro s z h
@@ -54,8 +54,8 @@ abbrev LogForms (A : Type u) (d n : ℕ) := CoordinateForm (d+1) n A
 private def multiplier (c : (Fin n ↪o Fin (d+1)) → A) :
     LogForms A d n →ₗ[K] LogForms A d n where
   toFun f s := c s * f s
-  map_add' f g := funext fun s => mul_add _ _ _
-  map_smul' a f := funext fun s => mul_smul_comm a _ _
+  map_add' f g := funext fun s => mul_add (c s) (f s) (g s)
+  map_smul' a f := funext fun s => mul_smul_comm a (c s) (f s)
 
 /-- Regular forms in the logarithmic frame, including functions. -/
 def incl (n : ℕ) : (⋀[A]^n Ω[A⁄K]) →ₗ[K] LogForms A d n :=
@@ -160,7 +160,7 @@ theorem incl_zero_surjective : Function.Surjective (incl F 0) := by
 private theorem tangent_dt {i : Fin (d+1)} (hi : i ≠ 0) : frameDerivative F.ambient i t = 0 := by
   change F.ambient.coord i (D K A t) = 0
   rw [← F.normal]
-  simp [Module.Basis.coord_apply,hi,Ne.symm hi]
+  simp [Module.Basis.coord_apply,hi]
 
 /-- The logarithmic dual fields are t∂₀ and the regular tangential fields. -/
 def logField (i : Fin (d+1)) : Derivation K A A :=
@@ -177,11 +177,17 @@ private theorem logField_commute (i j : Fin (d+1)) : Function.Commute (logField 
   by_cases hi : i = 0 <;> by_cases hj : j = 0
   · exact False.elim (he (hi.trans hj.symm))
   · subst i
-    simp only [logField_zero,logField,if_neg hj,Derivation.smul_apply,smul_eq_mul,
-      Derivation.leibniz,tangent_dt F hj,mul_zero,add_zero,zero_add, F.closed 0 j a]
+    rw [logField_zero, show logField F j = frameDerivative F.ambient j from if_neg hj]
+    change t * frameDerivative F.ambient 0 (frameDerivative F.ambient j a) =
+      frameDerivative F.ambient j (t * frameDerivative F.ambient 0 a)
+    rw [Derivation.leibniz,tangent_dt F hj]
+    simpa only [smul_eq_mul,mul_zero,add_zero] using congrArg (t * ·) (F.closed 0 j a)
   · subst j
-    simp only [logField_zero,logField,if_neg hi,Derivation.smul_apply,smul_eq_mul,
-      Derivation.leibniz,tangent_dt F hi,mul_zero,add_zero,zero_add, F.closed i 0 a]
+    rw [logField_zero, show logField F i = frameDerivative F.ambient i from if_neg hi]
+    change frameDerivative F.ambient i (t * frameDerivative F.ambient 0 a) =
+      t * frameDerivative F.ambient 0 (frameDerivative F.ambient i a)
+    rw [Derivation.leibniz,tangent_dt F hi]
+    simpa only [smul_eq_mul,mul_zero,add_zero] using congrArg (t * ·) (F.closed i 0 a)
   · simpa only [logField,if_neg hi,if_neg hj] using F.closed i j a
 
 def logD (n : ℕ) : LogForms A d n →ₗ[K] LogForms A d (n+1) := coordinateD (logField F)
@@ -210,7 +216,8 @@ private theorem field_scale (s : Fin (n+1) ↪o Fin (d+1)) (i : Fin (n+1)) (a : 
   · have hiff := omit_hasNormal s i hi
     by_cases hs : hasNormal s
     · simp [regularScale,hs,hiff.mpr hs,logField,hi,Derivation.leibniz,tangent_dt F hi,smul_eq_mul]
-    · simp [regularScale,hs,fun h => hs (hiff.mp h),logField,hi]
+    · have ho : ¬hasNormal (omitDirection s i) := fun h => hs (hiff.mp h)
+      simp [regularScale,hs,ho,logField,hi]
 
 theorem incl_d (n : ℕ) (a : ⋀[A]^n Ω[A⁄K]) :
     logD F n (incl F n a) = incl F (n+1) (frameExteriorD F.ambient n a) := by
@@ -247,7 +254,7 @@ private theorem pullback_one_coord (i : Fin d) (z : Ω[A⁄K]) :
       rw [F.tangent]
       by_cases e : i = j
       · subst j; simp [Module.Basis.coord_apply]
-      · simp [Module.Basis.coord_apply,e,Ne.symm e]
+      · simp [Module.Basis.coord_apply,e]
   exact LinearMap.congr_fun h z
 
 private theorem tangent_reduce (i : Fin d) (a : A) :
@@ -288,7 +295,9 @@ theorem pullback_coords (w : ⋀[A]^n Ω[A⁄K]) (s : Fin n ↪o Fin d) :
   | add x y _ _ hx hy =>
     simp only [map_add,Pi.add_apply,hx,hy]
   | smul a x _ hx =>
-    simp only [map_smul,Pi.smul_apply,Algebra.smul_def,smul_eq_mul,map_mul,hx]
+    simp only [map_smul,Pi.smul_apply]
+    rw [← IsScalarTower.algebraMap_smul (DivisorRing t) a,map_smul,Pi.smul_apply,hx]
+    exact (map_mul (reduce (K:=K) t) a (formCoordinates F.ambient n x (tangentTuple s))).symm
 
 private theorem is_tangent_of_no_normal (s : Fin n ↪o Fin (d+1)) (h : ¬hasNormal s) :
     ∃ u, s = tangentTuple u := by
@@ -376,7 +385,8 @@ theorem residue_d (n : ℕ) (a : LogForms A d (n+1)) :
   rw [map_sum]
   apply Finset.sum_congr rfl
   intro i _
-  rw [map_zsmul,logField_succ,tangent_reduce,residue_coords] <;> rfl
+  rw [map_zsmul,logField_succ,tangent_reduce,residue_coords]
+  rfl
 
 
 theorem residue_logD_zero (a : LogForms A d 0) : residue F 0 (logD F 0 a) = 0 := by
