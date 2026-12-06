@@ -26,7 +26,7 @@ private abbrev pulled (v : I → Sˣ) := fun i ↦ Units.map (algebraMap S T).to
 private instance locOne : IsLocalizedModule L (φ (K := K) (A := A) (S := S) (T := T)) :=
   IsLocalizedModule.restrictScalars L (KaehlerDifferential.map K K S T)
 private instance locForm (n : ℕ) : IsLocalizedModule L (ψ (K := K) (A := A) (S := S) (T := T) n) := by
-  haveI := isLocalizedModule_exteriorPullback (K := K) (B := T) (Algebra.algebraMapSubmonoid S L) n
+  have := isLocalizedModule_exteriorPullback (K := K) (B := T) (Algebra.algebraMapSubmonoid S L) n
   exact IsLocalizedModule.restrictScalars L (exteriorPullback K S T n)
 
 theorem localized_regularOne :
@@ -37,7 +37,7 @@ theorem localized_regularOne :
   apply le_antisymm
   · apply Submodule.span_le.mpr
     rintro _ ⟨a,ha,rfl⟩
-    exact pullback_regularOne (B := B) ha
+    exact pullback_regularOne (K := K) (A := A) (B := B) (S := S) (T := T) ha
   · apply Submodule.span_le.mpr
     rintro _ ⟨b,rfl⟩
     have hg (a : A) : D K T (algebraMap A T a) ∈ N := by
@@ -62,7 +62,7 @@ theorem localized_logOne (v : I → Sˣ) :
       logOne (K := K) (A := B) (pulled (T := T) v) := by
   have hsup (P Q : Submodule A Ω[S⁄K]) : (P ⊔ Q).localized' B L (φ (T := T)) =
       P.localized' B L (φ (T := T)) ⊔ Q.localized' B L (φ (T := T)) :=
-    (Submodule.localized'FrameHom B L (φ (T := T))).map_sup P Q
+    map_sup (Submodule.localized'FrameHom B L (φ (T := T))) P Q
   rw [logOne, hsup, localized_regularOne, Submodule.localized'_span, logOne]
   congr 2
   ext x
@@ -95,7 +95,10 @@ theorem localized_weight (v : I → Sˣ) (n w : ℕ) :
     let c (i : Fin n) := algebraMap A B (s i : A)
     have hci (i : Fin n) : algebraMap B T (c i) • a i = KaehlerDifferential.map K K S T (y i) := by
       have h := IsLocalizedModule.mk'_eq_iff.mp (hs i)
-      simpa only [c,algebraMap_smul,Submonoid.smul_def] using h.symm
+      calc
+        _ = algebraMap A T (s i : A) • a i := by rw [IsScalarTower.algebraMap_apply A B T]; rfl
+        _ = (s i : A) • a i := IsScalarTower.algebraMap_smul T (s i : A) (a i)
+        _ = _ := h.symm
     have hN : exteriorPullback K S T n (exteriorPower.ιMulti S n y) ∈ N := by
       rw [show N = _ from Submodule.localized'_eq_span B L (ψ (T := T) n) (weight (A := A) (K := K) v n w)]
       apply Submodule.subset_span
@@ -106,8 +109,13 @@ theorem localized_weight (v : I → Sˣ) (n w : ℕ) :
         simpa only [P,if_neg hi] using hy i
     have hu : IsUnit (∏ i, c i) := IsUnit.prod_univ_iff.mpr (fun i ↦ IsLocalization.map_units B (s i))
     apply (N.smul_mem_iff_of_isUnit hu).mp
-    rw [← algebraMap_smul T (∏ i, c i),map_prod, ← (exteriorPower.ιMulti T n).toMultilinearMap.map_smul_univ]
-    simpa only [hci, exteriorPullback_wedge] using hN
+    have hslot : (exteriorPower.ιMulti T n) (fun i ↦ algebraMap B T (c i) • a i) =
+        (∏ i, algebraMap B T (c i)) • (exteriorPower.ιMulti T n) a :=
+      (exteriorPower.ιMulti T n).toMultilinearMap.map_smul_univ (fun i ↦ algebraMap B T (c i)) a
+    rw [← algebraMap_smul T (∏ i, c i),map_prod,← hslot]
+    simp only [hci]
+    rw [exteriorPullback_wedge] at hN
+    exact hN
 
 end
 end BinomialPowerSums.LogBoundary

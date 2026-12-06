@@ -15,7 +15,7 @@ jobs:
           - part: affine-exterior
             targets: +BinomialPowerSums.PuncturedDivisorialStalk +BinomialPowerSums.AffineComplementExterior
           - part: direct-image
-            targets: +BinomialPowerSums.AffineDirectImageStalk +BinomialPowerSums.AffineOpenFormSections
+            targets: +BinomialPowerSums.AffineDirectImageStalk +BinomialPowerSums.AffineOpenExteriorNaturality
           - part: divisorial-chart
             targets: +BinomialPowerSums.DivisorialLogRestriction +BinomialPowerSums.DivisorialAffineEquations +BinomialPowerSums.LogWeightLocalization
     runs-on: ubuntu-latest

@@ -58,9 +58,11 @@ theorem isIso_exteriorUnit_affineOpen {X : Scheme.{u}} (p : X ⟶ Spec (.of K))
   apply unit_on_image i p ⊤ n
   obtain ⟨g,hg⟩ := Spec.map_surjective (i ≫ p)
   rw [← hg]
-  letI : Algebra K Γ(X, U) := g.hom.toAlgebra
+  let : Algebra K Γ(X, U) := g.hom.toAlgebra
   have h := DivisorialLog.isIso_regular_basic (K := K) (1 : Γ(X,U)) n
-  simpa only [PrimeSpectrum.basicOpen_one] using h
+  change IsIso ((toSheafify (Opens.grothendieckTopology (TopCat.of (Spec Γ(X, U))))
+    (formPresheaf (SchemeForms.regularAlgebras (Spec.map g)) n)).app (op (PrimeSpectrum.basicOpen (1 : Γ(X, U))))) at h
+  rwa [PrimeSpectrum.basicOpen_one] at h
 
 /-- On every affine open, sections of the true relative de Rham sheaf are
 the ordinary exterior Kähler power of the ring of sections. -/

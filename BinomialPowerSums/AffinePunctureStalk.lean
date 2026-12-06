@@ -42,7 +42,7 @@ private def imageTermIso (q : ℕ) :
   exact Functor.isoWhiskerLeft p g ≪≫ (Functor.associator p _ _).symm ≪≫
     Functor.isoWhiskerLeft (imageTilde (K := K) (A := A) (B := B) q).obj e ≪≫ (Functor.associator _ _ _).symm
 
-private def stalkRestrict (F : (Spec (.of A)).Presheaf (ModuleCat.{u} A)) (x : PrimeSpectrum A) :
+private def stalkRestrict (F : (PrimeSpectrum.Top A).Presheaf (ModuleCat.{u} A)) (x : PrimeSpectrum A) :
     TopCat.Presheaf.stalk (X := PrimeSpectrum.Top A) (F ⋙ res K A) x ≅ (res K A).obj (F.stalk x) :=
   let j := (OpenNhds.inclusion (X := PrimeSpectrum.Top A) x).op
   colim.mapIso (Functor.associator j F (res K A)).symm ≪≫ (preservesColimitIso (res K A) (j ⋙ F)).symm
@@ -59,7 +59,8 @@ def affineImageExteriorStalkIso (x : PrimeSpectrum A) (S : Type u) [CommRing S] 
   let p := exteriorPullback K B S q
   haveI := isLocalizedModule_exteriorPullback (K := K) (B := S) (Algebra.algebraMapSubmonoid B L) q
   let e₁ : (T.obj M) ≃ₗ[A] (⋀[B]^q Ω[B⁄K]) :=
-    { AddEquiv.refl _ with map_smul' := fun r w ↦ IsScalarTower.algebraMap_smul B r w }
+    AddEquiv.toLinearEquiv (R := A) (M := ↑(T.obj M)) (M₂ := (⋀[B]^q Ω[B⁄K])) (AddEquiv.refl _)
+      (fun r w ↦ IsScalarTower.algebraMap_smul (M := (⋀[B]^q Ω[B⁄K])) B r w)
   let g := (p.restrictScalars A).comp e₁.toLinearMap
   haveI := IsLocalizedModule.restrictScalars L p
   haveI : IsLocalizedModule L g := (IsLocalizedModule.comp_iff_of_bijective_right _ _ e₁.bijective).2 inferInstance
@@ -67,8 +68,9 @@ def affineImageExteriorStalkIso (x : PrimeSpectrum A) (S : Type u) [CommRing S] 
   let k := AffineDirectImage.stalkIso (baseMap (A := A) (B := B)) M x ≪≫ j.toModuleIso
   let P := (imageTilde (K := K) (A := A) (B := B) q).obj ⋙ T
   let scalarIso : (res K A).obj (ModuleCat.of A (⋀[S]^q Ω[S⁄K])) ≅ ModuleCat.of K (⋀[S]^q Ω[S⁄K]) :=
-    LinearEquiv.toModuleIso { __ := AddEquiv.refl _
-                              map_smul' k v := IsScalarTower.algebraMap_smul A k v }
+    (AddEquiv.toLinearEquiv (R := K) (M := ↑((res K A).obj (ModuleCat.of A (⋀[S]^q Ω[S⁄K]))))
+      (M₂ := (⋀[S]^q Ω[S⁄K])) (AddEquiv.refl _)
+      (fun k v ↦ IsScalarTower.algebraMap_smul (M := (⋀[S]^q Ω[S⁄K])) A k v)).toModuleIso
   exact (TopCat.Presheaf.stalkFunctor (X := PrimeSpectrum.Top A) (ModuleCat.{u} K) x).mapIso (imageTermIso q) ≪≫
     stalkRestrict P x ≪≫ (res K A).mapIso k ≪≫ scalarIso
 
