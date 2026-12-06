@@ -39,7 +39,7 @@ theorem formCoordinates_exteriorD_residue (p:A) [IsLocalization.Away p S] (norma
   rw [exteriorD_residue_coefficients p normal b r u hr hdt w c x hx s]
   calc
     _ = algebraMap A S (∑ i,∑ T,F i T) := by
-      simp only [F,map_sum,map_zsmul,Finset.smul_sum,insertMarked]
+      simp only [F,f,map_sum,map_zsmul,Finset.smul_sum,insertMarked]
     _ = algebraMap A S (∑ T : SlotFamily (n+1) w, ∑ i : {j:Fin (n+1) // j∉T.1},F i.1 (omitMarked i.1 T i.2)) :=
       congrArg (algebraMap A S) (sum_residueIncidence F)
     _ = _ := by

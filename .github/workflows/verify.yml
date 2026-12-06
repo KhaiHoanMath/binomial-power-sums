@@ -13,7 +13,7 @@ jobs:
       matrix:
         include:
           - part: cartier-residue
-            targets: +BinomialPowerSums.CartierFrameResidueComplex +BinomialPowerSums.CartierFrameFromAmbient +BinomialPowerSums.CartierCrossingFaceForms +BinomialPowerSums.CrossingStratumCoframe +BinomialPowerSums.EtaleCrossingFrameCoordinates +BinomialPowerSums.CrossingResidueDerivative +BinomialPowerSums.CartierCrossingEtaleResidue +BinomialPowerSums.CrossingNormalFirstDeletion +BinomialPowerSums.CrossingResidueCofactor +BinomialPowerSums.CrossingResidueCochainCoordinates
+            targets: +BinomialPowerSums.CartierFrameResidueComplex +BinomialPowerSums.CartierFrameFromAmbient +BinomialPowerSums.CartierCrossingFaceForms +BinomialPowerSums.CrossingStratumCoframe +BinomialPowerSums.EtaleCrossingFrameCoordinates +BinomialPowerSums.CrossingResidueDerivative +BinomialPowerSums.CartierCrossingEtaleResidue +BinomialPowerSums.CrossingNormalFirstDeletion +BinomialPowerSums.CrossingResidueCofactor +BinomialPowerSums.CrossingResidueCochainCoordinates +BinomialPowerSums.CrossingResidueOrderedFace
           - part: pole-comparison
             targets: +BinomialPowerSums.CartierLogComparison +BinomialPowerSums.CartierResidueNormalization +BinomialPowerSums.LogBoundaryCrossingPoles +BinomialPowerSums.CartierCrossingComparison +BinomialPowerSums.CartierResidueNaturality +BinomialPowerSums.CartierCrossingQuasiIso +BinomialPowerSums.UniversalLogWeightDifferential
           - part: split-homotopy

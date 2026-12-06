@@ -57,19 +57,20 @@ def residueIncidence (n w : ℕ) : (Fin (n+1) × SlotFamily n w) ≃
   invFun p := (p.2.1,omitMarked p.2.1 p.1 p.2.2)
   left_inv p := by
     rcases p with ⟨i,T⟩
-    apply Prod.ext rfl
+    refine Prod.ext ?_ ?_
+    · rfl
     apply Subtype.ext
     apply Finset.map_injective i.succAboveEmb
-    exact omitSlots_map i _ _
+    exact omitSlots_map i (insertMarked i T).1 (insertMarked_avoids i T)
   right_inv p := by
     rcases p with ⟨T,⟨i,hi⟩⟩
     have h : insertMarked i (omitMarked i T hi)=T := Subtype.ext (omitSlots_map i T.1 hi)
-    exact Sigma.ext h ((Subtype.heq_iff_coe_eq (fun x => by rw [h])).mpr rfl)
+    exact Sigma.ext h ((Subtype.heq_iff_coe_eq (fun x => by change x∉(insertMarked i (omitMarked i T hi)).1 ↔ x∉T.1; rw [h])).mpr rfl)
 
 theorem sum_residueIncidence {A : Type*} [AddCommMonoid A] (F : Fin (n+1) → SlotFamily n w → A) :
     (∑ i,∑ T,F i T) = ∑ T : SlotFamily (n+1) w,∑ i : {j : Fin (n+1) // j∉T.1},
       F i.1 (omitMarked i.1 T i.2) := by
-  rw [← Fintype.sum_prod_type',← Fintype.sum_sigma]
+  rw [← Fintype.sum_prod_type',← Fintype.sum_sigma']
   exact (residueIncidence n w).symm.sum_comp (fun p => F p.1 p.2) |>.symm
 
 end

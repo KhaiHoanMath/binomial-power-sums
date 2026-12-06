@@ -92,7 +92,7 @@ private theorem insert_single (t : J → A) (N : Finset J) (w : ℕ) (T : Stratu
     simp [Pi.single_eq_of_ne hu]
   · simp
 
-private theorem insert_mem (t : J → A) (N : Finset J) (w : ℕ) (c : Stratum N w → A) :
+theorem insert_mem (t : J → A) (N : Finset J) (w : ℕ) (c : Stratum N w → A) :
     insertSum t N w c∈coefficientIdeal t N w := (coefficientIdeal t N w).sum_mem (fun T _ =>
       (coefficientIdeal t N w).mul_mem_right _ (monomial_mem t N T.1 w T.2.1 T.2.2.le))
 
@@ -186,6 +186,26 @@ def coefficientResidueEquiv (t : J→A) (N : Finset J) (w : ℕ) (h : transverse
   exact ((quotientCoefficients t N (w+1)).quotKerEquivOfSurjective hs).symm.trans
     ((Submodule.quotEquivOfEq _ _ (kernels t N w h).symm).trans
       ((insertGrade t N w).quotKerEquivOfSurjective (insert_surjective t N w)))
+
+/-- Residue insertion sends a tuple of stratum classes to the class
+of the indicated sum of complementary normal monomials. -/
+theorem coefficientResidueEquiv_mk (t : J→A) (N : Finset J) (w : ℕ) (h : transverse t N (w+1))
+    (c : Stratum N (w+1) → A) :
+    coefficientResidueEquiv t N w h (fun T => Ideal.Quotient.mk (faceIdeal t T.1) (c T)) =
+      Submodule.Quotient.mk (p:=lowerInUpper t N w)
+        (⟨insertSum t N (w+1) c,insert_mem t N (w+1) c⟩ : coefficientIdeal t N (w+1)) := by
+  let q := quotientCoefficients t N (w+1)
+  have hs : Function.Surjective q := by
+    intro x
+    choose a ha using fun T : Stratum N (w+1) => Ideal.Quotient.mk_surjective (I:=faceIdeal t T.1) (x T)
+    exact ⟨a,funext ha⟩
+  have hq : (q.quotKerEquivOfSurjective hs) (Submodule.Quotient.mk c) = q c := rfl
+  change coefficientResidueEquiv t N w h (q c) = _
+  rw [← hq]
+  unfold coefficientResidueEquiv
+  dsimp only [q]
+  simp only [LinearEquiv.trans_apply,LinearEquiv.symm_apply_apply]
+  rfl
 
 end
 end BinomialPowerSums.CrossingResidue

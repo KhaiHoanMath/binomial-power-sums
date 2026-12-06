@@ -19,8 +19,10 @@ variable {n : ℕ}
 private theorem exactWedge (c : S) (v : Fin n → S) :
     deRhamDifferential (A := K) n (c • exteriorPower.ιMulti S n (fun i => D K S (v i))) =
       exteriorPower.ιMulti S (n+1) (Fin.cons (D K S c) (fun i => D K S (v i))) := by
-  simpa only [Fin.cons_zero, Fin.cons_succ, Fin.comp_cons] using
-    deRhamDifferential_smul_ιMulti_D (A := K) n (Fin.cons c v)
+  refine (deRhamDifferential_smul_ιMulti_D (A := K) n (Fin.cons c v)).trans ?_
+  apply congrArg (exteriorPower.ιMulti S (n+1))
+  funext i
+  exact Fin.cases rfl (fun _ => rfl) i
 
 private theorem weightedWedge (z : S) (v : Fin n → Ω[S⁄K])
     (hv : ∀ i, (∃ r : S, v i = D K S r) ∨ (∃ u : Sˣ, v i = dlog u)) :
