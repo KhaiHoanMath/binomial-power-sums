@@ -27,7 +27,8 @@ def punctureComplex (K S : Type u) [Field K] [CommRing S] [Algebra K S] :
     fun q => ModuleCat.hom_ext (deRhamDifferential_comp_deRhamDifferential q)
 
 theorem punctureComplex_d (q : ℕ) : (punctureComplex K S).d q (q+1) =
-    ModuleCat.ofHom (deRhamDifferential (A:=K) (B:=S) q) := CochainComplex.of_d ..
+    ModuleCat.ofHom (deRhamDifferential (A:=K) (B:=S) q) := by
+  simp only [punctureComplex,CochainComplex.of_d]
 
 section Lattice
 variable (v : J → Sˣ) (w : ℕ)
@@ -49,7 +50,8 @@ def latticeComplex : CochainComplex (ModuleCat.{u} K) ℕ :=
       exact Subtype.ext (deRhamDifferential_comp_self q a.1)
 
 private theorem latticeComplex_d (q : ℕ) : (latticeComplex v w hd).d q (q+1) =
-    ModuleCat.ofHom (latticeD v w hd q) := CochainComplex.of_d ..
+    ModuleCat.ofHom (latticeD v w hd q) := by
+  simp only [latticeComplex,CochainComplex.of_d]
 
 /-- Inclusion into the ordinary complex is the inclusion of submodules in
 each degree. -/
@@ -106,9 +108,30 @@ private theorem quasiIso_of_descent
       · change (latticeComplex v w hd).d (n+1) ((n+1)+1) _ = 0
         rw [latticeComplex_d]
         exact Subtype.ext he
-      · change (punctureComplex K S).d n (n+1) b + y = z
+      · change (punctureComplex K S).d n (n+1) b + (show (punctureComplex K S).X (n+1) from y) = z
         rw [punctureComplex_d]
         exact (congrArg (· + y) hb).trans (sub_add_cancel z y)
+
+
+/-- Equality of the lattices in each degree identifies the inclusion chain maps.
+The two lists of logarithmic generators may have unrelated index types. -/
+theorem latticeInclusion_congr {I : Type u} (v' : I → Sˣ) (w' : ℕ)
+    (hd' : ∀ q (a : ⋀[S]^q Ω[S⁄K]), a ∈ weight (A:=A) v' q w' →
+      deRhamDifferential (A:=K) q a ∈ weight (A:=A) v' (q+1) w')
+    (he : ∀ q, weight (K:=K) (A:=A) v q w = weight v' q w') :
+    QuasiIso (latticeInclusion v w hd) ↔ QuasiIso (latticeInclusion v' w' hd') := by
+  let e (q : ℕ) := (LinearEquiv.ofEq (weightSpace (K:=K) (A:=A) v q w)
+    (weightSpace (A:=A) v' q w') (congrArg (Submodule.restrictScalars K) (he q))).toModuleIso
+  let H : latticeComplex v w hd ≅ latticeComplex v' w' hd' :=
+    HomologicalComplex.Hom.isoOfComponents e (by
+      rintro q j rfl
+      rw [latticeComplex_d,latticeComplex_d]
+      exact ModuleCat.hom_ext (LinearMap.ext (fun _ => Subtype.ext rfl)))
+  apply quasiIso_iff_of_arrow_mk_iso
+  refine Arrow.isoMk H (Iso.refl _) ?_
+  apply HomologicalComplex.hom_ext
+  intro q
+  exact ModuleCat.hom_ext (LinearMap.ext (fun _ => rfl))
 
 end Lattice
 
@@ -132,7 +155,7 @@ theorem universal_weight_stable (q w : ℕ) (x : ⋀[S]^q Ω[S⁄K]) (hx : x ∈
   rw [← UniversalExterior.frameExteriorD_eq_universal c hc']
   exact exteriorD_weight c hc' v q w hx
 
-include hdt hc in
+include hdt hc hn in
 /-- The canonical inclusion on an affine SNC chart is a quasi-isomorphism in
 the category of cochain complexes of vector spaces over the base field. -/
 theorem canonical_quasiIso :
@@ -142,8 +165,10 @@ theorem canonical_quasiIso :
   have hd := UniversalExterior.frameExteriorD_eq_universal c hc'
   have hp := canonical_product (S:=S) r ids all
   let V := fun j => frameDerivative c (normal j)
-  have hdia (j : J) : V j (v j : S) = v j := by simp [V,normal_equation p normal b r v hr hdt]
-  have hoff (i j : J) (he : i≠j) : V i (v j : S) = 0 := by simp [V,normal_equation p normal b r v hr hdt,he]
+  have hdia (j : J) : V j (v j : S) = v j := by
+    simpa only [if_pos rfl] using normal_equation p normal b r v hr hdt j j
+  have hoff (i j : J) (he : i≠j) : V i (v j : S) = 0 := by
+    simpa only [if_neg he] using normal_equation p normal b r v hr hdt i j
   have hcomm (i : J) (a : Fin d) := hc' (normal i) a
   have hA (i : J) (a : A) : ∃ z : A, V i (algebraMap A S a) = (v i:S) * algebraMap A S z :=
     ⟨_, normal_field p normal b r v hr i a⟩

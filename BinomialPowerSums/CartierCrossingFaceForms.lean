@@ -30,14 +30,14 @@ def gradedFaceForms (p : A) [IsLocalization.Away p S] (normal : J ↪ Fin d)
     ExteriorGrade (K:=K) A u (w+1+q) w ≃ₗ[A]
       ((T : ActiveFace (components normal) (w+1)) →
         ⋀[FaceRing (chartFactor normal r) T.1.1]^q Ω[FaceRing (chartFactor normal r) T.1.1⁄K]) := by
-  apply (residueCoordinates p normal b r u hr hdt hinj (w+1+q) w ht).trans
-  apply groupFaceForms (chartFactor normal r) (components normal) b _ _ (w+1) q
-  · intro i hi
+  have htangent (i : Fin d) (hi : i∉components normal) : chartFactor normal r i=1 := by
     apply chartFactor_other
     simpa [components] using hi
-  · intro i hi
+  have hnormal (i : Fin d) (hi : i∈components normal) : b i=D K A (chartFactor normal r i) := by
     obtain ⟨j,rfl⟩ : ∃j,normal j=i := (Finset.mem_filter.mp hi).2
     rw [chartFactor_normal,hdt]
+  exact (residueCoordinates p normal b r u hr hdt hinj (w+1+q) w ht).trans
+    (groupFaceForms (chartFactor normal r) (components normal) b htangent hnormal (w+1) q)
 
 end
 end BinomialPowerSums.CartierCrossing
