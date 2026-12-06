@@ -37,12 +37,12 @@ def affineExteriorStalkIso (x : PrimeSpectrum A) (S : Type u) [CommRing S] [Alge
     ((sheafDeRhamComplex (affineMap (K := K) (A := A))).X q).obj.stalk x ≅
       ModuleCat.of K (⋀[S]^q Ω[S⁄K]) := by
   let M := coeff (K := K) (A := A) q
-  let F := modulesSpecToSheaf.obj (tilde M)
+  let F := (modulesSpecToSheaf (R := CommRingCat.of A)).obj (tilde (R := CommRingCat.of A) M)
   let L := x.asIdeal.primeCompl
   let P := exteriorPullback K A S q
   haveI := isLocalizedModule_exteriorPullback (K := K) (B := S) L q
   let e := IsLocalizedModule.linearEquiv L (LocalizedModule.mkLinearMap L M) P
-  let h := (TopCat.Presheaf.stalkFunctor (ModuleCat A) x).mapIso (tilde.modulesSpecToSheafIso M) ≪≫
+  let h := (TopCat.Presheaf.stalkFunctor (ModuleCat A) x).mapIso (tilde.modulesSpecToSheafIso (R := CommRingCat.of A) M) ≪≫
     StructureSheaf.stalkIsoₗ A M x ≪≫ e.toModuleIso
   let j := structureTerm (K := K) (A := A) q ≪≫ sheafExteriorTildeIso q
   exact (TopCat.Presheaf.stalkFunctor (ModuleCat K) x).mapIso ((sheafToPresheaf _ _).mapIso j) ≪≫

@@ -23,7 +23,7 @@ attribute [local instance 1500] StructureSheaf.openAlgebra
 
 private abbrev basic (a : A) := PrimeSpectrum.basicOpen a
 private abbrev exMod (q : ℕ) := ModuleCat.of A (⋀[A]^q Ω[A⁄K])
-private abbrev tildeA (q : ℕ) := modulesSpecToSheaf.obj (tilde (exMod (K := K) (A := A) q))
+private abbrev tildeA (q : ℕ) := (modulesSpecToSheaf (R := CommRingCat.of A)).obj (tilde (R := CommRingCat.of A) (exMod (K := K) (A := A) q))
 private abbrev forgetA := ModuleCat.restrictScalars (algebraMap K A)
 
 /-- The tilde sheaf of the ordinary exterior cotangent module, as a sheaf
@@ -34,7 +34,7 @@ private instance secTower (U : Opens (PrimeSpectrum.Top A)) : IsScalarTower K A 
   IsScalarTower.of_algebraMap_eq fun _ ↦ rfl
 
 private abbrev toForm (a : A) (q : ℕ) := exteriorPullback K A (Sections (basic a)) q
-private abbrev toTilde (a : A) (q : ℕ) := (tilde.toOpen (exMod (K := K) q) (basic a)).hom
+private abbrev toTilde (a : A) (q : ℕ) := (tilde.toOpen (R := CommRingCat.of A) (exMod (K := K) (A := A) q) (basic a)).hom
 
 private def basisEquiv (a : A) (q : ℕ) :
     (tildeA (K := K) q).obj.obj (op (basic a)) ≃ₗ[A] (⋀[Sections (basic a)]^q Ω[Sections (basic a)⁄K]) :=
@@ -43,7 +43,7 @@ private def basisEquiv (a : A) (q : ℕ) :
 
 private theorem basisEquiv_from (a : A) (q : ℕ) (w : exMod (K := K) (A := A) q) :
     basisEquiv a q (toTilde a q w) = toForm a q w := by
-  letI := isLocalizedModule_exteriorPullback (K := K) (B := Sections (basic a)) (Submonoid.powers a) q
+  let := isLocalizedModule_exteriorPullback (K := K) (B := Sections (basic a)) (Submonoid.powers a) q
   exact IsLocalizedModule.linearEquiv_apply _ _ _ _
 
 private def basisEquivK (a : A) (q : ℕ) :
