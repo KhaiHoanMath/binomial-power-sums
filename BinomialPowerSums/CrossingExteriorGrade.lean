@@ -85,7 +85,8 @@ private def latticeGrades {R L M ι : Type*} [CommRing R] [AddCommGroup L] [Modu
     constructor
     · intro h j
       obtain ⟨a,ha,he⟩ := h j
-      exact hg (he.trans (coeff c j)) ▸ ha
+      change (c j).1∈I₀ j
+      rwa [← hg (he.trans (coeff c j))]
     · exact fun h j => ⟨(c j).1,h j,(coeff c j).symm⟩
   exact quotientProduct (P₀.comap P₁.subtype) Q E H
 

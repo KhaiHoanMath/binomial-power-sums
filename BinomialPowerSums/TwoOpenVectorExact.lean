@@ -15,7 +15,7 @@ noncomputable section
 universe u
 variable {X : TopCat.{u}} {K : Type u} [Field K] (F : X.Sheaf (ModuleCat.{u} K)) (U V : Opens X)
 
-private def twoOpenSquare :
+private theorem twoOpenSquare :
     IsPullback (F.presheaf.map (homOfLE le_sup_left : U ⟶ U⊔V).op)
       (F.presheaf.map (homOfLE le_sup_right : V ⟶ U⊔V).op)
       (F.presheaf.map (homOfLE inf_le_left : U⊓V ⟶ U).op)

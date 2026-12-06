@@ -152,5 +152,37 @@ theorem faceFields_commute (z : Fin d → A) (hz : ∀ i, b i = D K A (z i))
   rw [orderedFaceCoframe,Module.Basis.reindex_apply,faceCoframe_apply,hz,KaehlerDifferential.map_D]
   rfl
 
+
+/-- The coordinate of a restricted regular covector is the corresponding
+ambient coefficient reduced modulo the equations of the stratum. -/
+theorem faceCoordinate_pullback (i : Survivor T) (z : Ω[A⁄K]) :
+    (faceCoframe t T b hb).coord i (KaehlerDifferential.map K K A (FaceRing t T) z) =
+      algebraMap A (FaceRing t T) (b.coord i.1 z) := by
+  have h : (faceCoframe t T b hb).coord i = (tangentDerivation t T b hb i).liftKaehlerDifferential := by
+    apply (faceCoframe t T b hb).ext
+    intro j
+    rw [Module.Basis.coord_apply,Module.Basis.repr_self,faceCoframe_apply]
+    change _ = (tangentDerivation t T b hb i).liftKaehlerDifferential (cotMap t T (b j.1))
+    rw [dual_eval,Module.Basis.coord_apply,Module.Basis.repr_self]
+    by_cases e : j=i
+    · subst j
+      simp
+    · have hji : j.1 ≠ i.1 := fun e' => e (Subtype.ext e')
+      simp [Finsupp.single_apply,e,hji]
+  rw [h]
+  exact dual_eval t T b hb i z
+
+/-- In the ordered ordinary Kähler coframe on the quotient, every
+surviving coordinate derivation is the descent of the corresponding
+ambient vector field on all functions. -/
+theorem faceDerivative_mk (i : Fin (Fintype.card (Survivor T))) (a : A) :
+    frameDerivative (orderedFaceCoframe t T b hb) i (algebraMap A (FaceRing t T) a) =
+      algebraMap A (FaceRing t T) (frameDerivative b (survivorOrder T i).1 a) := by
+  change (orderedFaceCoframe t T b hb).coord i (D K (FaceRing t T) (algebraMap A (FaceRing t T) a)) =
+    algebraMap A (FaceRing t T) (b.coord (survivorOrder T i).1 (D K A a))
+  rw [← KaehlerDifferential.map_D K K A (FaceRing t T),Module.Basis.coord_apply,orderedFaceCoframe,
+    Module.Basis.repr_reindex_apply]
+  exact faceCoordinate_pullback t T b hb (survivorOrder T i) (D K A a)
+
 end
 end BinomialPowerSums.CrossingResidue

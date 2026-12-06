@@ -34,7 +34,7 @@ theorem normalFirst_right (T : Finset (Fin (w+q))) (hT : T.card=w) (i : Fin q) :
     normalFirst T hT (Fin.natAdd w i) ∉ T := by
   simp only [normalFirst,Equiv.trans_apply,finSumFinEquiv_symm_apply_natAdd,
     Equiv.sumCongr_apply,Sum.map_inr,Equiv.sumCompl_apply_inr]
-  exact Subtype.property _
+  exact @Subtype.property (Fin (w+q)) (fun i => i∉T) _
 
 /-- The sign acting on each quotient-ring coordinate is exactly the
 sign arising from the alternating universal Kähler wedge. -/
