@@ -813,7 +813,7 @@ public lemma exists_multilinearMap {n : ℕ} {f : M →ₗ[R] N} (hf : IsBaseCha
       ∀ v : Fin n → M, (β fun i ↦ f (v i)) = α v := by
   induction n with
   | zero =>
-    refine ⟨MultilinearMap.constOfIsEmpty (RingHom.id S) _ (α 0), fun v ↦ ?_⟩
+    refine ⟨MultilinearMap.constOfIsEmpty S _ (α 0), fun v ↦ ?_⟩
     rw [Subsingleton.elim (0 : Fin 0 → M) v]
     rfl
   | succ n ih =>
@@ -847,7 +847,7 @@ public lemma extension_eq_zero_of_zero_eq_one {m : ℕ} {f : M →ₗ[R] N}
     (hβ : ∀ v : Fin (m + 2) → M, (β fun i ↦ f (v i)) = α v)
     (u : Fin (m + 2) → N) (hu : u 0 = u 1) : β u = 0 := by
   set b : N →ₗ[S] N →ₗ[S] (MultilinearMap S (fun _ : Fin m => N) (Q)) :=
-    (multilinearCurryLeftEquiv (RingHom.id S) (fun _ : Fin (m + 1) ↦ N) Q).toLinearMap ∘ₗ
+    (multilinearCurryLeftEquiv S (fun _ : Fin (m + 1) ↦ N) Q).toLinearMap ∘ₗ
       β.curryLeft
   have hb : ∀ (y z : N) (v : Fin m → N), b y z v = β (Fin.cons y (Fin.cons z v)) :=
     fun _ _ _ ↦ rfl
