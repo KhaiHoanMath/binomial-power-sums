@@ -538,7 +538,8 @@ private theorem connectionFormAddMap_algebraMap_smul
     (a : A) (x : M ⊗[B] (⋀[B]^p Omega)) :
     connectionFormAddMap π dΩ hπ hrule nabla p (algebraMap A B a • x) =
       algebraMap A B a • connectionFormAddMap π dΩ hπ hrule nabla p x := by
-  induction x using TensorProduct.inductionOn with
+  induction x using TensorProduct.induction_on with
+  | zero => simp
   | add x y hx hy =>
       simp only [smul_add, map_add, hx, hy]
   | tmul m ω =>

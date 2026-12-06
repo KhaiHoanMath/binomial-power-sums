@@ -15,7 +15,7 @@ jobs:
           - part: ring-de-rham
             targets: +StacksFrontier.RingTheory.DeRham.Basic
           - part: scheme-differential
-            targets: +BinomialPowerSums.UniversalFaceSheafComparison
+            targets: +BinomialPowerSums.UniversalAffineStructure
           - part: basis-sheafification
             targets: +BinomialPowerSums.BasisSheafificationIso
           - part: exterior-naturality

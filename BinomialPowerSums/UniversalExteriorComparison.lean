@@ -28,6 +28,8 @@ theorem frameExteriorD_eq_universal (b : Module.Basis (Fin d) S Ω[S⁄K])
   exact Fin.cases rfl (fun _ => rfl) i
 
 open CategoryTheory AlgebraicGeometry Opposite AffineRegular RelativeTopDeRham FaceStratumDeRham
+set_option backward.isDefEq.respectTransparency false
+attribute [local instance] AffineRegular.sectionsAlgebra
 universe u
 variable {F : Type u} [Field F] {t c : ℕ}
 variable (B : MvPolynomial (Index t c) F) (E : Set (Fin c × Bool))
