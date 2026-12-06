@@ -11,7 +11,8 @@ before the cohomological criterion is applied.
 -/
 namespace BinomialPowerSums.HarmonicPeriods
 open AlgebraicGeometry CategoryTheory RelativeTopDeRham PeriodSubquotient FaceStratumCech
-  FaceStratumDeRham SignedBlockCoordinates BoundaryResolution
+  FaceStratumDeRham SignedBlockCoordinates BoundaryResolution RelativePeriodAlgebra
+  Companions FactorCriterion MinimalSolutionTransfer CompanionBasis
 open scoped Topology
 noncomputable section
 attribute [local instance 2000] Ring.toIntAlgebra

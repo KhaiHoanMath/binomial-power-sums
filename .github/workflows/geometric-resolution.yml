@@ -46,6 +46,9 @@ jobs:
         with:
           path: geometry/.lake/packages/hironaka/.lake/build
           key: ${{ steps.resolution-cache.outputs.cache-primary-key }}
+      - name: Check the local SNC coordinates
+        working-directory: geometry
+        run: lake --wfail build +BoundaryStrata.EtaleCoframe
       - name: Check the period strata
         working-directory: geometry
         run: lake --wfail build BoundaryResolution BoundaryStrata +BoundaryStrata.PeriodReduction

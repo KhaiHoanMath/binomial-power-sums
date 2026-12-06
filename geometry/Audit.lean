@@ -1,4 +1,5 @@
 import BoundaryStrata.PeriodReduction
+import BoundaryStrata.EtaleCoframe
 import Lean.Util.CollectAxioms
 open Lean Elab Command in
 run_cmd do
@@ -8,6 +9,7 @@ run_cmd do
       ``BinomialPowerSums.BoundaryResolution.ResolvedOpen.openIso,
       ``BinomialPowerSums.BoundaryResolution.ResolvedOpen.strata,
       ``BinomialPowerSums.BoundaryResolution.stratumMap_over, ``BinomialPowerSums.BoundaryResolution.stratumMap_affine,
+      ``BinomialPowerSums.BoundaryResolution.ResolvedOpen.exactChart,
       ``BinomialPowerSums.BoundaryResolution.puncturedComparison,
       ``BinomialPowerSums.HarmonicPeriods.ordinary_minimal_resolved_period_reduction,
       ``BinomialPowerSums.HarmonicPeriods.alternating_minimal_resolved_period_reduction] do
