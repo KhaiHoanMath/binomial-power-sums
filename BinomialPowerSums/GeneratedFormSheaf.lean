@@ -84,7 +84,7 @@ private abbrev raw := CochainComplex.of F d hd
 private abbrev generated := CochainComplex.of (presheaf F d g) (differential F d g)
   (differential_squared F d g hd)
 
-def complex := (sheafify.mapHomologicalComplex (ComplexShape.up ℕ)).obj (generated F d g hd)
+def complex : CochainComplex (TopCat.Sheaf (ModuleCat.{u} K) X) ℕ := ((sheafify (K := K) (X := X)).mapHomologicalComplex (ComplexShape.up ℕ)).obj (generated F d g hd)
 
 /-- Inclusions of the generated terms into the sheafified ambient forms are monic. -/
 theorem inclusion_mono (n : ℕ) : Mono (sheafify.map (inclusion F d g n)) := by
@@ -93,7 +93,7 @@ theorem inclusion_mono (n : ℕ) : Mono (sheafify.map (inclusion F d g n)) := by
   infer_instance
 
 /-- The ambient complex of sheafified forms. -/
-def ambientComplex := (sheafify.mapHomologicalComplex (ComplexShape.up ℕ)).obj (raw F d hd)
+def ambientComplex : CochainComplex (TopCat.Sheaf (ModuleCat.{u} K) X) ℕ := ((sheafify (K := K) (X := X)).mapHomologicalComplex (ComplexShape.up ℕ)).obj (raw F d hd)
 
 private def rawInclusion : generated F d g hd ⟶ raw F d hd :=
   CochainComplex.ofHom (fun n => inclusion F d g n) fun n => by
@@ -103,7 +103,7 @@ private def rawInclusion : generated F d g hd ⟶ raw F d hd :=
 
 /-- The generated sheaves map to the ambient forms as a map of complexes. -/
 def inclusionChain : complex F d g hd ⟶ ambientComplex F d hd :=
-  (sheafify.mapHomologicalComplex (ComplexShape.up ℕ)).map (rawInclusion F d g hd)
+  ((sheafify (K := K) (X := X)).mapHomologicalComplex (ComplexShape.up ℕ)).map (rawInclusion F d g hd)
 
 /-- A family of submodules stable under restriction and differentiation
 contains the generated complex exactly when it contains its generators. -/
@@ -148,7 +148,7 @@ private def rawWeightMap : generated F d g hd ⟶ generated F d g' hd :=
 
 /-- Increasing the weight gives a map of sheaf complexes. -/
 def filtrationMap : complex F d g hd ⟶ complex F d g' hd :=
-  (sheafify.mapHomologicalComplex (ComplexShape.up ℕ)).map (rawWeightMap F d g hd hg)
+  ((sheafify (K := K) (X := X)).mapHomologicalComplex (ComplexShape.up ℕ)).map (rawWeightMap F d g hd hg)
 
 /-- The maps of the filtration are compatible with its inclusion in the ambient complex. -/
 theorem filtrationMap_inclusion : filtrationMap F d g hd hg ≫ inclusionChain F d g' hd =

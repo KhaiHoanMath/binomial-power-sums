@@ -27,14 +27,15 @@ private theorem wedge_add_fixed (θ : M) (v : Fin q → M) (a : Fin q → R) :
       have upd : w (insert i s) = Function.update (w s) i.succ (v i + a i • θ) := by
         funext j
         induction j using Fin.cases with
-        | zero => simp [w, Function.update_of_ne]
+        | zero => rw [Function.update_of_ne i.succ_ne_zero.symm]; rfl
         | succ j =>
           by_cases h : j = i
           · subst j; simp [w]
           · simp [w, h, Function.update_of_ne]
       have hz : F (Function.update (w s) i.succ θ) = 0 := by
-        refine F.map_eq_zero_of_eq _ (i := 0) (j := i.succ) ?_ (Fin.zero_ne_succ i)
-        simp [w, Function.update_of_ne]
+        refine F.map_eq_zero_of_eq _ (i := 0) (j := i.succ) ?_ i.succ_ne_zero.symm
+        rw [Function.update_of_ne i.succ_ne_zero.symm, Function.update_self]
+        rfl
       rw [upd, F.map_update_add, F.map_update_smul, hz, smul_zero, add_zero,
         ← hval, Function.update_eq_self, ih]
   simpa only [w, Finset.mem_univ, if_true] using hs Finset.univ

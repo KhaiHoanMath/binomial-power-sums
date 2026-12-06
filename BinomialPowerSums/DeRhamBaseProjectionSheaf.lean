@@ -88,6 +88,16 @@ def baseProjectionSheafComplex :
   simp only [relativeOverBase, CochainComplex.of_d, sheafDifferential]
   rw [← Functor.map_comp, ← Functor.map_comp, projP_comm]
 
+/-- The projection on sheaves is an epimorphism in every degree. -/
+theorem baseProjectionSheafComplex_epi (q : ℕ) :
+    Epi ((baseProjectionSheafComplex (k := k) V).f q) := by
+  have h : Epi (projP (k := k) V q) := by
+    rw [NatTrans.epi_iff_epi_app]
+    intro U
+    exact (ModuleCat.epi_iff_surjective _).2 (baseProjection_surjective (k := k) (K := K) (A := V.obj U) q)
+  change Epi ((S (k := k)).map (projP (k := k) V q))
+  infer_instance
+
 /-- The absolute-to-relative projection on the scheme with structure morphism p. -/
 abbrev schemeBaseProjection {Y : Scheme.{u}} (p : Y ⟶ Spec (CommRingCat.of K)) :=
   baseProjectionSheafComplex (k := k) (X := TopCat.of Y) (SchemeForms.regularAlgebras p)

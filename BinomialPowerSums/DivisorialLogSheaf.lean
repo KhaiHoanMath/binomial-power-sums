@@ -81,6 +81,9 @@ def weightComplex (w : ℕ) : CochainComplex (TopCat.Sheaf (ModuleCat.{u} K) X) 
 def inclusion (w : ℕ) := GeneratedFormSheaf.inclusionChain (onComplement p U)
   (onComplementD p U) (generators p U w) (onComplementD_squared p U)
 
+theorem inclusion_mono (w n : ℕ) : Mono ((inclusion p U w).f n) :=
+  GeneratedFormSheaf.inclusion_mono _ _ _ n
+
 theorem generators_mono {v w : ℕ} (h : v ≤ w) (n V) : generators p U v n V ⊆ generators p U w n V :=
   Set.image_mono (ringWeight_mono _ n h)
 

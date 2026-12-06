@@ -1,6 +1,7 @@
 import BinomialPowerSums.ExteriorDescent
 import BinomialPowerSums.ParameterKatzOda
 import BinomialPowerSums.SmoothParameterLift
+import Mathlib.RingTheory.Smooth.StandardSmoothCotangent
 
 /-! # The canonical dz map in the Katz–Oda sequence
 
@@ -79,6 +80,16 @@ theorem canonical_short_exact_of_formallySmooth [Algebra.FormallySmooth K A] {d 
   obtain ⟨P,hP⟩ := SmoothParameterLift.exists_derivation K A
   rw [canonicalWedgeDz_eq_lift P hP q]
   exact cotangent_short_exact P hP b q
+
+/-- On a standard-smooth chart the exact sequence is unconditional. -/
+theorem canonical_short_exact_of_standardSmooth [Algebra.IsStandardSmooth K A] (q : ℕ) :
+    Function.Injective (canonicalWedgeDz (A := A) q) ∧
+    Function.Exact (canonicalWedgeDz (A := A) q) (projection (S := A) (q+1)) ∧
+    Function.Surjective (projection (S := A) (q+1)) := by
+  classical
+  obtain ⟨ι, σ, hσ, hι, ⟨P⟩⟩ := (inferInstance : Algebra.IsStandardSmooth K A).out
+  letI := Fintype.ofFinite ((Set.range P.map)ᶜ : Set ι)
+  exact canonical_short_exact_of_formallySmooth (P.basisKaehler.reindex (Fintype.equivFin _)) q
 
 end
 end BinomialPowerSums.ParameterCotangent

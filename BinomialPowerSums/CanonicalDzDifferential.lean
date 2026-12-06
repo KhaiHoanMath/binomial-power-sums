@@ -30,6 +30,20 @@ theorem canonicalWedgeDz_exactWedge {q : ℕ} (v : Fin q → A) :
   funext i
   exact Fin.cases rfl (fun _ => rfl) i
 
+/-- The projection kills every absolute form with initial factor dz. -/
+theorem projection_canonicalWedgeDz (q : ℕ) :
+    (baseProjection ℚ K A (q+1)).comp (canonicalWedgeDz (A := A) q) = 0 := by
+  apply exteriorPower.linearMap_ext
+  apply AlternatingMap.ext
+  intro v
+  choose w hw using fun i => map_surjective ℚ K A (v i)
+  have e : map ℚ K A A ∘ w = v := funext hw
+  change baseProjection ℚ K A (q+1) (canonicalWedgeDz q (exteriorPower.ιMulti A q v)) = 0
+  rw [← e, canonicalWedgeDz_generator, baseProjection, exteriorPower.map_apply_ιMulti]
+  apply (exteriorPower.ιMulti A (q+1)).map_coord_zero (i := 0)
+  change map ℚ K A A (D ℚ A (algebraMap K A RatFunc.X)) = 0
+  rw [map_D, Algebra.algebraMap_self_apply, Derivation.map_algebraMap]
+
 /-- Insertion of dz is natural under all K-algebra maps, including all
 restriction maps of regular functions. -/
 theorem canonicalWedgeDz_natural (f : A →ₐ[K] B) (q : ℕ) :
