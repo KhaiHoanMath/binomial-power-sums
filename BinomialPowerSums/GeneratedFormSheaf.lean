@@ -1,3 +1,4 @@
+import Mathlib.Algebra.Homology.Additive
 import BinomialPowerSums.RelativeKaehlerSheaf
 import Mathlib.CategoryTheory.Limits.FunctorCategory.EpiMono
 
@@ -131,6 +132,30 @@ theorem monotone {g' : ∀ n U, Set ((F n).obj U)} (h : ∀ n U, g n U ⊆ g' n 
   | smul a _ hx => exact .smul a hx
   | restrict i _ hx => exact .restrict i hx
   | deriv _ hx => exact .deriv hx
+
+variable {g' : ∀ n U, Set ((F n).obj U)} (hg : ∀ n U, g n U ⊆ g' n U)
+
+private def weightMap (n : ℕ) : presheaf F d g n ⟶ presheaf F d g' n where
+  app U := ModuleCat.ofHom (Submodule.inclusion (fun _ hx => monotone F d g hg hx :
+    term F d g n U ≤ term F d g' n U))
+  naturality _ _ _ := rfl
+
+private def rawWeightMap : generated F d g hd ⟶ generated F d g' hd :=
+  CochainComplex.ofHom (fun n => weightMap F d g hg n) fun n => by
+    rw [show (generated F d g hd).d n (n+1) = differential F d g n by apply CochainComplex.of_d,
+      show (generated F d g' hd).d n (n+1) = differential F d g' n by apply CochainComplex.of_d]
+    rfl
+
+/-- Increasing the weight gives a map of sheaf complexes. -/
+def filtrationMap : complex F d g hd ⟶ complex F d g' hd :=
+  (sheafify.mapHomologicalComplex (ComplexShape.up ℕ)).map (rawWeightMap F d g hd hg)
+
+/-- The maps of the filtration are compatible with its inclusion in the ambient complex. -/
+theorem filtrationMap_inclusion : filtrationMap F d g hd hg ≫ inclusionChain F d g' hd =
+    inclusionChain F d g hd := by
+  unfold filtrationMap inclusionChain
+  rw [← Functor.map_comp]
+  rfl
 
 end
 end BinomialPowerSums.GeneratedFormSheaf

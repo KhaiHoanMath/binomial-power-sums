@@ -17,7 +17,7 @@ private theorem wedge_add_fixed (θ : M) (v : Fin q → M) (a : Fin q → R) :
     exteriorPower.ιMulti R (q+1) (Fin.cons θ (fun i => v i + a i • θ)) =
       exteriorPower.ιMulti R (q+1) (Fin.cons θ v) := by
   classical
-  let w (s : Finset (Fin q)) := Fin.cons θ (fun i => if i ∈ s then v i + a i • θ else v i)
+  let w (s : Finset (Fin q)) : Fin (q+1) → M := Fin.cons θ (fun i => if i ∈ s then v i + a i • θ else v i)
   let F := exteriorPower.ιMulti R (q+1) (M := M)
   have hs (s : Finset (Fin q)) : F (w s) = F (Fin.cons θ v) := by
     induction s using Finset.induction_on with
@@ -69,14 +69,14 @@ private def liftedWedge (q : ℕ) : L [⋀^Fin q]→ₗ[R] (⋀[R]^(q+1) M) := b
       map_update_add' := ?_
       map_update_smul' := ?_
       map_eq_zero_of_eq' := ?_ }
-  · intro v i x y
+  · intro _ v i x y
     simp only [Function.comp_update]
     refine (wedge_lifts_eq p θ hker _ (Function.update (s ∘ v) i (s x + s y)) ?_).trans (G.map_update_add _ _ _ _)
     intro j
     by_cases h : j = i
     · subst j; simp [hs]
     · simp [Function.update_of_ne h]
-  · intro v i c x
+  · intro _ v i c x
     simp only [Function.comp_update]
     refine (wedge_lifts_eq p θ hker _ (Function.update (s ∘ v) i (c • s x)) ?_).trans (G.map_update_smul _ _ _ _)
     intro j

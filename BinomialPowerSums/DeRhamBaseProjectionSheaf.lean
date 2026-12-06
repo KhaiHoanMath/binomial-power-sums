@@ -15,10 +15,10 @@ universe u
 variable {k K : Type u} [Field k] [Field K] [Algebra k K]
 set_option backward.isDefEq.respectTransparency false
 
-private instance lowerAlg (A : CommAlgCat.{u} K) : Algebra k A :=
+private instance (priority := 50) lowerAlg (A : CommAlgCat.{u} K) : Algebra k A :=
   ((algebraMap K A).comp (algebraMap k K)).toAlgebra
 
-private instance lowerTower (A : CommAlgCat.{u} K) : IsScalarTower k K A :=
+private instance (priority := 50) lowerTower (A : CommAlgCat.{u} K) : IsScalarTower k K A :=
   IsScalarTower.of_algebraMap_eq (R := k) (S := K) (A := A) fun _ => rfl
 
 /-- View a K-algebra as an algebra over k via k → K. -/
@@ -34,8 +34,16 @@ private abbrev scalars := ModuleCat.restrictScalars (algebraMap k K)
 /-- Changing the field of constants is natural on all algebra-valued points. -/
 def baseProjectionNat (q : ℕ) :
     lowerAlgebras k K ⋙ formFunctor k q ⟶ formFunctor K q ⋙ scalars (k := k) where
-  app A := ModuleCat.ofHom ((baseProjection k K A q).restrictScalars k)
-  naturality _ _ f := ModuleCat.hom_ext <| baseProjection_natural (k := k) f.hom q
+  app A := ModuleCat.ofHom
+    { toFun := baseProjection k K A q
+      map_add' := map_add _
+      map_smul' := fun c x => by
+        change baseProjection k K A q ((algebraMap k A c) • x) =
+          (algebraMap k K c) • (baseProjection k K A q x)
+        rw [map_smul, ← IsScalarTower.algebraMap_smul A (algebraMap k K c)]
+        rfl }
+  naturality _ _ f := ModuleCat.hom_ext <| LinearMap.ext fun w =>
+    LinearMap.congr_fun (baseProjection_natural (k := k) f.hom q) w
 
 variable {X : TopCat.{u}} (V : (Opens X)ᵒᵖ ⥤ CommAlgCat.{u} K)
 private abbrev absV := V ⋙ lowerAlgebras k K
@@ -66,7 +74,8 @@ private theorem projP_comm (q : ℕ) :
       presheafDifferential (absV (k := k) V) q ≫ projP (k := k) V (q+1) := by
   apply NatTrans.ext
   funext U
-  exact ModuleCat.hom_ext (baseProjection_d (k := k) (K := K) (A := V.obj U) q).symm
+  exact ModuleCat.hom_ext <| LinearMap.ext fun w =>
+    LinearMap.congr_fun (baseProjection_d (k := k) (K := K) (A := V.obj U) q).symm w
 
 /-- The canonical morphism of sheaf complexes from absolute k-forms to relative
 K-forms, in every degree. -/

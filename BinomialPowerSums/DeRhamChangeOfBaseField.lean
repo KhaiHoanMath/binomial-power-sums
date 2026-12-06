@@ -28,14 +28,15 @@ theorem baseProjection_surjective (q : ℕ) :
     Function.Surjective (baseProjection k K A q) :=
   exteriorPower.map_surjective (n := q) (KaehlerDifferential.map_surjective k K A)
 
-private abbrev exactWedge (k : Type u) [Field k] {A : Type u} [CommRing A] [Algebra k A]
+/-- A wedge of exact one-forms. -/
+abbrev exactWedge (k : Type u) [Field k] {A : Type u} [CommRing A] [Algebra k A]
     {q : ℕ} (v : Fin q → A) := exteriorPower.ιMulti A q (fun i => D k A (v i))
 
 private theorem baseProjection_wedge {q : ℕ} (v : Fin q → A) :
     baseProjection k K A q (exactWedge k v) = exactWedge K v := by
   simp only [baseProjection, exactWedge, exteriorPower.map_apply_ιMulti, Function.comp_def, map_D, Algebra.algebraMap_self_apply]
 
-private theorem d_exactWedge (F : Type u) [Field F] {T : Type u} [CommRing T] [Algebra F T]
+theorem d_exactWedge (F : Type u) [Field F] {T : Type u} [CommRing T] [Algebra F T]
     {q : ℕ} (a : T) (v : Fin q → T) :
     deRhamDifferential (A := F) q (a • exactWedge F v) = exactWedge F (Fin.cons a v) := by
   simpa only [Fin.cons_zero, Fin.cons_succ] using
@@ -52,7 +53,7 @@ theorem baseProjection_d (q : ℕ) :
     deRhamDifferential q (baseProjection k K A q (a • exactWedge k v))
   rw [d_exactWedge, baseProjection_wedge, map_smul, baseProjection_wedge, d_exactWedge]
 
-private theorem pull_exactWedge (F : Type u) [Field F] {T U : Type u} [CommRing T] [CommRing U]
+theorem pull_exactWedge (F : Type u) [Field F] {T U : Type u} [CommRing T] [CommRing U]
     [Algebra F T] [Algebra F U] (f : T →ₐ[F] U) {q : ℕ} (a : T) (v : Fin q → T) :
     pullForm f q (a • exactWedge F v) = f a • exactWedge F (f ∘ v) := by
   let : Algebra T U := f.toRingHom.toAlgebra

@@ -84,6 +84,14 @@ def inclusion (w : ℕ) := GeneratedFormSheaf.inclusionChain (onComplement p U)
 theorem generators_mono {v w : ℕ} (h : v ≤ w) (n V) : generators p U v n V ⊆ generators p U w n V :=
   Set.image_mono (ringWeight_mono _ n h)
 
+/-- The inclusions of successive weights commute with the map to punctured forms. -/
+def transition {v w : ℕ} (h : v ≤ w) : weightComplex p U v ⟶ weightComplex p U w :=
+  filtrationMap _ _ _ _ (generators_mono p U h)
+
+theorem transition_inclusion {v w : ℕ} (h : v ≤ w) :
+    transition p U h ≫ inclusion p U w = inclusion p U v :=
+  filtrationMap_inclusion _ _ _ _ (generators_mono p U h)
+
 theorem generated_mono {v w : ℕ} (h : v ≤ w) {n V x}
     (hx : Member (onComplement p U) (onComplementD p U) (generators p U v) n V x) :
     Member (onComplement p U) (onComplementD p U) (generators p U w) n V x :=
