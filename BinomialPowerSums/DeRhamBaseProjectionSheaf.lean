@@ -39,8 +39,9 @@ def baseProjectionNat (q : ℕ) :
     { toFun := baseProjection k K A q
       map_add' := map_add _
       map_smul' := fun c x => by
-        change baseProjection k K A q ((algebraMap k A c) • x) =
-          (algebraMap k K c) • (baseProjection k K A q x)
+        let w : ⋀[A]^q Ω[A⁄k] := x
+        change baseProjection k K A q ((algebraMap k A c) • w) =
+          (algebraMap k K c) • (baseProjection k K A q w)
         rw [map_smul, ← IsScalarTower.algebraMap_smul A (algebraMap k K c)]
         rfl }
   naturality _ _ f := ModuleCat.hom_ext <| LinearMap.ext fun w =>
@@ -104,7 +105,7 @@ expressed through the two degree-zero exterior powers. -/
 theorem baseProjectionSheafComplex_iso_zero :
     IsIso ((baseProjectionSheafComplex (k := k) V).f 0) := by
   have h : IsIso (projP (k := k) V 0) := by
-    apply NatIso.isIso_of_isIso_app
+    apply (NatTrans.isIso_iff_isIso_app _).2
     intro U
     exact (ConcreteCategory.isIso_iff_bijective _).2
       (baseProjection_zero_bijective (k := k) (K := K) (A := V.obj U))

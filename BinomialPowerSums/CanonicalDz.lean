@@ -23,6 +23,7 @@ private theorem baseOmega_cyclic (u : Ω[K⁄ℚ]) : ∃ c : K, u = c • D ℚ 
   have h : Submodule.span K (Set.range (D ℚ K)) ≤ K ∙ D ℚ K RatFunc.X := by
     apply Submodule.span_le.mpr
     rintro _ ⟨r,rfl⟩
+    letI : IsScalarTower ℚ K K := IsScalarTower.of_algebraMap_eq (R := ℚ) (S := K) (A := K) fun _ => rfl
     exact Submodule.mem_span_singleton.mpr ⟨_, (absoluteD_scalar K r).symm⟩
   have hu : u ∈ Submodule.span K (Set.range (D ℚ K)) := by
     rw [span_range_derivation]
@@ -30,6 +31,7 @@ private theorem baseOmega_cyclic (u : Ω[K⁄ℚ]) : ∃ c : K, u = c • D ℚ 
   obtain ⟨c,hc⟩ := Submodule.mem_span_singleton.mp (h hu)
   exact ⟨c,hc.symm⟩
 
+include ‹IsScalarTower ℚ K A› in
 /-- The parameter differential generates the entire kernel, over every algebra. -/
 theorem cotangent_kernel_dz (u : Ω[A⁄ℚ]) (hu : map ℚ K A A u = 0) :
     ∃ c : A, u = c • dz A := by

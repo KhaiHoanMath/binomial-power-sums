@@ -1,7 +1,9 @@
 import BinomialPowerSums.BasisSheafificationIso
 import Mathlib.Algebra.Homology.ShortComplex.ExactFunctor
 import Mathlib.Algebra.Homology.ShortComplex.ShortExact
+import Mathlib.CategoryTheory.Sites.Abelian
 import Mathlib.CategoryTheory.Sites.LeftExact
+import Mathlib.CategoryTheory.Preadditive.AdditiveFunctor
 import Mathlib.CategoryTheory.Preadditive.FunctorCategory
 
 /-! # Exactness after sheafification from a basis of opens

@@ -55,7 +55,7 @@ theorem onComplement_isSheaf (n : ℕ) : CategoryTheory.Presheaf.IsSheaf (Opens.
 def onComplementD (n : ℕ) : onComplement p U n ⟶ onComplement p U (n+1) :=
   Functor.whiskerLeft (meet U).op (sheafDifferential (SchemeForms.regularAlgebras p) n).hom
 
-private theorem onComplementD_squared (n : ℕ) : onComplementD p U n ≫ onComplementD p U (n+1) = 0 := by
+theorem onComplementD_squared (n : ℕ) : onComplementD p U n ≫ onComplementD p U (n+1) = 0 := by
   have h : sheafDifferential (SchemeForms.regularAlgebras p) n ≫
       sheafDifferential (SchemeForms.regularAlgebras p) (n+1) = 0 := by
     rw [sheafDifferential, sheafDifferential, ← Functor.map_comp, presheafDifferential_squared, Functor.map_zero]

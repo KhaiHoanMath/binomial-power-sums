@@ -29,8 +29,9 @@ private def dzNat (q : ℕ) :
     { toFun := canonicalWedgeDz (A := A) q
       map_add' := map_add _
       map_smul' := fun c x => by
-        change canonicalWedgeDz q ((algebraMap ℚ K c) • x) =
-          (algebraMap ℚ A c) • canonicalWedgeDz q x
+        let w : ⋀[A]^q Ω[A⁄K] := x
+        change canonicalWedgeDz q ((algebraMap ℚ K c) • w) =
+          (algebraMap ℚ A c) • canonicalWedgeDz q w
         rw [← IsScalarTower.algebraMap_smul A (algebraMap ℚ K c), map_smul]
         rfl }
   naturality _ _ f := ModuleCat.hom_ext <| LinearMap.ext fun x =>
