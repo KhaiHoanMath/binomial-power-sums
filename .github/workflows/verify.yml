@@ -15,7 +15,7 @@ jobs:
           - part: kähler-sheaves
             targets: +BinomialPowerSums.CurveClassBoundaries
           - part: derived-parameter
-            targets: +BinomialPowerSums.DerivedScalarRestriction
+            targets: +BinomialPowerSums.DerivedScalarRestriction +BinomialPowerSums.DivisorialLogEquations
           - part: katz-oda-periods
             targets: +BinomialPowerSums.DerivedKatzOdaPeriods
     runs-on: ubuntu-latest
