@@ -66,15 +66,78 @@ theorem exists_natural_section_resolution (F : CochainComplex.Plus (Sheaves K X)
     have hunit : IsIso ((sections K U).rightDerivedFunctorPlusUnit.app
         ((HomotopyCategory.Plus.quotient _).obj ((InjectiveObject.ι _).mapCochainComplexPlus.obj I))) := inferInstance
     unfold resolutionComparison
-    exact IsIso.comp_isIso _ ((DerivedCategory.Plus.ι (C := ModuleCat K)).map
-      ((sections K U).rightDerivedFunctorPlusUnit.app ((HomotopyCategory.Plus.quotient _).obj W)))
+    change IsIso ((DerivedCategory.quotientCompQhIso _).inv.app _ ≫
+      (DerivedCategory.Plus.ι (C := ModuleCat K)).map ((sections K U).rightDerivedFunctorPlusUnit.app
+        ((HomotopyCategory.Plus.quotient _).obj ((InjectiveObject.ι _).mapCochainComplexPlus.obj I))))
+    infer_instance
   refine ⟨W, fun n ↦ (I.obj.X n).2, fun U ↦ asIso (resolutionComparison W U) ≪≫ j U, ?_⟩
   intro U V i
   have hn' := congrArg (fun k ↦ k.hom) ((derivedRestrictionTransformation (K := K) i).naturality (asIso m).inv)
   change DerivedCategory.Q.map (resC W i) ≫ resolutionComparison W V ≫ (j V).hom =
     (resolutionComparison W U ≫ (j U).hom) ≫ derivedRestriction F i
-  rw [← Category.assoc, resolutionComparison_natural, Category.assoc, Category.assoc]
-  exact congrArg (fun k ↦ resolutionComparison W U ≫ k) hn'.symm
+  calc
+    _ = (DerivedCategory.Q.map (resC W i) ≫ resolutionComparison W V) ≫ (j V).hom :=
+      (Category.assoc _ _ _).symm
+    _ = (resolutionComparison W U ≫ derivedRestriction W i) ≫ (j V).hom :=
+      congrArg (fun k ↦ k ≫ (j V).hom) (resolutionComparison_natural W i)
+    _ = resolutionComparison W U ≫ (derivedRestriction W i ≫ (j V).hom) := Category.assoc _ _ _
+    _ = resolutionComparison W U ≫ ((j U).hom ≫ derivedRestriction F i) :=
+      congrArg (fun k ↦ resolutionComparison W U ≫ k) hn'.symm
+    _ = _ := (Category.assoc _ _ _).symm
+
+
+private abbrev leftUnion (U V : Opens X) : U ⟶ U ⊔ V := homOfLE le_sup_left
+private abbrev rightUnion (U V : Opens X) : V ⟶ U ⊔ V := homOfLE le_sup_right
+private abbrev leftInter (U V : Opens X) : U ⊓ V ⟶ U := homOfLE inf_le_left
+private abbrev rightInter (U V : Opens X) : U ⊓ V ⟶ V := homOfLE inf_le_right
+
+/-- Restriction from a union to its two members. -/
+abbrev unionRestrictions (F : CochainComplex.Plus (Sheaves K X)) (U V : Opens X) :
+    derivedSections F (U ⊔ V) ⟶ derivedSections F U ⊞ derivedSections F V :=
+  biprod.lift (derivedRestriction F (leftUnion U V)) (derivedRestriction F (rightUnion U V))
+
+/-- The signed difference of the two restrictions to the intersection. -/
+abbrev intersectionDifference (F : CochainComplex.Plus (Sheaves K X)) (U V : Opens X) :
+    derivedSections F U ⊞ derivedSections F V ⟶ derivedSections F (U ⊓ V) :=
+  biprod.desc (derivedRestriction F (leftInter U V)) (-(derivedRestriction F (rightInter U V)))
+
+/-- The derived two-open Mayer–Vietoris triangle, with its canonical
+pair of restrictions and their signed difference. -/
+theorem exists_distinguished_mayerVietoris (F : CochainComplex.Plus (Sheaves K X)) (U V : Opens X) :
+    ∃ δ : derivedSections F (U ⊓ V) ⟶ (derivedSections F (U ⊔ V))⟦(1 : ℤ)⟧,
+      Triangle.mk (unionRestrictions F U V) (intersectionDifference F U V) δ ∈
+        distTriang (DerivedCategory (ModuleCat.{u} K)) := by
+  obtain ⟨W, hW, e, he⟩ := exists_natural_section_resolution F
+  let T := DerivedCategory.triangleOfSES (unionSectionSequence_shortExact W U V hW)
+  let Q := DerivedCategory.Q (C := ModuleCat.{u} K)
+  let e₁ := e (U ⊔ V)
+  let e₃ := e (U ⊓ V)
+  let e₂ := Q.mapBiprod (sectionComplex W U) (sectionComplex W V) ≪≫ biprod.mapIso (e U) (e V)
+  let δ := e₃.inv ≫ T.mor₃ ≫ e₁.hom⟦(1 : ℤ)⟧'
+  refine ⟨δ, isomorphic_distinguished T (unionSectionTriangle_distinguished W U V hW) _ ?_⟩
+  refine Iso.symm (Triangle.isoMk T _ e₁ e₂ e₃ ?_ ?_ ?_)
+  · change Q.map (biprod.lift (resC W _) (resC W _)) ≫
+      (Q.mapBiprod _ _).hom ≫ biprod.map (e U).hom (e V).hom = e₁.hom ≫ unionRestrictions F U V
+    rw [← Category.assoc, biprod.map_lift_mapBiprod]
+    apply biprod.hom_ext
+    · simpa only [unionRestrictions, Category.assoc, biprod.map_fst, biprod.lift_fst,
+        biprod.lift_fst_assoc] using he (leftUnion U V)
+    · simpa only [unionRestrictions, Category.assoc, biprod.map_snd, biprod.lift_snd,
+        biprod.lift_snd_assoc] using he (rightUnion U V)
+  · let c := resC W (leftInter U V)
+    let d := resC W (rightInter U V)
+    change Q.map (biprod.desc c (-d)) ≫ e₃.hom =
+      ((Q.mapBiprod _ _).hom ≫ biprod.map (e U).hom (e V).hom) ≫ intersectionDifference F U V
+    rw [← biprod.mapBiprod_hom_desc, Category.assoc, Category.assoc]
+    apply congrArg (fun k ↦ (Q.mapBiprod _ _).hom ≫ k)
+    apply biprod.hom_ext'
+    · simpa only [intersectionDifference, biprod.inl_desc_assoc, biprod.inl_map_assoc,
+        Category.assoc, biprod.inl_desc] using he (leftInter U V)
+    · simpa only [intersectionDifference, biprod.inr_desc_assoc, biprod.inr_map_assoc,
+        Category.assoc, biprod.inr_desc, Functor.map_neg, Preadditive.neg_comp, Preadditive.comp_neg,
+        neg_inj] using congrArg Neg.neg (he (rightInter U V))
+  · change T.mor₃ ≫ e₁.hom⟦(1 : ℤ)⟧' = e₃.hom ≫ e₃.inv ≫ T.mor₃ ≫ e₁.hom⟦(1 : ℤ)⟧'
+    rw [Iso.hom_inv_id_assoc]
 
 end
 end BinomialPowerSums.OpenHypercohomology
