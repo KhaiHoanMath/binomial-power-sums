@@ -12,7 +12,7 @@ restriction of the latter is again a sheaf of arbitrary sections.
 namespace BinomialPowerSums.AffineDirectImage
 
 open CategoryTheory CategoryTheory.Limits TopologicalSpace Opposite AlgebraicGeometry
-open AffineRegular AffineCechLifting
+open AffineRegular AffineCech AffineCechLifting
 noncomputable section
 universe u
 variable {K : Type u} [Field K] {X Y Z : TopCat.{u}} {A : Type u} [CommRing A]
@@ -39,17 +39,23 @@ private abbrev res (k : Z ⟶ X) (hk : Topology.IsOpenEmbedding k) : Sh K X ⥤ 
 private instance (k : Z ⟶ X) (hk : Topology.IsOpenEmbedding k) : (res (K := K) k hk).Additive where
   map_add := rfl
 
+private instance (k : Z ⟶ X) (hk : Topology.IsOpenEmbedding k) : (res (K := K) k hk).PreservesZeroMorphisms where
+  map_zero _ _ := rfl
+
 private instance (k : Z ⟶ X) (hk : Topology.IsOpenEmbedding k) : PreservesFiniteColimits (res (K := K) k hk) :=
   preservesFiniteColimits_of_natIso (hk.sheafPullbackIso (ModuleCat K))
 private instance (k : Z ⟶ X) (hk : Topology.IsOpenEmbedding k) : PreservesFiniteLimits (res (K := K) k hk) := by
-  dsimp [res, Topology.IsOpenEmbedding.sheafPullback]
-  infer_instance
+  let G := sheafToPresheaf (Opens.grothendieckTopology Z) (ModuleCat.{u} K)
+  have : PreservesFiniteLimits (res (K := K) k hk ⋙ G) :=
+    inferInstanceAs (PreservesFiniteLimits (sheafToPresheaf (Opens.grothendieckTopology X) (ModuleCat.{u} K) ⋙
+      (whiskeringLeft _ _ _).obj hk.functor.op))
+  exact preservesFiniteLimits_of_reflects_of_preserves (res (K := K) k hk) G
 
 /-- Discontinuous sections restrict to discontinuous sections of the same
 fibers on the open subspace. -/
 def restrictDiscontinuous (k : Z ⟶ X) (hk : Topology.IsOpenEmbedding k) (T : X → ModuleCat.{u} K) :
-    (res k hk).obj (discontinuousSheaf T) ≅ discontinuousSheaf (fun z : Z => T (k z)) := by
-  let f : (res k hk).obj (discontinuousSheaf T) ⟶ discontinuousSheaf (fun z : Z => T (k z)) :=
+    (res (K := K) k hk).obj (discontinuousSheaf T) ≅ discontinuousSheaf (fun z : Z => T (k z)) := by
+  let f : (res (K := K) k hk).obj (discontinuousSheaf T) ⟶ discontinuousSheaf (fun z : Z => T (k z)) :=
     ⟨{ app := fun U => ModuleCat.ofHom {
          toFun := fun a z => a ⟨k z,⟨z,z.2,rfl⟩⟩
          map_add' := fun _ _ => rfl
@@ -60,37 +66,38 @@ def restrictDiscontinuous (k : Z ⟶ X) (hk : Topology.IsOpenEmbedding k) (T : X
     let e : U.unop ≃ hk.isOpenMap.functor.obj U.unop := Equiv.Set.image _ _ hk.injective
     exact (Equiv.piCongrLeft' (fun p : hk.isOpenMap.functor.obj U.unop => T p.1) e.symm).bijective
   have : IsIso f.hom := NatIso.isIso_of_isIso_app _
+  have : IsIso ((sheafToPresheaf _ (ModuleCat K)).map f) := inferInstanceAs (IsIso f.hom)
   have : IsIso f := isIso_of_reflects_iso f (sheafToPresheaf _ _)
   exact asIso f
 
 /-- Restricting an injective sheaf to an affine open gives exact
 positive Čech rows on every finite principal cover there. -/
 theorem restrict_injective_acyclic (k : PrimeSpectrum.Top A ⟶ X) (hk : Topology.IsOpenEmbedding k)
-    (F : Sh K X) [Injective F] : AcyclicOnPrincipalCovers ((res k hk).obj F) := by
+    (F : Sh K X) [Injective F] : AcyclicOnPrincipalCovers ((res (K := K) k hk).obj F) := by
   let T := fun x : X => F.presheaf.stalk x
   let i := germEmbedding F
   have : Mono i := germEmbedding_mono F
   obtain ⟨r,hr⟩ := Injective.factors (𝟙 F) i
   let e : Retract F (discontinuousSheaf T) := ⟨i,r,hr⟩
-  apply acyclic_of_retract (e.map (res k hk))
+  apply acyclic_of_retract (e.map (res (K := K) k hk))
   apply acyclicOnPrincipalCovers_of_iso (restrictDiscontinuous k hk T).symm
   intro b ι _ f h n a ha
   exact discontinuous_row_exact _ f n a ha
 
 /-- The actual criterion on a specified affine open chart of the source. -/
 abbrev AcyclicOnChart (k : PrimeSpectrum.Top A ⟶ X) (hk : Topology.IsOpenEmbedding k) (F : Sh K X) : Prop :=
-  AcyclicOnPrincipalCovers ((res k hk).obj F)
+  AcyclicOnPrincipalCovers ((res (K := K) k hk).obj F)
 
 /-- The local Čech criterion gives an adapted class for sections on the
 open image of an affine chart. -/
 theorem affineChart_adapted (k : PrimeSpectrum.Top A ⟶ X) (hk : Topology.IsOpenEmbedding k) :
     AdaptedClass (eval (hk.functor.obj ⊤)) (AcyclicOnChart (K := K) k hk) where
-  ofIso e hF := acyclicOnPrincipalCovers_of_iso ((res k hk).mapIso e) hF
+  ofIso e hF := acyclicOnPrincipalCovers_of_iso ((res (K := K) k hk).mapIso e) hF
   injectives F _ := restrict_injective_acyclic k hk F
-  biprod {F G} hF hG := acyclicOnPrincipalCovers_of_iso ((res k hk).mapBiprod F G).symm
+  biprod {F G} hF hG := acyclicOnPrincipalCovers_of_iso ((res (K := K) k hk).mapBiprod F G).symm
     (acyclicOnPrincipalCovers_biprod hF hG)
-  cokernel S hS h₁ h₂ := acyclicOnPrincipalCovers_of_cokernel (S.map (res k hk)) (hS.map (res k hk)) h₁ h₂
-  epi S hS h₁ := epi_sections_of_principal_acyclic (S.map (res k hk)) (hS.map (res k hk)) h₁
+  cokernel S hS h₁ h₂ := acyclicOnPrincipalCovers_of_cokernel (S.map (res (K := K) k hk)) (hS.map_of_exact (res (K := K) k hk)) h₁ h₂
+  epi S hS h₁ := epi_sections_of_principal_acyclic (S.map (res (K := K) k hk)) (hS.map_of_exact (res (K := K) k hk)) h₁
 
 attribute [local instance] HasDerivedCategory.standard
 
