@@ -17,7 +17,9 @@ jobs:
           - part: flat-crossings
             targets: +BinomialPowerSums.EtaleCrossingTransversality
           - part: flasque
-            targets: +BinomialPowerSums.InjectiveVectorFlasque
+            targets: +BinomialPowerSums.TwoOpenVectorExact
+          - part: local-katz-oda
+            targets: +BinomialPowerSums.TwoChartKatzOdaLocal
           - part: cartan
             targets: +BinomialPowerSums.TwoChartCartanConnection +BinomialPowerSums.KaehlerLieLiftIndependence +BinomialPowerSums.SmoothParameterLift
     runs-on: ubuntu-latest
@@ -35,7 +37,7 @@ jobs:
         shell: bash
         run: |
           lake env true
-          mapfile -t imports < <(grep -Erh --include='*.lean' '^(public )?import Mathlib' BinomialPowerSums .lake/packages/laguerre/PrimeNumberTheoremAnd | sed -nE 's/^(public )?import (Mathlib([.][A-Za-z0-9_]+)*).*$/\2/p' | sort -u)
+          mapfile -t imports < <(grep -Erh --include='*.lean' '^(public )?import Mathlib' BinomialPowerSums StacksCore StacksFrontier .lake/packages/laguerre/PrimeNumberTheoremAnd | sed -nE 's/^(public )?import (Mathlib([.][A-Za-z0-9_]+)*).*$/\2/p' | sort -u)
           lake exe cache get "${imports[@]}"
       - name: Restore checked project objects
         uses: actions/cache/restore@v4

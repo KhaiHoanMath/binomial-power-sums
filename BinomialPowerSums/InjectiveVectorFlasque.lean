@@ -27,8 +27,8 @@ theorem injective_restrict_surjective (F : X.Sheaf (ModuleCat.{u} K)) [Injective
   intro a
   obtain ⟨b,hb⟩ := discontinuous_restrict_surjective (fun x => F.presheaf.stalk x) i (e.hom.app V a)
   refine ⟨r.hom.app U b,?_⟩
-  have hn := CategoryTheory.congr_fun (r.hom.naturality i) b
-  change r.hom.app V (_ b) = F.presheaf.map i (r.hom.app U b) at hn
+  have hn : r.hom.app V ((discontinuousSheaf (fun x => F.presheaf.stalk x)).presheaf.map i b) =
+      F.presheaf.map i (r.hom.app U b) := CategoryTheory.congr_fun (r.hom.naturality i) b
   rw [← hn,hb]
   exact CategoryTheory.congr_fun (congrArg (fun q => q.hom.app V) hr) a
 
