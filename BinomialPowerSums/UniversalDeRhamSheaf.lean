@@ -38,7 +38,8 @@ private theorem pull_generator (f : A →ₐ[K] B) {k : ℕ} (a : A) (v : Fin k 
   let : IsScalarTower K A B := IsScalarTower.of_algebraMap_eq fun r => (f.commutes r).symm
   change exteriorPullback K A B k (a • exteriorPower.ιMulti A k _) = _
   rw [map_smul, exteriorPullback_wedge, ← IsScalarTower.algebraMap_smul B a]
-  simp only [map_D] <;> rfl
+  simp only [map_D]
+  rfl
 
 private theorem pull_genWedge (f : A →ₐ[K] B) {k : ℕ} (v : Fin k → A) :
     pullForm f k (genWedge (K := K) v) = genWedge (K := K) (f ∘ v) := by
@@ -49,7 +50,8 @@ private theorem pullForm_id (k : ℕ) : pullForm (AlgHom.id K A) k = LinearMap.i
   apply ext_on_exact_generators
   intro a v
   change pullForm (AlgHom.id K A) k (a • genWedge (K := K) v) = _
-  rw [pull_generator] <;> rfl
+  rw [pull_generator]
+  rfl
 
 private theorem pullForm_comp (f : A →ₐ[K] B) (g : B →ₐ[K] C) (k : ℕ) :
     pullForm (g.comp f) k = (pullForm g k).comp (pullForm f k) := by
@@ -57,7 +59,8 @@ private theorem pullForm_comp (f : A →ₐ[K] B) (g : B →ₐ[K] C) (k : ℕ) 
   apply ext_on_exact_generators
   intro a v
   change pullForm (g.comp f) k (a • genWedge (K := K) v) = pullForm g k (pullForm f k (a • genWedge (K := K) v))
-  rw [pull_generator, pull_generator, pull_generator] <;> rfl
+  rw [pull_generator, pull_generator, pull_generator]
+  rfl
 
 /-- The unrestricted ring differential is natural in arbitrary K-algebras. -/
 theorem pullForm_d (f : A →ₐ[K] B) (k : ℕ) :

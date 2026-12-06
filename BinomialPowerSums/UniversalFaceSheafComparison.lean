@@ -61,6 +61,7 @@ def faceSheafComplexIso :
     fromAlgebraPresheaf (V B E) ≅ stratumSheafComplex B E := by
   refine HomologicalComplex.Hom.isoOfComponents (fun q => faceTermIso B E q) ?_
   rintro q j rfl
+  simp only [fromAlgebraPresheaf, CochainComplex.of_d]
   change (faceTermIso B E q).hom ≫ (stratumSheafComplex B E).d q (q+1) =
     sheafDifferential (V B E) q ≫ (faceTermIso B E (q+1)).hom
   apply CategoryTheory.Sheaf.hom_ext
