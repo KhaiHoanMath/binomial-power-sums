@@ -21,11 +21,12 @@ private def normalFactor (t : A) {m : ℕ} (s : Fin m ↪o Fin (d+1)) : A :=
   if ∃ i, s i=0 then t else 1
 
 private theorem factor_prod (s : Fin n ↪o Fin (d+1)) :
-    (∏ j : Fin n, if s j=0 then t else 1) = normalFactor t s :=
-  Fintype.prod_ite_eq_ite_exists (fun j => s j=0) (fun _ _ hi hj => s.injective (hi.trans hj.symm)) t
+    (∏ j : Fin n, if s j=0 then t else 1) = normalFactor t s := by
+  have e := Fintype.prod_ite_eq_ite_exists (fun j => s j=0) (fun _ _ hi hj => s.injective (hi.trans hj.symm)) t
+  by_cases h : ∃ j, s j = 0 <;> simpa [normalFactor,h] using e
 
 private theorem localized_coord (i : Fin (d+1)) (z : Ω[A⁄K]) :
-    bL.coord i (KaehlerDifferential.map K K A S z) =
+    (bL).coord i (KaehlerDifferential.map K K A S z) =
       algebraMap A S ((if i=0 then t else 1) * F.ambient.coord i z) := by
   rw [Module.Basis.coord_apply,logBasis,Module.Basis.repr_unitsSMul,Module.Basis.ofIsLocalizedModule_repr_apply]
   change (if i=0 then (equation (S:=S) t)⁻¹ else 1)⁻¹ • _ = _
@@ -47,8 +48,8 @@ private theorem localized_coords (x : ⋀[A]^n Ω[A⁄K]) (s : Fin n ↪o Fin (d
     let M := Matrix.of (fun (i j : Fin n) => F.ambient.coord (s j) (w i))
     let v := fun j => if s j=0 then t else 1
     rw [exteriorPullback_wedge,formCoordinates_wedge,formCoordinates_wedge]
-    change (Matrix.of (fun i j => bL.coord (s j) (KaehlerDifferential.map K K A S (w i)))).det = p (normalFactor t s * M.det)
-    have hm : Matrix.of (fun i j => bL.coord (s j) (KaehlerDifferential.map K K A S (w i))) =
+    change (Matrix.of (fun i j => (bL).coord (s j) (KaehlerDifferential.map K K A S (w i)))).det = p (normalFactor t s * M.det)
+    have hm : Matrix.of (fun i j => (bL).coord (s j) (KaehlerDifferential.map K K A S (w i))) =
         Matrix.of (fun i j => p (v j) * p.mapMatrix M i j) := by
       ext i j
       exact (localized_coord F _ _).trans (map_mul p _ _)
@@ -68,7 +69,10 @@ theorem onComplement_incl (n : ℕ) (x : ⋀[A]^n Ω[A⁄K]) :
   apply (formCoordinates bL n).injective
   funext s
   rw [onComplement_coords,localized_coords]
-  rfl
+  apply congrArg (algebraMap A S)
+  apply congrArg (· * formCoordinates F.ambient n x s)
+  change @ite A (∃ i, s i=0) _ t 1 = normalFactor t s
+  by_cases h : ∃ i, s i=0 <;> simp [normalFactor,h]
 
 /-- A logarithmic form has zero residue exactly when it extends over the chart.
 The extension on the right is literal Kähler pullback along A → A[1/t]. -/

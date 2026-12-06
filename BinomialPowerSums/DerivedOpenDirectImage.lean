@@ -4,7 +4,7 @@ import Mathlib.CategoryTheory.Preadditive.Injective.Preserves
 
 /-! # Derived sections of a direct image
 
-Direct image of vector sheaves sends injectives to injectives. Applying
+Direct image along an open immersion sends injective vector sheaves to injectives. Applying
 an injective resolution on the open therefore computes both derived global
 sections there and derived global sections of its derived direct image.
 -/
@@ -24,16 +24,27 @@ abbrev sections (X : TopCat.{u}) : Sh K X ⥤ ModuleCat.{u} K :=
 instance : (sections K X).Additive where map_add := rfl
 instance : (direct K j).Additive where map_add := rfl
 
-instance : (direct K j).PreservesInjectiveObjects := by
-  have : PreservesFiniteLimits (TopCat.Sheaf.pullback (ModuleCat.{u} K) j) := by
-    unfold TopCat.Sheaf.pullback
-    infer_instance
+/-- For an open immersion, inverse image acts on a sheaf by restriction
+to image opens. It therefore preserves monomorphisms section by section. -/
+theorem direct_preserves_injectives (hj : Topology.IsOpenEmbedding j) :
+    (direct K j).PreservesInjectiveObjects := by
+  have : (hj.sheafPullback (ModuleCat.{u} K)).PreservesMonomorphisms where
+    preserves {M N} a ha := by
+      apply (Sheaf.Hom.mono_iff_presheaf_mono _ _ _).mpr
+      apply (NatTrans.mono_iff_mono_app _).mpr
+      intro V
+      exact (NatTrans.mono_iff_mono_app a.hom).mp
+        ((Sheaf.Hom.mono_iff_presheaf_mono _ _ a).mp ha) (hj.functor.op.obj V)
+  have : (TopCat.Sheaf.pullback (ModuleCat.{u} K) j).PreservesMonomorphisms :=
+    Functor.PreservesMonomorphisms.of_iso (hj.sheafPullbackIso (ModuleCat.{u} K)).symm
   exact Functor.preservesInjectiveObjects_of_adjunction_of_preservesMonomorphisms
     (TopCat.Sheaf.pullbackPushforwardAdjunction (ModuleCat.{u} K) j)
 
 /-- Sections on the target of the direct image are sections on the source. -/
 def directSections : direct K j ⋙ sections K Y ≅ sections K X :=
   NatIso.ofComponents (fun F ↦ F.obj.mapIso (eqToIso (by rfl))) (fun f ↦ by simp)
+
+variable [(direct K j).PreservesInjectiveObjects]
 
 private abbrev onInjectives : InjectiveObject (Sh K X) ⥤ InjectiveObject (Sh K Y) :=
   (isInjective (Sh K Y)).lift (InjectiveObject.ι _ ⋙ direct K j)

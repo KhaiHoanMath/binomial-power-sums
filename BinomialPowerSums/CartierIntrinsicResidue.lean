@@ -32,6 +32,7 @@ def onComplement (n : ℕ) : LogForms A d n →ₗ[K] ⋀[S]^n Ω[S⁄K] :=
   rfl
 
 include F in
+omit [Algebra K S] [IsScalarTower K A S] in
 private theorem localization_injective : Function.Injective (algebraMap A S) := by
   apply IsLocalization.injective S (M:=Submonoid.powers t)
   apply Submonoid.powers_le.mpr
