@@ -9,7 +9,8 @@ noncomputable section
 universe u
 variable {K A : Type u} [Field K] [CommRing A] [Algebra K A]
 set_option backward.isDefEq.respectTransparency false
-attribute [local instance] AffineRegular.sectionsAlgebra
+attribute [local instance 90] AffineRegular.sectionsAlgebra
+attribute [local instance 1500] StructureSheaf.openAlgebra
 private abbrev affineMap := Spec.map (CommRingCat.ofHom (algebraMap K A))
 private abbrev coeff (q : ℕ) := ModuleCat.of A (⋀[A]^q Ω[A⁄K])
 private abbrev restrictK := ModuleCat.restrictScalars (algebraMap K A)

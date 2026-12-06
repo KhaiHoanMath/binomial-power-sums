@@ -18,7 +18,8 @@ universe u
 variable {K A : Type u} [Field K] [CommRing A] [Algebra K A]
 set_option backward.isDefEq.respectTransparency false
 set_option maxRecDepth 4000
-attribute [local instance] AffineRegular.sectionsAlgebra
+attribute [local instance 90] AffineRegular.sectionsAlgebra
+attribute [local instance 1500] StructureSheaf.openAlgebra
 
 private abbrev basic (a : A) := PrimeSpectrum.basicOpen a
 private abbrev exMod (q : ℕ) := ModuleCat.of A (⋀[A]^q Ω[A⁄K])
@@ -55,8 +56,8 @@ private def basisEquivK (a : A) (q : ℕ) :
 private theorem pull_smul {R T : Type u} [CommRing R] [CommRing T] [Algebra K R] [Algebra K T]
     (f : R →ₐ[K] T) (q : ℕ) (a : R) (w : ⋀[R]^q Ω[R⁄K]) :
     pullForm f q (a • w) = f a • pullForm f q w := by
-  letI := f.toRingHom.toAlgebra
-  letI : IsScalarTower K R T := IsScalarTower.of_algebraMap_eq fun r ↦ (f.commutes r).symm
+  let := f.toRingHom.toAlgebra
+  let : IsScalarTower K R T := IsScalarTower.of_algebraMap_eq fun r ↦ (f.commutes r).symm
   exact (exteriorPullback K R T q).map_smul a w
 
 private theorem pull_trans {R T V : Type u} [CommRing R] [CommRing T] [CommRing V]
@@ -78,7 +79,7 @@ private theorem basisEquiv_res {a b : A} (i : basic b ⟶ basic a) (q : ℕ)
     (w : (tildeA (K := K) q).obj.obj (op (basic a))) :
     basisEquiv b q ((tildeA q).obj.map i.op w) =
       pullForm (restrictAlg (K := K) i) q (basisEquiv a q w) := by
-  obtain ⟨n,y,hy⟩ := IsLocalizedModule.Away.surj (toTilde (K := K) a q) w
+  obtain ⟨n,y,hy⟩ := IsLocalizedModule.Away.surj (toTilde (K := K) a q) a w
   let R := Sections (basic a)
   let T := Sections (basic b)
   let g := restrictAlg (K := K) i

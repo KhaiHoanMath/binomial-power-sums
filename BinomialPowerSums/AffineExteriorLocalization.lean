@@ -18,7 +18,8 @@ universe u
 variable {K A B : Type u} [Field K] [CommRing A] [CommRing B]
   [Algebra K A] [Algebra K B] [Algebra A B] [IsScalarTower K A B]
 set_option backward.isDefEq.respectTransparency false
-attribute [local instance] AffineRegular.sectionsAlgebra
+attribute [local instance 90] AffineRegular.sectionsAlgebra
+attribute [local instance 1500] StructureSheaf.openAlgebra
 
 private theorem exteriorPullback_generator (q : ℕ) (a : A) (v : Fin q → A) :
     exteriorPullback K A B q (a • exteriorPower.ιMulti A q (fun i ↦ D K A (v i))) =
@@ -26,11 +27,12 @@ private theorem exteriorPullback_generator (q : ℕ) (a : A) (v : Fin q → A) :
   rw [map_smul, exteriorPullback_wedge, ← IsScalarTower.algebraMap_smul B a]
   simp only [map_D]
 
+omit [Algebra A B] [IsScalarTower K A B] in
 private theorem pullForm_generator (f : A →ₐ[K] B) (q : ℕ) (a : A) (v : Fin q → A) :
     pullForm f q (a • exteriorPower.ιMulti A q (fun i ↦ D K A (v i))) =
       f a • exteriorPower.ιMulti B q (fun i ↦ D K B (f (v i))) := by
-  letI := f.toRingHom.toAlgebra
-  letI : IsScalarTower K A B := IsScalarTower.of_algebraMap_eq fun r ↦ (f.commutes r).symm
+  let := f.toRingHom.toAlgebra
+  let : IsScalarTower K A B := IsScalarTower.of_algebraMap_eq fun r ↦ (f.commutes r).symm
   exact exteriorPullback_generator q a v
 
 /-- The pullback in an algebra tower equals the unrestricted form map of
@@ -68,6 +70,7 @@ of the exterior cotangent module of the original algebra. -/
 theorem affineExterior_localizations (q : ℕ) (s : A) (x : PrimeSpectrum A) :
     IsLocalizedModule.Away s (exteriorPullback K A (Sections (PrimeSpectrum.basicOpen s)) q) ∧
     IsLocalizedModule x.asIdeal.primeCompl (exteriorPullback K A (Localization.AtPrime x.asIdeal) q) := by
+  have : IsLocalization.Away s (Sections (PrimeSpectrum.basicOpen s)) := StructureSheaf.IsLocalization.to_basicOpen A s
   exact ⟨isLocalizedModule_exteriorPullback _ q,isLocalizedModule_exteriorPullback _ q⟩
 
 end
