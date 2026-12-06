@@ -11,7 +11,8 @@ weights without changing the indexing set.
 namespace BinomialPowerSums.LogBoundary
 noncomputable section
 variable {A S : Type*} [CommRing A] [CommRing S] [Algebra A S]
-variable (M : Submonoid A) [IsLocalization M S]
+variable (M : Submonoid A) [hloc : IsLocalization M S]
+include M hloc
 
 /-- A non-zero-divisor remains a non-zero-divisor after any localization. -/
 theorem isLeftRegular_localization {a : A} (hr : IsLeftRegular a) :

@@ -140,7 +140,10 @@ theorem isIso_toSheafify_exterior_basic (a : A) (q : ℕ) :
   let h := BasisSheafification.liftBasis_at (X := PrimeSpectrum.Top A) (K := K) (basic (A := A)) PrimeSpectrum.isBasis_basic_opens
     (formPresheaf (affineAlgebras K A) q) (tildeExterior (K := K) (A := A) q) (basisExteriorIso (K := K) (A := A) q) a
   apply (isIso_comp_right_iff _ ((sheafExteriorTildeIso (K := K) (A := A) q).hom.hom.app (op (basic a)))).mp
-  rw [h]
+  have hh : (toSheafify _ (formPresheaf (affineAlgebras K A) q)).app (op (basic a)) ≫
+      (sheafExteriorTildeIso (K := K) (A := A) q).hom.hom.app (op (basic a)) =
+      (basisExteriorIso (K := K) (A := A) q).hom.app (op a) := h
+  rw [hh]
   infer_instance
 
 end

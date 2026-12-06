@@ -13,9 +13,9 @@ jobs:
       matrix:
         include:
           - part: affine-exterior
-            targets: +BinomialPowerSums.AffineExteriorStalk
+            targets: +BinomialPowerSums.AffineExteriorStalk +BinomialPowerSums.AffineComplementExterior
           - part: divisorial-chart
-            targets: +BinomialPowerSums.DivisorialLogRestriction
+            targets: +BinomialPowerSums.DivisorialLogRestriction +BinomialPowerSums.DivisorialAffineEquations
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
