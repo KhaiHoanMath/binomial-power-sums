@@ -36,19 +36,21 @@ theorem acyclic_of_retract {F G : VectorSheaf K A} (e : Retract F G) (hG : Acycl
 private abbrev res (k : Z ⟶ X) (hk : Topology.IsOpenEmbedding k) : Sh K X ⥤ Sh K Z :=
   hk.sheafPullback (ModuleCat K)
 
-private instance (k : Z ⟶ X) (hk : Topology.IsOpenEmbedding k) : (res (K := K) k hk).Additive where
+private theorem res_additive (k : Z ⟶ X) (hk : Topology.IsOpenEmbedding k) : (res (K := K) k hk).Additive where
   map_add := rfl
 
-private instance (k : Z ⟶ X) (hk : Topology.IsOpenEmbedding k) : (res (K := K) k hk).PreservesZeroMorphisms where
+private theorem res_zero (k : Z ⟶ X) (hk : Topology.IsOpenEmbedding k) : (res (K := K) k hk).PreservesZeroMorphisms where
   map_zero _ _ := rfl
 
-private instance (k : Z ⟶ X) (hk : Topology.IsOpenEmbedding k) : PreservesFiniteColimits (res (K := K) k hk) :=
+private theorem res_colimits (k : Z ⟶ X) (hk : Topology.IsOpenEmbedding k) : PreservesFiniteColimits (res (K := K) k hk) :=
   preservesFiniteColimits_of_natIso (hk.sheafPullbackIso (ModuleCat K))
-private instance (k : Z ⟶ X) (hk : Topology.IsOpenEmbedding k) : PreservesFiniteLimits (res (K := K) k hk) := by
+private theorem res_limits (k : Z ⟶ X) (hk : Topology.IsOpenEmbedding k) : PreservesFiniteLimits (res (K := K) k hk) := by
   let G := sheafToPresheaf (Opens.grothendieckTopology Z) (ModuleCat.{u} K)
+  letI : G.Full := (fullyFaithfulSheafToPresheaf _ _).full
+  letI : G.Faithful := (fullyFaithfulSheafToPresheaf _ _).faithful
   have : PreservesFiniteLimits (res (K := K) k hk ⋙ G) :=
     inferInstanceAs (PreservesFiniteLimits (sheafToPresheaf (Opens.grothendieckTopology X) (ModuleCat.{u} K) ⋙
-      (whiskeringLeft _ _ _).obj hk.functor.op))
+      (Functor.whiskeringLeft _ _ _).obj hk.functor.op))
   exact preservesFiniteLimits_of_reflects_of_preserves (res (K := K) k hk) G
 
 /-- Discontinuous sections restrict to discontinuous sections of the same
@@ -66,9 +68,7 @@ def restrictDiscontinuous (k : Z ⟶ X) (hk : Topology.IsOpenEmbedding k) (T : X
     let e : U.unop ≃ hk.isOpenMap.functor.obj U.unop := Equiv.Set.image _ _ hk.injective
     exact (Equiv.piCongrLeft' (fun p : hk.isOpenMap.functor.obj U.unop => T p.1) e.symm).bijective
   have : IsIso f.hom := NatIso.isIso_of_isIso_app _
-  have : IsIso ((sheafToPresheaf _ (ModuleCat K)).map f) := inferInstanceAs (IsIso f.hom)
-  have : IsIso f := isIso_of_reflects_iso f (sheafToPresheaf _ _)
-  exact asIso f
+  exact (fullyFaithfulSheafToPresheaf _ _).preimageIso (asIso f.hom)
 
 /-- Restricting an injective sheaf to an affine open gives exact
 positive Čech rows on every finite principal cover there. -/
@@ -91,13 +91,19 @@ abbrev AcyclicOnChart (k : PrimeSpectrum.Top A ⟶ X) (hk : Topology.IsOpenEmbed
 /-- The local Čech criterion gives an adapted class for sections on the
 open image of an affine chart. -/
 theorem affineChart_adapted (k : PrimeSpectrum.Top A ⟶ X) (hk : Topology.IsOpenEmbedding k) :
-    AdaptedClass (eval (hk.functor.obj ⊤)) (AcyclicOnChart (K := K) k hk) where
-  ofIso e hF := acyclicOnPrincipalCovers_of_iso ((res (K := K) k hk).mapIso e) hF
-  injectives F _ := restrict_injective_acyclic k hk F
-  biprod {F G} hF hG := acyclicOnPrincipalCovers_of_iso ((res (K := K) k hk).mapBiprod F G).symm
-    (acyclicOnPrincipalCovers_biprod hF hG)
-  cokernel S hS h₁ h₂ := acyclicOnPrincipalCovers_of_cokernel (S.map (res (K := K) k hk)) (hS.map_of_exact (res (K := K) k hk)) h₁ h₂
-  epi S hS h₁ := epi_sections_of_principal_acyclic (S.map (res (K := K) k hk)) (hS.map_of_exact (res (K := K) k hk)) h₁
+    AdaptedClass (eval (hk.functor.obj ⊤)) (AcyclicOnChart (K := K) k hk) := by
+  let L := res (K := K) k hk
+  letI : L.Additive := res_additive k hk
+  letI : L.PreservesZeroMorphisms := res_zero k hk
+  letI : PreservesFiniteLimits L := res_limits k hk
+  letI : PreservesFiniteColimits L := res_colimits k hk
+  exact {
+    ofIso := fun e hF => acyclicOnPrincipalCovers_of_iso (L.mapIso e) hF
+    injectives := fun F _ => restrict_injective_acyclic k hk F
+    biprod := fun {F G} hF hG => acyclicOnPrincipalCovers_of_iso (L.mapBiprod F G).symm
+      (acyclicOnPrincipalCovers_biprod hF hG)
+    cokernel := fun S hS h₁ h₂ => acyclicOnPrincipalCovers_of_cokernel (S.map L) (hS.map_of_exact L) h₁ h₂
+    epi := fun S hS h₁ => epi_sections_of_principal_acyclic (S.map L) (hS.map_of_exact L) h₁ }
 
 attribute [local instance] HasDerivedCategory.standard
 
