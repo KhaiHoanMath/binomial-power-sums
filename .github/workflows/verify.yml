@@ -12,12 +12,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - part: kähler-sheaves
-            targets: +BinomialPowerSums.CurveClassBoundaries
-          - part: derived-parameter
-            targets: +BinomialPowerSums.DerivedScalarRestriction +BinomialPowerSums.DivisorialLogEquations
-          - part: katz-oda-periods
-            targets: +BinomialPowerSums.DerivedKatzOdaPeriods
+          - part: affine-exterior
+            targets: +BinomialPowerSums.AffineExteriorLocalization
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
@@ -33,7 +29,7 @@ jobs:
         shell: bash
         run: |
           lake env true
-          mapfile -t imports < <(grep -Erh --include='*.lean' '^(public )?import Mathlib' BinomialPowerSums .lake/packages/laguerre/PrimeNumberTheoremAnd | sed -nE 's/^(public )?import (Mathlib([.][A-Za-z0-9_]+)*).*$/\2/p' | sort -u)
+          mapfile -t imports < <(grep -Erh --include='*.lean' '^(public )?import Mathlib' BinomialPowerSums StacksCore StacksFrontier .lake/packages/laguerre/PrimeNumberTheoremAnd | sed -nE 's/^(public )?import (Mathlib([.][A-Za-z0-9_]+)*).*$/\2/p' | sort -u)
           lake exe cache get "${imports[@]}"
       - name: Restore checked project objects
         uses: actions/cache/restore@v4
