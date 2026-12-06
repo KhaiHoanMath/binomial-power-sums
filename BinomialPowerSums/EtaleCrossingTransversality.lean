@@ -23,7 +23,7 @@ variable [Algebra (MvPolynomial σ k) A] [Module.Flat (MvPolynomial σ k) A]
 /-- The support criterion for monomial ideals cancels a variable not among
 their generators, before any base change. -/
 private theorem variable_mod_span (S : Set σ) (j : σ) (hj : j ∉ S) :
-    IsSMulRegular (MvPolynomial σ k ⧸ Ideal.span (X '' S)) (X j : MvPolynomial σ k) := by
+    IsSMulRegular (MvPolynomial σ k ⧸ (Ideal.span (X '' S) : Ideal (MvPolynomial σ k))) (X j : MvPolynomial σ k) := by
   classical
   let I : Ideal (MvPolynomial σ k) := Ideal.span (X '' S)
   apply IsSMulRegular.of_right_eq_zero_of_smul
@@ -60,7 +60,9 @@ theorem cancel_mod_flat_baseChange {R : Type*} [CommRing R] [Algebra R A] [Modul
   apply e.injective
   rw [map_zero]
   apply ht.right_eq_zero_of_smul
-  rw [← e.toLinearEquiv.map_smul,h0,map_zero]
+  calc
+    _ = e (algebraMap R A x • π a) := (e.toLinearEquiv.map_smul _ _).symm
+    _ = _ := by rw [h0,map_zero]
 
 variable [Fintype J] [DecidableEq J]
 
@@ -91,13 +93,14 @@ theorem transverse_flat_coordinates (s : J ↪ σ) (normal : Set σ)
       rw [← hI] at ha ⊢
       rw [ht j hnorm] at ha
       exact cancel_mod_flat_baseChange I (X (s j)) (variable_mod_span V _ hn) a ha
-    · push_neg at hT
+    · push Not at hT
       obtain ⟨i,hi,hbad⟩ := hT
       have he : (1 : A) ∈ faceIdeal t T.val := ht' i hbad ▸ Ideal.subset_span ⟨i,hi,rfl⟩
       rw [(Ideal.eq_top_iff_one _).mpr he]
       trivial
   · simpa [ht' j hnorm] using ha
 
+omit [Fintype J] [DecidableEq J] in
 /-- Localization at a product of coordinate factors embeds a flat chart.
 Repetitions and the empty product are allowed. -/
 theorem injective_coordinate_localization (s : Finset J) (i : J → σ) (B : Type*) [CommRing B]

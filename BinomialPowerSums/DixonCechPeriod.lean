@@ -106,8 +106,8 @@ theorem period_horizontal : connection.Horizontal CentralBinomialGeometry.expans
   change FormalResidue.pairing (toEtale (restrictLeft (localLifts.connection.deriv a)))=_
   rw [restrictLeft_horizontal localLifts]
   change FormalResidue.pairing (toEtale ((chartLift.forms.quotient _ chartLift.differential_horizontal.range_stable).deriv (restrictLeft a))) = _
-  rw [toEtale_horizontal,FormalResidue.pairing_horizontal]
-  rfl
+  rw [toEtale_horizontal]
+  exact FormalResidue.pairing_horizontal (toEtale (restrictLeft a))
 
 theorem period_invariantClass : period invariantClass =
     HahnSeries.ofPowerSeries ℤ ℚ (PowerSeries.mk fun n ↦ (alternating 3 n : ℚ)) :=

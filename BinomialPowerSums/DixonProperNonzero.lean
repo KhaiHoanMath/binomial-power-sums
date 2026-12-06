@@ -84,7 +84,10 @@ theorem properInvariantClass_ne_zero :
   apply hne
   rw [← hres]
   change _ = 0
-  exact (hV.symm.trans (by rw [← hz',map_zero]))
+  apply hV.symm.trans
+  change restrict (boundedCurve p) i 1 (regularFormClass p U (regularize p U g)) = 0
+  have h0 : regularFormClass p U (regularize p U g) = 0 := hz'.symm
+  rw [h0,map_zero]
 
 end
 end BinomialPowerSums.DixonElliptic.Affine
