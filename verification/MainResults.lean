@@ -204,6 +204,12 @@ end
 #check AffineRegular.openTopComparison
 #check AffineRegular.isIso_chartCohomologyComparison_zero
 #check AffineRegular.isIso_chartCohomologyComparison_one
+#check AffineCechLifting.chart_isZero_rightDerived_principal
+#check AffineRegular.isIso_chartDerivedSectionsComparison
+#check AffineRegular.isIso_chartCohomologyComparison
+#check AffineRegular.isIso_openTopComparison
+#check HarmonicPeriods.ordinary_minimal_derived_period_quotient
+#check HarmonicPeriods.alternating_minimal_derived_period_quotient
 #check RelativeSheafCech.augmentedCohomology_subsingleton
 #check RelativeSheafCech.totalD_horizontal
 #check HarmonicPeriods.ordinary_minimal_sheaf_period_reduction
@@ -228,6 +234,8 @@ end
 #check LogBoundary.weight_change
 #check LogBoundary.wedge_changes_mem_lower
 #check LogBoundary.exteriorPullback_weight_unit_change
+#check LogBoundary.contraction_weight
+#check LogBoundary.cartan_closed_weight
 #check LogBoundary.weightGradedD_squared
 #check LogBoundary.lineGradedResidueEquiv
 #check DixonElliptic.minimal_alternating_three_period
