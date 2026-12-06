@@ -15,8 +15,8 @@ open scoped ExteriorAlgebra LaurentPolynomial Polynomial Classical
 variable {K A : Type*} [Field K] [CommRing A] [Algebra K A] {d : ℕ}
 local notation "L" => A[T;T⁻¹]
 local notation "P" => Polynomial A
-local instance : IsScalarTower A P L := IsScalarTower.of_algebraMap_eq (fun x => (Polynomial.toLaurent_C x).symm)
-local instance : IsScalarTower K P L :=
+local instance homotopyCoefficientTower : IsScalarTower A P L := IsScalarTower.of_algebraMap_eq (fun x => (Polynomial.toLaurent_C x).symm)
+local instance homotopyFieldTower : IsScalarTower K P L :=
   IsScalarTower.of_algebraMap_eq fun x => by
     rw [IsScalarTower.algebraMap_apply K A P, ← IsScalarTower.algebraMap_apply A P L,
       ← IsScalarTower.algebraMap_apply K A L]
