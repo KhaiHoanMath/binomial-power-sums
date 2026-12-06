@@ -21,7 +21,7 @@ local notation "t" => chartFactor normal r
 include hr
 
 private theorem coefficient_regular (i : Fin d) (x : Ω[S⁄K]) (hx : x∈regularOne (A:=A)) :
-    ∃ a:A, algebraMap A S (t i*a)=B.coord i x := by
+    ∃ a:A, algebraMap A S (t i*a)=(B).coord i x := by
   induction hx using Submodule.span_induction with
   | mem y hy =>
     obtain ⟨a,rfl⟩ := hy
@@ -40,7 +40,7 @@ private theorem coefficient_regular (i : Fin d) (x : Ω[S⁄K]) (hx : x∈regula
 
 include hdt
 private theorem coefficient_log (i : Fin d) (x : Ω[S⁄K]) (hx : x∈logOne (A:=A) u) :
-    ∃ a:A, algebraMap A S a=B.coord i x := by
+    ∃ a:A, algebraMap A S a=(B).coord i x := by
   apply logOne_coefficients B u _ _ i x hx
   · exact fun j a => ⟨_,(frameDerivative_chart p normal b r u hr j a).symm⟩
   · intro i j
@@ -63,7 +63,7 @@ private theorem basis_regular (i : Fin d) : algebraMap A S (t i) • B i∈regul
   by_cases h : ∃ j, normal j=i
   · obtain ⟨j,rfl⟩ := h
     rw [chartFactor_normal,hr,logBasis_normal p normal b r u hr hdt,dlog,← mul_smul,(u j).mul_inv,one_smul]
-    exact Submodule.subset_span ⟨r j,by rw [hr]⟩
+    exact Submodule.subset_span ⟨r j,congrArg (D K S) (hr j)⟩
   · rw [chartFactor_other normal r i h,map_one,one_smul,logBasis_other p normal b u i h]
     exact CartierLogLocalization.map_form_regular _
 

@@ -51,16 +51,6 @@ variable {K A S J : Type*} [Field K] [CommRing A] [CommRing S] [Algebra K A] [Al
 private abbrev I (t : Fin d → A) {n : ℕ} (s : Fin n ↪o Fin d) (w : ℕ) :=
   coefficientIdeal (fun j => t (s j)) Finset.univ w
 
-private def fromCoefficients (b : Module.Basis (Fin d) S Ω[S⁄K]) (t : Fin d → A) (n w : ℕ) :
-    ((s : Fin n ↪o Fin d) → I t s w) →ₗ[A] ⋀[S]^n Ω[S⁄K] :=
-  ((formCoordinates b n).symm.restrictScalars A).toLinearMap.comp
-    (LinearMap.pi fun s => (Algebra.linearMap A S).comp ((Submodule.subtype (I t s w : Submodule A A)).comp (LinearMap.proj s)))
-
-private theorem fromCoefficients_apply (b : Module.Basis (Fin d) S Ω[S⁄K]) (t : Fin d → A) (n w : ℕ)
-    (c : (s : Fin n ↪o Fin d) → I t s w) (s : Fin n ↪o Fin d) :
-    formCoordinates b n (fromCoefficients b t n w c) s = algebraMap A S (c s) :=
-  congrFun ((formCoordinates b n).apply_symm_apply _) s
-
 private def latticeEquiv {R L M ι : Type*} [CommRing R] [AddCommGroup L] [Module R L]
     [AddCommGroup M] [Module R M] (g : R →ₗ[R] L) (hg : Function.Injective g)
     (e : M ≃ₗ[R] (ι → L)) (I : ι → Submodule R R) (P : Submodule R M)
@@ -79,17 +69,25 @@ private def latticeEquiv {R L M ι : Type*} [CommRing R] [AddCommGroup L] [Modul
     let c (j:ι) : I j := ⟨a j,ha j⟩
     refine ⟨c,Subtype.ext (e.injective (funext fun j => (hf c j).trans (he j)))⟩
 
-private def termEquiv (b : Module.Basis (Fin d) S Ω[S⁄K]) (t : Fin d → A) (n w : ℕ)
-    (P : Submodule A (⋀[S]^n Ω[S⁄K])) (hP : P = exteriorLattice b t n w) (hinj : Function.Injective (algebraMap A S)) :
-    ((s : Fin n ↪o Fin d) → I t s w) ≃ₗ[A] P :=
-  latticeEquiv (Algebra.linearMap A S) hinj ((formCoordinates b n).restrictScalars A)
-    (fun s => (I t s w : Submodule A A)) P (fun x => by rw [hP]; rfl)
-
-private theorem termEquiv_apply (b : Module.Basis (Fin d) S Ω[S⁄K]) (t : Fin d → A) (n w : ℕ)
-    (P : Submodule A (⋀[S]^n Ω[S⁄K])) (hP : P = exteriorLattice b t n w) (hinj : Function.Injective (algebraMap A S))
-    (c : (s : Fin n ↪o Fin d) → I t s w) (s : Fin n ↪o Fin d) :
-    formCoordinates b n ((termEquiv b t n w P hP hinj c).1) s = algebraMap A S (c s) :=
-  fromCoefficients_apply b t n w c s
+private def latticeGrades {R L M ι : Type*} [CommRing R] [AddCommGroup L] [Module R L]
+    [AddCommGroup M] [Module R M] (g : R →ₗ[R] L) (hg : Function.Injective g)
+    (e : M ≃ₗ[R] (ι → L)) (I₁ I₀ : ι → Submodule R R) (P₁ P₀ : Submodule R M)
+    (h₁ : ∀ x, x∈P₁ ↔ ∀ j, ∃ a∈I₁ j, g a=e x j)
+    (h₀ : ∀ x, x∈P₀ ↔ ∀ j, ∃ a∈I₀ j, g a=e x j) :
+    moduleGrade P₁ P₀ ≃ₗ[R] ((j:ι) → moduleGrade (I₁ j) (I₀ j)) := by
+  let E := latticeEquiv g hg e I₁ P₁ h₁
+  let Q (j:ι) := (I₀ j).comap (I₁ j).subtype
+  have coeff (c : ∀ j,I₁ j) (j:ι) : e (E c).1 j=g (c j) :=
+    congrFun (e.apply_symm_apply _) j
+  have H (c : ∀j,I₁ j) : E c ∈ P₀.comap P₁.subtype ↔ ∀ j,c j∈Q j := by
+    change (E c).1∈P₀ ↔ _
+    rw [h₀]
+    constructor
+    · intro h j
+      obtain ⟨a,ha,he⟩ := h j
+      exact hg (he.trans (coeff c j)) ▸ ha
+    · exact fun h j => ⟨(c j).1,h j,(coeff c j).symm⟩
+  exact quotientProduct (P₀.comap P₁.subtype) Q E H
 
 /-- The intrinsic positive weight quotient, as an A-module of forms on the chart. -/
 abbrev ExteriorGrade (A : Type*) [CommRing A] [Algebra K A] [Algebra A S] [IsScalarTower K A S]
@@ -109,24 +107,20 @@ def exteriorResidueEquiv (b : Module.Basis (Fin d) S Ω[S⁄K]) (u : J → Sˣ) 
     (ht : ∀ s : Fin n ↪o Fin d, transverse (fun i => t (s i)) Finset.univ (w+1)) :
     ExteriorGrade (K:=K) A u n w ≃ₗ[A]
       ((s : Fin n ↪o Fin d) → (T : Stratum (Finset.univ : Finset (Fin n)) (w+1)) → A ⧸ faceIdeal (fun i => t (s i)) T.1) := by
-  let U := weight (K:=K) (A:=A) u n (w+1)
-  have hU : U=exteriorLattice b t n (w+1) := weight_eq_exteriorLattice b u t hl hr hB hreg n (w+1)
-  let e := termEquiv b t n (w+1) U hU hinj
-  let P := Submodule.comap (Submodule.subtype (weight (K:=K) (A:=A) u n (w+1))) (weight (K:=K) (A:=A) u n w)
-  let Q (s : Fin n ↪o Fin d) := Submodule.comap (Submodule.subtype (I t s (w+1) : Submodule A A)) (I t s w)
-  have he (c) : e c∈P ↔ ∀ s, c s∈Q s := by
-    change (e c).1∈weight (A:=A) u n w ↔ _
-    rw [weight_eq_exteriorLattice b u t hl hr hB hreg n w]
-    constructor
-    · intro h s
-      obtain ⟨a,ha,he⟩ := h s
-      have he' : algebraMap A S a = algebraMap A S (c s) := he.trans (termEquiv_apply b t n (w+1) U hU hinj c s)
-      change (c s).1∈I t s w
-      rwa [← hinj he']
-    · intro h s
-      exact ⟨(c s).1,h s,(termEquiv_apply b t n (w+1) U hU hinj c s).symm⟩
-  exact (quotientProduct P Q e he).trans (LinearEquiv.piCongrRight fun s =>
-    (coefficientResidueEquiv (fun i => t (s i)) Finset.univ w (ht s)).symm)
+  let P (v:ℕ) := weight (K:=K) (A:=A) u n v
+  let E := (formCoordinates b n).restrictScalars A
+  let g := Algebra.linearMap A S
+  let I' (v:ℕ) (s : Fin n ↪o Fin d) : Submodule A A := I t s v
+  have H (v:ℕ) (x : ⋀[S]^n Ω[S⁄K]) : x∈P v ↔ ∀ s, ∃ a∈I' v s,g a=E x s := by
+    change x∈weight (K:=K) (A:=A) u n v ↔ _
+    rw [weight_eq_exteriorLattice b u t hl hr hB hreg n v]
+    rfl
+  let L := latticeGrades g hinj E (I' (w+1)) (I' w) (P (w+1)) (P w) (H (w+1)) (H w)
+  let G (s : Fin n ↪o Fin d) :
+      moduleGrade (I' (w+1) s) (I' w s) ≃ₗ[A] ((T : Stratum (Finset.univ : Finset (Fin n)) (w+1)) →
+          A ⧸ faceIdeal (fun i => t (s i)) T.1) :=
+    (coefficientResidueEquiv (fun i => t (s i)) Finset.univ w (ht s)).symm
+  exact L.trans (LinearEquiv.piCongrRight G)
 
 end
 end BinomialPowerSums.CrossingResidue

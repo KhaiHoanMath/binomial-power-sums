@@ -1,5 +1,4 @@
-import BinomialPowerSums.CrossingExteriorGrade
-import BinomialPowerSums.CrossingResidueIndex
+import BinomialPowerSums.CrossingResidueOrientation
 import BinomialPowerSums.CrossingStratumCoframe
 
 /-! # Graded coefficients as Kähler forms on the intersections
@@ -31,16 +30,20 @@ private theorem faceIdeal_map (t : Fin d → A) {n : ℕ} (s : Fin n ↪o Fin d)
 private abbrev rawFace {n : ℕ} (t : Fin d→A) (s : Fin n ↪o Fin d) (T : Finset (Fin n)) :=
   (Ideal.quotientEquivAlgOfEq A (faceIdeal_map t s T)).toLinearEquiv
 
+private def orientedFace {w q : ℕ} (t : Fin d→A) (s : Fin (w+q) ↪o Fin d)
+    (T : Finset (Fin (w+q))) (hT : T.card=w) :=
+  (rawFace t s T).trans (signEquiv A _ (Equiv.Perm.sign (normalFirst T hT)))
+
 private def markedFace (t : Fin d→A) (w q : ℕ) :
     ((s : Fin (w+q) ↪o Fin d) → (T : Stratum (Finset.univ : Finset (Fin (w+q))) w) →
       A ⧸ faceIdeal (fun j => t (s j)) T.1) ≃ₗ[A]
     ((p : MarkedWedge d w q) → A ⧸ faceIdeal t (markedWedgeEquiv d w q p).1.1) where
-  toFun c p := rawFace t p.1 p.2.1 (c p.1 ⟨p.2.1,Finset.subset_univ _,p.2.2⟩)
-  invFun c s T := (rawFace t s T.1).symm (c ⟨s,⟨T.1,T.2.2⟩⟩)
-  left_inv c := by funext s T; exact (rawFace t s T.1).symm_apply_apply _
-  right_inv c := by funext p; exact (rawFace t p.1 p.2.1).apply_symm_apply _
-  map_add' c a := by funext p; exact (rawFace t p.1 p.2.1).map_add _ _
-  map_smul' c a := by funext p; exact (rawFace t p.1 p.2.1).map_smul _ _
+  toFun c p := orientedFace t p.1 p.2.1 p.2.2 (c p.1 ⟨p.2.1,Finset.subset_univ _,p.2.2⟩)
+  invFun c s T := (orientedFace t s T.1 T.2.2).symm (c ⟨s,⟨T.1,T.2.2⟩⟩)
+  left_inv c := by funext s T; exact (orientedFace t s T.1 T.2.2).symm_apply_apply _
+  right_inv c := by funext p; exact (orientedFace t p.1 p.2.1 p.2.2).apply_symm_apply _
+  map_add' c a := by funext p; exact (orientedFace t p.1 p.2.1 p.2.2).map_add _ _
+  map_smul' c a := by funext p; exact (orientedFace t p.1 p.2.1 p.2.2).map_smul _ _
 
 private def regroup (t : Fin d→A) (w q : ℕ) :
     ((s : Fin (w+q) ↪o Fin d) → (T : Stratum (Finset.univ : Finset (Fin (w+q))) w) →

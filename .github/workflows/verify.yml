@@ -19,7 +19,7 @@ jobs:
           - part: split-homotopy
             targets: +BinomialPowerSums.LogBoundarySplitHomotopy +BinomialPowerSums.LogBoundarySplitLift
           - part: derived-direct-image
-            targets: +BinomialPowerSums.DerivedOpenDirectImage +BinomialPowerSums.InjectiveVectorFlasque
+            targets: +BinomialPowerSums.DerivedOpenDirectImage +BinomialPowerSums.TwoOpenVectorExact
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6

@@ -18,7 +18,8 @@ theorem transverse_chartFactor (s : Fin n ↪o Fin d) (N : Finset (Fin n)) (w : 
   apply transverse_flat_coordinates (k:=k) s.toEmbedding (Set.range normal)
   · intro i hi
     obtain ⟨a,ha⟩ := hi
-    change chartFactor normal _ (s i) = _
+    change chartFactor normal _ (s i) = algebraMap (MvPolynomial (Fin d) k) A (X (s i))
+    change normal a = s i at ha
     rw [← ha,chartFactor_normal]
   · intro i hi
     exact chartFactor_other normal _ _ hi
