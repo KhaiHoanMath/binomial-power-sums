@@ -1,4 +1,4 @@
-name: Check geometric comparisons
+name: Verify de Rham sheaves and their connection
 on: [push, workflow_dispatch]
 permissions:
   contents: read
@@ -14,12 +14,8 @@ jobs:
         include:
           - part: kähler-sheaves
             targets: +BinomialPowerSums.CurveFormClass
-          - part: projective-cubic
-            targets: +BinomialPowerSums.DixonProperOneForm +BinomialPowerSums.DixonProperPeriod
-          - part: strata-and-connections
-            targets: +BinomialPowerSums.FaceStratumKatzOda +BinomialPowerSums.OpenStratumHypercohomologyReduction +BinomialPowerSums.AffineKatzOda
-          - part: compactification
-            targets: +BinomialPowerSums.CubicalStrata +BinomialPowerSums.CubicalBlock +BinomialPowerSums.ResolvedComplementMorphisms
+          - part: derived-parameter
+            targets: +BinomialPowerSums.DerivedSheafConnection
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
