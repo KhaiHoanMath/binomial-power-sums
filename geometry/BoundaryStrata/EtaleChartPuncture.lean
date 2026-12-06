@@ -57,7 +57,7 @@ def specChart : Spec C.Ring ⟶ X := C.U.2.fromSpec ≫ C.ambient.1.ι
 end SncChartAt
 
 namespace ResolvedOpen
-variable [CharZero k] {U X : Scheme} {j : U ⟶ X} [IsOpenImmersion j] {f : X ⟶ Spec (.of k)}
+variable {U X : Scheme} {j : U ⟶ X} [IsOpenImmersion j] {f : X ⟶ Spec (.of k)}
 variable (R : ResolvedOpen j f) {x : R.sequence.last}
 variable (C : SncChartAt R.toBase (fun i : R.boundary.support.genericPoints =>
   vanishingIdeal (Closeds.closure {(i : R.sequence.last)})) x)

@@ -60,6 +60,27 @@ theorem comparedChart_in_every_neighborhood (W : R.sequence.last.Opens) (x : (W 
   exact exists_comparedChart_in_open R.toBase R.boundary.componentFamily
     ((Hironaka.Sequence.isSncBoundary_iff_isSnc_componentFamily R.toBase R.boundary).mp R.snc) W x
 
+/-- A small index for the adapted affine basis, keeping its neighborhood
+and point available for the logarithmic comparison on every basis member. -/
+abbrev ChartIndex := (W : R.sequence.last.Opens) × (W : Scheme)
+
+def basisChart (i : R.ChartIndex) := (R.comparedChart_in_every_neighborhood i.1 i.2).choose
+abbrev basisChartMap (i : R.ChartIndex) := (R.basisChart i).chart.specChart ≫ i.1.ι
+
+instance basisChartMap_isOpenImmersion (i : R.ChartIndex) : IsOpenImmersion (R.basisChartMap i) :=
+  (R.comparedChart_in_every_neighborhood i.1 i.2).choose_spec.1
+
+abbrev basisOpen (i : R.ChartIndex) := (R.basisChartMap i).opensRange
+
+/-- The images of the comparison charts form an actual basis of opens.
+Its index type is in the universe of the underlying topological space. -/
+theorem isBasis_basisOpen : Opens.IsBasis (Set.range R.basisOpen) := by
+  rw [Opens.isBasis_iff_nbhd]
+  intro W x hx
+  let i : R.ChartIndex := ⟨W,⟨x,hx⟩⟩
+  obtain ⟨_,hmem,hsub⟩ := (R.comparedChart_in_every_neighborhood i.1 i.2).choose_spec
+  exact ⟨R.basisOpen i,⟨i,rfl⟩,hmem,hsub⟩
+
 end ResolvedOpen
 end
 end BinomialPowerSums.BoundaryResolution

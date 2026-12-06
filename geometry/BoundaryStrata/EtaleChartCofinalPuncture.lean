@@ -5,7 +5,7 @@ namespace BinomialPowerSums.BoundaryResolution.ResolvedOpen
 open AlgebraicGeometry CategoryTheory Scheme Scheme.IdealSheafData TopologicalSpace
 noncomputable section
 set_option backward.isDefEq.respectTransparency false
-variable {k : Type} [Field k] [CharZero k] {U X : Scheme} {j : U ⟶ X} [IsOpenImmersion j]
+variable {k : Type} [Field k] {U X : Scheme} {j : U ⟶ X} [IsOpenImmersion j]
   {f : X ⟶ Spec (.of k)} (R : ResolvedOpen j f) (W : R.sequence.last.Opens)
 variable {x : (W : Scheme)} (C : SncChartAt (W.ι ≫ R.toBase) (fun i : R.boundary.support.genericPoints =>
   (vanishingIdeal (Closeds.closure {(i : R.sequence.last)})).comap W.ι) x)

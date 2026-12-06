@@ -83,7 +83,6 @@ theorem divisorial_weights (ht : ∀ i, Prime (C.parameters i)) (n w : ℕ) :
 
 end SncChartAt
 namespace ResolvedOpen
-variable [CharZero k]
 variable {U X : Scheme} {j : U ⟶ X} [IsOpenImmersion j] {f : X ⟶ Spec (.of k)} (R : ResolvedOpen j f)
 
 /-- The finite logarithmic lattice is the intrinsic divisorial lattice

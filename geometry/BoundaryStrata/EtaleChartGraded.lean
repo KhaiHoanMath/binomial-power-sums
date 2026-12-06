@@ -1,6 +1,7 @@
 import BoundaryStrata.EtaleChartFaces
 import BinomialPowerSums.CartierCrossingFaceForms
 import BinomialPowerSums.EtaleCrossingFrameCoordinates
+import Mathlib.Data.Finset.Preimage
 
 /-! # The residue modules of an actual resolved SNC chart
 
@@ -44,5 +45,49 @@ def residueForms (w q : ℕ) :
   intro s
   simpa only [hcoords] using transverse_chartFactor (k:=k) (A:=C.Ring) C.normal s Finset.univ (w+1)
 
+
+/-- The global boundary-component labels which give one summand of the
+graded residue map. -/
+def activeIndices {p : ℕ} (T : ActiveFace (components C.normal) p) : Finset C.Active :=
+  T.1.1.preimage C.normal C.normal.injective.injOn
+
+theorem activeIndices_map {p : ℕ} (T : ActiveFace (components C.normal) p) :
+    (C.activeIndices T).map C.normal = T.1.1 := by
+  ext j
+  constructor
+  · rintro hj
+    obtain ⟨i,hi,rfl⟩ := Finset.mem_map.mp hj
+    exact Finset.mem_preimage.mp hi
+  · intro hj
+    obtain ⟨i,rfl⟩ : ∃ i, C.normal i = j := (Finset.mem_filter.mp (T.2 hj)).2
+    exact Finset.mem_map.mpr ⟨i,Finset.mem_preimage.mpr hj,rfl⟩
+
 end
 end BinomialPowerSums.BoundaryResolution.SncChartAt
+
+namespace BinomialPowerSums.BoundaryResolution.ResolvedOpen
+open AlgebraicGeometry CategoryTheory Scheme Scheme.IdealSheafData TopologicalSpace CartierCrossing CrossingResidue
+open scoped Classical
+noncomputable section
+set_option backward.isDefEq.respectTransparency false
+variable {k : Type} [Field k] {U X : Scheme} {j : U ⟶ X} [IsOpenImmersion j]
+  {f : X ⟶ Spec (.of k)} (R : ResolvedOpen j f) (W : R.sequence.last.Opens) {x : (W : Scheme)}
+variable (C : SncChartAt (W.ι ≫ R.toBase) (fun i : R.boundary.support.genericPoints =>
+  (vanishingIdeal (Closeds.closure {(i : R.sequence.last)})).comap W.ι) x)
+
+/-- The coordinate ring of each summand of the residue is the affine
+quotient in a cartesian square over that summand's global stratum. -/
+def residueFaceChart {p : ℕ} (T : ActiveFace (components C.normal) p) :
+    AffineClosedChart.QuotientChart (C.selectedIdeal (R.reducedComponent) (C.activeIndices T))
+      (C.ambient.1.ι ≫ W.ι) C.U (faceIdeal (chartFactor C.normal C.parameters) T.1.1) := by
+  simpa only [C.activeIndices_map] using R.actualFace W C (C.activeIndices T)
+
+/-- Every individual index of the residue map has a smooth proper global
+scheme, including the ambient stratum at weight zero. -/
+theorem residueFace_smoothProper [CharZero k] {p : ℕ} (T : ActiveFace (components C.normal) p) :
+    let I := C.selectedIdeal R.reducedComponent (C.activeIndices T)
+    Smooth (I.subschemeι ≫ R.toBase) ∧ IsProper (I.subschemeι ≫ R.toBase) :=
+  R.actualFace_smoothProper W C (C.activeIndices T)
+
+end
+end BinomialPowerSums.BoundaryResolution.ResolvedOpen

@@ -1,5 +1,6 @@
 import BoundaryStrata.EtaleChartDivisorial
 import BinomialPowerSums.CartierCrossingQuasiIso
+import BinomialPowerSums.DivisorialRingWeight
 
 /-! # Universal de Rham comparison on the resolved affine charts
 
@@ -37,6 +38,14 @@ theorem inclusion_quasiIso [CharZero k] : QuasiIso C.inclusion :=
     C.normal C.cotangent C.parameters (fun i => C.cotangent_coord (C.normal i)) C.commutes C.indices C.indices_nodup C.indices_all
 
 
+/-- The generator subspace used by the sheaf on this chart is precisely
+the logarithmic subspace used by the universal inclusion. -/
+theorem ringWeight_eq (hp : ∀ i, Prime (C.parameters i)) (n w : ℕ) :
+    DivisorialLog.ringWeight (IsScalarTower.toAlgHom k C.Ring C.Punctured) n w =
+      weightSpace (K:=k) (A:=C.Ring) C.units n w := by
+  rw [DivisorialLog.ringWeight_toAlgHom]
+  exact congrArg (Submodule.restrictScalars k) (C.divisorial_weights hp n w)
+
 /-- On a chart of reduced prime components, every regular function which
 becomes a unit on the open may be used as a logarithmic generator. -/
 theorem divisorial_stable (hp : ∀ i, Prime (C.parameters i)) (q w : ℕ) (a : ⋀[C.Punctured]^q Ω[C.Punctured⁄k])
@@ -63,7 +72,7 @@ namespace BinomialPowerSums.BoundaryResolution.ResolvedOpen
 open AlgebraicGeometry CategoryTheory Scheme Scheme.IdealSheafData TopologicalSpace
 noncomputable section
 set_option backward.isDefEq.respectTransparency false
-variable {k : Type} [Field k] [CharZero k] {U X : Scheme} {j : U ⟶ X} [IsOpenImmersion j]
+variable {k : Type} [Field k] {U X : Scheme} {j : U ⟶ X} [IsOpenImmersion j]
   {f : X ⟶ Spec (.of k)} (R : ResolvedOpen j f)
 variable (W : R.sequence.last.Opens) {x : (W : Scheme)}
 variable (C : SncChartAt (W.ι ≫ R.toBase) (fun i : R.boundary.support.genericPoints =>
@@ -75,9 +84,17 @@ theorem chartParameters_prime (i : C.Active) : Prime (C.parameters i) :=
   C.parameter_prime W.ι (fun η => Closeds.closure {(η : R.sequence.last)})
     (fun _ => isIrreducible_singleton.closure) (fun _ => rfl) i
 
+/-- The global sheaf generator and the coframe lattice coincide on each
+cofinal affine localization chart of the selected period model. -/
+theorem chartGenerator_eq (n w : ℕ) :
+    letI := C.algebra
+    DivisorialLog.ringWeight (IsScalarTower.toAlgHom k C.Ring C.Punctured) n w =
+      LogBoundary.weightSpace (K:=k) (A:=C.Ring) C.units n w :=
+  C.ringWeight_eq (R.chartParameters_prime W C) n w
+
 /-- Comparison for the intrinsic divisorial complex on an adapted chart in
 any prescribed neighborhood of the chosen point of the resolved stratum. -/
-theorem chartDivisorialComparison : QuasiIso (C.divisorialInclusion (R.chartParameters_prime W C)) :=
+theorem chartDivisorialComparison [CharZero k] : QuasiIso (C.divisorialInclusion (R.chartParameters_prime W C)) :=
   C.divisorialInclusion_quasiIso (R.chartParameters_prime W C)
 
 end

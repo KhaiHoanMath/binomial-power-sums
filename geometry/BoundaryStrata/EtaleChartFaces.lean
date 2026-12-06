@@ -72,7 +72,7 @@ def faceChart (g : Y ⟶ X) (E : ι → X.IdealSheafData) (hD : ∀ i, D i = (E 
 end SncChartAt
 
 namespace ResolvedOpen
-variable [CharZero k] {U X : Scheme} {j : U ⟶ X} [IsOpenImmersion j]
+variable {U X : Scheme} {j : U ⟶ X} [IsOpenImmersion j]
   {f : X ⟶ Spec (.of k)} (R : ResolvedOpen j f)
 variable (W : R.sequence.last.Opens) {x : (W : Scheme)}
 variable (C : SncChartAt (W.ι ≫ R.toBase) (fun i : R.boundary.support.genericPoints =>
@@ -106,7 +106,8 @@ theorem actualFace_over (F : Finset C.Active) :
 
 /-- Each selection is smooth and proper over the parameter field. The empty
 selection gives the resolved ambient scheme itself. -/
-theorem actualFace_smoothProper (F : Finset C.Active) :
+set_option maxHeartbeats 1400000 in
+theorem actualFace_smoothProper [CharZero k] (F : Finset C.Active) :
     let I := C.selectedIdeal (reducedComponent R) F
     Smooth (I.subschemeι ≫ R.toBase) ∧ IsProper (I.subschemeι ≫ R.toBase) := by
   classical
