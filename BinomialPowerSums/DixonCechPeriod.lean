@@ -47,6 +47,13 @@ private def localLifts : TwoChartCartan.Lifts left right :=
 associated to the actual two-chart cover of the proper model. -/
 def connection := localLifts.connection
 
+/-- The connection is induced by parameter vector fields on the complete
+affine charts and their common principal localization. -/
+theorem exists_parameter_lifts :
+    ∃ (L R : Lift K A) (O : Lift K B) (hl : ∀ a, left (L.P a) = O.P (left a)),
+      connection = (cechLifts left right L R O hl w (span_invariant t Affine.generic_discriminant)).connection :=
+  ⟨chartLift,chartLift,overlapLift chartLift,(fun a => (liftEtale_algebraMap B chartLift.P a).symm),rfl⟩
+
 /-- The invariant form is represented by the two regular affine forms w and
 −w, with zero overlap primitive. -/
 def cocycle : LinearMap.ker (coboundary left right) := by

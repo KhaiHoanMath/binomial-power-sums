@@ -73,7 +73,9 @@ theorem dual_invariant :
   unfold invariantForm
   rw [map_sub,map_smul,map_smul,Derivation.liftKaehlerDifferential_comp_D,
     Derivation.liftKaehlerDifferential_comp_D,vector_x,vector_y]
-  simpa only [smul_eq_mul,mul_neg,sub_neg_eq_add,add_comm] using (partials t hΔ).choose_spec.choose_spec
+  change (partials t hΔ).choose_spec.choose * fy t - (partials t hΔ).choose * (-fx t) = 1
+  rw [mul_neg,sub_neg_eq_add,add_comm]
+  exact (partials t hΔ).choose_spec.choose_spec
 
 /-- The invariant form is a basis on the complete affine chart. -/
 def invariantFrame : Ω[Ring t⁄k] ≃ₗ[Ring t] (Ring t) :=
@@ -107,6 +109,7 @@ noncomputable section
 local notation "K" => RatFunc ℚ
 variable (t : K) (hΔ : t^3*(1-27*t)≠0)
 
+include hΔ in
 /-- On every localized chart of the proper family the cotangent sequence
 for wedging with dt, projecting absolute forms to relative forms, is
 short exact in each positive degree. -/

@@ -78,7 +78,7 @@ theorem coefficient_canonicalWedge (P : Lift K A) (v : Ω[A⁄K]) :
   exact LinearMap.congr_fun h v
 
 theorem canonicalWedge_injective (P : Lift K A) : Function.Injective (canonicalWedge (A:=A)) :=
-  (coefficient_canonicalWedge P).injective
+  fun _ _ he => by simpa only [coefficient_canonicalWedge] using congrArg (coefficient P) he
 
 end
 end BinomialPowerSums.TwoChartKatzOda
