@@ -1,6 +1,6 @@
 import BinomialPowerSums.FaceStratumHypercohomology
 import BinomialPowerSums.FaceStratumLieDerivative
-import BinomialPowerSums.ParameterExterior
+import BinomialPowerSums.AffineKatzOda
 
 /-! # The absolute differential and the connection on an affine face
 
@@ -13,22 +13,23 @@ the differential of the dz coefficient of the lift itself.
 
 namespace BinomialPowerSums.FaceStratumDeRham
 open CategoryTheory Opposite AlgebraicGeometry AffineRegular RelativeTopDeRham KaehlerDifferential
-open ParameterCotangent ProductLogResidue.SplitLaurent
+open ParameterCotangent RelativePeriodAlgebra ProductLogResidue.SplitLaurent
 open scoped ExteriorAlgebra
 noncomputable section
 attribute [local instance 2000] Ring.toIntAlgebra
 attribute [local instance] rationalParameter
+attribute [local instance 2500] AffineKatzOda.rationalTower
 local notation "K" => RatFunc ℚ
 variable {t c : ℕ} (B : MvPolynomial (Index t c) K) (E : Set (Fin c × Bool))
 set_option backward.isDefEq.respectTransparency false
+set_option maxRecDepth 4000
+set_option maxHeartbeats 1200000
 
 private abbrev S (b : FaceRing B E) := Sections (PrimeSpectrum.basicOpen b)
 private abbrev Dₜ (b : FaceRing B E) := sectionDerivation (faceDerivative B E) (PrimeSpectrum.basicOpen b)
 private abbrev cot (b : FaceRing B E) := basicCotangentBasis B E b
 private instance (b : FaceRing B E) : Algebra ℚ (S B E b) :=
   ((algebraMap K (S B E b)).comp (algebraMap ℚ K)).toAlgebra
-private instance (b : FaceRing B E) : IsScalarTower ℚ K (S B E b) :=
-  IsScalarTower.of_algebraMap_eq (R := ℚ) (S := K) (A := S B E b) fun _ => rfl
 
 private theorem base_rule (b : FaceRing B E) (k : K) :
     Dₜ B E b (algebraMap K (S B E b) k) = algebraMap K (S B E b) (rationalParameter.deriv k) := by

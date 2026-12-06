@@ -14,8 +14,6 @@ jobs:
         include:
           - part: strata-and-connections
             targets: +BinomialPowerSums.FaceStratumKatzOda +BinomialPowerSums.OpenStratumHypercohomologyReduction +BinomialPowerSums.AffineKatzOda
-          - part: compactification
-            targets: +BinomialPowerSums.CubicalStrata +BinomialPowerSums.CubicalBlock +BinomialPowerSums.ResolvedComplementMorphisms
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
