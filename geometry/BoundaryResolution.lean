@@ -1,4 +1,4 @@
-import BinomialPowerSums.RelativeFaceProjectiveAmbient
+import BinomialPowerSums.CompactificationBoundary
 import Hironaka.Resolution.Algebraic.Hir64.ComponentwiseCorollaries
 import Hironaka.Resolution.Algebraic.Kol07.IsoRestrict
 import Hironaka.Scheme.BlowUpSequence.Projective
@@ -22,13 +22,6 @@ set_option backward.isDefEq.respectTransparency false
 variable {k : Type} [Field k] [CharZero k]
 variable {U X : Scheme} (j : U ⟶ X) [IsOpenImmersion j]
 
-/-- The reduced complement of precisely the given affine open. -/
-def boundaryIdeal : X.IdealSheafData := vanishingIdeal j.opensRange.compl
-
-theorem support_boundaryIdeal : ((boundaryIdeal j).support : Set X) = (Set.range j)ᶜ := by
-  rw [boundaryIdeal, coe_support_vanishingIdeal]
-  rfl
-
 /-- Resolution of a dense open in a smooth proper ambient over a characteristic-zero field.
 The map is an isomorphism above the whole open and the reduced inverse image of its
 complement is a simple normal-crossing Cartier divisor. -/
@@ -39,12 +32,13 @@ theorem exists_resolution [IsDominant j] (f : X ⟶ Spec (.of k)) [Smooth f] [Is
       ((boundaryIdeal j).comap S.composite).radical.IsSncBoundary := by
   let Xk : AlgScheme k := MorphismProperty.Over.mk ⊤ f ⟨inferInstance, inferInstance⟩
   have : Smooth (Xk.left ↘ Spec (.of k)) := ‹Smooth f›
-  have hn : IsNowhereDense ((boundaryIdeal j).support : Set X) := by
-    rw [support_boundaryIdeal]
-    exact (isClosed_isNowhereDense_iff_compl.mpr (by
-      simpa only [compl_compl] using And.intro j.opensRange.isOpen j.denseRange)).2
-  obtain ⟨S, _, hreg, hcenters, hinv, hsnc⟩ :=
-    exists_blowUpSequence_isInvertible_isSncBoundary_radical_comap Xk (boundaryIdeal j) hn
+  obtain ⟨S, _, hreg, hcenters, hinv, hsnc⟩ :
+      ∃ S : BlowUpSequence X, (∀ i, IsRegular (S.center i).subscheme) ∧
+        IsRegular S.last ∧
+        (∀ i, ∀ x ∈ (S.center i).support, S.stageMap i.castSucc x ∈ (boundaryIdeal j).support) ∧
+        ((boundaryIdeal j).comap S.composite).radical.IsInvertible ∧
+        ((boundaryIdeal j).comap S.composite).radical.IsSncBoundary :=
+    exists_blowUpSequence_isInvertible_isSncBoundary_radical_comap Xk (boundaryIdeal j) (nowhereDense_boundary j)
   have : IsNoetherian X := f.isNoetherian_of_field
   have : IsProjective S.composite := S.isProjective_composite
   have hproper : IsProper S.composite := inferInstance
@@ -53,9 +47,7 @@ theorem exists_resolution [IsDominant j] (f : X ⟶ Spec (.of k)) [Smooth f] [Is
   intro i
   apply Set.disjoint_left.mpr
   intro x hx hU
-  have hx' : S.stageMap i.castSucc x ∈ (boundaryIdeal j).support := hcenters i x hx
-  rw [show (boundaryIdeal j).support.carrier = (Set.range j)ᶜ from support_boundaryIdeal j] at hx'
-  exact hx' hU
+  exact Set.disjoint_left.mp (disjoint_boundary_open j) (hcenters i x hx) hU
 
 /-- Every compatible open face occurring in either family has such a resolution. -/
 theorem face_resolution {t c : ℕ} (B : MvPolynomial (Index t c) k) (v : Fin c → Option Bool)
@@ -68,6 +60,38 @@ theorem face_resolution {t c : ℕ} (B : MvPolynomial (Index t c) k) (v : Fin c 
       ((boundaryIdeal (faceProjectiveInclusion B v)).comap S.composite).radical.IsSncBoundary := by
   obtain ⟨_, hdom, _, _, _⟩ := face_smoothProperCompactification B v hB
   exact exists_resolution (faceProjectiveInclusion B v) _
+
+
+/-- A smooth proper compactification of the given open, with its actual reduced boundary.
+Both the identification of the open and the divisor refer to the same modification. -/
+structure ResolvedOpen {U X : Scheme} (j : U ⟶ X) [IsOpenImmersion j]
+    (f : X ⟶ Spec (.of k)) where
+  sequence : BlowUpSequence X
+  properModification : IsProper sequence.composite
+  smooth : Smooth (sequence.composite ≫ f)
+  proper : IsProper (sequence.composite ≫ f)
+  unchanged : IsIso (sequence.composite ∣_ j.opensRange)
+  cartier : ((boundaryIdeal j).comap sequence.composite).radical.IsInvertible
+  snc : ((boundaryIdeal j).comap sequence.composite).radical.IsSncBoundary
+
+/-- The resolution exists for the given immersion, with no boundary data supplied by the caller. -/
+def resolvedOpen [IsDominant j] (f : X ⟶ Spec (.of k)) [Smooth f] [IsProper f] : ResolvedOpen j f :=
+  Classical.choice <| by
+    obtain ⟨S, hπ, hs, hp, hi, hc, he⟩ := exists_resolution j f
+    exact ⟨⟨S, hπ, hs, hp, hi, hc, he⟩⟩
+
+namespace ResolvedOpen
+variable {j} {f : X ⟶ Spec (.of k)} (R : ResolvedOpen j f)
+
+abbrev boundary := ((boundaryIdeal j).comap R.sequence.composite).radical
+abbrev toBase := R.sequence.composite ≫ f
+
+/-- The entire boundary complement on the resolution is the original scheme. -/
+def openIso : (R.boundary.support.compl : Scheme) ≅ U := by
+  have := R.unchanged
+  exact complementIso j R.sequence.composite
+
+end ResolvedOpen
 
 end
 end BinomialPowerSums.BoundaryResolution

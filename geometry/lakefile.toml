@@ -1,6 +1,6 @@
 name = "binomialPowerSumsGeometry"
 version = "0.1.0"
-defaultTargets = ["BoundaryResolution"]
+defaultTargets = ["BoundaryResolution", "BoundaryStrata"]
 
 [[require]]
 name = "binomialPowerSums"
@@ -14,3 +14,6 @@ rev = "29f3df958d023a944de44adcca91a18e5dabec88"
 
 [[lean_lib]]
 name = "BoundaryResolution"
+
+[[lean_lib]]
+name = "BoundaryStrata"

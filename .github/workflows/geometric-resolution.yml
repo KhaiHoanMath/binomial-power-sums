@@ -6,7 +6,7 @@ on:
       - '.github/workflows/geometric-resolution.yml'
       - 'lean-toolchain'
       - 'lake-manifest.json'
-      - 'BinomialPowerSums/RelativeFaceProjectiveAmbient.lean'
+      - 'BinomialPowerSums/**'
   workflow_dispatch:
 permissions:
   contents: read
@@ -26,7 +26,8 @@ jobs:
         working-directory: geometry
         run: lake env true
       - name: Restore the algebraic resolution library
-        uses: actions/cache@v4
+        id: resolution-cache
+        uses: actions/cache/restore@v4
         with:
           path: geometry/.lake/packages/hironaka/.lake/build
           key: hironaka-algebraic-v1-${{ hashFiles('lean-toolchain', 'geometry/lakefile.toml') }}
@@ -39,9 +40,15 @@ jobs:
       - name: Build Hironaka's boundary simplification
         working-directory: geometry
         run: lake build +Hironaka.Resolution.Algebraic.Hir64.ComponentwiseCorollaries
+      - name: Cache the checked resolution dependency
+        if: steps.resolution-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: geometry/.lake/packages/hironaka/.lake/build
+          key: ${{ steps.resolution-cache.outputs.cache-primary-key }}
       - name: Check the period strata
         working-directory: geometry
-        run: lake --wfail build BoundaryResolution
+        run: lake --wfail build BoundaryResolution BoundaryStrata
       - name: Verify the axioms of the geometric application
         working-directory: geometry
         run: lake env lean -DwarningAsError=true Audit.lean

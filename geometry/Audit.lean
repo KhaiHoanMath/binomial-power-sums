@@ -1,10 +1,12 @@
-import BoundaryResolution
+import BoundaryStrata
 import Lean.Util.CollectAxioms
 open Lean Elab Command in
 run_cmd do
   let env ← getEnv
   for n in [``BinomialPowerSums.BoundaryResolution.exists_resolution,
-      ``BinomialPowerSums.BoundaryResolution.face_resolution] do
+      ``BinomialPowerSums.BoundaryResolution.face_resolution,
+      ``BinomialPowerSums.BoundaryResolution.ResolvedOpen.openIso,
+      ``BinomialPowerSums.BoundaryResolution.ResolvedOpen.strata] do
     let axioms ← Lean.collectAxioms n
     for ax in axioms do
       unless [``propext, ``Classical.choice, ``Quot.sound].contains ax do

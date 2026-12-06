@@ -381,3 +381,4 @@ import BinomialPowerSums.WeightedHarmonicSquare
 import BinomialPowerSums.WindowError
 
 /-! # Minimal recurrences and arithmetic of binomial power sums -/
+import BinomialPowerSums.CompactificationBoundary
