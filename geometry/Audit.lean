@@ -1,4 +1,5 @@
-import BoundaryStrata.PeriodOpen
+import BoundaryStrata.PeriodCohomology
+import BoundaryStrata.EtaleCoframe
 import Lean.Util.CollectAxioms
 open Lean Elab Command in
 run_cmd do
@@ -7,7 +8,9 @@ run_cmd do
       ``BinomialPowerSums.BoundaryResolution.face_resolution,
       ``BinomialPowerSums.BoundaryResolution.ResolvedOpen.openIso,
       ``BinomialPowerSums.BoundaryResolution.ResolvedOpen.strata,
-      ``BinomialPowerSums.BoundaryResolution.stratumMap_over, ``BinomialPowerSums.BoundaryResolution.stratumMap_affine] do
+      ``BinomialPowerSums.BoundaryResolution.stratumMap_over, ``BinomialPowerSums.BoundaryResolution.stratumMap_affine,
+      ``BinomialPowerSums.BoundaryResolution.ResolvedOpen.exactChart,
+      ``BinomialPowerSums.BoundaryResolution.puncturedComparison] do
     let axioms ← Lean.collectAxioms n
     for ax in axioms do
       unless [``propext, ``Classical.choice, ``Quot.sound].contains ax do

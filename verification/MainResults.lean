@@ -291,6 +291,17 @@ end
 #check CartierFrameResidue.intrinsicResidue_d
 #check CartierLogLocalization.comparison
 #check LogBoundary.PoleOrder.affine_crossing_comparison
+#check UniversalExterior.faceSheafComplexIso
+#check UniversalExterior.faceStructureHyperIso
+#check FaceStratumDeRham.stratumHyperConnection_katzOda
+#check HarmonicPeriods.ordinary_minimal_katzOda_derived_period_quotient
+#check HarmonicPeriods.alternating_minimal_katzOda_derived_period_quotient
+#check CartierCrossing.canonicalComparison
+#check CartierCrossing.canonicalComparisonZero
+#check LogBoundary.divisorialWeight_eq_primeEquations
+#check CrossingResidue.coefficientResidueEquiv
+#check CartierFrameResidue.intrinsicResidue_independent
+#check KaehlerLie.cechLifts
 
 /-! ## Appendix A. An actual summation certificate for every minimal recurrence -/
 #check RationalCertificate.ordinary_certificate

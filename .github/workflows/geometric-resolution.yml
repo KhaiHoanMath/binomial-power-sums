@@ -7,6 +7,9 @@ on:
       - 'lean-toolchain'
       - 'lake-manifest.json'
       - 'BinomialPowerSums/**'
+      - 'StacksCore/**'
+      - 'StacksFrontier/**'
+      - 'lakefile.toml'
   workflow_dispatch:
 permissions:
   contents: read
@@ -35,7 +38,7 @@ jobs:
         working-directory: geometry
         shell: bash
         run: |
-          mapfile -t imports < <(grep -Erh --include='*.lean' '^(public )?import Mathlib' ../BinomialPowerSums .lake/packages/hironaka/Hironaka .lake/packages/laguerre/PrimeNumberTheoremAnd | sed -nE 's/^(public )?import (Mathlib([.][A-Za-z0-9_]+)*).*$/\2/p' | sort -u)
+          mapfile -t imports < <(grep -Erh --include='*.lean' '^(public )?import Mathlib' ../BinomialPowerSums ../StacksCore ../StacksFrontier .lake/packages/hironaka/Hironaka .lake/packages/laguerre/PrimeNumberTheoremAnd | sed -nE 's/^(public )?import (Mathlib([.][A-Za-z0-9_]+)*).*$/\2/p' | sort -u)
           lake exe cache get "${imports[@]}"
       - name: Build Hironaka's boundary simplification
         working-directory: geometry
@@ -48,7 +51,7 @@ jobs:
           key: ${{ steps.resolution-cache.outputs.cache-primary-key }}
       - name: Check the period strata
         working-directory: geometry
-        run: lake --wfail build BoundaryResolution BoundaryStrata +BoundaryStrata.PeriodOpen
+        run: lake --wfail build BoundaryResolution BoundaryStrata +BoundaryStrata.PeriodCohomology +BoundaryStrata.EtaleCoframe
       - name: Verify the axioms of the geometric application
         working-directory: geometry
         run: lake env lean -DwarningAsError=true Audit.lean

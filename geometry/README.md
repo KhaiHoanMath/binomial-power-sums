@@ -6,10 +6,14 @@ For a dense open immersion into a smooth proper scheme over a field of character
 
 The boundary components are indexed by their generic points. For any finite nonempty list, the sum of the corresponding reduced ideal sheaves defines a smooth proper intersection. The open immersion on the resolved scheme commutes with the original structure map to the parameter field and has affine inverse images of affine opens. [Intersections](BoundaryStrata.lean) · [The period stratum over its field](BoundaryStrata/PeriodOpen.lean)
 
+Every point of the resolved scheme has an affine étale coordinate chart on which the boundary components through the chosen closed specialization are cut out by distinct coordinates. The other components miss the chart. The differentials of the coordinates give a basis for its actual Kähler differentials. [Local equations and coframes](BoundaryStrata/EtaleCoframe.lean)
+
+If $j$ denotes the immersion of the original affine stratum, Lean computes its de Rham hypercohomology on the proper ambient as $H^q R\Gamma(\bar U,Rj_*\Omega_U^\bullet)$. The theorem constructs the comparison in every integer degree by an injective resolution. [Derived direct image](BoundaryStrata/PeriodCohomology.lean)
+
 Run these commands in this directory.
 
 ```sh
-lake --wfail build BoundaryResolution BoundaryStrata +BoundaryStrata.PeriodOpen
+lake --wfail build BoundaryResolution BoundaryStrata +BoundaryStrata.PeriodCohomology +BoundaryStrata.EtaleCoframe
 lake env lean -DwarningAsError=true Audit.lean
 ```
 
