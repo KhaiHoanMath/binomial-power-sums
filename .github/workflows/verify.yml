@@ -14,6 +14,8 @@ jobs:
         include:
           - part: ring-de-rham
             targets: +StacksFrontier.RingTheory.DeRham.Basic
+          - part: scheme-differential
+            targets: +BinomialPowerSums.UniversalDeRhamSheaf
           - part: exterior-naturality
             targets: +StacksFrontier.RingTheory.DeRham.MapExteriorPowerNaturality
     runs-on: ubuntu-latest
