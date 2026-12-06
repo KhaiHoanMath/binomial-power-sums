@@ -17,6 +17,7 @@ open scoped KaehlerDifferential Differential
 noncomputable section
 attribute [local instance] rationalParameter
 attribute [local instance 2000] Ring.toIntAlgebra
+attribute [local instance 2500] CentralBinomialGeometry.algBaseExpansion
 abbrev K := Affine.K
 abbrev t : K := RatFunc.X
 abbrev A := FullAffine.Ring t

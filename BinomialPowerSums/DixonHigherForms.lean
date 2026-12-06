@@ -89,7 +89,7 @@ theorem cyclic_of_algEquiv (e : A ≃ₐ[K] B) (v : Ω[A⁄K]) (hv : Submodule.s
     _ = pullOne e.toAlgHom (a • v) := (pullOne_smul e.toAlgHom a v).symm
     _ = pullOne e.toAlgHom (pullOne e.symm.toAlgHom w) := congrArg (pullOne e.toAlgHom) ha
     _ = pullOne (e.toAlgHom.comp e.symm.toAlgHom) w := (pullOne_comp _ _ _).symm
-    _ = w := by simpa using pullOne_id (K:=K) w
+    _ = w := by simp
 
 /-- Sheafification of a vector-space presheaf vanishes when its sections vanish
 on a neighborhood basis at every point. -/

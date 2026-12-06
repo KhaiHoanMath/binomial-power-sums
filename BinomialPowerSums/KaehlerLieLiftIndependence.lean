@@ -7,6 +7,7 @@ open scoped KaehlerDifferential Differential
 noncomputable section
 variable {K A B : Type*} [Field K] [Differential K] [CommRing A] [Algebra K A] [CommRing B] [Algebra K B]
 
+omit [Differential K] in
 private theorem mapExt {f : A →ₐ[K] B} {g h : Ω[A⁄K] →ₗ[K] B}
     (hs : ∀ a w, g (a • w)=f a*g w) (ht : ∀ a w, h (a • w)=f a*h w)
     (he : ∀ a, g (D K A a)=h (D K A a)) (w : Ω[A⁄K]) : g w=h w := by
@@ -16,6 +17,7 @@ private theorem mapExt {f : A →ₐ[K] B} {g h : Ω[A⁄K] →ₗ[K] B}
   · intro a b _ _ ha hb; simp [ha,hb]
   · intro a w _ hv; rw [hs,ht,hv]
 
+omit [Differential K] in
 private theorem pull_id (w : Ω[A⁄K]) : pull (AlgHom.id K A) w=w := by
   have hw : w ∈ Submodule.span A (Set.range (D K A)) := (span_range_derivation K A) ▸ Submodule.mem_top
   refine Submodule.span_induction (p:=fun z _ => pull (AlgHom.id K A) z=z) ?_ (by simp) ?_ ?_ hw
@@ -33,8 +35,12 @@ def change : TwoChartCartan.Change (cechLifts l r L R O hl u hu) (cechLifts l r 
   left := homotopy (AlgHom.id K A) L' L
   right := homotopy (AlgHom.id K A) R' R
   overlap := homotopy (AlgHom.id K B) O' O
-  leftCartan w := by simpa only [pull_id] using cartan (AlgHom.id K A) L' L u hu w
-  rightCartan w := by simpa only [pull_id] using cartan (AlgHom.id K A) R' R u hu w
+  leftCartan w := by
+    change L'.forms.deriv w - L.forms.deriv w = _
+    simpa only [pull_id] using cartan (AlgHom.id K A) L' L u hu w
+  rightCartan w := by
+    change R'.forms.deriv w - R.forms.deriv w = _
+    simpa only [pull_id] using cartan (AlgHom.id K A) R' R u hu w
   overlapCartan f := (homotopy_D (AlgHom.id K B) O' O f).symm
   leftRestrict w := by
     let g := (homotopy (AlgHom.id K B) O' O).comp (pull l)
@@ -47,7 +53,7 @@ def change : TwoChartCartan.Change (cechLifts l r L R O hl u hu) (cechLifts l r 
       rfl
     · intro a z
       dsimp only [h,LinearMap.comp_apply]
-      rw [homotopy_smul,map_mul]
+      rw [AlgHom.toLinearMap_apply,homotopy_smul,map_mul]
       rfl
     · intro a
       dsimp only [g,h,LinearMap.comp_apply]
@@ -63,9 +69,9 @@ def change : TwoChartCartan.Change (cechLifts l r L R O hl u hu) (cechLifts l r 
     · intro a z
       simp only [g,LinearMap.sub_apply,homotopy_smul,mul_sub]
     · intro a z
-      simp only [h,LinearMap.sub_apply,LinearMap.comp_apply,pull_smul,homotopy_smul,map_mul,AlgHom.id_apply,mul_sub]
+      simp only [h,LinearMap.sub_apply,LinearMap.comp_apply,AlgHom.toLinearMap_apply,pull_smul,homotopy_smul,map_mul,AlgHom.id_apply,mul_sub]
     · intro a
-      simp only [g,h,LinearMap.sub_apply,LinearMap.comp_apply,pull_D,homotopy_D,map_sub,AlgHom.id_apply]
+      simp only [g,h,LinearMap.sub_apply,LinearMap.comp_apply,AlgHom.toLinearMap_apply,pull_D,homotopy_D,map_sub,AlgHom.id_apply]
       abel
 
 /-- The action on the actual Čech–de Rham quotient is independent of all

@@ -13,7 +13,7 @@ jobs:
       matrix:
         include:
           - part: projective-cubic
-            targets: +BinomialPowerSums.DixonProperOneForm +BinomialPowerSums.DixonProperPeriod +BinomialPowerSums.DixonHigherForms +BinomialPowerSums.DixonCechPeriod +BinomialPowerSums.CurveClassBoundaries
+            targets: +BinomialPowerSums.DixonProperOneForm +BinomialPowerSums.DixonProperPeriod +BinomialPowerSums.DixonHigherForms +BinomialPowerSums.DixonCechPeriod +BinomialPowerSums.DixonProperNonzero
           - part: cartan
             targets: +BinomialPowerSums.TwoChartCartanConnection +BinomialPowerSums.KaehlerLieLiftIndependence +BinomialPowerSums.SmoothParameterLift
     runs-on: ubuntu-latest
