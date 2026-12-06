@@ -6,7 +6,8 @@ open MvPolynomial AlgebraicGeometry CategoryTheory HomogeneousLocalization
 noncomputable section
 attribute [local instance] MvPolynomial.gradedAlgebra
 set_option backward.isDefEq.respectTransparency false
-variable {k R σ : Type} [CommRing k] [CommRing R] [Algebra k R]
+set_option backward.isDefEq.respectTransparency.types false
+variable {k R σ : Type} [CommRing k] [CommRing R]
 
 /-- Evaluate a homogeneous fraction at coordinates where its denominator is invertible. -/
 def fractionEval (e : MvPolynomial σ k →+* R) (f : MvPolynomial σ k) (v : R)
@@ -14,7 +15,7 @@ def fractionEval (e : MvPolynomial σ k →+* R) (f : MvPolynomial σ k) (v : R)
   (Localization.awayLift e f (isUnit_iff_exists_inv.mpr ⟨v,hv⟩)).comp (algebraMap _ _)
 
 private theorem fractionEval_mk (e : MvPolynomial σ k →+* R) (f : MvPolynomial σ k) (v : R)
-    (hv : e f*v=1) {d : ℕ} (hf : f.IsHomogeneous d) (n : ℕ) (p : MvPolynomial σ k)
+    (hv : e f*v=1) {d : ℕ} (hf : f ∈ Grading σ k d) (n : ℕ) (p : MvPolynomial σ k)
     (hp : p∈Grading σ k (n • d)) :
     fractionEval e f v hv (Away.mk _ hf n p hp) = e p * v^n :=
   Localization.awayLift_mk e f p v hv n
@@ -24,7 +25,7 @@ private theorem unit_mul {a b u v : R} (ha : a*u=1) (hb : b*v=1) :
 
 private theorem fractionEval_mul (e : MvPolynomial σ k →+* R) (f g : MvPolynomial σ k)
     (u v : R) (hu : e f*u=1) (hv : e g*v=1) {d j : ℕ}
-    (hf : f.IsHomogeneous d) (hg : g.IsHomogeneous j)
+    (hf : f ∈ Grading σ k d) (hg : g ∈ Grading σ k j)
     {z : MvPolynomial σ k} (hz : z=f*g) :
     (fractionEval e z (u*v) (by rw [hz,map_mul]; exact unit_mul hu hv)).comp
       (awayMap (Grading σ k) hg hz) = fractionEval e f u hu := by
@@ -36,7 +37,7 @@ private theorem fractionEval_mul (e : MvPolynomial σ k →+* R) (f g : MvPolyno
     _ = e p * u ^ n * (e g ^ n * v ^ n) := by ring
     _ = _ := by rw [he,mul_one]
 
-variable (c : σ → R)
+variable [Algebra k R] (c : σ → R)
 private abbrev evalCoordinates : MvPolynomial σ k →+* R := eval₂Hom (algebraMap k R) c
 
 def atPivot (i : σ) (u : R) (hi : c i*u=1) : Spec (.of R) ⟶ projectiveSpace σ k :=
@@ -74,7 +75,7 @@ theorem atPivot_normalized (i : σ) (u : R) (hi : c i*u=1) :
   have eq' : g.comp (chartEquiv k i).symm.toRingHom = h := by
     apply MvPolynomial.ringHom_ext
     · intro r
-      let a := Away.mk (Grading σ k) (isHomogeneous_X k i) 0 (C r) (by simpa using isHomogeneous_C σ r)
+      let a := Away.mk (Grading σ k) (isHomogeneous_X k i) 0 (C r) (by simp)
       have ha : (chartEquiv k i) a = C r := by simp [a,chartEquiv_mk]
       change g ((chartEquiv k i).symm (C r)) = h (C r)
       have he : (chartEquiv k i).symm (C r) = a := (chartEquiv k i).injective (by simp only [RingEquiv.apply_symm_apply,ha])
@@ -89,8 +90,10 @@ theorem atPivot_normalized (i : σ) (u : R) (hi : c i*u=1) :
       simp [a,g,h,fractionEval_mk,e]
   have eq'' : g=h.comp (chartEquiv k i).toRingHom := by
     ext a
-    simpa only [RingHom.comp_apply,RingEquiv.coe_toRingHom,RingEquiv.symm_apply_apply]
-      using DFunLike.congr_fun eq' ((chartEquiv k i) a)
+    change g a = h ((chartEquiv k i) a)
+    have e₀ := DFunLike.congr_fun eq' ((chartEquiv k i) a)
+    change g ((chartEquiv k i).symm ((chartEquiv k i) a)) = h ((chartEquiv k i) a) at e₀
+    rwa [(chartEquiv k i).symm_apply_apply] at e₀
   unfold atPivot chartInclusion
   rw [← Category.assoc,← Spec.map_comp]
   congr 2

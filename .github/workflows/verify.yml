@@ -25,4 +25,4 @@ jobs:
           mapfile -t imports < <(grep -Erh --include='*.lean' '^(public )?import Mathlib' BinomialPowerSums .lake/packages/laguerre/PrimeNumberTheoremAnd | sed -nE 's/^(public )?import (Mathlib([.][A-Za-z0-9_]+)*).*$/\2/p' | sort -u)
           lake exe cache get "${imports[@]}"
       - name: Check the global Kähler sheaf and open-restriction maps
-        run: lake --wfail build +BinomialPowerSums.CurveFormClass +BinomialPowerSums.DixonProperOneForm +BinomialPowerSums.DixonProperPeriod +BinomialPowerSums.CubicalStrata +BinomialPowerSums.CubicalBlock +BinomialPowerSums.CompactificationBoundary
+        run: lake --wfail build +BinomialPowerSums.CurveFormClass +BinomialPowerSums.DixonProperOneForm +BinomialPowerSums.DixonProperPeriod +BinomialPowerSums.FaceStratumKatzOda +BinomialPowerSums.OpenStratumHypercohomologyReduction +BinomialPowerSums.CubicalStrata +BinomialPowerSums.CubicalBlock +BinomialPowerSums.CompactificationBoundary
