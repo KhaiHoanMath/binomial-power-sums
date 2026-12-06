@@ -96,7 +96,7 @@ theorem localized_weight (v : I → Sˣ) (n w : ℕ) :
     have hci (i : Fin n) : algebraMap B T (c i) • a i = KaehlerDifferential.map K K S T (y i) := by
       have h := IsLocalizedModule.mk'_eq_iff.mp (hs i)
       calc
-        _ = algebraMap A T (s i : A) • a i := by rw [IsScalarTower.algebraMap_apply A B T]; rfl
+        _ = algebraMap A T (s i : A) • a i := by rw [IsScalarTower.algebraMap_apply A B T]
         _ = (s i : A) • a i := IsScalarTower.algebraMap_smul T (s i : A) (a i)
         _ = _ := h.symm
     have hN : exteriorPullback K S T n (exteriorPower.ιMulti S n y) ∈ N := by

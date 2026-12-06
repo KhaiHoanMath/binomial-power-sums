@@ -23,7 +23,8 @@ theorem affineOpenExteriorIso_d (U : X.Opens) (hU : IsAffineOpen U) (n : ℕ) :
   let δ := (sheafDifferential V n).hom.app (op U)
   have hu (j : ℕ) : IsIso (η j) := isIso_exteriorUnit_affineOpen p U hU j
   have h : d ≫ η (n+1) = η n ≫ δ := NatTrans.congr_app (toSheafify_naturality J (presheafDifferential V n)) (op U)
-  rw [sheafDeRhamComplex, fromAlgebraPresheaf_d]
+  change ((fromAlgebraPresheaf V).d n (n+1)).hom.app (op U) ≫ inv (η (n+1)) = inv (η n) ≫ d
+  rw [fromAlgebraPresheaf_d]
   change δ ≫ inv (η (n+1)) = inv (η n) ≫ d
   apply (cancel_mono (η (n+1))).mp
   rw [Category.assoc,IsIso.inv_hom_id,Category.comp_id,Category.assoc,h,IsIso.inv_hom_id_assoc]
@@ -39,6 +40,7 @@ theorem affineOpenExteriorIso_restrict {U W : X.Opens} (hU : IsAffineOpen U) (hW
   change _ ≫ inv (η.app (op W)) = inv (η.app (op U)) ≫ P.map j.op
   apply (cancel_mono (η.app (op W))).mp
   rw [Category.assoc,IsIso.inv_hom_id,Category.comp_id,Category.assoc,η.naturality,IsIso.inv_hom_id_assoc]
+  rfl
 
 end
 end BinomialPowerSums.UniversalExterior

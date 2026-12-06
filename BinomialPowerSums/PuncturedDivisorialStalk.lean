@@ -28,7 +28,7 @@ construction is the actual direct image of intrinsic de Rham forms there. -/
 def onComplementOpenIso (n : ℕ) :
     onComplement p f.opensRange n ≅ ((TopCat.Sheaf.pushforward (ModuleCat.{u} K) f.base).obj
       ((sheafDeRhamComplex (f ≫ p)).X n)).obj :=
-  Functor.isoWhiskerRight (opensIso f).symm.op (formSheaf (SchemeForms.regularAlgebras p) n).obj ≪≫
+  Functor.isoWhiskerRight (NatIso.op (opensIso f).symm) (formSheaf (SchemeForms.regularAlgebras p) n).obj ≪≫
     Functor.associator _ _ _ ≪≫
       (TopCat.Presheaf.pushforward (ModuleCat.{u} K) f.base).mapIso
         ((sheafToPresheaf _ _).mapIso (openFormSheafIso f p n))

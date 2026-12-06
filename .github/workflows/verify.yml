@@ -13,11 +13,7 @@ jobs:
       matrix:
         include:
           - part: affine-exterior
-            targets: +BinomialPowerSums.PuncturedDivisorialStalk +BinomialPowerSums.AffineComplementExterior
-          - part: direct-image
-            targets: +BinomialPowerSums.AffineDirectImageStalk +BinomialPowerSums.AffineOpenExteriorNaturality
-          - part: divisorial-chart
-            targets: +BinomialPowerSums.DivisorialLogRestriction +BinomialPowerSums.DivisorialAffineEquations +BinomialPowerSums.LogWeightLocalization
+            targets: +BinomialPowerSums.DivisorialOpenTarget +BinomialPowerSums.AffineOpenExteriorNaturality +BinomialPowerSums.PuncturedDivisorialStalk +BinomialPowerSums.LogWeightLocalization
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
@@ -42,6 +38,7 @@ jobs:
           key: bps-geometric-${{ matrix.part }}-${{ github.sha }}
           restore-keys: |
             bps-geometric-${{ matrix.part }}-
+            bps-geometric-divisorial-chart-
             bps-geometric-derived-parameter-
       - name: Elaborate the declarations
         run: lake --wfail build ${{ matrix.targets }}
