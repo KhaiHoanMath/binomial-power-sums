@@ -15,6 +15,7 @@ open AffineKatzOda PeriodSubquotient SignedBlockCoordinates
 open Companions FactorCriterion MinimalSolutionTransfer CompanionBasis
 noncomputable section
 set_option backward.isDefEq.respectTransparency false
+set_option maxRecDepth 6000
 attribute [local instance 2000] Ring.toIntAlgebra
 attribute [local instance] rationalParameter HasDerivedCategory.standard
 attribute [local instance 2500] AffineKatzOda.rationalTower
@@ -40,7 +41,8 @@ theorem derivedBlock_connectingClass (B : MvPolynomial (Index s c) K)
     derivedFormClass hs B (normalForm B (frame hs c) (absoluteRelativeD B (frame hs c) _ w)) =
       (derivedBlockConnection hs B).deriv (derivedFormClass hs B (tangentForm B (frame hs c) w)) := by
   exact (congrArg (derivedBlockEquiv hs B) (openTop_connectingClass B (frame hs c) w)).trans
-    ((rationalConnection B).transport_horizontal (derivedBlockEquiv hs B) _)
+    (Connection.transport_horizontal (rationalConnection B) (derivedBlockEquiv hs B)
+      (affineTopCohomologyEquiv B (frame hs c) (Submodule.Quotient.mk (tangentForm B (frame hs c) w))))
 
 variable (P : Fin q → MvPolynomial (Bool × ℕ) ℚ)
 variable (B : Fin q → (e : (Bool × ℕ) →₀ ℕ) → BlockPolynomial e)
@@ -75,20 +77,22 @@ theorem HasDerivedPeriodQuotient.katzOda {q : ℕ} {u : ℕ → ℚ} {growth : �
   obtain ⟨P,A,B,p,hu⟩ := h
   exact ⟨P,A,B,p,derivedSum_katzOda hs P B,hu⟩
 
-theorem ordinary_minimal_katzOda_derived_period_quotient {s d : ℕ} (hs : 1 < s)
+theorem ordinary_minimal_katzOda_derived_period_quotient {d : ℕ} (hs : 1 < s)
     (Q : Fin (d+1) → RatFunc ℂ) (hl : Q (Fin.last d) ≠ 0)
     (hm : HasLeastRecurrenceOrder (fun n ↦ (ordinary (s+1) n : ℂ)) d)
     (hf : Ann Q (fun n ↦ (ordinary (s+1) n : ℂ)))
     (u : ℕ → ℚ) (hu : Ann Q (fun n ↦ (u n : ℂ))) :
     HasKatzOdaDerivedPeriodQuotient (q := ((s+1)+1)/2) (by omega : 0 < s) u ((2:ℝ)^(s+1)) :=
-  (ordinary_minimal_derived_period_quotient hs Q hl hm hf u hu).katzOda _
+  HasDerivedPeriodQuotient.katzOda (by omega : 0 < s)
+    (ordinary_minimal_derived_period_quotient hs Q hl hm hf u hu)
 
-theorem alternating_minimal_katzOda_derived_period_quotient {s d : ℕ} (hs : 1 < s)
+theorem alternating_minimal_katzOda_derived_period_quotient {d : ℕ} (hs : 1 < s)
     (Q : Fin (d+1) → RatFunc ℂ) (hl : Q (Fin.last d) ≠ 0)
     (hm : HasLeastRecurrenceOrder (fun n ↦ (alternating (s+1) n : ℂ)) d)
     (hf : Ann Q (fun n ↦ (alternating (s+1) n : ℂ)))
     (u : ℕ → ℚ) (hu : Ann Q (fun n ↦ (u n : ℂ))) :
     HasKatzOdaDerivedPeriodQuotient (q := (s+1)/2) (by omega : 0 < s) u (((2:ℝ)^(s+1))^2) :=
-  (alternating_minimal_derived_period_quotient hs Q hl hm hf u hu).katzOda _
+  HasDerivedPeriodQuotient.katzOda (by omega : 0 < s)
+    (alternating_minimal_derived_period_quotient hs Q hl hm hf u hu)
 end
 end BinomialPowerSums.HarmonicPeriods

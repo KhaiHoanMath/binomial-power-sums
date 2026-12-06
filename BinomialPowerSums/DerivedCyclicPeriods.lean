@@ -114,7 +114,7 @@ theorem HasAffinePeriodQuotientOn.derived_quotient {b : Fin q → ℚ} {u : ℕ 
 
 /-- Derived relative period quotient for every rational representative of an
 ordinary minimal-recurrence solution of exponent at least three. -/
-theorem ordinary_minimal_derived_period_quotient {s d : ℕ} (hs : 1 < s)
+theorem ordinary_minimal_derived_period_quotient {d : ℕ} (hs : 1 < s)
     (Q : Fin (d+1) → RatFunc ℂ) (hl : Q (Fin.last d) ≠ 0)
     (hm : HasLeastRecurrenceOrder (fun n ↦ (ordinary (s+1) n : ℂ)) d)
     (hf : Ann Q (fun n ↦ (ordinary (s+1) n : ℂ)))
@@ -124,7 +124,7 @@ theorem ordinary_minimal_derived_period_quotient {s d : ℕ} (hs : 1 < s)
   exact H.derived_quotient (by omega)
 
 /-- The same derived quotient in the normalized alternating variable. -/
-theorem alternating_minimal_derived_period_quotient {s d : ℕ} (hs : 1 < s)
+theorem alternating_minimal_derived_period_quotient {d : ℕ} (hs : 1 < s)
     (Q : Fin (d+1) → RatFunc ℂ) (hl : Q (Fin.last d) ≠ 0)
     (hm : HasLeastRecurrenceOrder (fun n ↦ (alternating (s+1) n : ℂ)) d)
     (hf : Ann Q (fun n ↦ (alternating (s+1) n : ℂ)))
