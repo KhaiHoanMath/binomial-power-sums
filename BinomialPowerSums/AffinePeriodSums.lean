@@ -32,7 +32,7 @@ def componentConnection {F : Type*} [Field F] [Differential F] {ι : Type*} {V :
 
 /-- A horizontal map sends the value of every differential operator to the
 value of the same operator on the image. -/
-private theorem classJetMap_horizontal {V W : Type*} [AddCommGroup V] [Module K V]
+theorem classJetMap_horizontal {V W : Type*} [AddCommGroup V] [Module K V]
     [AddCommGroup W] [Module K W] (D : Connection K V) (E : Connection K W)
     (L : V →ₗ[K] W) (hL : D.Horizontal E L) (v : V) (a : ℕ →₀ K) :
     L (classJetMap D v a) = classJetMap E (L v) a := by

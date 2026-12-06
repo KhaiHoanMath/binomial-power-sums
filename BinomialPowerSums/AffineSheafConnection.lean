@@ -154,6 +154,7 @@ def chartGlobalTopEquiv :
     obtain ⟨v, rfl⟩ := (chartGlobalEquiv B e' n).surjective w
     exact ⟨_, ⟨v, rfl⟩, chartGlobalEquiv_d B e' n v⟩
 
+set_option maxHeartbeats 1500000 in
 /-- The induced isomorphism of top cohomology is horizontal. -/
 theorem chartGlobalTop_horizontal :
     (topCohomologyConnection B e').Horizontal (chartGlobalTopConnection B e')

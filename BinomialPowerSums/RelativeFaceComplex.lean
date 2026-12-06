@@ -225,7 +225,8 @@ theorem kernel_eq_boundary (n : ℕ) (p : row R n 0) :
     differential R n 0 p = 0 ↔ boundary R n ∣ p :=
   (kernel_zero R n p).trans (vanishes_iff_boundary_dvd R n p)
 
-private theorem ambientEquiv_boundary (n : ℕ) :
+/-- The recursive boundary element is the ordinary product of the endpoint equations. -/
+theorem ambientEquiv_boundary (n : ℕ) :
     ambientEquiv R n (∏ i : Fin n, MvPolynomial.X i * (MvPolynomial.X i - 1)) = boundary R n := by
   induction n with
   | zero => simp [boundary]

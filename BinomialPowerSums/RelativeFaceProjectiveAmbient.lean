@@ -12,6 +12,7 @@ namespace BinomialPowerSums.RelativeTopDeRham
 
 open MvPolynomial AlgebraicGeometry CategoryTheory ProjectivePolynomialChart
 noncomputable section
+attribute [local instance] MvPolynomial.gradedAlgebra
 set_option backward.isDefEq.respectTransparency false
 variable {K : Type} [Field K] {t c : ℕ}
 
@@ -28,12 +29,62 @@ private def renameChart (σ : Type) (K : Type) [Field K] :
     Coords K (none : Option σ) ≃ₐ[K] MvPolynomial σ K :=
   MvPolynomial.renameEquiv K (affineIndices σ)
 
+/-- The standard affine-space chart in projective space. -/
+def affineInclusion (σ K : Type) [Field K] : Spec (.of (MvPolynomial σ K)) ⟶ ambient σ K :=
+  Spec.map (renameChart σ K).toRingEquiv.toCommRingCatIso.hom ≫ chartInclusion _ K none
+
+instance (σ K : Type) [Field K] : IsOpenImmersion (affineInclusion σ K) := by
+  unfold affineInclusion
+  infer_instance
+
+theorem affineInclusion_over (σ K : Type) [Field K] :
+    affineInclusion σ K ≫ structureMap (Option σ) K =
+      Spec.map (CommRingCat.ofHom (algebraMap K (MvPolynomial σ K))) := by
+  rw [affineInclusion, Category.assoc, structureOnChart, ← Spec.map_comp]
+  congr 1
+  apply CommRingCat.hom_ext
+  exact RingHom.ext (renameChart σ K).commutes
+
+/-- Coordinates on the projective chart with the extra coordinate as pivot. -/
+def affineChartEquiv (σ K : Type) [Field K] :
+    Chart K (none : Option σ) ≃+* MvPolynomial σ K :=
+  (chartEquiv K none).trans (renameChart σ K).toRingEquiv
+
+/-- Specialize the homogenizing coordinate to one. -/
+def atUnitPivot (σ K : Type) [Field K] :
+    MvPolynomial (Option σ) K →+* MvPolynomial σ K :=
+  eval₂Hom C (fun | none => 1 | some i => X i)
+
+theorem affineChartEquiv_mk {σ : Type} (n : ℕ) (p : MvPolynomial (Option σ) K)
+    (hp : p ∈ Grading (Option σ) K (n • (1 : ℕ))) :
+    affineChartEquiv σ K (HomogeneousLocalization.Away.mk _ (isHomogeneous_X K none) n p hp) =
+      atUnitPivot σ K p := by
+  change renameChart σ K (chartEquiv K none _) = _
+  rw [chartEquiv_mk]
+  classical
+  let e := eval₂Hom (C : K →+* Coords K (none : Option σ))
+    (fun j ↦ @dite _ (j = none) (Classical.propDecidable _) (fun _ ↦ 1) (fun h ↦ X ⟨j,h⟩))
+  have he : (renameChart σ K).toRingHom.comp e = atUnitPivot σ K := by
+    apply MvPolynomial.ringHom_ext
+    · intro a
+      simp [e, atUnitPivot, renameChart]
+    · rintro (_ | j)
+      · simp [e, atUnitPivot]
+      · simp [e, atUnitPivot, renameChart, affineIndices]
+  exact DFunLike.congr_fun he p
+
+theorem affineInclusion_coordinates (σ K : Type) [Field K] :
+    affineInclusion σ K = Spec.map (affineChartEquiv σ K).toCommRingCatIso.hom ≫
+      Proj.awayι (Grading (Option σ) K) (X none) (isHomogeneous_X K none) one_pos := by
+  rw [affineInclusion, chartInclusion, ← Category.assoc, ← Spec.map_comp]
+  rfl
+
 /-- The affine principal open of a polynomial maps into the projective chart
 with pivot equal to the extra homogeneous coordinate. -/
 def principalOpenInclusion {σ : Type} (p : MvPolynomial σ K) :
     Spec (.of (Localization.Away p)) ⟶ ambient σ K :=
   Spec.map (CommRingCat.ofHom (algebraMap _ (Localization.Away p))) ≫
-    Spec.map (renameChart σ K).toRingEquiv.toCommRingCatIso.hom ≫ chartInclusion _ K none
+    affineInclusion σ K
 
 instance {σ : Type} (p : MvPolynomial σ K) : IsOpenImmersion (principalOpenInclusion p) := by
   unfold principalOpenInclusion
@@ -49,15 +100,8 @@ theorem principalOpenInclusion_isDominant {σ : Type} {p : MvPolynomial σ K} (h
 theorem principalOpenInclusion_over {σ : Type} (p : MvPolynomial σ K) :
     principalOpenInclusion p ≫ structureMap (Option σ) K =
       Spec.map (CommRingCat.ofHom (algebraMap K (Localization.Away p))) := by
-  simp only [principalOpenInclusion, Category.assoc, structureOnChart, ← Spec.map_comp]
+  simp only [principalOpenInclusion, Category.assoc, affineInclusion_over, ← Spec.map_comp]
   congr 1
-  apply CommRingCat.hom_ext
-  apply RingHom.ext
-  intro a
-  change algebraMap (MvPolynomial σ K) (Localization.Away p)
-    (renameChart σ K (algebraMap K _ a)) = _
-  rw [AlgEquiv.commutes, ← IsScalarTower.algebraMap_apply]
-  rfl
 
 /-- The open torus-cube block embeds into a smooth proper scheme over the parameter field. -/
 def blockProjectiveInclusion (B : MvPolynomial (Index t c) K) :

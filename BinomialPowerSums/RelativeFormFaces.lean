@@ -17,11 +17,12 @@ noncomputable section
 
 variable {t c k : ℕ} {K : Type*} [Field K]
 
-private def normal (w : Fin k ↪o Fin (t+c)) : Index t c → Prop
+/-- The interval directions absent from this wedge. -/
+def normal (w : Fin k ↪o Fin (t+c)) : Index t c → Prop
   | .inl _ => False
   | .inr j => finSumFinEquiv (.inr j) ∉ Set.range w
 
-private noncomputable instance normalDecidable (w : Fin k ↪o Fin (t+c)) : DecidablePred (normal w) :=
+noncomputable instance normalDecidable (w : Fin k ↪o Fin (t+c)) : DecidablePred (normal w) :=
   Classical.decPred _
 
 private abbrev normals (w : Fin k ↪o Fin (t+c)) := Fintype.card {i // normal w i}
@@ -110,6 +111,45 @@ private theorem openEquiv_factor (B : MvPolynomial (Index t c) K)
     IsLocalization.ringEquivOfRingEquiv_eq _ _
   rw [map_mul,map_sub,map_one,hx,wedge_normal]
   simp [axis]
+
+/-- The product of the two endpoint equations in each interval direction
+omitted from a coordinate wedge, with the convention x(x−1). -/
+def wedgePolynomial (K : Type*) [Field K] (w : Fin k ↪o Fin (t+c)) : MvPolynomial (Index t c) K :=
+  ∏ i : {i // normal w i}, MvPolynomial.X i.val * (MvPolynomial.X i.val - 1)
+
+/-- The relative coefficient of the corresponding basis wedge on the polar open. -/
+def wedgeFactor (B : MvPolynomial (Index t c) K) (w : Fin k ↪o Fin (t+c)) : OpenRing B :=
+  algebraMap _ _ (wedgePolynomial K w)
+
+theorem wedgeFactor_eq_prod (B : MvPolynomial (Index t c) K) (w : Fin k ↪o Fin (t+c)) :
+    wedgeFactor B w = ∏ i : {i // normal w i}, coordinate B i.val * (coordinate B i.val - 1) := by
+  simp [wedgeFactor,wedgePolynomial,coordinate,map_prod]
+
+private theorem openEquiv_boundary (B : MvPolynomial (Index t c) K) (w : Fin k ↪o Fin (t+c)) :
+    openEquiv B w (wedgeFactor B w) =
+      algebraMap _ _ (boundary (CoeffRing K w) (normals w)) := by
+  rw [wedgeFactor_eq_prod, map_prod]
+  simp only [openEquiv_factor, ← map_prod]
+  apply congrArg (algebraMap _ _)
+  rw [← ambientEquiv_boundary]
+  simp only [map_prod,axis]
+  exact (Fintype.equivFin {i // normal w i}).prod_comp (fun j : Fin (normals w) =>
+    ambientEquiv (CoeffRing K w) (normals w) (MvPolynomial.X j * (MvPolynomial.X j - 1)))
+
+/-- The simultaneous endpoint conditions on a wedge coefficient generate
+one principal ideal, also when the polar open is empty. -/
+theorem wedgeFactor_dvd_iff (B : MvPolynomial (Index t c) K) (w : Fin k ↪o Fin (t+c)) (a : OpenRing B) :
+    wedgeFactor B w ∣ a ↔ ∀ i : {i // normal w i}, coordinate B i.val * (coordinate B i.val - 1) ∣ a := by
+  let f := openEquiv B w
+  have h (x : OpenRing B) : x ∣ a ↔ f x ∣ f a := by
+    constructor
+    · exact f.toRingHom.map_dvd
+    · intro hy
+      simpa using f.symm.toRingHom.map_dvd hy
+  simp only [h, f,openEquiv_boundary,openEquiv_factor]
+  rw [localized_boundary_dvd_iff (CoeffRing K w) (normals w) (denominators B w),
+    (Fintype.equivFin {i // normal w i}).surjective.forall]
+
 
 private theorem componentRestriction_zero_iff (B : MvPolynomial (Index t c) K)
     (w : Fin k ↪o Fin (t+c)) (a : OpenRing B) :

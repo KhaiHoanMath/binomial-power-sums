@@ -10,6 +10,12 @@ cubical faces supply horizontal coefficient complexes on the polar open.
 On their products with normal tori, logarithmic comparison applies in every
 degree. For the absolute complex we also identify the graded modules on
 the punctured chart with the Kähler exterior powers of its coordinate ring.
+
+The products here are formed by adjoining normal coordinates to the given
+affine open. To apply this calculation along the boundary of a proper
+compactification, one still needs logarithmic comparison on its actual
+étale coordinate charts and descent through their overlaps. The polar open
+itself supplies the coefficients in these product constructions.
 -/
 
 namespace BinomialPowerSums.ProductLogResidue.Iterated

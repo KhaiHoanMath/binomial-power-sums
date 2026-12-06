@@ -198,6 +198,34 @@ end
 #check RelativeTopDeRham.block_smoothProperCompactification
 #check RelativeTopDeRham.face_smoothProperCompactification
 #check ProductLogResidue.Iterated.polarRelativeLogComparison_horizontal
+#check AffineRegular.exact_finite_standard_primitives
+#check AffineCechLifting.chart_epi_sections
+#check AffineCechLifting.chart_isZero_rightDerived_one
+#check AffineRegular.openTopComparison
+#check AffineRegular.isIso_chartCohomologyComparison_zero
+#check RelativeSheafCech.augmentedCohomology_subsingleton
+#check RelativeSheafCech.totalD_horizontal
+#check HarmonicPeriods.ordinary_minimal_sheaf_period_reduction
+#check HarmonicPeriods.alternating_minimal_sheaf_period_reduction
+#check HarmonicPeriods.ordinary_minimal_global_period_quotient
+#check HarmonicPeriods.alternating_minimal_global_period_quotient
+#check FaceStratumCech.exact_rows
+#check FaceStratumCech.closedFace_augmented_total_exact
+#check FaceStratumCech.relativeFaceDegreeZeroEquiv
+#check FaceStratumCech.relativeFaceCohomologyEquiv_horizontal
+#check FaceStratumCech.affineRelativeFaceCohomologyEquiv
+#check RelativeTopDeRham.faceClosure_linear
+#check RelativeTopDeRham.faceClosure_smooth
+#check RelativeTopDeRham.faceClosure_pullback
+#check LogBoundary.weight_change
+#check LogBoundary.wedge_changes_mem_lower
+#check LogBoundary.exteriorPullback_weight_unit_change
+#check LogBoundary.weightGradedD_squared
+#check LogBoundary.lineGradedResidueEquiv
+#check DixonElliptic.minimal_alternating_three_period
+#check DixonElliptic.Affine.class_picardFuchs
+#check DixonElliptic.FormalResidue.pairing_invariantClass
+#check DixonElliptic.FormalResidue.minimal_alternating_three_pairing
 
 /-! ## Appendix A. An actual summation certificate for every minimal recurrence -/
 #check RationalCertificate.ordinary_certificate

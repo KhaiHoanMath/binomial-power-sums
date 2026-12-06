@@ -115,11 +115,12 @@ private theorem map_affineFaceIdeal (B : MvPolynomial (Index t c) K) (s : Fin c 
   rintro ⟨j,b⟩ _
   cases b <;> simp [affineFaceEquation, faceEquation, coordinate]
 
-/-- On the open variety, a coordinate face is the principal open cut out by
-the restricted polar polynomial in its free-coordinate affine space. -/
-def openFaceEquiv (B : MvPolynomial (Index t c) K) (s : Fin c → Option Bool) :
-    (OpenRing B ⧸ faceIdeal B (selectedFaces s)) ≃ₐ[K]
-      Localization.Away (restrictPolynomial s (polarPolynomial B)) := by
+private def openFaceEquivData (B : MvPolynomial (Index t c) K) (s : Fin c → Option Bool) :
+    {e : (OpenRing B ⧸ faceIdeal B (selectedFaces s)) ≃ₐ[K]
+        Localization.Away (restrictPolynomial s (polarPolynomial B)) //
+      ∀ p : MvPolynomial (Index t c) K,
+        e (Ideal.Quotient.mk _ (algebraMap _ (OpenRing B) p)) =
+          algebraMap _ _ (restrictPolynomial s p)} := by
   rw [← map_affineFaceIdeal]
   let P := MvPolynomial (Index t c) K
   let I := affineFaceIdeal K t s
@@ -135,10 +136,28 @@ def openFaceEquiv (B : MvPolynomial (Index t c) K) (s : Fin c → Option Bool) :
     change Ideal.Quotient.mk _ (algebraMap K (OpenRing B) z) =
       Ideal.Quotient.mk _ (algebraMap P (OpenRing B) (algebraMap K P z))
     exact congrArg _ (IsScalarTower.algebraMap_apply K P (OpenRing B) z)
-  apply IsLocalization.algEquivOfAlgEquiv (M:=Submonoid.powers (algebraMap P Q (polarPolynomial B)))
-    (T:=Submonoid.powers (restrictPolynomial s (polarPolynomial B))) U _ (affineFaceEquiv s)
-  rw [Submonoid.map_powers]
-  rfl
+  have hmap : (Submonoid.powers (algebraMap P Q (polarPolynomial B))).map
+      (affineFaceEquiv s).toMonoidHom = Submonoid.powers (restrictPolynomial s (polarPolynomial B)) := by
+    rw [Submonoid.map_powers]
+    rfl
+  refine ⟨IsLocalization.algEquivOfAlgEquiv U _ (affineFaceEquiv s) hmap,?_⟩
+  intro p
+  exact IsLocalization.algEquivOfAlgEquiv_eq hmap (Ideal.Quotient.mk _ p)
+
+/-- On the open variety, a coordinate face is the principal open cut out by
+the restricted polar polynomial in its free-coordinate affine space. -/
+def openFaceEquiv (B : MvPolynomial (Index t c) K) (s : Fin c → Option Bool) :
+    (OpenRing B ⧸ faceIdeal B (selectedFaces s)) ≃ₐ[K]
+      Localization.Away (restrictPolynomial s (polarPolynomial B)) :=
+  (openFaceEquivData B s).1
+
+/-- On an ambient polynomial the face chart evaluates precisely the coordinates
+specified by the endpoints of the face. -/
+@[simp] theorem openFaceEquiv_polynomial (B : MvPolynomial (Index t c) K) (s : Fin c → Option Bool)
+    (p : MvPolynomial (Index t c) K) :
+    openFaceEquiv B s (Ideal.Quotient.mk _ (algebraMap _ (OpenRing B) p)) =
+      algebraMap _ (Localization.Away (restrictPolynomial s (polarPolynomial B))) (restrictPolynomial s p) :=
+  (openFaceEquivData B s).2 p
 
 /-- Every compatible intersection of the open coordinate faces is smooth over
 the coefficient field, in particular over the parameter field ℚ(z). -/
