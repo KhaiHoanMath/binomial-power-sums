@@ -13,7 +13,7 @@ jobs:
       matrix:
         include:
           - part: strata-and-connections
-            targets: +BinomialPowerSums.DerivedMayerVietoris +BinomialPowerSums.CechConeComparison
+            targets: +BinomialPowerSums.TwoOpenCechModel
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6

@@ -58,7 +58,7 @@ theorem exists_natural_section_resolution (F : CochainComplex.Plus (Sheaves K X)
       ∀ {U V : Opens X} (i : V ⟶ U), DerivedCategory.Q.map (resC W i) ≫ (e V).hom =
         (e U).hom ≫ derivedRestriction F i := by
   obtain ⟨n, hn⟩ := F.property
-  letI : F.obj.IsStrictlyGE n := hn
+  let : F.obj.IsStrictlyGE n := hn
   obtain ⟨I, _, a, ha⟩ := CochainComplex.Plus.exists_quasiIso_injective F n
   let W := (InjectiveObject.ι _).mapCochainComplexPlus.obj I
   let m : loc F ⟶ loc W := DerivedCategory.Plus.Qh.map ((HomotopyCategory.Plus.quotient _).map a)
@@ -115,8 +115,8 @@ theorem exists_distinguished_mayerVietoris (F : CochainComplex.Plus (Sheaves K X
   obtain ⟨W, hW, e, he⟩ := exists_natural_section_resolution F
   let T := DerivedCategory.triangleOfSES (unionSectionSequence_shortExact W U V hW)
   let Q := DerivedCategory.Q (C := ModuleCat.{u} K)
-  letI : Q.Additive := inferInstanceAs (DerivedCategory.Q (C := ModuleCat K)).Additive
-  letI : PreservesBinaryBiproduct (sectionComplex W U) (sectionComplex W V) Q :=
+  let : Q.Additive := inferInstanceAs (DerivedCategory.Q (C := ModuleCat K)).Additive
+  let : PreservesBinaryBiproduct (sectionComplex W U) (sectionComplex W V) Q :=
     preservesBinaryBiproduct_of_preservesBinaryProduct Q
   let e₁ := e (U ⊔ V)
   let e₃ := e (U ⊓ V)
