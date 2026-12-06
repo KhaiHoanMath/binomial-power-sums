@@ -32,6 +32,7 @@ theorem connecting_commutator
   have : QuasiIso P := mappingCone.quasiIso_descShortComplex hS
   have : IsIso (Q.map P) := by dsimp [P,Q]; infer_instance
   apply (cancel_epi (Q.map P)).1
+  dsimp only [Q, P]
   rw [Preadditive.comp_add, ← Category.assoc, ← Functor.map_comp, ← hπ,
     Functor.map_comp, Category.assoc, DerivedCategory.descShortComplex_triangleOfSESδ,
     ← Category.assoc, ← Functor.map_comp, hδ, Functor.map_add, Preadditive.add_comp,

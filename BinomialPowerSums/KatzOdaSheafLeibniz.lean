@@ -86,5 +86,38 @@ theorem absoluteSheafScalar_d (c : K) (q : ℕ) :
     canonicalWedgeDz q ((rationalParameter.deriv c) • baseProjection ℚ K (V.obj U) q w)
   rw [← IsScalarTower.algebraMap_smul (V.obj U) (rationalParameter.deriv c), map_smul,
     absolute_d_scalar]
+
+/-- Insertion of dz is linear with respect to the parameter field. -/
+theorem relativeSheafScalar_insertDz (c : K) (q : ℕ) :
+    (relativeSheafScalar V c).f q ≫ insertDzSheaf V q =
+      insertDzSheaf V q ≫ absoluteSheafScalar V c (q+1) := by
+  change S.map _ ≫ S.map _ = S.map _ ≫ S.map _
+  rw [← Functor.map_comp, ← Functor.map_comp]
+  apply congrArg S.map
+  apply NatTrans.ext
+  funext U
+  apply ModuleCat.hom_ext
+  apply LinearMap.ext
+  intro w
+  change canonicalWedgeDz q (c • w) = algebraMap K (V.obj U) c • canonicalWedgeDz q w
+  rw [← IsScalarTower.algebraMap_smul (V.obj U) c, map_smul]
+
+/-- The projection of absolute forms respects multiplication by c. -/
+theorem absoluteSheafScalar_project (c : K) (q : ℕ) :
+    absoluteSheafScalar V c q ≫ (baseProjectionSheafComplex (k := ℚ) V).f q =
+      (baseProjectionSheafComplex (k := ℚ) V).f q ≫ (relativeSheafScalar V c).f q := by
+  change S.map _ ≫ S.map _ = S.map _ ≫ S.map _
+  rw [← Functor.map_comp, ← Functor.map_comp]
+  apply congrArg S.map
+  apply NatTrans.ext
+  funext U
+  apply ModuleCat.hom_ext
+  apply LinearMap.ext
+  intro w
+  change baseProjection ℚ K (V.obj U) q (algebraMap K (V.obj U) c • w) =
+    c • baseProjection ℚ K (V.obj U) q w
+  rw [map_smul, IsScalarTower.algebraMap_smul]
+
+
 end
 end BinomialPowerSums.UniversalExterior

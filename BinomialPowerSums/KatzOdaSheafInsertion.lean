@@ -1,4 +1,5 @@
 import BinomialPowerSums.DeRhamBaseProjectionSheaf
+import BinomialPowerSums.AffineKatzOda
 import BinomialPowerSums.CanonicalDzDifferential
 
 /-! # Canonical insertion of dz on Zariski sheaves
@@ -13,6 +14,15 @@ noncomputable section
 open scoped ExteriorAlgebra
 local notation "K" => RatFunc ℚ
 set_option backward.isDefEq.respectTransparency false
+
+/-- On a parameter-algebra, the rational algebra structure is the composite. -/
+instance (priority := 50) parameterSectionConstants (A : CommAlgCat.{0} K) : Algebra ℚ A :=
+  ((algebraMap K A).comp (algebraMap ℚ K)).toAlgebra
+
+/-- Compatibility of the native rational-function scalar action with the
+induced rational scalars on its section algebras. -/
+instance (priority := 50) parameterSectionTower (A : CommAlgCat.{0} K) : IsScalarTower ℚ K A :=
+  AffineKatzOda.rationalTower A
 
 private abbrev scal := ModuleCat.restrictScalars (algebraMap ℚ K)
 

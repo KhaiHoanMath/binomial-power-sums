@@ -21,9 +21,9 @@ jobs:
           - part: dz-descent
             targets: +BinomialPowerSums.KatzOdaSheafLeibniz
           - part: divisorial-log-sheaf
-            targets: +BinomialPowerSums.DivisorialWeightTruncation +BinomialPowerSums.DivisorialLogDirectImage +BinomialPowerSums.DivisorialFullComplex +BinomialPowerSums.DivisorialLogGenerators
+            targets: +BinomialPowerSums.DivisorialWeightTruncation +BinomialPowerSums.DivisorialLogDirectImage +BinomialPowerSums.DivisorialFullComplex +BinomialPowerSums.DivisorialChartComplex
           - part: sheaf-exactness
-            targets: +BinomialPowerSums.KatzOdaEndomorphism
+            targets: +BinomialPowerSums.KatzOdaEndomorphism +BinomialPowerSums.IntrinsicKatzOdaSequence
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
