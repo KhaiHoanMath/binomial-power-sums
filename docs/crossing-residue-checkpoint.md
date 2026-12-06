@@ -8,8 +8,10 @@ The degreewise comparison is proved by `CartierCrossing.gradedFaceForms`. Its sp
 
 [Native build for the flat coordinate comparison](https://github.com/KhaiHoanMath/binomial-power-sums/actions/runs/47626939528) · [Individual build results for the signed coefficient formula and representatives](https://github.com/KhaiHoanMath/binomial-power-sums/actions/runs/47628739638/job/146016100161).
 
+The full signed chain identity on the actual affine chart was checked locally with Lean 4.33.1, with warnings treated as errors. `CrossingResidue.faceExteriorD_coordinates` computes the ordinary face differential. `CartierCrossing.gradedFaceForms_d_on_wedge` identifies its signed coordinates with the graded ambient differential. Finally, `CartierCrossing.gradedFaceForms_chain` proves the equality on every class and every face. It assumes an adapted coframe with commuting logarithmic vector fields, injectivity of restriction to the complement, and the coordinate transversality conditions.
+
 ## Proofs awaiting final verification
 
-`CartierCrossing.gradedFaceForms_chain` assembles the coordinate calculations into the signed chain identity for every class. `CartierCrossing.flatGradedFaceForms_universal_chain` expresses the target differential as the universal relative de Rham differential. `CartierCrossing.gradedFaceForms_regular` states that the residue of an ordered logarithmic symbol with arbitrary regular part is the ordinary restriction of that part to its intersection, extended by zero elsewhere. The source files for these results and their supporting lemmas are included for continued checking.
+`CartierCrossing.flatGradedFaceForms_universal_chain` expresses the target differential as the universal relative de Rham differential. `CartierCrossing.gradedFaceForms_regular` states that the residue of an ordered logarithmic symbol with arbitrary regular part is the ordinary restriction of that part to its intersection, extended by zero elsewhere. The source files for these results and their supporting lemmas are included for continued checking.
 
 The global geometric-origin assertion for either polynomial family still requires a further comparison on the compactification. The chart calculations alone do not establish that assertion.

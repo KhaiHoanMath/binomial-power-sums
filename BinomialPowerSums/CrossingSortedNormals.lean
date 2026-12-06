@@ -32,6 +32,7 @@ def normalWedge (s : Fin (p+q) ↪o Fin d) (T : Finset (Fin (p+q))) (hT : T.card
 theorem normalWedge_support (s : Fin (p+q) ↪o Fin d) (T : Finset (Fin (p+q))) (hT : T.card=p) :
     (Set.powersetCard.ofFinEmbEquiv (normalWedge s T hT)).1=T.map s.toEmbedding := by
   ext j
+  change j ∈ Set.powersetCard.ofFinEmbEquiv (normalWedge s T hT) ↔ _
   rw [Set.powersetCard.mem_ofFinEmbEquiv_iff_mem_range,Finset.mem_map]
   constructor
   · rintro ⟨i,rfl⟩

@@ -12,6 +12,7 @@ open KaehlerDifferential ProductLogResidue.SplitLaurent
 open scoped Classical ExteriorAlgebra
 variable {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M] {p q : ℕ}
 
+omit [AddCommGroup M] in
 private theorem append_update (x : Fin p→M) (y : Fin q→M) (j : Fin q) (z : M) :
     Fin.append x (Function.update y j z)=Function.update (Fin.append x y) (Fin.natAdd p j) z := by
   funext k
@@ -34,9 +35,11 @@ private def tailAlternating (x : Fin p→M) (q : ℕ) : M [⋀^Fin q]→ₗ[R] (
   toFun y := exteriorPower.ιMulti R (p+q) (Fin.append x y)
   map_update_add' := by
     intro _ y i a b
+    change exteriorPower.ιMulti R _ (Fin.append x (Function.update y i (a+b))) = _
     simp only [append_update,AlternatingMap.map_update_add]
   map_update_smul' := by
     intro _ y i c z
+    change exteriorPower.ιMulti R _ (Fin.append x (Function.update y i (c • z))) = _
     simp only [append_update,AlternatingMap.map_update_smul]
   map_eq_zero_of_eq' y i j h hij := by
     apply (exteriorPower.ιMulti R (p+q)).map_eq_zero_of_eq _ (i:=Fin.natAdd p i) (j:=Fin.natAdd p j)

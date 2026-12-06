@@ -49,14 +49,17 @@ private theorem symbol_coordinates (l : Fin (w+1+q) ↪o Fin d) :
       algebraMap A S (insertSum (fun j => t (l j)) Finset.univ (w+1)
         (singleLift s T (Equiv.Perm.sign (normalFirst T.1 T.2.2) • (1:A)) l)) := by
   rw [orderedBasisSymbol_eq p normal b r u hr hdt σ s T hσ]
+  have hc (a : A) : formCoordinates B (w+1+q) (a • exteriorPower.ιMulti S (w+1+q) (fun i => B (s i))) l =
+      algebraMap A S a * (if s=l then 1 else 0) := by
+    rw [← IsScalarTower.algebraMap_smul S a,map_smul,Pi.smul_apply,basisCoordinate,smul_eq_mul]
   by_cases h : l=s
   · subst l
     rcases Int.units_eq_one_or (Equiv.Perm.sign (normalFirst T.1 T.2.2)) with he | he <;>
-      simp [he,Units.smul_def,singleLift,insert_single_coeff,basisCoordinate,smul_eq_mul]
+      simp [he,Units.smul_def,singleLift,insert_single_coeff,hc]
   · rcases Int.units_eq_one_or (Equiv.Perm.sign (normalFirst T.1 T.2.2)) with he | he <;>
-      simp [he,Units.smul_def,singleLift,h,Ne.symm h,basisCoordinate,smul_eq_mul]
+      simp [he,Units.smul_def,singleLift,h,Ne.symm h,hc]
 
-include hr hdt hσ in
+include p hr hdt hσ in
 theorem orderedBasisSymbol_mem : orderedBasisSymbol b u σ s T ∈ weight (K:=K) (A:=A) u (w+1+q) (w+1) := by
   rw [weight_eq_coefficient_ideals p normal b r u hr hdt]
   intro l

@@ -29,7 +29,7 @@ theorem exteriorGrade_zero_below (u : J → Sˣ) {n w : ℕ} (h : n ≤ w)
   | _ y =>
     apply (Submodule.Quotient.mk_eq_zero _).mpr
     change y.1 ∈ weight (K:=K) (A:=A) u n w
-    exact weight_stabilizes u h ▸ y.2
+    exact weight_stabilizes (K:=K) (A:=A) u h ▸ y.2
 
 end
 end BinomialPowerSums.CrossingResidue

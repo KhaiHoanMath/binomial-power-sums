@@ -21,6 +21,8 @@ private theorem face_is_marked {d w q:ℕ} (g : FaceWedge d w q) :
   obtain ⟨⟨s,⟨U,hU⟩⟩,he⟩ := (markedWedgeEquiv d w q).surjective (faceWedgeEquiv d w q g)
   exact ⟨s,⟨U,Finset.subset_univ _,hU⟩,(faceWedgeEquiv d w q).injective (he.symm.trans (marked_as_face s U hU))⟩
 
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 1200000 in
 /-- The p-th weight residue is an isomorphism of complexes, with the
 ordinary shift sign on each p-fold intersection, in every form degree. -/
 theorem gradedFaceForms_chain (hinj : Function.Injective (algebraMap A S))
@@ -32,6 +34,7 @@ theorem gradedFaceForms_chain (hinj : Function.Injective (algebraMap A S))
       (-1:ℤ)^(w+1) • frameExteriorD (orderedFaceCoframe t T.1.1 b (fun i hi => factor_normal normal b r hdt i (T.2 hi))) q
         (gradedFaceForms p normal b r u hr hdt hinj w q ht α T) := by
   obtain ⟨x,c,rfl,hc⟩ := residue_representative p normal b r u hr hdt hinj (w+1+q) w ht α
+  rw [exteriorGradeD_mk]
   let y : weight (K:=K) (A:=A) u (w+1+(q+1)) (w+1) :=
     ⟨frameExteriorD B (w+1+q) x.1,exteriorD_weight B hcB u (w+1+q) (w+1) x.2⟩
   have hz (g : FaceWedge d (w+1) (q+1)) (hg : g.1.1⊆components normal) :

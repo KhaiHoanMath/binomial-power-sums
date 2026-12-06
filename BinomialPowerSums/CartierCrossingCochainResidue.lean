@@ -81,7 +81,8 @@ theorem gradedFaceForms_d_on_wedge (hinj : Function.Injective (algebraMap A S)) 
   rw [hsmall ℓ,← hπ]
   change π (frameDerivative b (s k.1) a) = frameDerivative η ((survivorOrder M).symm (v ℓ)) (algebraMap A (FaceRing t M) a)
   rw [faceDerivative_mk]
-  simp only [OrderIso.apply_symm_apply] <;> rfl
+  simp only [OrderIso.apply_symm_apply]
+  rfl
 
 end
 end BinomialPowerSums.CartierCrossing
