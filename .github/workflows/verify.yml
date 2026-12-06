@@ -13,7 +13,7 @@ jobs:
       matrix:
         include:
           - part: projective-cubic
-            targets: +BinomialPowerSums.DixonProperOneForm +BinomialPowerSums.DixonProperPeriod +BinomialPowerSums.DixonHigherForms +BinomialPowerSums.DixonCechPeriod +BinomialPowerSums.DixonProperNonzero
+            targets: +BinomialPowerSums.DixonProperOneForm +BinomialPowerSums.DixonProperPeriod +BinomialPowerSums.DixonHigherForms +BinomialPowerSums.DixonCechRepresentatives +BinomialPowerSums.DixonProperNonzero
           - part: flat-crossings
             targets: +BinomialPowerSums.EtaleCrossingTransversality
           - part: flasque

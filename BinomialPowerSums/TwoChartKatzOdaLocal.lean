@@ -27,7 +27,7 @@ private def alternatingCoefficient : Ω[A⁄ℚ] [⋀^Fin 2]→ₗ[A] Ω[A⁄K] 
   map_update_add' v i a b := by
     fin_cases i <;> simp [Function.update,add_smul,smul_add] <;> abel
   map_update_smul' v i a b := by
-    fin_cases i <;> simp [Function.update,smul_sub,smul_smul,smul_comm,mul_comm]
+    fin_cases i <;> simp [Function.update,smul_sub,smul_smul,mul_comm]
   map_eq_zero_of_eq' v i j h hij := by
     fin_cases i <;> fin_cases j <;> simp_all
 
@@ -54,6 +54,7 @@ theorem coefficient_d (c a : A) :
   change (coordinates A P.P (D ℚ A c)).2 • (coordinates A P.P (D ℚ A a)).1 -
     (coordinates A P.P (D ℚ A a)).2 • (coordinates A P.P (D ℚ A c)).1 = _
   rw [coordinates_D,coordinates_D]
+  rfl
 
 /-- The actual absolute differential of a local lift has Lie derivative as
 its parameter coefficient, for arbitrary relative one-forms. -/

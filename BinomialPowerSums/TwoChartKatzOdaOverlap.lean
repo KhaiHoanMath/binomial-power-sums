@@ -33,6 +33,7 @@ theorem absoluteD (P : Lift K A) (a : A) :
 
 variable (f : A →ₐ[K] B) (P : Lift K A) (Q : Lift K B)
 
+omit [IsScalarTower ℚ K A] [IsScalarTower ℚ K B] in
 @[simp] theorem pull_dz :
     pull (f.restrictScalars ℚ) (dz A) = dz B := by
   rw [dz,pull_D]
