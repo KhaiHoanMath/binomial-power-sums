@@ -62,5 +62,34 @@ def iso : (presheafToSheaf J _).obj P ≅ F where
     rw [descendBasis_at, Category.assoc, liftBasis_at]
     exact e.inv_hom_id_app _
 
+/-- A square of presheaves identified on a basis extends to a square of
+sheaves if it commutes on every member of that basis. -/
+theorem liftBasis_comm {Q : X.Presheaf (ModuleCat.{u} K)} {G : X.Sheaf (ModuleCat.{u} K)}
+    (e' : (inducedFunctor U).op ⋙ Q ≅ (inducedFunctor U).op ⋙ G.obj) (d : P ⟶ Q) (δ : F ⟶ G)
+    (h : ∀ i : ι, e.hom.app (op i) ≫ δ.hom.app (op (U i)) = d.app (op (U i)) ≫ e'.hom.app (op i)) :
+    liftBasis U hU P F e ≫ δ = (presheafToSheaf J _).map d ≫ liftBasis U hU Q G e' := by
+  apply CategoryTheory.Sheaf.hom_ext
+  apply sheafify_hom_ext J _ _ G.property
+  apply TopCat.Sheaf.hom_ext P G hU
+  intro i
+  let O := op (U i)
+  have hn := congrArg (fun g => g.app O) (toSheafify_naturality J d)
+  change d.app O ≫ (toSheafify J Q).app O =
+    (toSheafify J P).app O ≫ ((presheafToSheaf J _).map d).hom.app O at hn
+  change (toSheafify J P).app O ≫ ((liftBasis U hU P F e).hom.app O ≫ δ.hom.app O) =
+    (toSheafify J P).app O ≫ (((presheafToSheaf J _).map d).hom.app O ≫
+      (liftBasis U hU Q G e').hom.app O)
+  calc
+    _ = ((toSheafify J P).app O ≫ (liftBasis U hU P F e).hom.app O) ≫ δ.hom.app O :=
+      (Category.assoc _ _ _).symm
+    _ = e.hom.app (op i) ≫ δ.hom.app O := congrArg (· ≫ _) (liftBasis_at U hU P F e i)
+    _ = d.app O ≫ e'.hom.app (op i) := h i
+    _ = d.app O ≫ ((toSheafify J Q).app O ≫ (liftBasis U hU Q G e').hom.app O) :=
+      congrArg (_ ≫ ·) (liftBasis_at U hU Q G e' i).symm
+    _ = (d.app O ≫ (toSheafify J Q).app O) ≫ _ := (Category.assoc _ _ _).symm
+    _ = ((toSheafify J P).app O ≫ ((presheafToSheaf J _).map d).hom.app O) ≫ _ :=
+      congrArg (· ≫ _) hn
+    _ = _ := Category.assoc _ _ _
+
 end
 end BinomialPowerSums.BasisSheafification

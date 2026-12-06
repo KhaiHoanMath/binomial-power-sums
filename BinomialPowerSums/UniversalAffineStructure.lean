@@ -43,7 +43,7 @@ def algebraPresheafComplexIso (e : V ≅ W) : fromAlgebraPresheaf V ≅ fromAlge
   let S := presheafToSheaf (Opens.grothendieckTopology X) (ModuleCat.{u} K)
   refine HomologicalComplex.Hom.isoOfComponents (fun q => S.mapIso (isoWhiskerRight e (formFunctor K q))) ?_
   rintro q j rfl
-  simp only [fromAlgebraPresheaf, CochainComplex.of_d]
+  rw [fromAlgebraPresheaf_d, fromAlgebraPresheaf_d]
   change S.map _ ≫ S.map _ = S.map _ ≫ S.map _
   rw [← S.map_comp, ← S.map_comp]
   apply congrArg S.map

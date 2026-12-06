@@ -49,35 +49,17 @@ def faceBasisIso (q : ℕ) :
 def faceTermIso (q : ℕ) : formSheaf (V B E) q ≅ (stratumSheafComplex B E).X q :=
   BasisSheafification.iso (basic B E) PrimeSpectrum.isBasis_basic_opens _ _ (faceBasisIso B E q)
 
-private theorem unit_faceTerm (q : ℕ) (b : R B E) :
-    (toSheafify _ (formPresheaf (V B E) q)).app (op (basic B E b)) ≫
-      (faceTermIso B E q).hom.hom.app (op (basic B E b)) =
-      (basicKaehlerForms B E b q).toModuleIso.hom :=
-  BasisSheafification.liftBasis_at (basic B E) PrimeSpectrum.isBasis_basic_opens _ _ (faceBasisIso B E q) b
-
 /-- The comparison with the full sheafification of the frame-independent
 ring de Rham complex on the affine face, including empty intersections. -/
 def faceSheafComplexIso :
     fromAlgebraPresheaf (V B E) ≅ stratumSheafComplex B E := by
   refine HomologicalComplex.Hom.isoOfComponents (fun q => faceTermIso B E q) ?_
   rintro q j rfl
-  simp only [fromAlgebraPresheaf, CochainComplex.of_d]
-  change (faceTermIso B E q).hom ≫ (stratumSheafComplex B E).d q (q+1) =
-    sheafDifferential (V B E) q ≫ (faceTermIso B E (q+1)).hom
-  apply CategoryTheory.Sheaf.hom_ext
-  apply sheafify_hom_ext _ _ _ ((stratumSheafComplex B E).X (q+1)).property
-  apply TopCat.Sheaf.hom_ext _ _ PrimeSpectrum.isBasis_basic_opens
+  rw [fromAlgebraPresheaf_d]
+  apply BasisSheafification.liftBasis_comm (basic B E) PrimeSpectrum.isBasis_basic_opens
+    _ _ (faceBasisIso B E q) (faceBasisIso B E (q+1)) (presheafDifferential (V B E) q)
+    ((stratumSheafComplex B E).d q (q+1))
   intro b
-  let U := op (basic B E b)
-  have h := congrArg (fun g => g.app U)
-    (toSheafify_naturality (Opens.grothendieckTopology (PrimeSpectrum.Top (R B E))) (presheafDifferential (V B E) q))
-  change (toSheafify _ (formPresheaf (V B E) q)).app U ≫
-      ((faceTermIso B E q).hom.hom.app U ≫ ((stratumSheafComplex B E).d q (q+1)).hom.app U) =
-    (toSheafify _ (formPresheaf (V B E) q)).app U ≫
-      ((sheafDifferential (V B E) q).hom.app U ≫ (faceTermIso B E (q+1)).hom.hom.app U)
-  change (presheafDifferential (V B E) q).app U ≫ (toSheafify _ _).app U =
-    (toSheafify _ _).app U ≫ (sheafDifferential (V B E) q).hom.app U at h
-  rw [← Category.assoc, unit_faceTerm, ← Category.assoc, ← h, Category.assoc, unit_faceTerm]
   apply ModuleCat.hom_ext
   exact LinearMap.ext fun w => (basicKaehlerForms_universal B E b q w).symm
 

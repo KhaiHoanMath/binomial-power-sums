@@ -110,6 +110,10 @@ def fromAlgebraPresheaf := CochainComplex.of (formSheaf V) (sheafDifferential V)
   intro k
   rw [sheafDifferential, sheafDifferential, ← Functor.map_comp, presheafDifferential_squared, Functor.map_zero])
 
+theorem fromAlgebraPresheaf_d (q : ℕ) :
+    (fromAlgebraPresheaf V).d q (q+1) = sheafDifferential V q := by
+  simp only [fromAlgebraPresheaf, CochainComplex.of_d]
+
 end Presheaf
 
 /-- The relative sheaf de Rham complex in all degrees on a scheme over K. -/
