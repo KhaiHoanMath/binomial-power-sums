@@ -91,6 +91,7 @@ import BinomialPowerSums.ClassicalFranel
 import BinomialPowerSums.ClearedCertificate
 import BinomialPowerSums.ClearedLargestRow
 import BinomialPowerSums.CommonBasis
+import BinomialPowerSums.CompactificationBoundary
 import BinomialPowerSums.CompanionContourPeriods
 import BinomialPowerSums.CompanionGrade
 import BinomialPowerSums.CompanionHeight
@@ -171,14 +172,6 @@ import BinomialPowerSums.FourierHalfLattice
 import BinomialPowerSums.FourierJetOrder
 import BinomialPowerSums.FourierJets
 import BinomialPowerSums.FourierPeriodization
-import BinomialPowerSums.FranelDenominators
-import BinomialPowerSums.FranelDifferentialOrder
-import BinomialPowerSums.FranelExactDenominators
-import BinomialPowerSums.FranelQuadraticSeries
-import BinomialPowerSums.FranelQuadraticTrace
-import BinomialPowerSums.FranelTraceCoordinates
-import BinomialPowerSums.FranelTraceEquation
-import BinomialPowerSums.FranelTraceIntegrality
 import BinomialPowerSums.FourierRowApproximation
 import BinomialPowerSums.FourierSliceTransform
 import BinomialPowerSums.FourierSlices
@@ -187,6 +180,14 @@ import BinomialPowerSums.FourierTaylor
 import BinomialPowerSums.FourthCoefficient
 import BinomialPowerSums.FourthHarmonicLimits
 import BinomialPowerSums.FourthOrder
+import BinomialPowerSums.FranelDenominators
+import BinomialPowerSums.FranelDifferentialOrder
+import BinomialPowerSums.FranelExactDenominators
+import BinomialPowerSums.FranelQuadraticSeries
+import BinomialPowerSums.FranelQuadraticTrace
+import BinomialPowerSums.FranelTraceCoordinates
+import BinomialPowerSums.FranelTraceEquation
+import BinomialPowerSums.FranelTraceIntegrality
 import BinomialPowerSums.GFunctions
 import BinomialPowerSums.GenericBlockClass
 import BinomialPowerSums.GermGrowth
@@ -330,6 +331,7 @@ import BinomialPowerSums.RelativeSheafCechConnection
 import BinomialPowerSums.RelativeTopDeRham
 import BinomialPowerSums.RelativeWedgeBasis
 import BinomialPowerSums.RelativeWedgeCech
+import BinomialPowerSums.ResolvedComplementMorphisms
 import BinomialPowerSums.ReverseTransfer
 import BinomialPowerSums.RowSpecialization
 import BinomialPowerSums.RowSummation
@@ -381,4 +383,3 @@ import BinomialPowerSums.WeightedHarmonicSquare
 import BinomialPowerSums.WindowError
 
 /-! # Minimal recurrences and arithmetic of binomial power sums -/
-import BinomialPowerSums.CompactificationBoundary
