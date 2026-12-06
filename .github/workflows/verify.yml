@@ -39,6 +39,23 @@ jobs:
           restore-keys: bps-geometric-${{ matrix.part }}-
       - name: Elaborate the declarations
         run: lake --wfail build ${{ matrix.targets }}
+      - name: Audit the geometric comparison declarations
+        shell: bash
+        run: |
+          lake --wfail build +BinomialPowerSums.FaceStratumKatzOda +BinomialPowerSums.OpenStratumHypercohomologyReduction
+          lake env lean --stdin <<'LEAN'
+          import BinomialPowerSums.FaceStratumDirectSections
+          import BinomialPowerSums.FaceStratumKatzOda
+          import BinomialPowerSums.OpenStratumHypercohomologyReduction
+          #print axioms BinomialPowerSums.AffineCechLifting.chart_isZero_rightDerived_succ
+          #print axioms BinomialPowerSums.AffineDirectImage.isIso_comparison_of_affine_charts
+          #print axioms BinomialPowerSums.AffineDirectImage.isIso_stratum_directImage_over_affine
+          #print axioms BinomialPowerSums.AffineDirectImage.directHypercohomologyIso
+          #print axioms BinomialPowerSums.FaceStratumDeRham.stratumHyperConnection_katzOda
+          #print axioms BinomialPowerSums.FaceStratumDeRham.stratumHyperConnection_zero_katzOda
+          #print axioms BinomialPowerSums.HarmonicPeriods.ordinary_minimal_open_stratum_hypercohomology_reduction
+          #print axioms BinomialPowerSums.HarmonicPeriods.alternating_minimal_open_stratum_hypercohomology_reduction
+          LEAN
       - name: Keep independently completed objects
         if: always()
         uses: actions/cache/save@v4
