@@ -15,7 +15,7 @@ jobs:
           - part: affine-exterior
             targets: +BinomialPowerSums.AffineExteriorStalk
           - part: divisorial-chart
-            targets: +BinomialPowerSums.DivisorialLogEquations
+            targets: +BinomialPowerSums.DivisorialLogRestriction
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6

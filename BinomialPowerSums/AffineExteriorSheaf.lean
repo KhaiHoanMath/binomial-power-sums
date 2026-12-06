@@ -17,7 +17,8 @@ noncomputable section
 universe u
 variable {K A : Type u} [Field K] [CommRing A] [Algebra K A]
 set_option backward.isDefEq.respectTransparency false
-set_option maxRecDepth 4000
+set_option maxRecDepth 6000
+set_option maxHeartbeats 1500000
 attribute [local instance 90] AffineRegular.sectionsAlgebra
 attribute [local instance 1500] StructureSheaf.openAlgebra
 
@@ -47,20 +48,25 @@ private instance toTilde_loc (a : A) (q : ℕ) : IsLocalizedModule.Away a (toTil
 
 private def basisEquiv (a : A) (q : ℕ) :
     (exteriorModuleSheaf (K := K) q).obj.obj (op (basic a)) ≃ₗ[A] (⋀[Sections (basic a)]^q Ω[Sections (basic a)⁄K]) :=
-  letI := isLocalizedModule_exteriorPullback (K := K) (B := Sections (basic a)) (Submonoid.powers a) q
-  IsLocalizedModule.linearEquiv (.powers a) (toTilde (K := K) a q) (toForm (K := K) a q)
+  by
+    letI := isLocalizedModule_exteriorPullback (K := K) (B := Sections (basic a)) (Submonoid.powers a) q
+    haveI := toTilde_loc (K := K) a q
+    let e := IsLocalizedModule.linearEquiv (.powers a) (toTilde (K := K) a q) (toForm (K := K) a q)
+    exact e
 
 private theorem basisEquiv_from (a : A) (q : ℕ) (w : exMod (K := K) (A := A) q) :
     basisEquiv a q (toTilde a q w) = toForm a q w := by
-  let := isLocalizedModule_exteriorPullback (K := K) (B := Sections (basic a)) (Submonoid.powers a) q
+  letI := isLocalizedModule_exteriorPullback (K := K) (B := Sections (basic a)) (Submonoid.powers a) q
   exact IsLocalizedModule.linearEquiv_apply (.powers a) (toTilde (K := K) a q) (toForm (K := K) a q) w
 
 private def basisEquivK (a : A) (q : ℕ) :
     (tildeExterior (K := K) q).obj.obj (op (basic a)) ≃ₗ[K] (⋀[Sections (basic a)]^q Ω[Sections (basic a)⁄K]) where
   __ := (basisEquiv (K := K) a q).toAddEquiv
   map_smul' k w := by
-    change basisEquiv a q (algebraMap K A k • w) = k • basisEquiv a q w
-    rw [map_smul, algebraMap_smul]
+    let x : (exteriorModuleSheaf (K := K) q).obj.obj (op (basic a)) := w
+    change basisEquiv a q ((algebraMap K A k) • x) = k • basisEquiv a q x
+    rw [map_smul, ← algebraMap_smul (Sections (basic a)) (algebraMap K A k), ← algebraMap_smul (Sections (basic a)) k]
+    rfl
 
 private theorem pull_smul {R T : Type u} [CommRing R] [CommRing T] [Algebra K R] [Algebra K T]
     (f : R →ₐ[K] T) (q : ℕ) (a : R) (w : ⋀[R]^q Ω[R⁄K]) :
@@ -112,7 +118,7 @@ private theorem basisEquiv_res {a b : A} (i : basic b ⟶ basic a) (q : ℕ)
 private def basisExteriorIso (q : ℕ) :
     (inducedFunctor (basic (A := A))).op ⋙ formPresheaf (affineAlgebras K A) q ≅
       (inducedFunctor (basic (A := A))).op ⋙ (tildeExterior (K := K) (A := A) q).obj :=
-  (NatIso.ofComponents (fun a ↦ (basisEquivK (K := K) a.unop q).toModuleIso) (by
+  (NatIso.ofComponents (fun a ↦ (basisEquivK (K := K) (A := A) a.unop q).toModuleIso) (by
     intro a b f
     apply ModuleCat.hom_ext
     apply LinearMap.ext
@@ -123,14 +129,16 @@ private def basisExteriorIso (q : ℕ) :
 ring de Rham complex is canonically the module sheaf on Spec A. -/
 def sheafExteriorTildeIso (q : ℕ) :
     formSheaf (affineAlgebras K A) q ≅ tildeExterior q :=
-  BasisSheafification.iso basic PrimeSpectrum.isBasis_basic_opens _ _ (basisExteriorIso q)
+  BasisSheafification.iso (X := PrimeSpectrum.Top A) (K := K) (basic (A := A)) PrimeSpectrum.isBasis_basic_opens
+    (formPresheaf (affineAlgebras K A) q) (tildeExterior (K := K) (A := A) q) (basisExteriorIso (K := K) (A := A) q)
 
 /-- Sheafification of exterior differentials on the affine scheme is an
 isomorphism on every distinguished open, without a smoothness assumption. -/
 theorem isIso_toSheafify_exterior_basic (a : A) (q : ℕ) :
     IsIso ((toSheafify (Opens.grothendieckTopology (PrimeSpectrum.Top A))
       (formPresheaf (affineAlgebras K A) q)).app (op (basic a))) := by
-  let h := BasisSheafification.liftBasis_at basic PrimeSpectrum.isBasis_basic_opens _ _ (basisExteriorIso q) a
+  let h := BasisSheafification.liftBasis_at (X := PrimeSpectrum.Top A) (K := K) (basic (A := A)) PrimeSpectrum.isBasis_basic_opens
+    (formPresheaf (affineAlgebras K A) q) (tildeExterior (K := K) (A := A) q) (basisExteriorIso (K := K) (A := A) q) a
   apply (isIso_comp_right_iff _ ((sheafExteriorTildeIso (K := K) (A := A) q).hom.hom.app (op (basic a)))).mp
   rw [h]
   infer_instance
