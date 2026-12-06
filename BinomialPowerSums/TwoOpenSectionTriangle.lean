@@ -43,12 +43,12 @@ def unionSectionSequenceEval (n : ℤ) :
     preservesBinaryBiproduct_of_preservesBinaryProduct E
   refine ShortComplex.isoMk (Iso.refl _) (E.mapBiprod _ _) (Iso.refl _) ?_ ?_
   · refine (Category.id_comp _).trans ?_
-    exact (biprod.map_lift_mapBiprod E _ _).symm
-  · rw [Category.comp_id]
+    exact (biprod.map_lift_mapBiprod E _ _ (a F U V) (b F U V)).symm
+  · refine Eq.trans ?_ (Category.comp_id _).symm
     change (E.mapBiprod _ _).hom ≫ biprod.desc (E.map (c F U V)) (-(E.map (d F U V))) =
       E.map (biprod.desc _ _)
     rw [← Functor.map_neg]
-    exact biprod.mapBiprod_hom_desc E _ _
+    exact biprod.mapBiprod_hom_desc E _ _ (c F U V) (-(d F U V))
 
 /-- Injectivity of the individual sheaves makes the entire two-open
 sequence a short exact sequence of cochain complexes. -/
