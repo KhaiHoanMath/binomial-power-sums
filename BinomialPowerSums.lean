@@ -403,6 +403,8 @@ import BinomialPowerSums.FaceStratumSheaf
 import BinomialPowerSums.FaceStratumSheafRestriction
 import BinomialPowerSums.FaceTopComparison
 import BinomialPowerSums.FactorCriterion
+import BinomialPowerSums.FifthCompanionOrder
+import BinomialPowerSums.FifthExplicitRecurrence
 import BinomialPowerSums.FifthOrder
 import BinomialPowerSums.FifthPowers
 import BinomialPowerSums.FifthSeedOrder

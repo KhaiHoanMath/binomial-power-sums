@@ -17,15 +17,20 @@ For integer exponents the least recurrence orders over $\mathbb C(n)$ are $m_r=\
 [Lean proofs for *Binomial power sums, monodromy and arithmetic*](docs/revised-results.md) follows the revised numbering. The guide links each result to its Lean declarations and states the remaining hypotheses.
 
 * **Appendix A** includes the four degree upper bounds of Theorem A.3 and the negative-row divisibility assertions of Proposition A.4 for all exponents in their respective ranges. The exact primitive degree remains conjectural.
-* **Theorem 1.5** holds algebraically for all seeds and for the previously verified collections of companions. Joint **linear** independence, including the constant function `1`, now holds for every admissible companion of both families and every exponent, with no bound on coincident indices. It also holds for arbitrary rational bases and arbitrary finite changes to each representative. Algebraic independence for arbitrarily many coincident indices remains open.
-* **Theorem 12.1** holds for every subset of the two cubics and the ordinary quartic in any row order; the full triple has the prescribed eleven-element transcendence basis. For arbitrary exponents, Lean now identifies the seed derivative field as a purely transcendental extension of its field of normalized derivatives, with one independent generator per selected seed. The normalized field is differential and is generated differentially by the logarithmic derivatives. Its general transcendence degree, and the predicted lengths for higher companions, remain open.
-* **Proposition 11.3** holds for the actual torus hypersurfaces at exponents two and three. Both cubic minimal modules occur in degree-one de Rham cohomology of explicit smooth projective compactifications, with the Katz–Oda connection; degree one is minimal among smooth realizations. The signed result uses the composite structural map over $\mathbb Q(z)$ and retains its quadratic field of constants. The ordinary result includes a dense open embedding of the full torus into the pulled-back Dixon curve. The general $r-2$ statement for $r\ge4$ remains open.
+* **Theorem 1.5** holds algebraically for all seeds and for the previously verified collections of companions. Joint **linear** independence, including the constant function `1`, now holds for every admissible companion of both families and every exponent, with no bound on coincident indices. It also holds for arbitrary rational bases and arbitrary finite changes to each representative. Algebraic independence for arbitrarily many coincident indices remains unformalized.
+* **Theorem 12.1** holds for every subset of the two cubics and the ordinary quartic in any row order; the full triple has the prescribed eleven-element transcendence basis. For arbitrary exponents, Lean now identifies the seed derivative field as a purely transcendental extension of its field of normalized derivatives, with one independent generator per selected seed. The normalized field is differential and is generated differentially by the logarithmic derivatives. Its general transcendence degree, and the predicted lengths for higher companions, remain unformalized.
+* **Proposition 11.3** holds for the actual torus hypersurfaces at exponents two and three. Both cubic minimal modules occur in degree-one de Rham cohomology of explicit smooth projective compactifications, with the Katz–Oda connection; degree one is minimal among smooth realizations. The signed result uses the composite structural map over $\mathbb Q(z)$ and retains its quadratic field of constants. The ordinary result includes a dense open embedding of the full torus into the pulled-back Dixon curve. The general $r-2$ statement for $r\ge4$ remains unformalized.
 
 [Detailed new statements and proof boundaries](docs/formalization-2026-12-13.md)
 
-The update also proves exact homogeneous differential orders $4$ and $5$
-for the ordinary fifth-power seed and its index-two companion, over both
-$\mathbb Q(z)$ and $\mathbb C(z)$. For arbitrary exponents, it proves
+The update also proves exact homogeneous differential orders $4,5,5$
+for all three canonical ordinary fifth-power companions, over both
+$\mathbb Q(z)$ and $\mathbb C(z)$. Every rational representative of a
+nonzero fifth-power recurrence germ has order four precisely when its
+full series is a scalar multiple of the seed; all other representatives
+have order five, including finite changes to initial coefficients.
+[Complete fifth-power classification](BinomialPowerSums/FifthCompanionOrder.lean).
+For arbitrary exponents, the update proves
 uniform arithmetic lower bounds on seed differential order, finite
 generation by normalized derivatives, and algebraic independence of an
 arbitrary single derivative from each distinct seed label. These order

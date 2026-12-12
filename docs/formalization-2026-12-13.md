@@ -1,6 +1,6 @@
 # Formalization update: 13 December 2026
 
-This update completes the two cubic cases of Proposition 11.3 on the actual torus compactifications. It also removes the collision bound for joint linear independence and gives an unconditional description of higher seed derivative fields. The full general statements of Theorems 1.5 and 12.1 and the case $r\ge4$ of Proposition 11.3 remain open.
+This update completes the two cubic cases of Proposition 11.3 on the actual torus compactifications. It also removes the collision bound for joint linear independence and gives an unconditional description of higher seed derivative fields. The full general statements of Theorems 1.5 and 12.1 and the case $r\ge4$ of Proposition 11.3 remain unformalized.
 
 All theorem names below are relative to `BinomialPowerSums`. The [theorem index](../verification/MainResults.lean) prints their exact Lean types; the [full proof guide](revised-results.md) includes the earlier results.
 
@@ -18,8 +18,8 @@ The earlier exact eleven-jet result for $F_3,F_4,T_3$ remains available. No new 
 and [CoincidentLinearIndependence](../BinomialPowerSums/CoincidentLinearIndependence.lean)
 prove joint linear independence over $\mathbb C(z)$ of `1` and every
 admissible companion, without any multiplicity bound at a common index.
-For a finite polynomial relation, contraction at a sufficiently large
-prime isolates the highest companion index. The remaining relation among
+For a finite linear relation with polynomial coefficients, contraction
+at a sufficiently large prime isolates the highest companion index. The remaining relation among
 seed series is eliminated by their already-proved simultaneous algebraic
 independence. Descending the indices eliminates every coefficient.
 [CoincidentRepresentatives](../BinomialPowerSums/CoincidentRepresentatives.lean)
@@ -104,11 +104,44 @@ assuming the remaining nonlinear independence assertion.
 [FifthSeedOrder](../BinomialPowerSums/FifthSeedOrder.lean) proves that the
 ordinary fifth-power seed has least homogeneous differential order four,
 and that its canonical companion with index $j=2$ has least order five.
-Both statements hold over $\mathbb Q(z)$ and $\mathbb C(z)$. The prime
-denominator window forces the companion's order to exceed four; the
-tensor-chain construction bounds the seed's order by four; the actual
-rational-output comparison increases least order by at most one. Thus
-both exact values follow.
+The prime denominator window forces the latter order to exceed four;
+the tensor-chain construction bounds the seed's order by four; and the
+actual rational-output comparison increases least order by at most one.
+
+[FifthExplicitRecurrence](../BinomialPowerSums/FifthExplicitRecurrence.lean)
+supplies an exact polynomial telescoping certificate for an explicit
+fourth-order Euler operator. The identity is proved by `ring` and yields
+an eventual recurrence for all three canonical fifth-power companions.
+The existing Lucas argument upgrades the seed's equation to every
+coefficient. The first positive companion fails that homogeneous
+equation at its first coefficient: its initial values are $0,30$, so
+the row would require $49\cdot30=0$.
+[FifthCompanionOrder](../BinomialPowerSums/FifthCompanionOrder.lean)
+uses this concrete separation to prove that the first positive companion
+also has least homogeneous order five. Thus the complete canonical table is
+
+| Canonical index | Least homogeneous differential order |
+| --- | --- |
+| $j=0$ (the seed) | $4$ |
+| $j=1$ | $5$ |
+| $j=2$ | $5$ |
+
+The same module classifies every rational sequence $u$ representing a
+nonzero germ in the actual ordinary fifth-power recurrence solution space.
+Its generating series has order four if and only if
+
+$$
+u(n)=u(0)F_5(n)\qquad\text{for every }n\ge0;
+$$
+
+otherwise it has order five. The membership assumption imposes only an
+eventual recurrence, so arbitrary finite changes to the representative
+are included. The proof uses the nonvanishing current-row coefficient
+$49n^4$ to show that the explicit Euler equation has only scalar seed
+solutions among formal Taylor series. All canonical orders and the full
+rational-representative classification hold over both $\mathbb Q(z)$
+and $\mathbb C(z)$. Arbitrary complex-valued representatives are not
+part of the classification.
 
 [SeedArithmeticLower](../BinomialPowerSums/SeedArithmeticLower.lean)
 gives a uniform lower bound for every exponent $r\geq3$. Every rational
@@ -200,20 +233,20 @@ The de Rham and hypercohomology comparisons are not separately asserted to be ho
 
 ## Verification and precise remaining tasks
 
-All twenty new proof modules were freshly compiled with Lean 4.33.1 and
+All twenty-two new proof modules were freshly compiled with Lean 4.33.1 and
 the pinned project dependencies, with warnings treated as errors. The
 combined root module was then recompiled successfully. The inventory
-check confirms that it imports all 962 proof files exactly once.
+check confirms that it imports all 964 proof files exactly once.
 
-The integrated `verification/MainResults.lean` passed all 677 declaration
-checks. `verification/Audit.lean` passed and reported **21,677 serialized
-entries in 963 project modules, comprising 21,624 distinct declaration
+The integrated `verification/MainResults.lean` passed all 684 declaration
+checks. `verification/Audit.lean` passed and reported **21,764 serialized
+entries in 965 project modules, comprising 21,711 distinct declaration
 names**. This includes the root module and inspects every serialized body,
 including generated declarations whose names recur.
 
 A separate kernel replay imported the unchanged dependencies and
-replayed the declarations serialized by the twenty new modules. It
-completed for **850 distinct declaration names**, drawn from 851
+replayed the declarations serialized by the twenty-two new modules. It
+completed for **937 distinct declaration names**, drawn from 938
 serialized entries, with **zero unsafe or partial declarations**. The
 full serialized-entry audit above also covers the repeated name.
 

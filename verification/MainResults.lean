@@ -848,3 +848,13 @@ The specialization to the resolved faces is checked in the geometry build.
 #check Coincident.Derivatives.polynomial_relation_zero
 #check Coincident.Derivatives.all_with_one
 #check Coincident.Derivatives.all_selected_derivatives
+
+
+/-! ## Fifth-power recurrence and complete differential-order classification -/
+#check FifthExplicit.recurrence
+#check FifthCompanionOrder.first_least_rational
+#check FifthCompanionOrder.first_least_complex
+#check FifthCompanionOrder.canonical_orders
+#check FifthCompanionOrder.canonical_complex_orders
+#check FifthCompanionOrder.representative_least_rational
+#check FifthCompanionOrder.representative_least_complex
