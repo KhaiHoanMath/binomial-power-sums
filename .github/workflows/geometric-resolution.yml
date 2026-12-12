@@ -39,7 +39,13 @@ jobs:
         shell: bash
         run: |
           mapfile -t imports < <(grep -Erh --include='*.lean' '^(public )?import Mathlib' ../BinomialPowerSums ../StacksCore ../StacksFrontier .lake/packages/hironaka/Hironaka .lake/packages/laguerre/PrimeNumberTheoremAnd | sed -nE 's/^(public )?import (Mathlib([.][A-Za-z0-9_]+)*).*$/\2/p' | sort -u)
+          # Only the unpacked Mathlib objects are used by the two Lean builds.
+          # Isolate the downloads so we can release the archives on this runner.
+          export MATHLIB_CACHE_DIR="$RUNNER_TEMP/boundary-mathlib"
+          mkdir -p "$MATHLIB_CACHE_DIR"
           lake exe cache get "${imports[@]}"
+          find "$MATHLIB_CACHE_DIR" -type f -name '*.ltar' -delete
+          df -h .
       - name: Build Hironaka's boundary simplification
         working-directory: geometry
         run: lake build +Hironaka.Resolution.Algebraic.Hir64.ComponentwiseCorollaries

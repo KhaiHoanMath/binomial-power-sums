@@ -17,8 +17,9 @@ For integer exponents the least recurrence orders over $\mathbb C(n)$ are $m_r=\
 [Lean proofs for *Binomial power sums, monodromy and arithmetic*](docs/revised-results.md) follows the revised numbering. The guide links each result to its Lean declarations and states the remaining hypotheses.
 
 * **Appendix A** includes the four degree upper bounds of Theorem A.3 and the negative-row divisibility assertions of Proposition A.4 for all exponents in their respective ranges. The exact primitive degree remains conjectural.
-* **Theorems 1.5 and 12.1** hold for both cubic families together. Theorem 1.5 also holds for each family and exponent separately and for the ordinary quartic with the alternating cubic. The complete simultaneous independence statement and the prescribed lengths for higher exponents remain open in Lean.
-* **Proposition 11.3** holds for both exponent-two hypersurfaces. For higher exponents the guide distinguishes the degree-zero obstruction, the concrete Dixon model and the outstanding geometric and monodromy inputs.
+* **Theorem 1.5** holds for all seed values simultaneously. Lean also proves independence for arbitrary rational solution bases of two distinct ordinary spaces together with the alternating cubic and one other alternating space. A separate theorem covers the alternating cubic and any two other distinct alternating spaces. Arbitrary multiplicities at a common companion index remain open.
+* **Theorem 12.1** holds for every subset of the two cubics and the ordinary quartic in any row order. The eleven prescribed derivatives for the full triple form a transcendence basis and generate the derivative field. For each individual label of width $w$, the first two derivatives starting at order zero in every row give a lower bound of $2w$. Exact lengths for general collections remain open.
+* **Proposition 11.3** holds for the two exponent-two hypersurfaces. For $r\ge3$, degree zero is impossible on any smooth quasi-compact scheme over $\mathbb Q(z)$. The alternating cubic has a minimal degree-one realization on the projective Dixon curve. The proof guide distinguishes this result from the specific compactification of the signed torus.
 
 The paper files linked above and the table below refer to the earlier version.
 

@@ -15,7 +15,7 @@ open PowerSeries Filter CompanionJets
 open scoped PowerSeries LaurentSeries RatFunc
 noncomputable section
 
-private theorem transfer {A B L : Type*} [CommRing A] [IsDomain A] [CommRing B] [Field L]
+theorem transfer {A B L : Type*} [CommRing A] [IsDomain A] [CommRing B] [Field L]
     [Algebra A L] [Algebra B L] [FaithfulSMul B L] {x : L}
     (hx : Transcendental A x) (hb : ∀ b : B, IsAlgebraic A (algebraMap B L b)) :
     Transcendental B x := by
@@ -57,7 +57,7 @@ def Supported (M : ℕ → ℕ) (k : ℕ) (x : LaurentSeries ℂ) : Prop :=
 def field (s : Set (LaurentSeries ℂ)) :=
   IntermediateField.adjoin (RatFunc ℂ) s
 
-private theorem supported_alg {A : Type*} [CommRing A] [IsDomain A] [Algebra A (LaurentSeries ℂ)]
+theorem supported_alg {A : Type*} [CommRing A] [IsDomain A] [Algebra A (LaurentSeries ℂ)]
     (he : ∀ f ∈ coefficientRing M k, IsAlgebraic A (f : LaurentSeries ℂ))
     {s : Set (LaurentSeries ℂ)} (hs : ∀ y ∈ s, Supported M k y) :
     ∀ y ∈ field s, IsAlgebraic A y := by
@@ -80,7 +80,7 @@ private theorem supported_alg {A : Type*} [CommRing A] [IsDomain A] [Algebra A (
   | mul x y _ _ hx hy => exact hx.mul hy
   | inv x _ hx => exact hx.inv
 
-theorem Jump.over_field {f : ℚ⟦X⟧} (hf : Jump M k f) (hg : Tendsto M atTop atTop)
+theorem WeakJump.over_field {f : ℚ⟦X⟧} (hf : WeakJump M k f) (hg : Tendsto M atTop atTop)
     {s : Set (LaurentSeries ℂ)} (hs : ∀ y ∈ s, Supported M k y) :
     Transcendental (field s) (liftQ f : LaurentSeries ℂ) := by
   let A := coefficientRing M k
@@ -93,6 +93,11 @@ theorem Jump.over_field {f : ℚ⟦X⟧} (hf : Jump M k f) (hg : Tendsto M atTop
   have he : ∀ g ∈ coefficientRing M k, IsAlgebraic A (g : LaurentSeries ℂ) :=
     fun g h ↦ isAlgebraic_algebraMap (A := LaurentSeries ℂ) (⟨g,h⟩ : A)
   exact transfer ht fun b ↦ supported_alg he hs b.val b.property
+
+theorem Jump.over_field {f : ℚ⟦X⟧} (hf : Jump M k f) (hg : Tendsto M atTop atTop)
+    {s : Set (LaurentSeries ℂ)} (hs : ∀ y ∈ s, Supported M k y) :
+    Transcendental (field s) (liftQ f : LaurentSeries ℂ) :=
+  hf.weak.over_field hg hs
 
 theorem over_adjoin {s t : Set (LaurentSeries ℂ)} {x : LaurentSeries ℂ}
     (hx : Transcendental (field (s ∪ t)) x) :

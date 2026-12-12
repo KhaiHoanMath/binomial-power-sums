@@ -596,6 +596,105 @@ The specialization to the resolved faces is checked in the geometry build.
 #check PrimeJet.CubicPair.arbitrary_bases
 #check PrimeJet.CubicPair.minimal_recurrences
 
+/-! ## Proposition 11.3. Arbitrary smooth varieties and the alternating cubic -/
+#check MiddleDescent.finite_and_detected
+#check MiddleDescent.degree_zero_monodromy
+#check MiddleDescent.open_monodromy_below_one
+#check MiddleDescent.higher_seeds_exclude_degree_zero
+#check MiddleDescent.higher_seeds_positive_degree
+#check MiddleDescent.smooth_zero_iff
+#check MiddleDescent.cubic_lower_bound
+#check DixonElliptic.SignedTorus.signed_cubic_compactification
+#check DixonElliptic.SignedTorus.signed_cubic_residue
+#check DixonElliptic.SignedTorus.residue_spans
+#check DixonElliptic.SignedTorus.signed_residue_class
+#check DixonElliptic.Affine.alternating_three_projective_minimal
+#check DixonElliptic.Affine.monicEquation_projective
+#check DixonElliptic.Affine.monicEquation_unique
+#check DixonElliptic.Affine.proper_invariant_jets
+
+/-! ## Theorem 1.5. Simultaneous seed values and repeated positive stages -/
+#check LucasRelations.family_independent_iff
+#check LucasRelations.alternating_upper
+#check LucasRelations.seed_family_independent
+#check LucasRelations.seeds_independent
+#check PrimeJet.WeakJump.over_field
+#check PrimeJet.SharedPrime.W_adjacent
+#check PrimeJet.SharedPrime.ordinary_pair
+#check PrimeJet.SharedPrime.ordinary_pair_over_lower
+#check PrimeJet.SharedPrime.paired_independent
+#check PrimeJet.SharedPrime.paired_and_alternating
+#check LucasRelations.seeds_and_towers
+#check LucasRelations.ordinary_spaces_independent
+#check LucasRelations.mixed_independent
+#check LucasRelations.twoMixedDixon_independent
+#check LucasRelations.four_minimal_recurrences
+#check HalfBlocks.signed_first_digit
+#check HalfBlocks.Both.mul
+#check HalfBlocks.Directions.mul
+#check HalfBlocks.independent_of_det
+#check Companions.alternating_all_half
+#check HalfBlocks.alternating_both
+#check HalfBlocks.alternating_pair
+#check LucasRelations.all_seeds_alternating_pair
+#check LucasRelations.threeAlternating_independent
+#check HalfBlocks.slope
+#check HalfBlocks.cross_supported
+#check HalfBlocks.cross_jump
+#check HalfBlocks.higher_pair
+#check HalfBlocks.alternating_tower
+#check HalfBlocks.seeds_and_alternating_tower
+#check HalfBlocks.alternating_spaces
+#check HalfBlocks.three_minimal
+
+/-! ## Theorem 12.1. Two jets per row for every individual label -/
+#check LucasRelations.seed_log_transcendental
+#check LucasRelations.seed_first_two
+#check LucasRelations.seeds_with_derivatives_iff
+#check LucasRelations.seeds_with_one_derivative
+#check PrimeJet.SharedPrime.ordinary_jet_pair
+#check HalfBlocks.alternating_jets
+#check HalfBlocks.skew_jump
+#check HalfBlocks.skew_supported
+#check HalfBlocks.alternating_jet_pair
+#check CompanionJets.distinct_stage_pairs
+#check CompanionJets.same_scale_pairs
+#check CompanionJets.singleton_lengths_ge_two
+#check CompanionJets.singleton_enumerated_bounds
+#check CompanionJets.singleton_trdeg_lower
+#check CompanionJets.singleton_initial_pairs
+#check CompanionJets.positive_pairs_over_seeds
+#check CompanionJets.positive_pairs_and_all_seeds
+#check CompanionJets.minimal_recurrence_pairs
+#check CompanionJets.minimal_recurrence_pairs_and_other_seeds
+
+/-! ## The ordinary quartic and its joint derivative fields -/
+#check QuarticJet.least_rational
+#check QuarticJet.least_complex
+#check QuarticJet.secondary_least_rational
+#check QuarticJet.secondary_least_complex
+#check QuarticJet.least_rational_output
+#check QuarticJet.lengths
+#check QuarticJet.enumerated_lengths
+#check QuarticJet.trdeg
+#check QuarticJet.transcendence_basis
+#check QuarticJet.Pair.lengths
+#check QuarticJet.Pair.trdeg
+#check QuarticJet.Pair.transcendence_basis
+#check QuarticJet.LogPair.seeds_and_three
+#check QuarticJet.LogPair.with_cubic_companion
+#check QuarticJet.generates_of_subset
+
+/-! ## Theorem 12.1. Joint lengths for the two cubics and the ordinary quartic -/
+#check QuarticJet.Relative.extend
+#check QuarticJet.CubicLast.top
+#check QuarticJet.SeedTriple.g_transcendental
+#check QuarticJet.Triple.independent
+#check QuarticJet.Triple.relative_lengths
+#check QuarticJet.Triple.prescribed_basis
+#check QuarticJet.Triple.trdeg_formula
+#check QuarticJet.Triple.eleven_jet_basis
+
 /-! ## Theorem A.3. Local presentation and recurrence -/
 #check Cofactor.exists_chainMap
 #check Cofactor.local_presentation_of_chainMap

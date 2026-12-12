@@ -13,9 +13,9 @@ in `Label.ordinary s` or `Label.alternating s` is $s=r-3$.
 
 | Revised result | What Lean proves without additional mathematical hypotheses |
 | --- | --- |
-| Theorem 1.5 | Every rational solution basis for a single label. Joint results include both cubics, the ordinary quartic with the alternating cubic, and an independent subfamily meeting every exponent. |
-| Proposition 11.3 | Both torus hypersurfaces at $r=2$. For both families at every higher exponent, degree zero is impossible on smooth reduced affine varieties. |
-| Theorem 12.1 | The six prescribed jets for the two cubic labels together. For arbitrary collections there is a basis of initial derivatives with lengths given by actual relative degrees. |
+| Theorem 1.5 | All ordinary and alternating seeds simultaneously. Two ordinary exponents per positive index, with one alternating exponent per positive index, in addition to all seeds. Separately, two alternating exponents at every positive index together with all seeds. |
+| Proposition 11.3 | Both hypersurfaces at $r=2$. Degree zero is impossible on smooth quasi-compact schemes for $r\ge3$. For the alternating cubic, a minimal degree-one realization on the Dixon curve and a separate compactification and residue calculation for the signed torus. |
+| Theorem 12.1 | The prescribed basis and actual lengths for every subset of the two cubics and the ordinary quartic, in any row order. The full triple has transcendence degree 11. At least two initial jets per companion for each individual label. Bases with actual relative degrees for arbitrary collections. |
 | Theorem A.3 | The four degree bounds, existence at degree $D_*$ with all required row factors, and the upper bound for the primitive degree. |
 | Proposition A.4 | The prescribed coefficient and certificate divisibilities at all negative rows and the support of the pure row factors. |
 
@@ -73,6 +73,12 @@ That series has order three, whereas a rational right hand side costs
 at most one further differentiation. For alternating cubes,
 [DixonElliptic.least_rational_order_two](../BinomialPowerSums/MiddleConstituent.lean)
 uses the multiplicity of the indicial root at zero.
+
+[QuarticJetOrder](../BinomialPowerSums/QuarticJetOrder.lean) proves that
+the ordinary quartic seed has exact order three and its canonical second
+row has exact order four over both $\mathbb Q(z)$ and $\mathbb C(z)$.
+The least order with rational output is three for every representative
+of a nonzero rational solution germ of the ordinary quartic recurrence.
 
 The general lower bounds, irreducibility of the seed modules and the
 identification of the monodromy groups in Sections 9–10 remain open in Lean.
@@ -165,9 +171,58 @@ component. Evaluating at one closed point per component detects these
 functions and proves finite dimensionality. Thus
 [MiddleConstituentAffineSeeds](../BinomialPowerSums/MiddleConstituentAffineSeeds.lean)
 proves `AffineZeroEvaluation.higher_seeds_exclude_affine_degree_zero`
-for both families and all $r\ge3$. The extension to arbitrary smooth
-varieties in degree zero still requires jointly injective horizontal
-restriction maps to finitely many such charts.
+for both families and all $r\ge3$.
+
+### Smooth varieties and the alternating cubic
+
+[MiddleDescentSeeds](../BinomialPowerSums/MiddleDescentSeeds.lean) removes
+the affine restriction. For a smooth quasi-compact scheme over $K$, the
+restrictions to finitely many affine charts are horizontal and jointly
+injective in degree zero. Thus `MiddleDescent.higher_seeds_exclude_degree_zero`
+needs no additional chart or dimension hypotheses. In particular,
+[the lower bound](../BinomialPowerSums/MiddleDescentOrder.lean) is sharp
+as soon as one obtains a degree-one realization at $r=3$.
+
+For the alternating cubic this realization is proved.
+[DixonElliptic.Affine.alternating_three_projective_minimal](../BinomialPowerSums/MiddleDescentDixon.lean)
+exhibits the rank-two minimal module as a horizontal subquotient of the
+Katz–Oda connection on $H^1_{\rm dR}$ of the smooth projective Dixon
+cubic. It proves that one is the least degree among smooth realizations.
+The [explicit monic equation](../BinomialPowerSums/MiddleDescentExplicit.lean)
+is obtained by dividing
+
+$$
+z(1-27z)y''+(1-54z)y'-6y=0
+$$
+
+by its leading coefficient. The first two derivatives, starting at
+order zero, of every lift of the invariant class are linearly independent.
+
+[MiddleProjectiveDixon](../BinomialPowerSums/MiddleProjectiveDixon.lean)
+and [MiddleProjectiveRestriction](../BinomialPowerSums/MiddleProjectiveRestriction.lean)
+relate this model to the signed torus. The smooth proper compactification
+contains the torus hypersurface as a dense open and has a closed immersion
+into $\mathbb P^5$. The [Jacobian calculation](../BinomialPowerSums/MiddleProjectiveJacobian.lean)
+identifies a unique residue generating the module of relative differentials.
+The pulled-back Dixon differential equals twice this residue. With the
+second Weierstrass chart, `DixonElliptic.SignedTorus.signed_residue_class`
+gives minus twice the residue class for the restriction of the proper
+class over the quadratic extension of constants.
+
+There are two different structural maps here. The horizontal subquotient
+theorem uses the Dixon curve over $K$. The signed hypersurface has
+constant field $L=K(d)$ with $d^2z=-1$. Its compactification is the
+Dixon curve over $L$, viewed over $K$. The restriction identity above
+uses differentials over $L$. To obtain the precise compactification
+statement for the signed torus, one must still transfer the subquotient
+to the Katz–Oda connection of this composite structural map over $K$.
+The projective realization of the ordinary cubic is also open.
+
+[MiddleDescentMonodromy](../BinomialPowerSums/MiddleDescentMonodromy.lean)
+proves the open monodromy bound in degree zero. Over an algebraically
+closed differential extension, a common positive power of the given
+$K$-automorphism fixes every scalar solution if the automorphism fixes
+the constants.
 
 For general $q=r-2$, `PeriodSubquotient.Connection.Simple.middle_degree_of_residues`
 proves that a simple constituent lifts through the residue sequences to a
@@ -221,10 +276,115 @@ The proof for one label has three steps.
    relation of least degree. The theorem `rows_independent` works for
    any selection of distinct positive stages, even across exponents.
 
-For the two-label result, [SeedPair](../BinomialPowerSums/SeedPair.lean)
-rules out rational quotients of distinct monomials in the two seeds.
-At $1/27$ the Dixon series diverges logarithmically, while the ordinary
-cubic and quartic series each have a finite positive limit.
+### All seed values, and collisions of companion indices
+
+[LucasFamilySeeds](../BinomialPowerSums/LucasFamilySeeds.lean) proves
+`LucasRelations.seeds_independent` over $\mathbb C(z)$ for the entire
+infinite family of seeds of both types. The finite argument reduces a
+dependence to a rational quotient of distinct monomials by
+[Lucas descent](../BinomialPowerSums/LucasFamily.lean). Cancel common
+factors and take the smallest positive radius among the remaining
+factors. It occurs on one side only. On this side the product grows at
+most as a power of a logarithm. On the other side the product converges
+beyond that radius. Thus both polynomials in a cleared relation must
+vanish at the radius, and descent excludes the relation. See
+[the alternating coefficient bound](../BinomialPowerSums/SeedSliceBound.lean),
+[boundary argument](../BinomialPowerSums/LucasFamilySeparation.lean) and
+[monomial comparison](../BinomialPowerSums/LucasFamilyMonomials.lean).
+
+Write $E$ for the field generated over $\mathbb C(z)$ by all derivatives
+of all seeds. Two results separate rows with the same exceptional index.
+
+* **Ordinary rows.** At every positive index $j$, choose two distinct
+  exponents at least three. The pair may change with $j$.
+  [SharedPrimeTower](../BinomialPowerSums/SharedPrimeTower.lean) proves
+  independence of all these rows together over $E$. Cancel the leading
+  residues by multiplying each row by the other seed and a scalar.
+  [The adjacent-row calculation](../BinomialPowerSums/SharedPrimeAdjacent.lean)
+  detects a denominator of exponent $2j-1$ at $p$ or $p+1$, while the
+  original row reaches exponent $2j$. One may also include one alternating
+  row at each admissible positive index, as proved in
+  [SharedPrimeMixed](../BinomialPowerSums/SharedPrimeMixed.lean).
+  Consequently `LucasRelations.four_minimal_recurrences` in
+  [LucasFamilySpacesFour](../BinomialPowerSums/LucasFamilySpacesFour.lean)
+  allows arbitrary bases and finite prefixes for any two distinct ordinary
+  exponents together with the alternating cubic and one alternating exponent
+  above three.
+* **Alternating rows.** At $j=1$ any two distinct exponents at least four
+  work over $E$. Set $m=(p-1)/2$ and $w=(-1)^{(p+1)/2}p$. The eventual
+  residues of $w^k[x^{km+n}]U$ modulo $p$ for $k=1,2$ and fixed $n$
+  define series $D_1 U,D_2 U$. The [Cauchy product](../BinomialPowerSums/HalfProduct.lean)
+  has a cross term at $k=2$. Consequently $D_1$ and $2D_2-D_1^2$ both
+  obey the Leibniz rule where defined. The
+  [Jacobian criterion](../BinomialPowerSums/HalfJacobian.lean) uses a
+  rational-linear projection retaining a nonzero partial derivative
+  of a hypothetical simple relation. The determinant is nonzero by the
+  [odd-row comparison](../BinomialPowerSums/HalfOdd.lean) and the
+  [coefficient calculation](../BinomialPowerSums/HalfOddCoefficient.lean).
+  See `HalfBlocks.alternating_pair` in
+  [HalfIndependence](../BinomialPowerSums/HalfIndependence.lean).
+  [LucasFamilyAlternating](../BinomialPowerSums/LucasFamilyAlternating.lean)
+  adds all seeds and any higher alternating rows at distinct indices.
+
+  The extension to pairs at **every** positive alternating index uses
+  a different calculation for $j\ge2$. At $n=(p+1)/2$, write $U_{s,j}$
+  for the alternating companion of exponent $s+1$, $H_s$ for the odd
+  deformation, and $a_{s,j}$ for `HalfBlocks.amp s j`. For all sufficiently
+  large primes [HalfSlope](../BinomialPowerSums/HalfSlope.lean) proves
+
+  $$
+  p^{2j-1}[z^n]U_{s,j}\equiv
+  (-1)^n a_{s,j} H_s(0)(1+sp/2)\pmod{p^2}.
+  $$
+
+  In $a_{t,j}U_{s,j}H_t-a_{s,j}U_{t,j}H_s$ the leading residues cancel.
+  [HalfPairDrop](../BinomialPowerSums/HalfPairDrop.lean) controls all
+  fixed offsets, and [HalfPairPeak](../BinomialPowerSums/HalfPairPeak.lean)
+  uses the difference $s-t$ to detect the exact denominator exponent
+  $2j-2$. The original companion reaches $2j-1$. The two successive
+  steps give `HalfBlocks.higher_pair` over the field of seed derivatives
+  and earlier rows. [HalfTower](../BinomialPowerSums/HalfTower.lean)
+  assembles these pairs at distinct positive indices. Each pair may
+  be chosen independently, subject to the recurrence widths. In
+  particular `HalfBlocks.three_minimal` treats arbitrary rational
+  solution bases and representatives for the three alternating labels
+  $3,r,t$ with $4\le r<t$.
+
+The two conclusions have different base fields at the first alternating
+index. The proof for a pair at $j=1$ works over $E$, whereas the proof
+for a single alternating row also allows all ordinary jets in the base.
+Thus the two pair results do not give their simultaneous union.
+
+### Two initial jets at every index
+
+Fix **one** label of width $w$. The $2w$ series $G_i,G_i'$ are
+algebraically independent, even after adjoining every other seed value.
+This applies to arbitrary rational representatives of a rational basis.
+[HalfCombined](../BinomialPowerSums/HalfCombined.lean) gives
+`CompanionJets.minimal_recurrence_pairs_and_other_seeds` and
+`singleton_enumerated_bounds`. In particular every actual length in the
+singleton enumeration is at least two, and the total transcendence
+degree is at least $2w$.
+
+For $j>0$ in the ordinary family, first divide the companion by its seed.
+Applying the Euler derivative to this quotient loses exactly one
+denominator power at $p$. See
+[OrdinaryJetPeak](../BinomialPowerSums/OrdinaryJetPeak.lean).
+At the first positive alternating index the two-block determinant also
+separates a series and its Euler derivative, as shown in
+[HalfJetPair](../BinomialPowerSums/HalfJetPair.lean). At $j\ge2$ write
+$H$ for the odd deformation and $\theta=z\,d/dz$. The series
+
+$$
+((2\theta-1)U)H-2U\theta H
+$$
+
+has denominator exponent $2j-2$ at $(p+1)/2$, one below that of $U$.
+The leading residue of $U$ is proportional to a translate of $H$, so
+[the cancellation](../BinomialPowerSums/HalfCancellation.lean) persists
+at each fixed offset. [HalfHigher](../BinomialPowerSums/HalfHigher.lean)
+adjoins $H,H'$ temporarily, then descends independence to the field of
+all seed derivatives and all earlier stages.
 
 ### Explicit cubic bases
 
@@ -255,6 +415,53 @@ of basis and finite changes of representatives.
 proves `PrimeJet.all_exponents`. The six cubic jets remain independent
 together with the last ordinary companion of each odd exponent $r\ge5$
 and the last alternating companion of each even exponent $r\ge4$.
+
+### Exact joint basis for the two cubics and the ordinary quartic
+
+Write $f_r,t_r$ for the ordinary and alternating seeds and $u_r$ for
+the first positive ordinary companion. The following eleven functions
+are algebraically independent over $\mathbb C(z)$ and generate the field
+of all derivatives of these five rows.
+
+$$
+ f_3,f_3',\quad u_3,u_3',\quad
+ f_4,f_4',\quad u_4,u_4',u_4'',\quad t_3,t_3'.
+$$
+
+[TripleTheorem](../BinomialPowerSums/TripleTheorem.lean) exposes the
+results in `QuarticJet.Triple`. In `relative_lengths` the set of labels
+may be any subset of these three labels, and the row numbering is any
+injection into the natural numbers. Every increment equals its prescribed
+length. The joint degrees for the pairs of labels are therefore $9$,
+$6$ and $7$ for $(F_3,F_4)$, $(F_3,T_3)$ and $(F_4,T_3)$ respectively.
+
+1. [Cartier extraction](../BinomialPowerSums/SeedLogAll.lean) reduces
+   adjoining selected first derivatives to the independence of the
+   corresponding logarithmic derivatives. [QuarticJetLogAll](../BinomialPowerSums/QuarticJetLogAll.lean)
+   adds $f_3',f_4',t_3'$ to the entire family of seed values. The
+   normalized Franel Wronskian $W$, with $W'=f_3$, is transcendental
+   over the field of all seed derivatives. Its denominator exponent
+   at $p$ is one, leaving room for $u_4$ with exponent two.
+2. Put $f=f_4$, $g=u_4$, $\delta=z\partial$. The [quartic equation](../BinomialPowerSums/QuarticJetConnection.lean)
+   has a polarized quadratic form $M$ with $M(f,f)=0$. Use
+   $t=\delta f/f$, $j=M(f,g)$, $v=\delta g-tg$, $h=g/f$.
+   [RelativeQuarticExtend](../BinomialPowerSums/RelativeQuarticExtend.lean)
+   proves independence of $f,t,j,v,h$ over the field of the four cubic
+   seed coordinates and $W$, by partial differentiation and Laurent
+   coefficient obstructions.
+3. [TripleStability](../BinomialPowerSums/TripleStability.lean) shows
+   that omitting $W$ from these ten coordinates leaves a differential
+   field. A partial derivative with respect to $W$ would turn an
+   algebraic dependence of $u_3$ into an impossible Laurent primitive.
+   [CubicLast](../BinomialPowerSums/CubicLast.lean) proves this obstruction.
+   [TripleIndependence](../BinomialPowerSums/TripleIndependence.lean)
+   gives eleven independent auxiliary coordinates.
+4. The [first integral and equations](../BinomialPowerSums/QuarticJetGeneration.lean)
+   express all higher derivatives in the field of the displayed jets.
+   The independent coordinates give the matching lower bound.
+   [TripleBasisSubsets](../BinomialPowerSums/TripleBasisSubsets.lean)
+   restricts to each subcollection. Since the individual upper bounds
+   add up to the actual total, each bound is attained.
 
 ### General derivative fields
 
@@ -291,7 +498,7 @@ common monic inhomogeneous equation for all nonzero rational solution
 germs of each label. [SeedJetBounds](../BinomialPowerSums/SeedJetBounds.lean)
 proves $s_i\le d$ and generation by the first $d$ derivatives in each
 row, starting at order zero. For a single label the transcendence degree
-lies between $w$ and $wd$.
+lies between $2w$ and $wd$.
 [SeedJetEnumeration](../BinomialPowerSums/SeedJetEnumeration.lean)
 proves that the first $s_i$ entries of each row form a transcendence
 basis for any collection of labels. The extension to infinitely many
@@ -305,8 +512,9 @@ proves that the transcendence degree for every infinite set of labels
 is $\aleph_0$.
 
 The full statements of Theorems 1.5 and 12.1 remain open in Lean.
-Different exponents can have the same positive stage. The separation
-argument alone does not establish joint independence in this case.
+The collision results above handle two exponents at a time. Arbitrarily
+many companions can occupy the same positive stage. Their simultaneous
+independence over all labels is still unproved.
 The remaining input `CompanionJets.DegreeSteps` says that, for every
 finite selection of labels, one can order the companions so that the
 successive relative transcendence degrees of the fields generated by

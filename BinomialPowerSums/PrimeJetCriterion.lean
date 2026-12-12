@@ -17,7 +17,7 @@ open PowerSeries Filter Finset
 open scoped PowerSeries
 noncomputable section
 
-private theorem simple_relation {R S : Type*} [CommRing R] [CommRing S]
+theorem simple_relation {R S : Type*} [CommRing R] [CommRing S]
     [Algebra R S] [FaithfulSMul R S] [CharZero R] [IsDomain R] {x : S} (h : IsAlgebraic R x) :
     ∃ P : Polynomial R, Polynomial.aeval x P = 0 ∧ Polynomial.aeval x P.derivative ≠ 0 := by
   classical
@@ -95,10 +95,22 @@ def Jump (M : ℕ → ℕ) (k : ℕ) (f : ℚ⟦X⟧) : Prop :=
   ∀ᶠ p : ℕ in atTop, p.Prime →
     (∀ i < M p, denExponent p (coeff i f) = 0) ∧ k < denExponent p (coeff (M p) f)
 
+/-- The coefficients before the first exception may already reach
+the allowance. This is useful when a combination cancels its leading
+residue but earlier rows have nontrivial denominators. -/
+def WeakJump (M : ℕ → ℕ) (k : ℕ) (f : ℚ⟦X⟧) : Prop :=
+  ∀ᶠ p : ℕ in atTop, p.Prime →
+    (∀ i < M p, denExponent p (coeff i f) ≤ allowance (M p) k i) ∧
+      k < denExponent p (coeff (M p) f)
+
+theorem Jump.weak {f : ℚ⟦X⟧} (hf : Jump M k f) : WeakJump M k f := by
+  filter_upwards [hf] with p hp pp
+  exact ⟨fun i hi => (hp pp).1 i hi ▸ Nat.zero_le _, (hp pp).2⟩
+
 /-- A strict jump implies transcendence over the indicated ring of
 formal series. The coordinates of the polynomial can have complex
 coefficients, and no bound on its degree is needed. -/
-theorem Jump.transcendental {f : ℚ⟦X⟧} (hf : Jump M k f) (hg : Tendsto M atTop atTop) :
+theorem WeakJump.transcendental {f : ℚ⟦X⟧} (hf : WeakJump M k f) (hg : Tendsto M atTop atTop) :
     Transcendental (coefficientRing M k) (liftQ f) := by
   classical
   let A := coefficientRing M k
@@ -131,7 +143,7 @@ theorem Jump.transcendental {f : ℚ⟦X⟧} (hf : Jump M k f) (hg : Tendsto M a
       rw [coeff_cut]
       split
       · rename_i hi
-        rw [hbefore i hi]; exact Nat.zero_le _
+        exact hbefore i hi
       · simp [denExponent]
     have heval := hbound hprime hpd _ hcut (M p+d) le_rfl
     rw [coeff_project, ← Polynomial.eval_map_algebraMap, eval_cut P f hp hd (by omega)] at heval
@@ -142,6 +154,10 @@ theorem Jump.transcendental {f : ℚ⟦X⟧} (hf : Jump M k f) (hg : Tendsto M a
   obtain ⟨N, hN⟩ := eventually_atTop.mp hlarge
   obtain ⟨p, hpN, hp'⟩ := Nat.exists_infinite_primes N
   exact hN p hpN hp'
+
+theorem Jump.transcendental {f : ℚ⟦X⟧} (hf : Jump M k f) (hg : Tendsto M atTop atTop) :
+    Transcendental (coefficientRing M k) (liftQ f) :=
+  hf.weak.transcendental hg
 
 end
 end BinomialPowerSums.PrimeJet
