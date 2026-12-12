@@ -319,6 +319,19 @@ end
 #check DixonElliptic.Affine.properInvariantClass_ne_zero
 #check KaehlerLie.cechLifts
 
+/-! ## Theorem 1.3.1. Horizontal residues and the open complement
+
+The specialization to the resolved faces is checked in the geometry build.
+-/
+#check ParameterCotangent.gaussManinConnection
+#check DivisorialLog.globalResidueIso
+#check DivisorialLog.stratum_deriv
+#check DivisorialLog.simultaneous_residue_horizontal
+#check DivisorialLog.log_property
+#check DivisorialLog.RingComplex.open_property
+#check FaceStratumDeRham.openFaceComplexIso_horizontal
+#check PeriodSubquotient.geometricConnection_iff
+
 /-! ## Appendix A. An actual summation certificate for every minimal recurrence -/
 #check RationalCertificate.ordinary_certificate
 #check RationalCertificate.normalized_alternating_certificate
