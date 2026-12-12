@@ -13,7 +13,7 @@ in `Label.ordinary s` or `Label.alternating s` is $s=r-3$.
 
 | Revised result | What Lean proves without additional mathematical hypotheses |
 | --- | --- |
-| Theorem 1.5 | All ordinary and alternating seeds simultaneously. Two ordinary exponents per positive index, with one alternating exponent per positive index, in addition to all seeds. Separately, two alternating exponents at every positive index together with all seeds. |
+| Theorem 1.5 | All ordinary and alternating seeds simultaneously. In addition to all seeds, two ordinary and two alternating exponents at each positive index, with one exception. At index one the mixed result uses only one alternating exponent. The purely alternating result permits two there as well. |
 | Proposition 11.3 | Both hypersurfaces at $r=2$. Degree zero is impossible on smooth quasi-compact schemes for $r\ge3$. For the alternating cubic, a minimal degree-one realization on the Dixon curve and a separate compactification and residue calculation for the signed torus. |
 | Theorem 12.1 | The prescribed basis and actual lengths for every subset of the two cubics and the ordinary quartic, in any row order. The full triple has transcendence degree 11. At least two initial jets per companion for each individual label. Bases with actual relative degrees for arbitrary collections. |
 | Theorem A.3 | The four degree bounds, existence at degree $D_*$ with all required row factors, and the upper bound for the primitive degree. |
@@ -353,7 +353,30 @@ of all seeds. Two results separate rows with the same exceptional index.
 The two conclusions have different base fields at the first alternating
 index. The proof for a pair at $j=1$ works over $E$, whereas the proof
 for a single alternating row also allows all ordinary jets in the base.
-Thus the two pair results do not give their simultaneous union.
+This distinction affects only the first alternating index.
+
+[MixedPairs](../BinomialPowerSums/MixedPairs.lean) combines the arguments.
+`MixedPairs.with_all_seeds` gives simultaneous independence of all seeds,
+two ordinary values at each $j\ge1$, one alternating value at $j=1$,
+and two alternating values at each $j\ge2$. The exponents may vary
+with $j$, subject to the widths and distinctness within each pair.
+The proof first adjoins the ordinary rows, then the first alternating
+row, then the higher alternating pairs in order.
+
+For a concrete choice, at each $j\ge2$ use the following exponents.
+
+| Family | Exponents with last index $j$ |
+| --- | --- |
+| Ordinary | $2j+1,2j+2$ |
+| Alternating | $2j+2,2j+3$ |
+
+At $j=1$ take $F_3,F_4$ and one of $T_4,T_5$. Then
+`MixedPairs.last_with_seeds` includes every seed together with every
+last positive companion except that of the omitted alternating label.
+Alternatively, `MixedPairs.last_with_eleven_jets` starts with the eleven
+entries displayed below in place of all seeds and the two first ordinary
+companions. The last positive companions alone do not exhaust the rows
+once the recurrence width exceeds two.
 
 ### Two initial jets at every index
 
@@ -462,6 +485,23 @@ $6$ and $7$ for $(F_3,F_4)$, $(F_3,T_3)$ and $(F_4,T_3)$ respectively.
    [TripleBasisSubsets](../BinomialPowerSums/TripleBasisSubsets.lean)
    restricts to each subcollection. Since the individual upper bounds
    add up to the actual total, each bound is attained.
+
+### What persists in the full enumeration
+
+The canonical enumeration pairs the label number and the companion index.
+[TriplePrefix](../BinomialPowerSums/TriplePrefix.lean) proves that the
+five rows of the two cubics and the ordinary quartic are exactly the
+ones with code below nine. Hence `QuarticJet.Triple.prefix_lengths`
+identifies their actual increments even in the basis of the full
+infinite family. This also works upon restricting the enumeration to
+an arbitrary subset of labels.
+
+For an even alternating exponent $r=2(j+1)\ge4$, no alternating row
+of index $j$ or higher occurs earlier than its last row. All ordinary
+predecessors have lower scale. [EvenAlternatingDepth](../BinomialPowerSums/EvenAlternatingDepth.lean)
+therefore proves a positive relative degree for this last row, and
+a relative degree at least two when $r\ge6$. These bounds hold in the
+same full enumeration. They do not determine the exact higher lengths.
 
 ### General derivative fields
 

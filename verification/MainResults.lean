@@ -695,6 +695,18 @@ The specialization to the resolved faces is checked in the geometry build.
 #check QuarticJet.Triple.trdeg_formula
 #check QuarticJet.Triple.eleven_jet_basis
 
+/-! ## Initial derivatives in the simultaneous family and mixed companion indices -/
+#check QuarticJet.Triple.prefix_lengths
+#check CompanionJets.even_alternating_top_positive
+#check CompanionJets.even_alternating_top_ge_two
+#check MixedPairs.alternating_tail
+#check MixedPairs.ordinary_tail
+#check MixedPairs.with_all_seeds
+#check MixedPairs.with_eleven_jets
+#check MixedPairs.last_indices
+#check MixedPairs.last_with_seeds
+#check MixedPairs.last_with_eleven_jets
+
 /-! ## Theorem A.3. Local presentation and recurrence -/
 #check Cofactor.exists_chainMap
 #check Cofactor.local_presentation_of_chainMap

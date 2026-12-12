@@ -359,6 +359,7 @@ import BinomialPowerSums.EtaleDerivations
 import BinomialPowerSums.EulerEquation
 import BinomialPowerSums.EulerSeedTransfer
 import BinomialPowerSums.EulerZetaRecurrence
+import BinomialPowerSums.EvenAlternatingDepth
 import BinomialPowerSums.EvenOrders
 import BinomialPowerSums.EvenPolynomial
 import BinomialPowerSums.EvenPredecessor
@@ -629,6 +630,7 @@ import BinomialPowerSums.MinimalRationalPeriods
 import BinomialPowerSums.MinimalSolutionGrades
 import BinomialPowerSums.MinimalSolutionTransfer
 import BinomialPowerSums.MixedMomentDeterminant
+import BinomialPowerSums.MixedPairs
 import BinomialPowerSums.MixedProductMoments
 import BinomialPowerSums.ModuleCatQuasiIsoCriteria
 import BinomialPowerSums.ModuleCochainCohomology
@@ -902,6 +904,7 @@ import BinomialPowerSums.TripleBasis
 import BinomialPowerSums.TripleBasisSubsets
 import BinomialPowerSums.TripleIndependence
 import BinomialPowerSums.TripleInitial
+import BinomialPowerSums.TriplePrefix
 import BinomialPowerSums.TripleStability
 import BinomialPowerSums.TripleTheorem
 import BinomialPowerSums.TwoChartCartanConnection
