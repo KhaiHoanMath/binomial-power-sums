@@ -12,6 +12,12 @@ For integer exponents the least recurrence orders over $\mathbb C(n)$ are $m_r=\
 
 [Manuscript (PDF)](paper/binomial-power-sums.pdf) · [LaTeX source](paper/binomial-power-sums.tex) · [Comparison of the paper and Lean proofs](docs/proof-comparison.md) · [Lean theorem index](verification/MainResults.lean)
 
+## Revised manuscript
+
+[Lean proofs for *Binomial power sums, monodromy and arithmetic*](docs/revised-results.md) follows the revised numbering. It records the two general differential-order upper bounds, the exact quadratic and cubic results, the rational-output formula and the bivariate certificate theorem. It also identifies the hypotheses still needed for simultaneous algebraic independence, the middle cohomology realization, and the general degree and multiplicity bounds.
+
+The paper files linked above and the table below refer to the earlier version.
+
 ## Theorems
 
 | Manuscript | Formalized statement |

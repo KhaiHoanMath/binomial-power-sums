@@ -122,8 +122,10 @@ import BinomialPowerSums.CertificateReflection
 import BinomialPowerSums.CertificateRows
 import BinomialPowerSums.CertificateSpectrum
 import BinomialPowerSums.CertificateStructure
+import BinomialPowerSums.CertificateSupport
 import BinomialPowerSums.CertificateSymbolParity
 import BinomialPowerSums.CertificateTransfer
+import BinomialPowerSums.ChainDimensions
 import BinomialPowerSums.Characteristic
 import BinomialPowerSums.ClassicalFranel
 import BinomialPowerSums.ClearedCertificate
@@ -141,11 +143,23 @@ import BinomialPowerSums.ClosedStratumProducts
 import BinomialPowerSums.ClosedStratumResidue
 import BinomialPowerSums.ClosedStratumResidueGroups
 import BinomialPowerSums.ClosedStratumSequence
+import BinomialPowerSums.CofactorDegrees
+import BinomialPowerSums.CofactorDivisibility
+import BinomialPowerSums.CofactorDivisibilityEvaluation
+import BinomialPowerSums.CofactorDivisibilityParameters
 import BinomialPowerSums.CommonBasis
 import BinomialPowerSums.CompactificationBoundary
 import BinomialPowerSums.CompanionContourPeriods
 import BinomialPowerSums.CompanionGrade
 import BinomialPowerSums.CompanionHeight
+import BinomialPowerSums.CompanionJets
+import BinomialPowerSums.CompanionJetsBasis
+import BinomialPowerSums.CompanionJetsCount
+import BinomialPowerSums.CompanionJetsCriterion
+import BinomialPowerSums.CompanionJetsGlobal
+import BinomialPowerSums.CompanionJetsGroup
+import BinomialPowerSums.CompanionJetsRepresentatives
+import BinomialPowerSums.CompanionJetsTower
 import BinomialPowerSums.CompanionOrder
 import BinomialPowerSums.CompanionPeriodAssembly
 import BinomialPowerSums.CompanionRationalPeriods
@@ -183,6 +197,7 @@ import BinomialPowerSums.CrossingResidueTangential
 import BinomialPowerSums.CrossingResidueVanishing
 import BinomialPowerSums.CrossingStratumCoframe
 import BinomialPowerSums.CubicApery
+import BinomialPowerSums.CubicRepresentatives
 import BinomialPowerSums.CubicalBlock
 import BinomialPowerSums.CubicalCompactification
 import BinomialPowerSums.CubicalStrata
@@ -392,6 +407,7 @@ import BinomialPowerSums.FranelDifferentialOrder
 import BinomialPowerSums.FranelExactDenominators
 import BinomialPowerSums.FranelQuadraticSeries
 import BinomialPowerSums.FranelQuadraticTrace
+import BinomialPowerSums.FranelSeedOrder
 import BinomialPowerSums.FranelTraceCoordinates
 import BinomialPowerSums.FranelTraceEquation
 import BinomialPowerSums.FranelTraceIntegrality
@@ -428,6 +444,8 @@ import BinomialPowerSums.HypercohomologySplitting
 import BinomialPowerSums.HypercohomologyTransport
 import BinomialPowerSums.Hypergeometric
 import BinomialPowerSums.IndicialEquation
+import BinomialPowerSums.InhomogeneousConsequences
+import BinomialPowerSums.InhomogeneousExpansion
 import BinomialPowerSums.InjectiveCech
 import BinomialPowerSums.InjectiveComparison
 import BinomialPowerSums.InjectiveVectorFlasque
@@ -493,6 +511,7 @@ import BinomialPowerSums.Lucas
 import BinomialPowerSums.MainTheorems
 import BinomialPowerSums.MeasureRecurrences
 import BinomialPowerSums.MeromorphicPeriodGerms
+import BinomialPowerSums.MiddleConstituent
 import BinomialPowerSums.MinimalAlternatingPeriods
 import BinomialPowerSums.MinimalAnnihilator
 import BinomialPowerSums.MinimalAperyDegree
@@ -511,6 +530,7 @@ import BinomialPowerSums.ModuleCatQuasiIsoCriteria
 import BinomialPowerSums.ModuleCochainCohomology
 import BinomialPowerSums.MomentIdentity
 import BinomialPowerSums.MomentSymbol
+import BinomialPowerSums.NegativeRowVanishing
 import BinomialPowerSums.OddBoundary
 import BinomialPowerSums.OddOrders
 import BinomialPowerSums.OddQuadraticOrders
@@ -557,6 +577,7 @@ import BinomialPowerSums.PolarResidueExterior
 import BinomialPowerSums.PolynomialResidues
 import BinomialPowerSums.PolynomialRows
 import BinomialPowerSums.PositiveConstants
+import BinomialPowerSums.PositiveProductMinors
 import BinomialPowerSums.PrimeAndPowerOrders
 import BinomialPowerSums.PrimeAsymptotics
 import BinomialPowerSums.PrimeNormDivisibility
@@ -586,6 +607,7 @@ import BinomialPowerSums.RecurrenceDescent
 import BinomialPowerSums.RecurrenceTrimming
 import BinomialPowerSums.Recurrences
 import BinomialPowerSums.ReducedProjectiveCharts
+import BinomialPowerSums.ReducedSystem
 import BinomialPowerSums.RegularPeriodKernel
 import BinomialPowerSums.RelativeAffineCone
 import BinomialPowerSums.RelativeConeComparison
@@ -616,6 +638,7 @@ import BinomialPowerSums.SecondOrdinaryLimit
 import BinomialPowerSums.SecondaryFranel
 import BinomialPowerSums.SeedDiagonal
 import BinomialPowerSums.SeedGrowth
+import BinomialPowerSums.SeedOrder
 import BinomialPowerSums.SeedPositivity
 import BinomialPowerSums.SheafCyclicPeriods
 import BinomialPowerSums.SheafPeriodReduction
@@ -648,6 +671,10 @@ import BinomialPowerSums.StratumStalkComparison
 import BinomialPowerSums.SummationCertificates
 import BinomialPowerSums.TaylorTracking
 import BinomialPowerSums.Telescoping
+import BinomialPowerSums.TensorChains
+import BinomialPowerSums.TensorChainsDescent
+import BinomialPowerSums.TensorChainsRank
+import BinomialPowerSums.TensorChainsSystem
 import BinomialPowerSums.TorusContours
 import BinomialPowerSums.TorusHaarResidue
 import BinomialPowerSums.TorusHessian

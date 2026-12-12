@@ -335,3 +335,125 @@ The specialization to the resolved faces is checked in the geometry build.
 /-! ## Appendix A. An actual summation certificate for every minimal recurrence -/
 #check RationalCertificate.ordinary_certificate
 #check RationalCertificate.normalized_alternating_certificate
+
+/-! # Binomial power sums, monodromy and arithmetic (revised numbering) -/
+
+/-! ## Sections 9 and 10. Tensor chains and the differential system -/
+#check TensorChains.swap_chain
+#check TensorChains.lower_chain_top
+#check TensorChains.lower_chain_zero
+#check TensorChains.rank_full_power
+#check TensorChains.rank_symmetric_power
+#check TensorChains.rank_full
+#check TensorChains.rank_symmetric
+#check TensorChains.reduced_step
+#check TensorChains.reduced_transfer
+#check TensorChains.ordinary_entry
+#check TensorChains.alternating_even_entry
+#check TensorChains.alternating_odd_entry
+#check TensorChains.order_of_closed_system
+#check TensorChains.rank_ordinary
+#check TensorChains.rank_alternating
+#check TensorChains.ordinary_order_upper
+#check TensorChains.signed_order_upper
+#check TensorChains.alternating_order_upper
+
+/-! ## Cubic seed orders -/
+#check Franel.cubic_seed_least_differential_order
+
+/-! ## Dixon cubic -/
+#check DixonElliptic.least_rational_order_two
+#check DixonElliptic.ProperCech.minimal_module
+
+/-! ## Truncated lengths -/
+#check ChainDimensions.tensor_sum
+#check ChainDimensions.symmetric_sum
+
+/-! ## Proposition 11.1. Rational output and the minimal equation -/
+#check DifferentialBound.ordinary_eulerEquation_of_tail
+#check DifferentialBound.alternating_eulerEquation_of_tail
+#check DifferentialBound.ordinary_rationalOutput_transfer
+#check DifferentialBound.alternating_rationalOutput_transfer
+#check DifferentialBound.logarithmicLift_product
+#check DifferentialBound.InhomogeneousFormula
+#check DifferentialBound.ordinary_inhomogeneous_formula
+#check DifferentialBound.alternating_inhomogeneous_formula
+#check DifferentialBound.hasComplexOrderAtMost_iff
+#check DifferentialBound.InhomogeneousFormula.complex_principal
+#check DifferentialBound.InhomogeneousFormula.complex_orders
+#check DifferentialBound.ordinary_exactExpansion
+#check DifferentialBound.alternating_exactExpansion
+#check DifferentialBound.InhomogeneousFormula.zero_iff_canonical
+#check DifferentialBound.InhomogeneousFormula.central_cases
+#check DifferentialBound.InhomogeneousFormula.self_adjoint_cases
+#check DifferentialBound.InhomogeneousFormula.franel_cases
+#check DifferentialBound.InhomogeneousFormula.dixon_cases
+
+/-! ## Proposition 11.3. Subquotients and cohomological degree -/
+#check PeriodSubquotient.variation_power_top
+#check PeriodSubquotient.Connection.Simple.gaussManinSubquotient
+#check PeriodSubquotient.Connection.Simple.middle_degree_of_residues
+#check PeriodSubquotient.Connection.HasLongBlock.minimal_degree
+
+/-! ## Geometric applications -/
+#check CentralBinomialGeometry.cover_projective
+#check CentralBinomialGeometry.seed_least_order_one
+#check CentralBinomialGeometry.two_minimal_operator_realization
+
+/-! ## Theorems 1.5 and 12.1. Transcendence bases and the independence criterion -/
+#check CompanionJets.initial_derivatives_basis
+#check CompanionJets.joint_initial_independent
+#check CompanionJets.all_bases_of_finite_jets
+#check CompanionJets.DegreeSteps.transcendence_basis
+#check CompanionJets.DegreeSteps.finite_jets
+#check CompanionJets.DegreeSteps.all_bases
+#check CompanionJets.DegreeSteps.all_selected
+#check CompanionJets.DegreeSteps.all_labels
+#check CompanionJets.all_minimal_recurrences
+#check CompanionJets.full_translation_space
+#check CompanionJets.correction_mod_kernel
+#check CompanionJets.Increments.basis
+#check CompanionJets.alternating_band
+#check CompanionJets.DegreeSteps.trdeg_eq
+#check CompanionJets.leadingValue_injOn
+#check CompanionJets.binomial_product
+#check CompanionJets.simultaneous_product
+#check CompanionJets.stabilizer_drop
+
+/-! ## Transcendence degree calculation -/
+#check CompanionJets.Label.total_depth
+
+/-! ## Theorem A.3. Cofactor estimates given the cyclic presentation, and the degree formulas -/
+#check Cofactor.degree_ordinary_even
+#check Cofactor.degree_ordinary_odd
+#check Cofactor.degree_alternating_even
+#check Cofactor.degree_alternating_odd
+#check Cofactor.det_degree_le
+#check Cofactor.cancel_row_factors
+#check Cofactor.reduced_minor
+#check Cofactor.pow_dvd_det_of_surjection
+#check Cofactor.cofactor_dvd
+#check Cofactor.localEval_delta
+#check Cofactor.localEval_onto
+#check Cofactor.centered_cofactor_dvd
+#check Cofactor.centered_minor_estimate
+#check Cofactor.centered_kernel
+
+/-! ## Proposition A.4. First nonzero coefficient -/
+#check NegativeRow.sparse_multiplicity
+#check NegativeRow.initial_coefficient
+
+/-! ## Proposition A.4. Determinants of partial products -/
+#check PositiveProductMinors.det_pos
+
+/-! ## Polynomial certificates and primitive factors -/
+#check RationalCertificate.RowIdentity.primitive_factor_dvd
+#check RationalCertificate.ordinary_polynomial_certificate
+#check RationalCertificate.alternating_polynomial_certificate
+#check RationalCertificate.ordinary_bidegree
+#check RationalCertificate.alternating_bidegree
+#check RationalCertificate.PolynomialCertificate.reduced
+#check RationalCertificate.RowIdentity.factor_dvd_iff
+#check RationalCertificate.RowIdentity.lower_shifts
+#check RationalCertificate.RowIdentity.negative_row_iff
+#check RationalCertificate.PolynomialCertificate.negative_product
