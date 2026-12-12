@@ -1,4 +1,4 @@
-import BoundaryStrata.GlobalComparison
+import BoundaryStrata.GeometricOrigin
 import BoundaryStrata.EtaleCoframe
 import BoundaryStrata.PeriodReduction
 import BinomialPowerSums.CartierCrossingComparison
