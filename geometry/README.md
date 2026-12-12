@@ -19,4 +19,6 @@ lake --wfail build BoundaryResolution BoundaryStrata +BoundaryStrata.Logarithmic
 lake env lean -DwarningAsError=true Audit.lean
 ```
 
-The resolution proves the geometric input for the logarithmic comparison. To deduce Theorem 1.3.1 one must still compute the cohomology of the complement by the logarithmic complex and identify the residue maps with the Gauss–Manin connections.
+The component charts form a basis and carry the labels of the actual global components. The logarithmic inclusion on the compactification is a quasi-isomorphism. For every integer $q$, `ResolvedOpen.faceLogHyperIso` identifies logarithmic hypercohomology with the original affine face group. In weight $a>0$, `ResolvedOpen.residueHyperIso` identifies the cohomology of the graded complex with the finite product of the de Rham groups in degree $q-a$ of the $a$-fold intersections. [Labeled charts](BoundaryStrata/ChartBasis.lean) · [Global comparison](BoundaryStrata/GlobalComparison.lean)
+
+To deduce geometric origin, one still has to compare the parameter connections under the open and residue maps.
