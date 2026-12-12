@@ -765,3 +765,86 @@ The specialization to the resolved faces is checked in the geometry build.
 #check RationalCertificate.alternating_primitive_bounds
 #check RationalCertificate.ordinary_certificate_exists
 #check RationalCertificate.alternating_certificate_exists
+
+
+/-! ## Unrestricted coincident indices: linear relations and arbitrary representatives -/
+#check Coincident.polynomial_relation_zero
+#check Coincident.all_with_one
+#check Coincident.all_representatives
+#check Coincident.all_finite_prefixes
+#check Coincident.all_bases_with_one
+#check Coincident.all_bases
+#check Coincident.all_minimal_recurrences
+#check Coincident.ordinary_contraction
+#check Coincident.ordinary_digit
+#check Coincident.alternating_digit
+#check Coincident.ordinary_high_digit_tracks
+#check Coincident.alternating_high_digit_tracks
+
+
+/-! ## Higher seed derivatives: relative transcendence basis and field generation -/
+#check LucasRelations.all_seeds_over_all_projective_jets
+#check LucasRelations.selectedSeedValues_independent
+#check LucasRelations.projective_adjoin_seeds
+#check LucasRelations.seedScalingRationalEquiv
+#check LucasRelations.seedScalings_basis
+#check LucasRelations.seedScalingField_trdeg
+#check LucasRelations.seedDifferentialField_trdeg
+#check LucasRelations.projective_eq_logarithmic_differentialField
+#check LucasRelations.seed_forcing_eq_zero
+#check LucasRelations.boundedProjectiveJets_generate
+#check LucasRelations.projectiveSeedField_trdeg_le
+#check LucasRelations.all_selected_seed_jets_independent
+#check LucasRelations.selected_seed_jets_over_disjoint_derivatives
+
+
+/-! ## Proposition 11.3: the ordinary cubic on its actual compactification -/
+#check Franel.DixonPullback.ordinary_cubic_eq_pulled_dixon
+#check Franel.DixonPullback.ordinary_projective
+#check Franel.DixonPullback.Period.linearResidue_horizontal
+#check Franel.DixonPullback.Period.linearResidue_factors
+#check Franel.DixonPullback.Period.normalized_period
+#check Franel.DixonPullback.ordinary_three_projective_minimal
+#check Franel.DixonPullback.Torus.ordinary_cubic_compactification
+#check Franel.DixonPullback.Torus.ordinary_cubic_middle
+#check Franel.DixonPullback.Torus.ordinary_cubic_integer_bound
+
+
+/-! ## Proposition 11.3: the signed cubic over the original parameter field -/
+#check DixonElliptic.SignedTorus.signed_deRhamIso
+#check DixonElliptic.SignedTorus.signed_hyperIso
+#check DixonElliptic.SignedTorus.signed_residue_class_over_K
+#check DixonElliptic.SignedTorus.constantProjection_derivative
+#check DixonElliptic.SignedTorus.signedCoefficientPeriod_horizontal
+#check DixonElliptic.SignedTorus.signedCoefficientPeriod_factors
+#check DixonElliptic.SignedTorus.signedCoefficientPeriod_inverseY
+#check DixonElliptic.SignedTorus.least_in_signed_H1
+#check DixonElliptic.SignedTorus.least_signed_integer_bound
+#check DixonElliptic.SignedTorus.alternating_three_signed_projective_minimal
+
+
+/-! ## Exact fifth-power differential orders -/
+#check FifthSeedOrder.least_rational
+#check FifthSeedOrder.least_complex
+#check FifthSeedOrder.top_companion_least_rational
+#check FifthSeedOrder.top_companion_least_complex
+
+/-! ## Arithmetic differential-order bounds for every exponent -/
+#check SeedArithmeticLower.ordinary_companion_order
+#check SeedArithmeticLower.alternating_companion_order
+#check SeedArithmeticLower.companion_order
+#check SeedArithmeticLower.seed_order_at_index
+#check SeedArithmeticLower.seed_order
+#check SeedArithmeticLower.seed_complex_order
+
+/-! ## Further higher-seed field statements -/
+#check LucasRelations.projectiveSeedJet_mem_initial
+#check LucasRelations.selected_seed_jets_over_all_projective
+#check LucasRelations.selected_seed_jets_independent
+#check LucasRelations.unselected_seeds_over_seed_differentialField
+
+/-! ## Arbitrary selected derivatives of every companion -/
+#check Coincident.Derivatives.derivative_tracks
+#check Coincident.Derivatives.polynomial_relation_zero
+#check Coincident.Derivatives.all_with_one
+#check Coincident.Derivatives.all_selected_derivatives

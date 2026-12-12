@@ -165,6 +165,12 @@ import BinomialPowerSums.CofactorRowSum
 import BinomialPowerSums.CofactorScaling
 import BinomialPowerSums.CofactorTensorRing
 import BinomialPowerSums.CofactorTruncation
+import BinomialPowerSums.CoincidentDerivativeIndependence
+import BinomialPowerSums.CoincidentDigitContraction
+import BinomialPowerSums.CoincidentDigitLifting
+import BinomialPowerSums.CoincidentLinearIndependence
+import BinomialPowerSums.CoincidentLinearRelation
+import BinomialPowerSums.CoincidentRepresentatives
 import BinomialPowerSums.CommonBasis
 import BinomialPowerSums.CompactificationBoundary
 import BinomialPowerSums.CompanionContourPeriods
@@ -399,6 +405,7 @@ import BinomialPowerSums.FaceTopComparison
 import BinomialPowerSums.FactorCriterion
 import BinomialPowerSums.FifthOrder
 import BinomialPowerSums.FifthPowers
+import BinomialPowerSums.FifthSeedOrder
 import BinomialPowerSums.FilteredCohomologyDevissage
 import BinomialPowerSums.FirstApery
 import BinomialPowerSums.FirstAperyIsomorphism
@@ -476,6 +483,11 @@ import BinomialPowerSums.HarmonicCoefficient
 import BinomialPowerSums.HarmonicPeriods
 import BinomialPowerSums.HarmonicShellIntegral
 import BinomialPowerSums.HigherHarmonicGap
+import BinomialPowerSums.HigherJetFields
+import BinomialPowerSums.HigherJetGeneration
+import BinomialPowerSums.HigherJetIndependence
+import BinomialPowerSums.HigherJetNormalization
+import BinomialPowerSums.HigherJetProjective
 import BinomialPowerSums.HypercohomologyBoundary
 import BinomialPowerSums.HypercohomologyCone
 import BinomialPowerSums.HypercohomologyConeMap
@@ -665,6 +677,11 @@ import BinomialPowerSums.OrdinaryJetLengths
 import BinomialPowerSums.OrdinaryJetPair
 import BinomialPowerSums.OrdinaryJetPeak
 import BinomialPowerSums.OrdinaryLimitSpace
+import BinomialPowerSums.OrdinaryMiddleCompactification
+import BinomialPowerSums.OrdinaryMiddleModel
+import BinomialPowerSums.OrdinaryMiddleRealization
+import BinomialPowerSums.OrdinaryMiddleSeries
+import BinomialPowerSums.OrdinaryMiddleTorus
 import BinomialPowerSums.OrdinaryMinimum
 import BinomialPowerSums.OrdinaryOrders
 import BinomialPowerSums.OrdinaryRegularPeriod
@@ -801,6 +818,7 @@ import BinomialPowerSums.ScaledCertificate
 import BinomialPowerSums.SecondCoefficient
 import BinomialPowerSums.SecondOrdinaryLimit
 import BinomialPowerSums.SecondaryFranel
+import BinomialPowerSums.SeedArithmeticLower
 import BinomialPowerSums.SeedCartier
 import BinomialPowerSums.SeedCartierTransfer
 import BinomialPowerSums.SeedDescent
@@ -860,6 +878,8 @@ import BinomialPowerSums.ShiftedRows
 import BinomialPowerSums.SignedBernstein
 import BinomialPowerSums.SignedBlockCoordinates
 import BinomialPowerSums.SignedForm
+import BinomialPowerSums.SignedMiddleScalars
+import BinomialPowerSums.SignedMiddleTransfer
 import BinomialPowerSums.SignedMobius
 import BinomialPowerSums.SignedReverseTransfer
 import BinomialPowerSums.SignedSparseRows

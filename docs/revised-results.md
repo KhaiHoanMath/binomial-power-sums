@@ -1,5 +1,11 @@
 # Lean proofs for the revised manuscript
 
+The [13 December formalization update](formalization-2026-12-13.md)
+records the new cubic compactifications, unrestricted companion linear
+independence (including an arbitrary selected derivative per companion),
+higher normalized seed fields, and exact fifth-power differential orders.
+It states separately the remaining general assertions.
+
 The numbering here follows *Binomial power sums, monodromy and arithmetic*.
 The paper files and the original [comparison](proof-comparison.md) use the
 earlier numbering. All names below are relative to `BinomialPowerSums`.
@@ -13,9 +19,9 @@ in `Label.ordinary s` or `Label.alternating s` is $s=r-3$.
 
 | Revised result | What Lean proves without additional mathematical hypotheses |
 | --- | --- |
-| Theorem 1.5 | All ordinary and alternating seeds simultaneously. In addition to all seeds, two ordinary and two alternating exponents at each positive index, with one exception. At index one the mixed result uses only one alternating exponent. The purely alternating result permits two there as well. |
-| Proposition 11.3 | Both hypersurfaces at $r=2$. Degree zero is impossible on smooth quasi-compact schemes for $r\ge3$. For the alternating cubic, a minimal degree-one realization on the Dixon curve and a separate compactification and residue calculation for the signed torus. |
-| Theorem 12.1 | The prescribed basis and actual lengths for every subset of the two cubics and the ordinary quartic, in any row order. The full triple has transcendence degree 11. At least two initial jets per companion for each individual label. Bases with actual relative degrees for arbitrary collections. |
+| Theorem 1.5 | Algebraic independence for all seeds and the previously verified companion collections. Unrestricted joint linear independence, including `1`, for all companions, arbitrary rational solution bases and finite-prefix changes. Full algebraic independence with arbitrarily many coincident indices remains open. |
+| Proposition 11.3 | Both actual torus hypersurfaces at $r=2$ and $r=3$, with smooth projective compactifications and sharp minimal degree. The signed cubic uses its structural map over the original field; the ordinary cubic has an explicit dense open embedding. The general $r-2$ statement remains open. |
+| Theorem 12.1 | The prescribed basis and exact lengths for the two cubics and ordinary quartic, with transcendence degree 11 for the triple. For arbitrary selected seeds, a rational-function presentation of the derivative field over its differential field of normalized jets, with one free variable per seed. Exact general projective dimensions and higher companion lengths remain open. |
 | Theorem A.3 | The four degree bounds, existence at degree $D_*$ with all required row factors, and the upper bound for the primitive degree. |
 | Proposition A.4 | The prescribed coefficient and certificate divisibilities at all negative rows and the support of the pure row factors. |
 
@@ -209,14 +215,40 @@ second Weierstrass chart, `DixonElliptic.SignedTorus.signed_residue_class`
 gives minus twice the residue class for the restriction of the proper
 class over the quadratic extension of constants.
 
-There are two different structural maps here. The horizontal subquotient
-theorem uses the Dixon curve over $K$. The signed hypersurface has
-constant field $L=K(d)$ with $d^2z=-1$. Its compactification is the
-Dixon curve over $L$, viewed over $K$. The restriction identity above
-uses differentials over $L$. To obtain the precise compactification
-statement for the signed torus, one must still transfer the subquotient
-to the Katz–Oda connection of this composite structural map over $K$.
-The projective realization of the ordinary cubic is also open.
+The two structural maps are now compared in
+[SignedMiddleTransfer](../BinomialPowerSums/SignedMiddleTransfer.lean).
+The signed hypersurface has constant field $L=K(d)$ with $d^2z=-1$;
+its compactification is the Dixon curve over $L$, viewed over $K$.
+The proof identifies the actual relative de Rham complexes over the
+two constant fields, constructs the global regular differential over $K$,
+and checks its signed residue restriction. The normalized trace
+$\tfrac12\operatorname{Tr}_{L/K}$ commutes with the parameter derivation.
+It gives a horizontal period on the scalar-extended étale chart, kills
+exact forms, and takes the invariant differential to the full alternating
+cubic series. The endpoint
+`DixonElliptic.SignedTorus.alternating_three_signed_projective_minimal`
+therefore concerns `gaussManinConnection structuralMap 1` itself.
+
+The ordinary cubic is treated in
+[OrdinaryMiddleSeries](../BinomialPowerSums/OrdinaryMiddleSeries.lean),
+[OrdinaryMiddleModel](../BinomialPowerSums/OrdinaryMiddleModel.lean), and
+[OrdinaryMiddleRealization](../BinomialPowerSums/OrdinaryMiddleRealization.lean).
+With $g=(1-2z)^{-1}$ and $\phi=z^2g^3$, Lean proves the formal identity
+
+$$
+G_{F_3}(z)=g(z)G_{T_3}(\phi(z)).
+$$
+
+The normalized invariant differential on the smooth projective Dixon
+curve of parameter $\phi$ has exactly this horizontal period. Its
+minimal order-two module occurs in actual degree-one hypercohomology.
+[OrdinaryMiddleTorus](../BinomialPowerSums/OrdinaryMiddleTorus.lean)
+and [OrdinaryMiddleCompactification](../BinomialPowerSums/OrdinaryMiddleCompactification.lean)
+identify the full ordinary torus as a dense open subscheme of that curve.
+The endpoint `Franel.DixonPullback.Torus.ordinary_cubic_middle`
+combines the compactification, the actual horizontal subquotient and
+sharp minimality in degree one. These cubic results do not assume the
+general residue, monodromy or differential-Galois assertions.
 
 [MiddleDescentMonodromy](../BinomialPowerSums/MiddleDescentMonodromy.lean)
 proves the open monodromy bound in degree zero. Over an algebraically
@@ -235,6 +267,57 @@ bound for open varieties. The earlier geometric-origin result alone
 does not specify the minimal degree.
 
 ## Theorems 1.5 and 12.1. Companion derivatives
+
+
+### Unrestricted linear independence and normalized higher derivatives
+
+[CoincidentLinearRelation](../BinomialPowerSums/CoincidentLinearRelation.lean)
+and [CoincidentLinearIndependence](../BinomialPowerSums/CoincidentLinearIndependence.lean)
+prove joint linear independence over $\mathbb C(z)$ of `1` and every
+admissible companion, without any multiplicity bound at a common index.
+For a finite polynomial relation, contraction at a sufficiently large
+prime isolates the highest companion index. The remaining relation among
+seed series is eliminated by their already-proved simultaneous algebraic
+independence. Descending the indices eliminates every coefficient.
+[CoincidentRepresentatives](../BinomialPowerSums/CoincidentRepresentatives.lean)
+passes this result to arbitrary rational bases of the solution germs,
+including arbitrary and independently chosen finite initial segments.
+The final declarations include `Coincident.all_with_one`,
+`Coincident.all_bases_with_one` and `Coincident.all_minimal_recurrences`.
+This is a linear-independence result; it does not replace the missing
+algebraic-independence assertion in Theorem 1.5.
+
+For the seed functions $f_\lambda$, put
+
+$$
+E_S=\mathbb C(z)\left(\frac{f_\lambda^{(k)}}{f_\lambda}:
+  \lambda\in S,\ k\ge0\right),\qquad
+D_S=\mathbb C(z)\left(f_\lambda^{(k)}:
+  \lambda\in S,\ k\ge0\right).
+$$
+
+[HigherJetNormalization](../BinomialPowerSums/HigherJetNormalization.lean)
+extends the prime-digit identities to every derivative order.
+[HigherJetProjective](../BinomialPowerSums/HigherJetProjective.lean)
+uses them to prove that all selected seed values are algebraically
+independent over $E_S$.
+[HigherJetFields](../BinomialPowerSums/HigherJetFields.lean) proves
+$D_S=E_S(f_\lambda:\lambda\in S)$, supplies an explicit rational-function
+field equivalence, and proves that the seeds form a transcendence basis
+over $E_S$. In particular, for finite $S$,
+
+$$
+\operatorname{trdeg}_{\mathbb C(z)}D_S
+ =\operatorname{trdeg}_{\mathbb C(z)}E_S+|S|.
+$$
+
+The same file proves that $E_S$ is precisely the differential field
+generated by the logarithmic derivatives $f'_\lambda/f_\lambda$.
+The proof covers infinite selections as well, with cardinal-valued
+transcendence degrees. The general value of
+$\operatorname{trdeg}_{\mathbb C(z)}E_S$ is not asserted. Consequently,
+this field decomposition does not yet identify the higher predicted
+lengths in Theorem 12.1.
 
 ### Independence for an entire solution space
 
