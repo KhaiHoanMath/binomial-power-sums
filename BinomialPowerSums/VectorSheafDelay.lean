@@ -12,7 +12,7 @@ allows shifts of the absolute–relative sequence to be computed over k.
 
 namespace BinomialPowerSums.VectorSheafScalars
 noncomputable section
-open CategoryTheory DivisorialLog AffineDirectImage UniversalExterior
+open CategoryTheory DivisorialLog UniversalExterior
 open BasisSheafification HypercohomologyExact DerivedOpenDirectImage
 universe u
 variable (k K : Type u) [Field k] [Field K] [Algebra k K] (T : TopCat.{u})
@@ -46,7 +46,7 @@ private theorem cmp_naturality (f : A ⟶ B) :
   apply iteratedDelay_ext
   intro n
   rw [HomologicalComplex.comp_f, HomologicalComplex.comp_f, Category.assoc, Category.assoc,
-    iteratedDelayMap_f, ← Category.assoc, cmp, mapIteratedDelayIso_f, cmp, mapIteratedDelayIso_f]
+    iteratedDelayMap_f, cmp, mapIteratedDelayIso_f, ← Category.assoc _ _ (((R k K T).map f).f n), cmp, mapIteratedDelayIso_f]
   change (L k K T).map _ ≫ (L k K T).map _ ≫ 𝟙 _ = ((L k K T).map _ ≫ 𝟙 _) ≫ (L k K T).map _
   rw [Category.comp_id, Category.comp_id, ← Functor.map_comp, ← Functor.map_comp,
     iteratedDelayMap_f]
@@ -80,10 +80,38 @@ theorem restrictedDelayGroupIso_naturality (f : A ⟶ B) :
 
 variable (A)
 
+section Lift
+variable {M N : ModuleCat.{u} K} (e : (res k K).obj M ≅ (res k K).obj N)
+  (hs : ∀ a : K, (res k K).map (a • 𝟙 M) ≫ e.hom = e.hom ≫ (res k K).map (a • 𝟙 N))
+
+private def liftIso : M ≅ N :=
+  let f : M ≃ₗ[K] N :=
+    { toFun := fun x => e.hom x
+      invFun := fun x => e.inv x
+      left_inv := fun x => ConcreteCategory.congr_hom e.hom_inv_id x
+      right_inv := fun x => ConcreteCategory.congr_hom e.inv_hom_id x
+      map_add' := fun x y => e.hom.hom.map_add x y
+      map_smul' := fun a x => ConcreteCategory.congr_hom (hs a) x }
+  f.toModuleIso
+
+private theorem liftIso_hom : (res k K).map (liftIso k K e hs).hom = e.hom := by
+  ext x
+  rfl
+
+private theorem eval_comp {P : ModuleCat.{u} K} (f : P ⟶ M)
+    (g : (res k K).obj P ⟶ (res k K).obj N)
+    (he : (res k K).map f ≫ e.hom = g) (x : P) :
+    (liftIso k K e hs).hom (f x) = g x :=
+  ConcreteCategory.congr_hom he x
+
+end Lift
+
 /-- The shift isomorphism over k respects the action of every scalar in K. -/
-theorem restrictedDelayGroupIso_smul (a : K) (x : hypercohomology (iteratedDelay A w) q) :
-    let e := restrictedDelayGroupIso k K T A w q r hr
-    e.hom (a • x) = a • (show hypercohomology A r from e.hom x) := by
+theorem restrictedDelayGroupIso_smul (a : K) :
+    (res k K).map (a • 𝟙 (hypercohomology (iteratedDelay A w) q)) ≫
+      (restrictedDelayGroupIso k K T A w q r hr).hom =
+    (restrictedDelayGroupIso k K T A w q r hr).hom ≫
+      (res k K).map (a • 𝟙 (hypercohomology A r)) := by
   have he : iteratedDelayMap (a • 𝟙 A) w = a • 𝟙 (iteratedDelay A w) := by
     apply iteratedDelay_ext
     intro n
@@ -92,27 +120,21 @@ theorem restrictedDelayGroupIso_smul (a : K) (x : hypercohomology (iteratedDelay
       Category.id_comp, Category.comp_id]
   have h := restrictedDelayGroupIso_naturality k K T w q r hr (a • 𝟙 A)
   rw [he, hyperFunctor_map_smul_id, hyperFunctor_map_smul_id] at h
-  exact ConcreteCategory.congr_hom h x
-
+  exact h
 
 /-- The K-linear comparison obtained by passing through k. -/
 def linearDelayGroupIso :
     hypercohomology (iteratedDelay A w) q ≅ hypercohomology A r :=
-  let e := restrictedDelayGroupIso k K T A w q r hr
-  let f : hypercohomology (iteratedDelay A w) q ≃ₗ[K] hypercohomology A r :=
-    { toFun := fun x => e.hom x
-      invFun := fun x => e.inv x
-      left_inv := fun x => ConcreteCategory.congr_hom e.hom_inv_id x
-      right_inv := fun x => ConcreteCategory.congr_hom e.inv_hom_id x
-      map_add' := fun x y => e.hom.hom.map_add x y
-      map_smul' := fun a x => restrictedDelayGroupIso_smul k K T A w q r hr a x }
-  f.toModuleIso
+  liftIso k K (restrictedDelayGroupIso k K T A w q r hr)
+    (restrictedDelayGroupIso_smul k K T A w q r hr)
 
 theorem linearDelayGroupIso_naturality {A : CochainComplex (Sh K T) ℕ} (f : A ⟶ B) :
     (hyperFunctor K T q).map (iteratedDelayMap f w) ≫ (linearDelayGroupIso k K T B w q r hr).hom =
       (linearDelayGroupIso k K T A w q r hr).hom ≫ (hyperFunctor K T r).map f := by
-  exact ModuleCat.hom_ext (LinearMap.ext fun x =>
-    ConcreteCategory.congr_hom (restrictedDelayGroupIso_naturality k K T w q r hr f) x)
+  apply (res k K).map_injective
+  rw [Functor.map_comp, Functor.map_comp, linearDelayGroupIso, liftIso_hom, linearDelayGroupIso,
+    liftIso_hom]
+  exact restrictedDelayGroupIso_naturality k K T w q r hr f
 
 
 /-- Evaluation after a map into the delayed complex. -/
@@ -134,9 +156,10 @@ theorem linearDelayGroupIso_apply (f : B ⟶ iteratedDelay A w)
         H.map ((R k K T).map f ≫ (cmp k K T A w).hom) ≫
         (delayGroupIso (sections k T) ((R k K T).obj A) w q r hr).hom ≫
         (restrictHyperIso k K T r A).inv := by
-    simp only [restrictedDelayGroupIso, Iso.trans_hom, Functor.mapIso_hom, Iso.symm_hom, Category.assoc]
+    simp only [restrictedDelayGroupIso, Iso.trans_hom, Functor.mapIso_hom, Iso.symm_hom]
     rw [← Category.assoc, hn, Category.assoc, H.map_comp, Category.assoc]
-  exact ConcreteCategory.congr_hom he x
+  exact eval_comp k K (restrictedDelayGroupIso k K T A w q r hr)
+    (restrictedDelayGroupIso_smul k K T A w q r hr) ((hyperFunctor K T q).map f) _ he x
 
 end
 end BinomialPowerSums.VectorSheafScalars

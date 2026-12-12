@@ -48,9 +48,9 @@ private theorem weightBoundary_conjugate :
     let T := TopCat.of X
     let H := hyperFunctor ℚ T q
     let e := relativeWeightIso p U h w
-    boundaryOfExact (R p) U (some w) (sequence_shortExact p U _ h) q ≫ H.map e.hom =
+    boundaryOfExact (R p) U (some w) (sequence_shortExact p U (some w) h) q ≫ H.map e.hom =
       H.map e.hom ≫ weightBoundary p U h h₀ q w :=
-  HypercohomologyExact.boundary_naturality (sequence_shortExact p U _ h)
+  HypercohomologyExact.boundary_naturality (sequence_shortExact p U (some w) h)
     (weightSequence_shortExact p U h h₀ w) (weightSequenceIso p U h h₀ w).hom
     (DerivedOpenDirectImage.sections ℚ (TopCat.of X)) q (shiftDelayIso (relative (R p) U (some w)))
     (shiftDelayIso ((restrictQ (TopCat.of X)).obj (W p U w)))
@@ -61,13 +61,13 @@ private theorem weightBoundary_compare :
     let H := hyperFunctor ℚ T q
     let f := (weightIso p U h w).hom
     let g := (restrictQ T).map f
-    restrictedBoundaryOfExact (R p) U (some w) (sequence_shortExact p U _ h) q ≫ H.map g =
+    restrictedBoundaryOfExact (R p) U (some w) (sequence_shortExact p U (some w) h) q ≫ H.map g =
       H.map g ≫ weightBoundary p U h h₀ q w := by
   let T := TopCat.of X
   let H := hyperFunctor ℚ T q
   let e := relativeIso (R p) U (some w)
   let g := (restrictQ T).map (weightIso p U h w).hom
-  let b := boundaryOfExact (R p) U (some w) (sequence_shortExact p U _ h) q
+  let b := boundaryOfExact (R p) U (some w) (sequence_shortExact p U (some w) h) q
   let b' := weightBoundary p U h h₀ q w
   have hn : b ≫ H.map (e.hom ≫ g) = H.map (e.hom ≫ g) ≫ b' :=
     weightBoundary_conjugate p U h h₀ q w
@@ -98,8 +98,8 @@ theorem weightConnection_restricted (x : hypercohomology (weightComplex p U w) q
   let D := ringConnection p U h q (some w)
   obtain ⟨y, rfl⟩ := ((hyperFunctor K T q).mapIso e).toLinearEquiv.surjective x
   have hc : i.hom (D.deriv y) =
-      restrictedBoundaryOfExact (R p) U (some w) (sequence_shortExact p U _ h) q (i.hom y) :=
-    connectionOfExact_restricted (R p) U (some w) (sequence_shortExact p U _ h) q y
+      restrictedBoundaryOfExact (R p) U (some w) (sequence_shortExact p U (some w) h) q (i.hom y) :=
+    connectionOfExact_restricted (R p) U (some w) (sequence_shortExact p U (some w) h) q y
   have hh : (weightConnection p U h q w).deriv (hyperMap e.hom q y) =
       hyperMap e.hom q (D.deriv y) :=
     (weightIso_horizontal p U h q w y).symm
@@ -126,9 +126,12 @@ theorem gradeMap_restricted (x : hypercohomology (weightComplex p U (w+1)) q) :
   let g := (restrictQ T).map f
   have hn : weightBoundary p U h h₀ q (w+1) ≫ H.map g =
       H.map g ≫ gradedBoundary p U h h₀ q w :=
-    HypercohomologyExact.boundary_naturality (weightSequence_shortExact p U h h₀ (w+1))
+    HypercohomologyExact.boundary_naturality
+      (C := DerivedOpenDirectImage.Sh ℚ (TopCat.of X)) (D := ModuleCat.{0} ℚ)
+      (weightSequence_shortExact p U h h₀ (w+1))
       (gradedSequence_shortExact p U h h₀ w) (toGraded p U h h₀ w)
-      (DerivedOpenDirectImage.sections ℚ T) q (shiftDelayIso ((restrictQ T).obj (W p U (w+1))))
+      (DerivedOpenDirectImage.sections ℚ (TopCat.of X)) q
+      (shiftDelayIso ((restrictQ T).obj (W p U (w+1))))
       (shiftDelayIso ((restrictQ T).obj (GR p U w))) (delayMap_natural g)
   refine (restrict_natural q f ((weightConnection p U h q (w+1)).deriv x)).trans ?_
   refine (congrArg (fun z => H.map g z) (weightConnection_restricted p U h h₀ q (w+1) x)).trans ?_

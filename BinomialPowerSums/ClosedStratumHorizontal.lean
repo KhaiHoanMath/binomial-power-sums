@@ -51,6 +51,26 @@ theorem direct_relative (x : hypercohomology (lowerComplex p I) q) :
   exact (ConcreteCategory.congr_hom he (s.inv x)).trans
     (ConcreteCategory.congr_hom (s.inv_hom_id_assoc (rationalMap p I q)) x)
 
+private theorem deriv_of_scalar {M : ModuleCat.{0} K} {N P : ModuleCat.{0} ℚ}
+    (e : (ModuleCat.restrictScalars.{0} (algebraMap ℚ K)).obj M ≅ P)
+    (i : N → M) (a : N ⟶ P) (d : N ⟶ N) (b : P ⟶ P)
+    (he : ∀ x, e.hom (i x) = a x) (hn : d ≫ a = a ≫ b)
+    (D : Connection K M) (hD : ∀ x, D.deriv x = e.inv (b (e.hom x))) (x : N) :
+    i (d x) = D.deriv (i x) := by
+  have h : e.hom (i (d x)) = b (e.hom (i x)) := by
+    rw [he, he]
+    exact ConcreteCategory.congr_hom hn x
+  exact (ConcreteCategory.congr_hom e.hom_inv_id (i (d x))).symm.trans
+    ((congrArg (fun t => e.inv t) h).trans (hD (i x)).symm)
+
+private theorem direct_boundary [Smooth (I.subschemeι ≫ p)] :
+    boundary (DerivedOpenDirectImage.sections ℚ (TopCat.of X)) q (sequence_shortExact p I)
+        (shiftDelayIso (lowerComplex p I)) ≫ rationalMap p I q =
+      rationalMap p I q ≫ katzOdaBoundary (I.subschemeι ≫ p) q :=
+  closed_delay_comparison ℚ I.subschemeι.base q I.subschemeι.isClosedEmbedding
+    (katzOdaSequence_shortExact (I.subschemeι ≫ p)) (sequence_shortExact p I)
+    (sequenceIso p I).hom (sequenceIso_shift p I)
+
 /-- Comparison of the closed sequence's connecting operation with
 Gauss–Manin differentiation on the original smooth stratum. -/
 theorem direct_deriv [Smooth (I.subschemeι ≫ p)] (x : hypercohomology (lowerComplex p I) q) :
@@ -61,20 +81,14 @@ theorem direct_deriv [Smooth (I.subschemeι ≫ p)] (x : hypercohomology (lowerC
       (gaussManinConnection (I.subschemeι ≫ p) q).deriv
         ((ClosedForms.directHypercohomologyIso p I q).hom
           ((restrictHyperIso ℚ K (TopCat.of X) q (ClosedForms.directComplex p I)).inv x)) := by
-  let d := boundary (DerivedOpenDirectImage.sections ℚ (TopCat.of X)) q (sequence_shortExact p I)
-    (shiftDelayIso (lowerComplex p I))
-  let e := relativeHyperIso (ring p I) q
-  have hn : d ≫ rationalMap p I q = rationalMap p I q ≫ katzOdaBoundary (I.subschemeι ≫ p) q :=
-    closed_delay_comparison ℚ I.subschemeι.base q I.subschemeι.isClosedEmbedding
-      (katzOdaSequence_shortExact (I.subschemeι ≫ p)) (sequence_shortExact p I)
-      (sequenceIso p I).hom (sequenceIso_shift p I)
-  let i := ClosedForms.directHypercohomologyIso p I q
-  let s := toQ p I q
-  change i.hom (s.inv (d x)) =
-    e.inv (katzOdaBoundary (I.subschemeι ≫ p) q (e.hom (i.hom (s.inv x))))
-  apply (ConcreteCategory.bijective_of_isIso e.hom).injective
-  rw [direct_relative, direct_relative]
-  exact (ConcreteCategory.congr_hom hn x).trans (ConcreteCategory.congr_hom e.inv_hom_id _).symm
+  exact deriv_of_scalar (relativeHyperIso (ring p I) q)
+    (fun y => (ClosedForms.directHypercohomologyIso p I q).hom ((toQ p I q).inv y))
+    (rationalMap p I q)
+    (boundary (DerivedOpenDirectImage.sections ℚ (TopCat.of X)) q (sequence_shortExact p I)
+      (shiftDelayIso (lowerComplex p I))) (katzOdaBoundary (I.subschemeι ≫ p) q)
+    (direct_relative p I q) (direct_boundary p I q)
+    (gaussManinConnection (I.subschemeι ≫ p) q) (gaussManinConnection_apply (I.subschemeι ≫ p) q) x
+
 variable {ι : Type} [Finite ι] (J : ι → X.IdealSheafData)
 
 /-- The comparison with the product of de Rham cohomology groups carries

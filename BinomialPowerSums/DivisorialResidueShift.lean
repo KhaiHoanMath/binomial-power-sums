@@ -39,6 +39,12 @@ def residueGroupIso :
     ClosedForms.familyHypercohomologyIso p (J D w) r
 
 
+private theorem compare_projection {A B B' C C' Z : ModuleCat.{0} K}
+    (g : A ⟶ B) (f : B ⟶ C) (e : B ⟶ B') (f' : B' ⟶ C') (e' : C ⟶ C')
+    (j : C' ⟶ Z) (he : f ≫ e' = e ≫ f') (x : A) :
+    (f' ≫ j) (e (g x)) = j (e' ((g ≫ f) x)) :=
+  congrArg j (ConcreteCategory.congr_hom he.symm (g x))
+
 /-- The component of the comparison is induced by the projected
 cochain residue. -/
 theorem residueGroupIso_proj (T : Labels ι (w+1))
@@ -58,8 +64,8 @@ theorem residueGroupIso_proj (T : Labels ι (w+1))
         ((H (X:=X) q).map (g ≫ iteratedDelayMap f (w+1)) x))
   rw [ClosedForms.familyHypercohomologyIso_apply, Functor.map_comp]
   have he := linearDelayGroupIso_naturality ℚ K X (w+1) q r hr f
-  exact congrArg (fun a => (ClosedForms.directHypercohomologyIso p (J D w T) r).hom a)
-    (ConcreteCategory.congr_hom he.symm y)
+  exact compare_projection ((H (X:=X) q).map g) _ _ _ _
+    (ClosedForms.directHypercohomologyIso p (J D w T) r).hom he x
 
 
 /-- The formula on the rational complexes used to compute the two

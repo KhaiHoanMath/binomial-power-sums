@@ -66,11 +66,13 @@ theorem delayed_deriv [Smooth (I.subschemeι ≫ p)] (w : ℕ) (q r : ℤ) (hr :
     i.hom (s.inv (e.hom (d x))) =
       (gaussManinConnection (I.subschemeι ≫ p) r).deriv (i.hom (s.inv (e.hom x))) := by
   intro d e s i
+  have h := BoundaryCone.boundary_delay
+    (C := DerivedOpenDirectImage.Sh ℚ (TopCat.of X)) (D := ModuleCat.{0} ℚ)
+    (insert p I) (project p I) (insert_project p I) w
+    (sequence_shortExact p I) (DerivedOpenDirectImage.sections ℚ (TopCat.of X)) q r hr
   have hd : e.hom (d x) = boundary (DerivedOpenDirectImage.sections ℚ (TopCat.of X)) r
       (sequence_shortExact p I) (shiftDelayIso (lowerComplex p I)) (e.hom x) :=
-    ConcreteCategory.congr_hom
-      (BoundaryCone.boundary_delay (insert p I) (project p I) (insert_project p I) w
-        (sequence_shortExact p I) (DerivedOpenDirectImage.sections ℚ (TopCat.of X)) q r hr) x
+    ConcreteCategory.congr_hom h x
   rw [hd]
   exact direct_deriv p I r (e.hom x)
 

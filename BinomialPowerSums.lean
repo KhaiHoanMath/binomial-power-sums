@@ -398,6 +398,7 @@ import BinomialPowerSums.FranelTraceIntegrality
 import BinomialPowerSums.GFunctions
 import BinomialPowerSums.GeneratedFormSheaf
 import BinomialPowerSums.GenericBlockClass
+import BinomialPowerSums.GeometricExtensions
 import BinomialPowerSums.GermGrowth
 import BinomialPowerSums.GermRates
 import BinomialPowerSums.Grade
@@ -415,7 +416,6 @@ import BinomialPowerSums.HypercohomologyBoundary
 import BinomialPowerSums.HypercohomologyCone
 import BinomialPowerSums.HypercohomologyConeMap
 import BinomialPowerSums.HypercohomologyDelay
-import BinomialPowerSums.HypercohomologyDelayBoundary
 import BinomialPowerSums.HypercohomologyDelayMap
 import BinomialPowerSums.HypercohomologyDelayNaturality
 import BinomialPowerSums.HypercohomologyDelayedSequence

@@ -110,26 +110,28 @@ theorem geometricOrigin_of_openStrata {s r : ℕ} {u : ℕ → ℚ} {growth : �
   · exact fun j e _ => openStrata_of_smoothProper (clearedPole s e (B j e)) P hP hs _
 
 /-- Geometric origin for every rational representative of a least-order
-ordinary binomial-power recurrence at exponent at least three. -/
-theorem ordinary_minimal_geometric_origin {s d : ℕ} (hs : 1 < s)
+ordinary binomial-power recurrence at exponent at least two. -/
+theorem ordinary_minimal_geometric_origin {s d : ℕ} (hs : 0 < s)
     (Q : Fin (d+1) → RatFunc ℂ) (hl : Q (Fin.last d) ≠ 0)
     (hm : HasLeastRecurrenceOrder (fun n ↦ (ordinary (s+1) n : ℂ)) d)
     (hf : Ann Q (fun n ↦ (ordinary (s+1) n : ℂ)))
     (u : ℕ → ℚ) (hu : Ann Q (fun n ↦ (u n : ℂ))) :
-    HasGeometricOrigin u ((2:ℝ)^(s+1)) :=
-  geometricOrigin_of_openStrata
-    (ordinary_minimal_open_stratum_hypercohomology_reduction hs Q hl hm hf u hu)
+    HasGeometricOrigin u ((2:ℝ)^(s+1)) := by
+  obtain ⟨_, _, H⟩ := ordinary_minimal_affine_quotient Q hl hm hf u hu
+  exact geometricOrigin_of_openStrata (hasOpenStratumHypercohomologyReduction
+    (H.open_stratum_reduction hs))
 
 /-- Geometric origin for every rational representative of a least-order
-alternating recurrence at exponent at least three, in the normalized variable. -/
-theorem alternating_minimal_geometric_origin {s d : ℕ} (hs : 1 < s)
+alternating recurrence at exponent at least two, in the normalized variable. -/
+theorem alternating_minimal_geometric_origin {s d : ℕ} (hs : 0 < s)
     (Q : Fin (d+1) → RatFunc ℂ) (hl : Q (Fin.last d) ≠ 0)
     (hm : HasLeastRecurrenceOrder (fun n ↦ (alternating (s+1) n : ℂ)) d)
     (hf : Ann Q (fun n ↦ (alternating (s+1) n : ℂ)))
     (u : ℕ → ℚ) (hu : Ann Q (fun n ↦ (u n : ℂ))) :
-    HasGeometricOrigin u (((2:ℝ)^(s+1))^2) :=
-  geometricOrigin_of_openStrata
-    (alternating_minimal_open_stratum_hypercohomology_reduction hs Q hl hm hf u hu)
+    HasGeometricOrigin u (((2:ℝ)^(s+1))^2) := by
+  obtain ⟨_, _, H⟩ := alternating_minimal_affine_quotient hs Q hl hm hf u hu
+  exact geometricOrigin_of_openStrata (hasOpenStratumHypercohomologyReduction
+    (H.open_stratum_reduction hs))
 
 end
 end BinomialPowerSums.HarmonicPeriods

@@ -28,7 +28,7 @@ set_option maxRecDepth 5000
 set_option maxHeartbeats 600000
 
 private abbrev pr := familyProjection p (fun S : Labels ι (w+1) => stratumIdeal D S.1) T
-private abbrev target := directComplex p (stratumIdeal D T.1)
+private abbrev target := ClosedForms.directComplex p (stratumIdeal D T.1)
 
 /-- The cochain map to the shifted ordinary de Rham complex of a
 single scheme-theoretic intersection. -/
@@ -112,7 +112,7 @@ set_option maxHeartbeats 700000
 private abbrev absResidue :=
   stratumResidue (absoluteStructure p ℚ) U D (absolute_component_cover p U D hc) w T
 private abbrev absRead := (absResidue p U D hc w T).f (w+1+q) ≫
-  (iteratedDelayXIso (directComplex (absoluteStructure p ℚ) (stratumIdeal D T.1)) (w+1) q).hom
+  (iteratedDelayXIso (ClosedForms.directComplex (absoluteStructure p ℚ) (stratumIdeal D T.1)) (w+1) q).hom
 private abbrev relRead := (lowerStratumResidue p U D hc w T ℚ).f (w+1+q) ≫
   (iteratedDelayXIso (lowerComplex p (stratumIdeal D T.1)) (w+1) q).hom
 

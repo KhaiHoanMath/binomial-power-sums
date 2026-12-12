@@ -81,7 +81,9 @@ theorem stratumBoundary_comm :
       (shiftDelayIso (iteratedDelay (ClosedForms.lowerComplex p J) (w+1)))
     let f := hyperMap (lowerStratumResidue p U D hc w T ℚ) q
     gradedBoundary p U h h₀ q w ≫ f = f ≫ d :=
-  HypercohomologyExact.boundary_naturality (RingComplex.gradedSequence_shortExact p U h h₀ w)
+  HypercohomologyExact.boundary_naturality
+    (C := DerivedOpenDirectImage.Sh ℚ (TopCat.of X)) (D := ModuleCat.{0} ℚ)
+    (RingComplex.gradedSequence_shortExact p U h h₀ w)
     (delayedSequence_shortExact (ClosedForms.insert p (I D w T)) (ClosedForms.project p (I D w T))
       (ClosedForms.insert_project p (I D w T)) (w+1) (ClosedForms.sequence_shortExact p (I D w T)))
     (stratumSequenceHom p U D hc h h₀ w T) (DerivedOpenDirectImage.sections ℚ (TopCat.of X)) q

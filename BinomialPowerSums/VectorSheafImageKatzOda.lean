@@ -190,10 +190,35 @@ theorem scalarModel_groups :
   rw [lowerMap_groups, hg, H.map_comp]
   simp only [scalarModelIso, Iso.trans_hom, Iso.symm_hom, Functor.mapIso_hom, Category.assoc]
   rw [← H.map_comp_assoc, Iso.inv_hom_id, H.map_id, Category.id_comp]
-  rfl
 
 open RelativePeriodAlgebra PeriodSubquotient
 attribute [local instance] rationalParameter
+
+private theorem transport_horizontal {M N : ModuleCat.{0} K} {P Q : ModuleCat.{0} ℚ}
+    (e : restrict.obj M ≅ P) (i : restrict.obj N ≅ Q)
+    (f : M ⟶ N) (a : P ⟶ Q) (d : P ⟶ P) (b : Q ⟶ Q)
+    (hf : restrict.map f ≫ i.hom = e.hom ≫ a) (ha : d ≫ a = a ≫ b)
+    (D : Connection K M) (T : Connection K N)
+    (hD : ∀ x, e.hom (D.deriv x) = d (e.hom x))
+    (hT : ∀ x, T.deriv x = i.inv (b (i.hom x))) :
+    D.Horizontal T f.hom := by
+  have he (x : M) : i.hom (f x) = a (e.hom x) :=
+    ConcreteCategory.congr_hom hf x
+  intro x
+  have h : i.hom (f (D.deriv x)) = b (i.hom (f x)) := by
+    rw [he, he, hD]
+    exact ConcreteCategory.congr_hom ha (e.hom x)
+  exact (ConcreteCategory.congr_hom i.hom_inv_id (f (D.deriv x))).symm.trans
+    ((congrArg (fun t => i.inv t) h).trans (hT (f x)).symm)
+
+set_option maxHeartbeats 1250000
+include hL hφ in
+private theorem scalar_boundary_comm :
+    let a := (hyperFunctor ℚ Y q).map φ.τ₃ ≫
+      (hyperComparison ℚ j q).app (relativeOverBase (k := ℚ) V)
+    boundary (sections ℚ Y) q hT (shiftDelayIso Z) ≫ a =
+      a ≫ katzOdaBoundaryOfExact hV q :=
+  delay_comparison ℚ j q hV hT hL φ hφ
 
 include hg hφ hL in
 /-- Horizontality for a comparison with the ordinary Katz–Oda connection,
@@ -201,23 +226,13 @@ computed directly from the comparison of the two exact sequences. -/
 theorem katzOda_horizontal (D : Connection K (hypercohomology A q))
     (hD : ∀ x, (scalarModelIso q E).hom (D.deriv x) =
       boundary (sections ℚ Y) q hT (shiftDelayIso Z) ((scalarModelIso q E).hom x)) :
-    D.Horizontal (katzOdaConnectionOfExact hV q) (onGroups j q g).hom := by
-  let a := (hyperFunctor ℚ Y q).map φ.τ₃ ≫
-    (hyperComparison ℚ j q).app (relativeOverBase (k := ℚ) V)
-  have hn : boundary (sections ℚ Y) q hT (shiftDelayIso Z) ≫ a =
-      a ≫ katzOdaBoundaryOfExact hV q :=
-    delay_comparison ℚ j q hV hT hL φ hφ
-  let e := relativeHyperIso V q
-  have he (x : hypercohomology A q) :
-      e.hom (onGroups j q g x) = a ((scalarModelIso q E).hom x) :=
-    ConcreteCategory.congr_hom (scalarModel_groups j q g E φ hg) x
-  intro x
-  change onGroups j q g (D.deriv x) =
-    e.inv (katzOdaBoundaryOfExact hV q (e.hom (onGroups j q g x)))
-  apply (ConcreteCategory.bijective_of_isIso e.hom).injective
-  rw [he, he, hD]
-  exact (ConcreteCategory.congr_hom hn ((scalarModelIso q E).hom x)).trans
-    (ConcreteCategory.congr_hom e.inv_hom_id _).symm
+    D.Horizontal (katzOdaConnectionOfExact hV q) (onGroups j q g).hom :=
+  transport_horizontal (scalarModelIso q E) (relativeHyperIso V q)
+    (onGroups j q g) ((hyperFunctor ℚ Y q).map φ.τ₃ ≫
+      (hyperComparison ℚ j q).app (relativeOverBase (k := ℚ) V))
+    (boundary (sections ℚ Y) q hT (shiftDelayIso Z)) (katzOdaBoundaryOfExact hV q)
+    (scalarModel_groups j q g E φ hg) (scalar_boundary_comm j q hV hT hL φ hφ)
+    D (katzOdaConnectionOfExact hV q) hD (fun _ => rfl)
 
 end
 end BinomialPowerSums.VectorSheafImage

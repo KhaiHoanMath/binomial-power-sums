@@ -79,7 +79,8 @@ def HasOpenStratumHypercohomologyReduction (s q : ℕ) (u : ℕ → ℚ) (growth
 
 attribute [local irreducible] OpenStrataHypercohomologyMember OpenStrataMember
 
-private theorem hasOpenStratumHypercohomologyReduction {s q : ℕ} {u : ℕ → ℚ} {growth : ℝ}
+/-- Transfer the reduction on the affine face complexes to their sheaf hypercohomology. -/
+theorem hasOpenStratumHypercohomologyReduction {s q : ℕ} {u : ℕ → ℚ} {growth : ℝ}
     (h : HasOpenStratumReduction s q u growth) : HasOpenStratumHypercohomologyReduction s q u growth := by
   obtain ⟨P,B,h⟩ := h
   refine ⟨P,B,fun z hz => ?_⟩

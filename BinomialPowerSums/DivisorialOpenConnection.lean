@@ -81,7 +81,7 @@ theorem open_property [IsSeparated p] (i : Spec (.of (FaceRing B E)) ⟶ X) [IsO
     ObjectProperty.isoMk _ ((ComplexShape.embeddingUpNat.extendFunctor _).mapIso e)
   have : IsIso (AffineDirectImage.comparison i.base (sheafDeRhamComplex (i ≫ p))) :=
     (NatTrans.isIso_app_iff_of_iso
-      (AffineDirectImage.image (K := K) i.base).rightDerivedFunctorPlusUnit
+      (AffineDirectImage.image («K» := K) i.base).rightDerivedFunctorPlusUnit
       ((HomotopyCategory.Plus.quotient _).mapIso e')).mpr
         (AffineDirectImage.isIso_stratum_directImage_over_affine B E i p)
   let f := adjointHyperIso i p q hU
