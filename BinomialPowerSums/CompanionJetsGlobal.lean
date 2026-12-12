@@ -101,7 +101,7 @@ private theorem algebraic_of_subtuple {K L I J : Type} [Field K] [Field L] [Alge
     exact hx'.map' (f := A.val) A.val.injective
   exact ((hb.1.option_iff_transcendental a).mp hsmall) (hb.isAlgebraic.1 a)
 
-private theorem basis_of_local {K L I T : Type} [Field K] [Field L] [Algebra K L]
+theorem basis_of_local {K L I T : Type} [Field K] [Field L] [Algebra K L]
     (A : IntermediateField K L) (B : T → IntermediateField K L) (J : T → Type)
     (y : I → A) (z : ∀ t, J t → B t) (hi : AlgebraicIndependent K y)
     (hb : ∀ t, IsTranscendenceBasis K (z t))

@@ -423,7 +423,7 @@ The specialization to the resolved faces is checked in the geometry build.
 /-! ## Transcendence degree calculation -/
 #check CompanionJets.Label.total_depth
 
-/-! ## Theorem A.3. Cofactor estimates given the cyclic presentation, and the degree formulas -/
+/-! ## Theorem A.3. Cofactor estimates and the degree formulas -/
 #check Cofactor.degree_ordinary_even
 #check Cofactor.degree_ordinary_odd
 #check Cofactor.degree_alternating_even
@@ -457,3 +457,200 @@ The specialization to the resolved faces is checked in the geometry build.
 #check RationalCertificate.RowIdentity.lower_shifts
 #check RationalCertificate.RowIdentity.negative_row_iff
 #check RationalCertificate.PolynomialCertificate.negative_product
+
+/-! ## Proposition 11.3. Exponent two on the actual hypersurfaces -/
+#check CentralBinomialGeometry.Torus.ordinary_hypersurface
+#check CentralBinomialGeometry.Torus.signed_hypersurface
+#check CentralBinomialGeometry.Torus.middle_two
+
+/-! ## Degree-zero de Rham comparison -/
+#check EtaleFieldGaussManin.fieldEquiv
+#check EtaleFieldGaussManin.fieldEquiv_deriv
+
+/-! ## Finite spectra and point evaluations -/
+#check PeriodSubquotient.ProjectiveDegree.subquotient
+#check PeriodSubquotient.finite_field_projective
+#check PeriodSubquotient.fieldH0_projective
+#check PeriodSubquotient.fieldH0_monodromy
+#check PeriodSubquotient.Connection.DetectedOnAffineCharts
+#check PeriodSubquotient.Connection.DetectedOnAffineCharts.separates
+#check PeriodSubquotient.Connection.SeparatedByFinitePoints.algebraic
+#check PeriodSubquotient.fieldH0_solution_algebraic
+
+/-! ## Affine charts -/
+#check AffineZeroEvaluation.algebraic_of_closed
+#check AffineZeroEvaluation.isUnit_of_closed
+#check AffineZeroEvaluation.finite_of_closed
+#check AffineZeroEvaluation.exists_evaluation
+#check AffineZeroEvaluation.detected
+#check AffineZeroEvaluation.finite_hypercohomology_zero
+#check AffineZeroEvaluation.higher_seeds_exclude_affine_degree_zero
+#check AffineZeroEvaluation.higher_seeds_exclude_degree_zero_of_restrictions
+
+/-! ## Degree-zero exclusions for the binomial series -/
+#check CentralBinomialGeometry.two_projective_minimal
+#check CentralBinomialGeometry.higher_seeds_exclude_degree_zero_of_charts
+#check CentralBinomialGeometry.ordinary_finite_spectrum_iff
+#check CentralBinomialGeometry.alternating_finite_spectrum_iff
+#check CentralBinomialGeometry.higher_seeds_exclude_finite_spectra
+
+/-! ## Theorem 1.5. Prime denominators and simultaneous independence -/
+#check PrimeJet.Jump.transcendental
+#check PrimeJet.Row.jump
+#check PrimeJet.Row.transcendental
+#check PrimeJet.companion_transcendental
+#check PrimeJet.rows_independent_over
+#check PrimeJet.rows_independent
+#check PrimeJet.companions_independent
+#check PrimeJet.seeds_and_rows
+#check PrimeJet.increment_positive
+#check PrimeJet.single_label_positive
+
+/-! ## Lucas congruences and the first-order obstruction -/
+#check LucasRelations.linear_transfer_int
+#check LucasRelations.descend
+#check LucasRelations.seed_cartier
+#check LucasRelations.ordinary_digits
+#check LucasRelations.alternating_digits
+#check LucasRelations.rational_quotient
+#check LucasRelations.Digits.power_relation
+#check LucasRelations.seed_wronskian
+#check LucasRelations.no_order_one
+#check LucasRelations.ordinary_no_order_one
+#check LucasRelations.alternating_no_order_one
+#check LucasRelations.ordinary_no_complex_order_one
+#check LucasRelations.alternating_no_complex_order_one
+#check LucasRelations.Digits.transcendental
+#check LucasRelations.ordinary_transcendental
+#check LucasRelations.alternating_transcendental
+
+/-! ## Theorem 1.5. Arbitrary bases at one label and across two families -/
+#check LucasRelations.seed_transcendental
+#check LucasRelations.companions_independent
+#check LucasRelations.representatives_independent
+#check LucasRelations.minimal_basis
+#check LucasRelations.descend_pair
+#check LucasRelations.independent_of_quotients
+#check LucasRelations.ordinary_dixon_seeds
+#check LucasRelations.combine_bases
+#check LucasRelations.pair_bases
+
+/-! ## Theorem 12.1. Bounds, finite generation and bases using actual relative degrees -/
+#check CompanionJets.common_jet_equation
+#check CompanionJets.jet_equation
+#check CompanionJets.boundedJets_generate
+#check CompanionJets.width_le_jetField_trdeg
+#check CompanionJets.jetField_trdeg_le
+#check CompanionJets.singleton_jetField_bounds
+#check CompanionJets.companion_trdeg_le
+#check CompanionJets.relativeDepth
+#check CompanionJets.relativeDepth_increments
+#check CompanionJets.relativeDepth_le
+#check CompanionJets.finite_relative_basis
+#check CompanionJets.Increments.enumerated_basis
+#check CompanionJets.relative_basis
+#check CompanionJets.enumerated_basis
+#check CompanionJets.cubic_lengths
+#check CompanionJets.global_cubic_lengths
+#check CompanionJets.singleton_relativeDepth_pos
+#check CompanionJets.singleton_enumerated_lengths
+#check CompanionJets.singleton_relative_basis
+#check CompanionJets.ordinary_cubic_relativeDepth
+#check CompanionJets.alternating_cubic_relativeDepth
+
+/-! ## Unconditional results for infinite collections -/
+#check PrimeJet.trdeg_le_countable
+#check PrimeJet.infinite_trdeg
+#check PrimeJet.all_trdeg
+#check PrimeJet.extend_cubes
+#check PrimeJet.tail_exponents
+#check PrimeJet.all_exponents
+
+/-! ## Cubic equations, logarithmic derivatives and the Wronskian -/
+#check PrimeJet.slow_growth_transcendental
+#check PrimeJet.riccati_primitive
+#check PrimeJet.zero_residue
+#check PrimeJet.cubic_transcendental
+#check PrimeJet.cubic_initial_jets
+#check PrimeJet.W_jump
+#check PrimeJet.W_transcendental
+#check PrimeJet.cubic_companion_jets
+#check PrimeJet.cubic_all_jets
+#check PrimeJet.cubic_singleton_basis
+#check PrimeJet.cubic_singleton_trdeg
+
+/-! ## Alternating cubic -/
+#check PrimeJet.Dixon.cubic_initial_jets
+#check PrimeJet.Dixon.cubic_generates
+#check PrimeJet.Dixon.cubic_transcendence_basis
+#check PrimeJet.Dixon.cubic_singleton_trdeg
+#check PrimeJet.Dixon.jets_over_outer
+
+/-! ## The six cubic entries -/
+#check PrimeJet.cubic_six
+
+/-! ## Theorem 12.1 for both cubic labels simultaneously -/
+#check PrimeJet.CubicPair.generates
+#check PrimeJet.CubicPair.transcendence_basis
+#check PrimeJet.CubicPair.trdeg
+#check PrimeJet.CubicPair.arbitrary_bases
+#check PrimeJet.CubicPair.minimal_recurrences
+
+/-! ## Theorem A.3. Local presentation and recurrence -/
+#check Cofactor.exists_chainMap
+#check Cofactor.local_presentation_of_chainMap
+#check Cofactor.truncated_minor_estimate
+#check Cofactor.signed_minor_bound
+#check Cofactor.exponent_formula
+#check Cofactor.row_relation
+#check Cofactor.centered_minor_ne_zero
+#check Cofactor.ordinary_endpoints
+#check Cofactor.alternating_endpoints
+#check Cofactor.DegreeWitness
+#check Cofactor.degree_witness
+#check Cofactor.ordinary_degree_witness
+#check Cofactor.alternating_degree_witness
+
+/-! ## Theorem A.3. Primitive degree bounds -/
+#check Cofactor.multiple_of_primitive
+#check Cofactor.ordinary_primitive_exists
+#check Cofactor.alternating_primitive_exists
+#check Cofactor.ordinary_primitive_degree
+#check Cofactor.alternating_primitive_degree
+#check Cofactor.bostan_even
+#check Cofactor.bostan_odd
+#check Cofactor.alternating_even_bound
+#check Cofactor.alternating_odd_bound
+
+/-! ## Proposition A.4. Shift of the vertical contours -/
+#check NegativeKernel.remove
+#check NegativeKernel.decay
+#check NegativeKernel.integrable_of_decay
+#check NegativeKernel.shift_strip
+#check NegativeKernel.shift
+#check NegativeKernel.rising_center
+#check NegativeKernel.difference_zero
+#check NegativeKernel.combination
+
+/-! ## Proposition A.4. Mixed moment determinant -/
+#check MixedMoments.hyperbolic_moment_det_ne_zero
+#check MixedMoments.appendix_moment_det_ne_zero
+#check MixedMoments.centered_independent
+
+/-! ## Proposition A.4. Vanishing at every negative row -/
+#check RationalCertificate.Negative.local_numerator
+#check RationalCertificate.Negative.LocalNumerator.initial
+#check RationalCertificate.Negative.LocalNumerator.leading
+#check RationalCertificate.Negative.vanish_at_row
+#check RationalCertificate.Negative.expectedPower
+#check RationalCertificate.Negative.NegativeRowBounds
+#check RationalCertificate.Negative.bounds_of_separation
+#check RationalCertificate.Negative.ordinary_bounds
+#check RationalCertificate.Negative.alternating_bounds
+
+/-! ## Theorems A.3 and A.4 for the same primitive recurrence -/
+#check RationalCertificate.PrimitiveBounds
+#check RationalCertificate.ordinary_primitive_bounds
+#check RationalCertificate.alternating_primitive_bounds
+#check RationalCertificate.ordinary_certificate_exists
+#check RationalCertificate.alternating_certificate_exists

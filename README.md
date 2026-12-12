@@ -14,7 +14,11 @@ For integer exponents the least recurrence orders over $\mathbb C(n)$ are $m_r=\
 
 ## Revised manuscript
 
-[Lean proofs for *Binomial power sums, monodromy and arithmetic*](docs/revised-results.md) follows the revised numbering. It records the two general differential-order upper bounds, the exact quadratic and cubic results, the rational-output formula and the bivariate certificate theorem. It also identifies the hypotheses still needed for simultaneous algebraic independence, the middle cohomology realization, and the general degree and multiplicity bounds.
+[Lean proofs for *Binomial power sums, monodromy and arithmetic*](docs/revised-results.md) follows the revised numbering. The guide links each result to its Lean declarations and states the remaining hypotheses.
+
+* **Appendix A** includes the four degree upper bounds of Theorem A.3 and the negative-row divisibility assertions of Proposition A.4 for all exponents in their respective ranges. The exact primitive degree remains conjectural.
+* **Theorems 1.5 and 12.1** hold for both cubic families together. Theorem 1.5 also holds for each family and exponent separately and for the ordinary quartic with the alternating cubic. The complete simultaneous independence statement and the prescribed lengths for higher exponents remain open in Lean.
+* **Proposition 11.3** holds for both exponent-two hypersurfaces. For higher exponents the guide distinguishes the degree-zero obstruction, the concrete Dixon model and the outstanding geometric and monodromy inputs.
 
 The paper files linked above and the table below refer to the earlier version.
 
