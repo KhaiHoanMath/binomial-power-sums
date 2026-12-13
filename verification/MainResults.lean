@@ -965,3 +965,166 @@ The specialization to the resolved faces is checked in the geometry build.
 #check Coincident.HarmonicDigits.ordinary_three_four_five_six
 #check Coincident.MixedFour.initial_independent
 #check Coincident.MixedFour.with_all_seeds
+
+/-! ## Infinite selected families at a coincident first index -/
+#check Coincident.HarmonicRank.peak_mul_lt
+#check Coincident.HarmonicRank.quotient_limit
+#check Coincident.HarmonicRank.affine_limit
+#check linearIndependent_of_exponential_limits
+#check Coincident.HarmonicRank.exists_independent_affine
+#check Coincident.HarmonicDigits.digit_independent_of_linearIndependent
+#check Coincident.HarmonicDigits.full_first_family_of_linearIndependent
+#check Coincident.SelectedInfinite.exponents_strictMono
+#check Coincident.SelectedInfinite.invariant_independent
+#check Coincident.SelectedInfinite.ordinary_over_all_seed_derivatives
+#check Coincident.SelectedInfinite.arbitrarily_many_coincident_first
+#check Coincident.SelectedInfinite.all_seeds_independent
+#check Coincident.SelectedInfinite.with_all_seeds_and_mixed_tails
+
+/-! ## The actual complex fifth-power derivative module -/
+#check FifthComplex.initial_jets_independent
+#check FifthComplex.seedMap_injective
+#check FifthComplex.topFunctional_injective
+#check FifthComplex.simple
+#check FifthComplex.full_solutions
+#check FifthComplex.seedEquiv
+#check FifthComplex.derivativeSpan_rank
+#check FifthComplex.derivativeSpan_stable
+#check FifthComplex.derivativeSpan_simple
+#check FourthConcomitant.pairing_alternating
+#check FourthConcomitant.pairing_nondegenerate
+#check FourthConcomitant.derivative_eq_zero
+
+/-! ## Literal torus hypersurfaces over the original parameter field -/
+#check GenericHypersurface.existsUnique_lift
+#check GenericHypersurface.presentation
+#check GenericHypersurface.coordinateRing_domain
+#check TorusHypersurface.ordinary_point
+#check TorusHypersurface.alternating_point
+
+/-! ## Partial prime operations at every positive denominator weight -/
+#check WeightedPrimeBlocks.First.mul
+#check WeightedPrimeBlocks.First.raise
+#check PartialPrimeFlow.Operation.relation_flow
+#check PartialPrimeFlow.Operation.linear_independent
+
+/-! ## Unbounded multiplicity at every prescribed positive index -/
+#check Coincident.HigherIndex.coordinates_independent
+#check Coincident.HigherIndex.companions_of_linearIndependent
+#check Coincident.EveryIndex.exponents_strictMono
+#check Coincident.EveryIndex.in_recurrence_range
+#check Coincident.EveryIndex.ordinary_over_all_seed_derivatives
+#check Coincident.EveryIndex.arbitrarily_many_at_every_positive_index
+#check Coincident.EveryIndex.all_seeds_independent
+#check Coincident.EveryIndex.with_all_seeds_and_mixed_tails
+
+/-! ## A horizontal alternating form for the actual fifth-power equation -/
+#check FifthSymplectic.rationalPairing_alternating
+#check FifthSymplectic.rationalPairing_nondegenerate
+#check FifthSymplectic.extendedPairing_nondegenerate
+#check FifthSymplectic.horizontal
+
+/-! ## Actual fifth-power solution pairings over the complex constants -/
+#check FifthSymplectic.Solutions.pair_constant
+#check FifthSymplectic.Solutions.automorphism_preserves
+#check FifthSymplectic.Solutions.originSolution_equation
+#check FifthSymplectic.Solutions.complexGram_alternating
+#check FifthSymplectic.Solutions.complexGram_nondegenerate
+
+/-! ## Dimension and the actual polar divisor -/
+#check GenericHypersurface.coordinateRing_trdeg_add_one
+#check TorusHypersurface.ordinary_trdeg
+#check TorusHypersurface.alternating_trdeg
+#check TorusHypersurface.equation_ne_zero
+#check TorusHypersurface.equation_regular
+#check DivisorialLog.SmoothBoundary.residue_horizontal
+#check DivisorialLog.SmoothBoundary.simple_constituent
+
+/-! ## Infinite rank of the actual signed harmonic corrections -/
+#check Coincident.OddHarmonicRank.leading_neg
+#check Coincident.OddHarmonicRank.odd_raw
+#check Coincident.OddHarmonicRank.halfReduced_eq
+#check Coincident.OddHarmonicRank.quotient_limit
+#check Coincident.OddHarmonicRank.exists_independent_affine
+#check Coincident.SignedHarmonicDigits.half_normalized_law
+#check Coincident.SignedHarmonicDigits.half_reduced_law
+#check Coincident.SignedHarmonicDigits.half_affine_law
+#check Coincident.OddDigitLaw.independent_of_linearIndependent
+#check WeightedHalfPrimeBlocks.First.mul
+#check WeightedHalfPrimeBlocks.First.raise
+
+/-! ## Joint independence for ordinary and odd prime digits -/
+#check Coincident.MixedDigits.paired_independent
+#check Coincident.MixedDigits.independent_of_linearIndependent
+#check Coincident.MixedDigits.basis_independent
+
+/-! ## Actual alternating companions with unbounded coincident multiplicity -/
+#check Coincident.AlternatingEveryIndex.exponents_strictMono
+#check Coincident.AlternatingEveryIndex.in_recurrence_range
+#check Coincident.AlternatingEveryIndex.alternating_over_all_seed_derivatives
+#check Coincident.AlternatingEveryIndex.arbitrarily_many_at_every_positive_index
+#check Coincident.AlternatingEveryIndex.all_seeds_independent
+
+/-! ## Literal seed periods on both actual polar complements -/
+#check TorusSeedPeriod.ordinary_hasSum
+#check TorusSeedPeriod.ordinary_kernel
+#check TorusSeedPeriod.ordinary_laurent_quotient
+#check TorusSeedPeriod.ordinary_equation_coordinates
+#check TorusSeedPeriod.ordinaryOpenCoordinates
+#check TorusSeedPeriod.ordinaryOpenCoordinates_parameter
+#check TorusSeedPeriod.alternating_hasSum
+#check TorusSeedPeriod.alternating_kernel
+#check TorusSeedPeriod.alternating_laurent_quotient
+#check TorusSeedPeriod.alternating_equation_coordinates
+#check TorusSeedPeriod.alternatingOpenCoordinates
+#check TorusSeedPeriod.alternatingOpenCoordinates_parameter
+#check Coincident.MixedHarmonicFamily.independent_over_all_seed_derivatives
+#check Coincident.MixedHarmonicFamily.finite_independent
+
+/-! ## Cross-family constants and invariant coefficient fields -/
+#check Coincident.CrossConstants.half_affine_full_constant
+#check Coincident.CrossConstants.ordinary_half_constant
+#check Coincident.CrossConstants.ordinary_supported_half
+#check SeedInvariantScalars.independent_of_joint
+#check SeedInvariantScalars.silent
+#check PartialPrimeFlow.Operation.unit_parabolic_independent
+
+/-! ## Simultaneous infinite coincidence at every positive index -/
+#check AlgebraicSelection.exists_transcendental_field_finite
+#check AlgebraicSelection.exists_repeated_selection
+#check Coincident.AllIndices.exponents_strictMono
+#check Coincident.AllIndices.exponents_admissible
+#check Coincident.AllIndices.all_companions_over_all_seed_derivatives
+#check Coincident.AllIndices.arbitrary_finite_pattern
+#check Coincident.AllIndices.all_seeds_independent
+#check Coincident.MixedEveryIndex.exists_joint_infinite
+#check Coincident.MixedEveryIndex.arbitrarily_many_in_both_families
+#check Coincident.MixedEveryIndex.exists_joint_with_all_seeds
+#check Coincident.HarmonicRank.raw_mean_le_binomial
+#check TorusSeedCohomology.ordinary_reduction
+#check TorusSeedCohomology.alternating_reduction
+#check TorusSeedCohomology.ordinary_simple_constituent
+#check TorusSeedCohomology.alternating_simple_constituent
+
+/-! ## Boundary estimates and the scalar torus contribution -/
+#check Coincident.HarmonicRank.raw_one_recurrence
+#check Coincident.HarmonicRank.raw_one_ratio
+#check Coincident.HarmonicRank.raw_mean_lt_log_two
+#check Coincident.HarmonicRank.seed_boundary_bound
+#check Coincident.HarmonicRank.seed_boundary_summable
+#check Coincident.HarmonicRank.seed_boundary_lower
+#check Coincident.HarmonicRank.weighted_seed_boundary_not_summable
+#check Coincident.HarmonicRank.harmonic_boundary_summable
+#check Coincident.HarmonicRank.seed_boundary_sum_ge_one
+#check Coincident.HarmonicRank.harmonic_boundary_ratio_lt_log_two
+#check UnitCharacterDerivation.integer_eigen
+#check TorusBlockCohomology.topToFace_surjective
+#check TorusBlockCohomology.topToFace_horizontal
+#check TorusBlockCohomology.intrinsic_top_mem
+#check TorusLaurentDensities.evaluate_surjective
+#check TorusLaurentDensities.character_exact
+#check TorusLaurentDensities.scalarClass_surjective
+#check TorusLaurentDensities.scalarClass_horizontal
+#check TorusLaurentDensities.scalar_top_mem
+#check DivisorialLog.RingComplex.affineIsoHyper_horizontal
+#check DivisorialLog.RingComplex.affineIso_property
