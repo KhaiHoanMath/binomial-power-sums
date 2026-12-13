@@ -23,6 +23,20 @@ For integer exponents the least recurrence orders over $\mathbb C(n)$ are $m_r=\
 
 [Detailed new statements and proof boundaries](docs/formalization-2026-12-13.md)
 
+The [continuation](docs/formalization-continuation-2026-12-13.md) proves
+algebraic independence of any three ordinary first companions over all
+seed derivatives. It combines all seeds with three ordinary and one
+alternating first companion, and two companions of each family at every
+higher index. It also constructs formal local blocks of lengths three
+and four in the minimal quartic and fifth-power scalar modules, a
+four-dimensional fifth-power conifold solution space with rank-one
+variation, and exact indicial identities. The geometric comparison now
+retains the degree of simple constituents on the actual resolved
+boundary. The general higher transcendence lengths and degree-$r-2$
+minimality remain unformalized. A separate
+[classical irreducibility argument](docs/fifth-irreducibility-route.md)
+states the general Fuchs-theory steps that remain outside Lean.
+
 The update also proves exact homogeneous differential orders $4,5,5$
 for all three canonical ordinary fifth-power companions, over both
 $\mathbb Q(z)$ and $\mathbb C(z)$. Every rational representative of a
@@ -91,8 +105,14 @@ lake exe cache get
 lake --wfail build
 lake env lean -DwarningAsError=true verification/MainResults.lean
 lake env lean -DwarningAsError=true verification/Audit.lean
+lake env lean -DwarningAsError=true verification/ContinuationAudit.lean
 ```
 
 The workflow checks that the root module imports every proof file and treats warnings as errors. The theorem index checks the exponent ranges and the target of the affine period comparison. The audit checks each serialized declaration, including private declarations and generated proofs that share a name. It rejects project axioms and allows only `propext`, `Classical.choice`, and `Quot.sound` in dependencies. [Verification workflow](.github/workflows/verify.yml) · [Axiom audit](verification/Audit.lean)
+
+The [continuation audit](verification/ContinuationAudit.lean) also
+replays every new serialized declaration type and available body through
+Lean's kernel, checks equality with its declared type, and rejects unsafe
+or partial declarations in the new modules.
 
 The Lindemann–Weierstrass modules adapt Yuyang Zhao’s Mathlib proof to this toolchain. The individual files record their authorship and source revisions. [Upstream proof](https://github.com/leanprover-community/mathlib4/tree/f32678fb6cd34a4a6cd8eb0f89cab6197b079716/Mathlib/NumberTheory/Transcendental/Lindemann) · [Apache 2.0 license](LICENSES/Apache-2.0.txt)

@@ -6,6 +6,12 @@ independence (including an arbitrary selected derivative per companion),
 higher normalized seed fields, and exact fifth-power differential orders.
 It states separately the remaining general assertions.
 
+The [continuation](formalization-continuation-2026-12-13.md) adds
+arbitrary increasing triples of ordinary first companions, a larger
+simultaneous mixed family, actual quartic and fifth-power formal local
+blocks, and degree-sensitive comparison on the resolved boundary.
+The three general assertions remain incomplete.
+
 The numbering here follows *Binomial power sums, monodromy and arithmetic*.
 The paper files and the original [comparison](proof-comparison.md) use the
 earlier numbering. All names below are relative to `BinomialPowerSums`.
@@ -133,6 +139,14 @@ three otherwise. Both proofs use uniqueness of a formal solution with
 prescribed constant term for the self-adjoint equation.
 
 ## Proposition 11.3. Middle cohomology
+
+The new [degree-sensitive comparison](formalization-continuation-2026-12-13.md#degree-sensitive-geometry)
+retains the residue degree on the actual resolved compactification.
+A simple constituent in degree $q$ of an affine face has a smooth
+proper realization in some degree $n\le q$. Exclusion in all smaller
+smooth degrees puts it in degree $q$ on that specific ambient.
+The exclusion hypothesis is explicit and remains to be proved
+uniformly for the target binomial modules.
 
 [MiddleConstituent](../BinomialPowerSums/MiddleConstituent.lean) proves
 the following two concrete results for the minimal differential modules.
@@ -267,6 +281,21 @@ bound for open varieties. The earlier geometric-origin result alone
 does not specify the minimal degree.
 
 ## Theorems 1.5 and 12.1. Companion derivatives
+
+### Three ordinary first companions and the larger mixed family
+
+[`Coincident.OrdinaryBlocks.ordinary_triple`](../BinomialPowerSums/CoincidentOrdinaryTriple.lean)
+proves algebraic independence of the ordinary first companions at
+every $3\le r<s<t$, over the field of all seed derivatives of both
+families. Its determinant proof uses a second full-prime block and a
+uniform strict convexity inequality.
+[`Coincident.MixedTriple.with_all_seeds`](../BinomialPowerSums/CoincidentMixedTriple.lean)
+combines them with all seeds, one alternating first companion, and
+two companions of each family at every higher index. The
+[continuation note](formalization-continuation-2026-12-13.md) gives the
+precise scope and the new fifth-power local data. Neither result
+asserts arbitrary coincident multiplicity or the general higher
+transcendence lengths.
 
 
 ### Unrestricted linear independence and normalized higher derivatives

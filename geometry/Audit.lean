@@ -3,6 +3,7 @@ import BoundaryStrata.DirectImage
 import BoundaryStrata.EtaleChartApplication
 import BoundaryStrata.PeriodReduction
 import BoundaryStrata.EtaleCoframe
+import BoundaryStrata.MiddleDegree
 import Lean.Util.CollectAxioms
 
 /-! # Boundary resolution and Theorem 1.3.1
@@ -50,7 +51,12 @@ run_cmd do
       ``BinomialPowerSums.HarmonicPeriods.ordinary_minimal_local_chart_comparison,
       ``BinomialPowerSums.HarmonicPeriods.alternating_minimal_local_chart_comparison,
       ``BinomialPowerSums.HarmonicPeriods.ordinary_minimal_resolved_period_reduction,
-      ``BinomialPowerSums.HarmonicPeriods.alternating_minimal_resolved_period_reduction] do
+      ``BinomialPowerSums.HarmonicPeriods.alternating_minimal_resolved_period_reduction,
+      ``BinomialPowerSums.BoundaryResolution.ResolvedOpen.simple_face_constituent,
+      ``BinomialPowerSums.BoundaryResolution.ResolvedOpen.simple_face_proper_degree_le,
+      ``BinomialPowerSums.BoundaryResolution.ResolvedOpen.simple_face_in_ambient_of_minimal,
+      ``BinomialPowerSums.BoundaryResolution.ResolvedOpen.simple_face_zero_in_ambient,
+      ``BinomialPowerSums.BoundaryResolution.face_simple_proper_degree_le] do
     let axioms ← Lean.collectAxioms n
     for ax in axioms do
       unless [``propext, ``Classical.choice, ``Quot.sound].contains ax do

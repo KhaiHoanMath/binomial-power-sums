@@ -858,3 +858,64 @@ The specialization to the resolved faces is checked in the geometry build.
 #check FifthCompanionOrder.canonical_complex_orders
 #check FifthCompanionOrder.representative_least_rational
 #check FifthCompanionOrder.representative_least_complex
+
+/-! ## Three coincident ordinary first companions and a larger mixed family -/
+#check CoincidentConvexity.second_difference_pos
+#check CoincidentConvexity.secant_det_pos
+#check FullPrimeBlocks.independent_of_det
+#check Coincident.OrdinaryBlocks.cancelling_pair
+#check Coincident.OrdinaryBlocks.ordinary_triple
+#check Coincident.OrdinaryBlocks.ordinary_three_four_five
+#check Coincident.MixedTriple.initial_independent
+#check Coincident.MixedTriple.with_all_seeds
+
+/-! ## Actual local fifth-power equations and conifold solutions -/
+#check FifthLocal.fifth_seed_euler_equation
+#check FifthLocal.fifth_seed_ordinary_equation
+#check FifthLocal.local_operator_normalization
+#check FifthLocal.constructed_solutions
+#check FifthLocal.ConifoldField.solution_ordinary_equation
+#check FifthLocal.ConifoldField.realization_ordinary_equation
+#check FifthLocal.ConifoldField.fieldSpace_finrank
+#check FifthLocal.ConifoldField.fieldVariation_range
+#check FifthLocal.ConifoldField.fieldVariation_rank
+#check FifthLocal.ConifoldField.turn_original_differential
+
+/-! ## Actual local blocks in the minimal quartic and fifth-power modules -/
+#check QuarticJet.Frobenius.monodromy_differential
+#check QuarticJet.Frobenius.quartic_minimal_with_long_block
+#check QuarticJet.Frobenius.ramified_top_ne_zero
+#check FifthFrobenius.solution_equation
+#check FifthFrobenius.fifth_minimal_with_long_block
+#check FifthFrobenius.ramified_top_ne_zero
+#check PeriodSubquotient.Connection.HasLongBlock.map
+
+/-! ## Concrete fifth-power indicial identities -/
+#check FifthLocal.Indicial.regular_zero
+#check FifthLocal.Indicial.at_zero
+#check FifthLocal.Indicial.regular_conifold
+#check FifthLocal.Indicial.at_rational_conifold
+#check FifthLocal.Indicial.at_quadratic_conifold
+#check FifthLocal.Indicial.quadratic_conifold_leading_ne_zero
+#check FifthLocal.Indicial.regular_double_zero
+#check FifthLocal.Indicial.at_double_zero
+#check FifthLocal.Indicial.at_infinity
+#check FifthLocal.Indicial.infinity_symbol
+
+/-! ## Degree-sensitive simple constituents of the logarithmic comparison -/
+#check PeriodSubquotient.Connection.Simple.exclusion_serreClosed
+#check DivisorialLog.log_property_in_degree
+#check DivisorialLog.simple_log_constituent
+#check DivisorialLog.simple_log_constituent_nonnegative
+#check DivisorialLog.simple_in_ambient_of_boundary_exclusion
+
+/-! ## Local constant fields and the finite Fuchs obstruction -/
+#check FormalLog.Constants.no_new_constants
+#check FormalLog.Constants.inverse_parameter_has_no_primitive
+#check FormalLog.Constants.laurent_constant
+#check FormalLog.Constants.logarithm_constants
+#check FifthLocal.Indicial.leading_zero_iff
+#check FifthLocal.Indicial.origin_leading
+#check FifthLocal.FuchsObstruction.all_choices
+#check FifthLocal.FuchsObstruction.no_fuchs_balance
+#check PeriodSubquotient.Connection.FullSolutions.simple_of_top_variation

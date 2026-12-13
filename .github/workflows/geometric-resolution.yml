@@ -62,9 +62,21 @@ jobs:
         with:
           path: geometry/.lake/packages/hironaka/.lake/build
           key: ${{ steps.resolution-cache.outputs.cache-primary-key }}
+      - name: Restore checked core proof modules
+        uses: actions/cache/restore@v4
+        with:
+          path: .lake/build
+          key: period-lean-v1-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-${{ github.sha }}
+          restore-keys: period-lean-v1-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-
+      - name: Restore checked geometric application modules
+        uses: actions/cache@v4
+        with:
+          path: geometry/.lake/build
+          key: boundary-lean-v1-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'geometry/lakefile.toml') }}-${{ github.sha }}
+          restore-keys: boundary-lean-v1-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'geometry/lakefile.toml') }}-
       - name: Check the period strata
         working-directory: geometry
-        run: lake --wfail build BoundaryResolution BoundaryStrata +BoundaryStrata.LogarithmicComplex +BoundaryStrata.DirectImage +BoundaryStrata.EtaleChartApplication
+        run: lake --wfail build BoundaryResolution BoundaryStrata +BoundaryStrata.LogarithmicComplex +BoundaryStrata.DirectImage +BoundaryStrata.EtaleChartApplication +BoundaryStrata.MiddleDegree
       - name: Verify the axioms of the geometric application
         working-directory: geometry
         run: lake env lean -DwarningAsError=true Audit.lean

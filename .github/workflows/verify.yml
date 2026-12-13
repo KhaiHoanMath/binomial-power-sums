@@ -42,3 +42,5 @@ jobs:
         run: lake env lean -DwarningAsError=true verification/MainResults.lean
       - name: Audit declarations
         run: lake env lean -DwarningAsError=true verification/Audit.lean
+      - name: Recheck the continuation in the kernel
+        run: lake env lean -DwarningAsError=true verification/ContinuationAudit.lean
