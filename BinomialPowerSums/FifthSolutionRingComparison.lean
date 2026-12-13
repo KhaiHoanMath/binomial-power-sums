@@ -86,21 +86,26 @@ section OriginFraction
 
 attribute [local instance] FifthComplex.logarithmAlgebra
 
+local instance : Algebra OriginRing (FractionRing OriginRing) :=
+  OreLocalization.instAlgebra
+
 /-- Embed the origin solution-ring fraction field in the previously
 constructed actual differential solution field. -/
 def originFractionMap : FractionRing OriginRing →ₐ[K] FifthSolutionField.Extension :=
-  IsFractionRing.liftAlgHom (g := (solutionRing (K := K) originUnit).val)
+  IsFractionRing.liftAlgHom (K := FractionRing OriginRing)
+    (g := (OriginRing.val : OriginRing →ₐ[K] FifthSolutionField.Extension))
     Subtype.val_injective
 
 @[simp] theorem originFractionMap_algebraMap (a : OriginRing) :
     originFractionMap (algebraMap OriginRing (FractionRing OriginRing) a) =
       (a : FifthSolutionField.Extension) := by
-  simp [originFractionMap,IsFractionRing.liftAlgHom_apply]
+  exact IsFractionRing.lift_algebraMap (K := FractionRing OriginRing)
+    (g := OriginRing.val.toRingHom) Subtype.val_injective a
 
 theorem originFractionMap_surjective : Function.Surjective originFractionMap := by
   let ψ : FractionRing OriginRing →ₐ[K] E := FifthSolutionField.field.val.comp originFractionMap
   have hcontain : FifthSolutionField.field ≤ ψ.fieldRange := by
-    rw [FifthSolutionField.generated_by_fundamental_matrix]
+    apply le_trans FifthSolutionField.generated_by_fundamental_matrix.le
     apply IntermediateField.adjoin_le_iff.mpr
     rintro _ ⟨⟨i,j⟩,rfl⟩
     let a : OriginRing := ⟨(originUnit : Matrix (Fin 4) (Fin 4)
@@ -120,8 +125,10 @@ def originFractionEquiv : FractionRing OriginRing ≃ₐ[K] FifthSolutionField.E
     ⟨originFractionMap.injective,originFractionMap_surjective⟩
 
 theorem originFractionEquiv_differential (x : FractionRing OriginRing) :
-    originFractionEquiv x′ = (originFractionEquiv x)′ :=
-  DifferentialFraction.lift_differential (solutionRing (K := K) originUnit).val
+    originFractionEquiv x′ = (originFractionEquiv x)′ := by
+  change originFractionMap x′ = (originFractionMap x)′
+  exact DifferentialFraction.lift_differential
+    (OriginRing.val : OriginRing →ₐ[K] FifthSolutionField.Extension)
     Subtype.val_injective (fun _ => rfl) x
 
 /-- The actual conifold fundamental field is identified with the

@@ -38,7 +38,7 @@ theorem quartic_middle_projective_degree_one_to_two :
   have : IsProjective p := hp
   have hd : SmoothDegree m connection := ⟨Y,p,hs,inferInstance,inferInstance,hf⟩
   have hpos := MiddleDescent.positive_degree (r := 4) (by decide)
-    (u := QuarticJet.primary) (by simp [QuarticJet.primary]) QuarticJet.least_rational
+    (u := QuarticJet.primary) (by simp) QuarticJet.least_rational
     QuarticJet.Frobenius.rationalOperator_annihilates
     QuarticJet.Frobenius.rationalOperator_leading_ne_zero hd
   obtain ⟨n,i,hi,hover⟩ := projective_affine_embedding p

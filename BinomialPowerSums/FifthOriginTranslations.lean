@@ -107,13 +107,36 @@ theorem functional_zero_column (j : Fin 4) :
   rw [functional_single]
   exact (FifthFrobenius.Fundamental.realize_columns j).symm
 
+private theorem penultimate_value :
+    functional 2 (Pi.single 0 1) =
+      FifthFrobenius.embedQ ((2 : ℕ) • FifthFrobenius.solution 2 +
+        (6 : ℕ) • FifthFrobenius.solution 3) +
+      FifthFrobenius.embedQ ((6 : ℕ) • FifthFrobenius.solution 3) *
+        QuarticJet.Frobenius.logarithm := by
+  rw [functional_zero_column]
+  change FifthFrobenius.embedQ ((2 : ℕ) • FifthFrobenius.solution 2 +
+      (6 : ℕ) • FifthFrobenius.solution 3) +
+    FifthFrobenius.embedQ ((6 : ℕ) • FifthFrobenius.solution 3) *
+      QuarticJet.Frobenius.logarithm +
+    FifthFrobenius.embedQ 0 * QuarticJet.Frobenius.logarithm^2 +
+    FifthFrobenius.embedQ 0 * QuarticJet.Frobenius.logarithm^3 = _
+  simp only [map_zero,zero_mul,add_zero]
+
+private theorem last_value : functional 3 (Pi.single 0 1) =
+    FifthFrobenius.embedQ ((6 : ℕ) • FifthFrobenius.solution 3) := by
+  rw [functional_zero_column]
+  change FifthFrobenius.embedQ ((6 : ℕ) • FifthFrobenius.solution 3) +
+    FifthFrobenius.embedQ 0 * QuarticJet.Frobenius.logarithm +
+    FifthFrobenius.embedQ 0 * QuarticJet.Frobenius.logarithm^2 +
+    FifthFrobenius.embedQ 0 * QuarticJet.Frobenius.logarithm^3 = _
+  simp only [map_zero,zero_mul,add_zero]
+
 /-- Translation acts nontrivially on the penultimate logarithmic solution. -/
 theorem ambientTranslation_penultimate (t : ℂ) :
     ambientTranslation t (functional 2 (Pi.single 0 1)) =
       functional 2 (Pi.single 0 1) + algebraMap ℂ E t * functional 3 (Pi.single 0 1) := by
-  norm_num [functional_zero_column,FifthFrobenius.Fundamental.columns,
-    Matrix.vecHead,Matrix.vecTail,FifthFrobenius.realize,
-    ambientTranslation_embedQ,ambientTranslation_logarithm]
+  rw [penultimate_value,last_value]
+  simp only [map_add,map_mul,ambientTranslation_embedQ,ambientTranslation_logarithm]
   ring
 
 theorem functional_last_zero_ne_zero : functional 3 (Pi.single 0 1) ≠ 0 := by
@@ -124,11 +147,7 @@ theorem functional_last_zero_ne_zero : functional 3 (Pi.single 0 1) ≠ 0 := by
     norm_num at hh
   have he : FifthFrobenius.embedQ (FifthFrobenius.solution 3) ≠ 0 :=
     (map_ne_zero_iff _ FifthFrobenius.embedQ_injective).mpr hs
-  have hvalue : functional 3 (Pi.single 0 1) =
-      6 * FifthFrobenius.embedQ (FifthFrobenius.solution 3) := by
-    norm_num [functional_zero_column,FifthFrobenius.Fundamental.columns,
-      Matrix.vecHead,Matrix.vecTail,FifthFrobenius.realize]
-  rw [hvalue]
+  rw [last_value,map_nsmul,nsmul_eq_mul]
   exact mul_ne_zero (by norm_num : (6 : E) ≠ 0) he
 
 /-- Different constants induce different automorphisms of the generated field. -/
