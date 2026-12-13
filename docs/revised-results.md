@@ -22,6 +22,12 @@ smooth proper realizations with explicit degree bounds.
 
 The [mixed-space continuation](formalization-mixed-spaces-2026-12-13.md) adds complete prescribed eight-space families, all last companions of both signs, arbitrary signed triples at a common index, the actual fifth-power differential solution field and its faithful symplectic automorphism action, finite projective embeddings over affine bases, and exact middle dimensions in proper residue realizations.
 
+The [14 December continuation](formalization-uniform-projective-2026-12-14.md)
+adds arbitrary prescribed signed quadruples, uniform finite signed families
+above one cutoff, differential comparison of the actual fifth-power origin
+and conifold solution fields, absolute projectivity of the resolved
+compactifications, and simplicity of the ordinary quartic connection.
+
 The numbering here follows the accompanying *Binomial power sums, monodromy and arithmetic*.
 The [construction notes](proof-comparison.md) explain the different formal
 proof routes. All names below are relative to `BinomialPowerSums`.
@@ -35,9 +41,9 @@ in `Label.ordinary s` or `Label.alternating s` is $s=r-3$.
 
 | Revised result | What Lean proves without additional mathematical hypotheses |
 | --- | --- |
-| Theorem 1.5 | Complete bases for $F_3,F_4,F_p,F_q,T_3,T_4,T_u,T_v$ for arbitrary $5\le p<q$ and $5\le u<v$, with arbitrary minimal recurrences and rational representatives. Every last positive companion of both signs is independent over all seed derivatives. The prescribed mixed tower includes all ordinary rows at one positive index, three prescribed alternating rows at another, and pairs at each later stage. Arbitrary prescribed simultaneous collections remain unformalized. |
-| Proposition 11.3 | Sharp smooth projective realizations at exponents two and three. Actual smooth proper torus compactifications retain projective morphisms to their original closures. A nonscalar simple seed constituent occurs in $H^m$ of a smooth proper scheme of relative dimension $m\le r-2$; the actual fifth-power module has $1\le m\le3$ without extra constituent hypotheses. Projectivity and finite projective-space embedding are equivalent over every affine base. General simplicity, absolute projectivity of the resolved scheme, and sharp minimality remain unformalized. |
-| Theorem 12.1 | The exact eleven-element basis for the two cubics and ordinary quartic, and higher derivative-pair independence. The actual fifth-power solution field has a full fundamental matrix, constants exactly $\mathbb C$, and a faithful symplectic representation of all differential automorphisms containing the actual origin unipotent of index four. Cross-local comparison, full group identification, and complete higher-jet bases and relative transcendence degrees remain unformalized. |
+| Theorem 1.5 | Complete prescribed eight-space bases and every last companion of both signs. At a fixed positive signed index, every admissible prescribed quadruple is independent over all seed derivatives. For each fixed finite size, every distinct signed family above one common cutoff is independent. Mixed versions retain all prescribed ordinary exponents at a fixed index and a prescribed ordinary pair at every higher index. Arbitrary prescribed collections across all signs and indices remain unformalized. |
+| Proposition 11.3 | Sharp smooth projective realizations at exponents two and three. Actual resolved torus compactifications are projective over their original field and admit finite projective-space embeddings. Every nonscalar simple seed constituent occurs in $H^m$ of a smooth projective scheme of relative dimension $m\le r-2$. Actual $F_5$ has $1\le m\le3$; the newly proved simplicity of $F_4$ gives $1\le m\le2$. General simplicity and sharp minimality remain unformalized. |
+| Theorem 12.1 | The exact eleven-element basis for the two cubics and ordinary quartic, and higher derivative-pair independence. The actual fifth-power origin and conifold fundamental fields are differentially isomorphic over $\mathbb C(z)$. The generated origin field has constants exactly $\mathbb C$, a faithful symplectic action, and all constant logarithm translations. Full symplectic image implies four-jet independence, with the full-image premise still open. Complete higher-jet bases and exact relative transcendence degrees remain unformalized. |
 | Theorem A.3 | The four degree bounds, existence at degree $D_*$ with all required row factors, and the upper bound for the primitive degree. |
 | Proposition A.4 | The prescribed coefficient and certificate divisibilities at all negative rows and the support of the pure row factors. |
 
@@ -166,8 +172,8 @@ using its actual scalar top-cohomology calculation.
 [FifthTorusMiddle](../geometry/BoundaryStrata/FifthTorusMiddle.lean)
 discharges the simplicity and nonscalar inputs for the actual ordinary
 fifth-power minimal module, placing it in degree three on its original
-smooth affine hypersurface. The general projective realization and
-minimality steps remain. [TorusProperDegree](../geometry/BoundaryStrata/TorusProperDegree.lean)
+smooth affine hypersurface. The projective realization is supplied below;
+the sharp minimality step remains. [TorusProperDegree](../geometry/BoundaryStrata/TorusProperDegree.lean)
 now supplies an unconditional smooth proper realization of that module
 in some degree $m$ with $1\le m\le3$. Its general endpoint applies to
 any nonscalar simple seed constituent and retains the bound $m\le r-2$.
@@ -175,8 +181,15 @@ any nonscalar simple seed constituent and retains the bound $m\le r-2$.
 preserves the entire original smooth affine open, and
 [SmoothAffineComparison](../geometry/BoundaryStrata/SmoothAffineComparison.lean)
 proves the horizontal comparison without a global freeness assumption on
-differential forms. Projectivity of the composite map and exclusion of
-all lower degrees remain explicit obligations.
+differential forms. [TorusProjectiveDegree](../geometry/BoundaryStrata/TorusProjectiveDegree.lean)
+now proves projectivity of the complete resolved structural map and of the
+realizing strata, with finite projective-space embeddings. It upgrades the
+proper bounds to projective bounds while retaining equality between degree
+and relative dimension. [QuarticSimple](../BinomialPowerSums/QuarticSimple.lean)
+proves simplicity of the actual rank-three quartic connection;
+[QuarticProjectiveDegree](../geometry/BoundaryStrata/QuarticProjectiveDegree.lean)
+gives its realization with $1\le m\le2$. Exclusion of the remaining lower
+degrees is still open.
 
 The new [degree-sensitive comparison](formalization-continuation-2026-12-13.md#degree-sensitive-geometry)
 retains the residue degree on the actual resolved compactification.
@@ -318,9 +331,10 @@ complements are now proved in
 [TorusSeedResidue](../geometry/BoundaryStrata/TorusSeedResidue.lean).
 [TorusAmbientCohomology](../geometry/BoundaryStrata/TorusAmbientCohomology.lean)
 now excludes the ambient torus term for every nonscalar simple seed
-constituent. The general application still requires a projective
-compactification carrying the constituent, the required seed simplicity
-and local block, and the monodromy bound in all smaller smooth degrees. Geometric origin alone does not specify
+constituent. The actual projective compactification carrying every
+nonscalar simple constituent is now constructed. The general application
+still requires seed simplicity, the required local block, and the monodromy
+bound in all smaller smooth degrees. Geometric origin alone does not specify
 the minimal degree.
 
 ## Theorems 1.5 and 12.1. Companion derivatives
@@ -342,9 +356,35 @@ independence of every last positive companion of both families over all
 seed derivatives, and retains every seed value over the rational-function
 field. No exponent is omitted. These results follow from the prescribed
 mixed tower and the strict convexity argument for every signed triple;
-the [current continuation](formalization-mixed-spaces-2026-12-13.md)
+the [mixed-space continuation](formalization-mixed-spaces-2026-12-13.md)
 gives the proof and exact scope. The earlier constructions described
 below remain available as separate entry points.
+
+### Arbitrary signed quadruples and uniform finite families
+
+[SignedPrescribedQuartic](../BinomialPowerSums/SignedPrescribedQuartic.lean)
+proves independence of any four alternating companions with prescribed
+exponents $4\le r_1<r_2<r_3<r_4$ at a common index
+$0<j<\lfloor r_1/2\rfloor$, over the field generated by all seed
+derivatives. Its discrete determinant proof has no asymptotic cutoff.
+
+[SignedPrescribedUniform](../BinomialPowerSums/SignedPrescribedUniform.lean)
+proves that, for each positive index $j$ and finite cardinality $n$, one
+cutoff works for every tuple of $n$ distinct prescribed exponents above
+it. There is no bound on the gaps between those exponents. A stronger
+version retains a fixed admissible reference exponent.
+[DiscreteChebyshev](../BinomialPowerSums/DiscreteChebyshev.lean) supplies
+the uniform determinant theorem from distinct exponential asymptotics;
+[DiscreteConsecutive](../BinomialPowerSums/DiscreteConsecutive.lean)
+propagates positivity from consecutive initial minors to arbitrary gaps.
+
+[SignedPrescribedMixed](../BinomialPowerSums/SignedPrescribedMixed.lean)
+retains these signed families with every admissible ordinary exponent at
+one positive index and a prescribed pair of ordinary companions at every
+higher index. The complete assertion across every prescribed sign,
+exponent, and intermediate index remains open. In particular, the
+uniform theorem does not settle every prescribed small-exponent family
+of cardinality greater than four.
 
 
 ### Three ordinary first companions and the larger mixed family
@@ -430,6 +470,31 @@ Every four consecutive derivatives, at any starting order, also form a
 linear basis of the actual derivative module and generate its full
 derivative field. These are linear and field-generation statements; the
 complete four-jet transcendence basis remains open.
+
+### Comparing the actual fifth-power fundamental fields
+
+[FifthSolutionRingComparison](../BinomialPowerSums/FifthSolutionRingComparison.lean)
+identifies the generated origin and conifold fundamental fields by a
+differential $\mathbb C(z)$-isomorphism. It identifies the conifold
+solution-ring fraction field with the published origin `Extension`;
+neither entire ambient Laurent-logarithm field is asserted to be that
+generated field. The proof specializes horizontal transition matrices
+after coefficientwise differential-ideal descent and upgrades mutual
+surjections using the Noetherian property.
+
+[FifthOriginTranslations](../BinomialPowerSums/FifthOriginTranslations.lean)
+constructs a faithful additive group of arbitrary constant logarithm
+translations on the actual origin field.
+[FifthConifoldTransport](../BinomialPowerSums/FifthConifoldTransport.lean)
+transports the conifold turn to the same field and retains its nonzero
+rank-one, square-zero variation on a complete horizontal system. The
+chosen comparison is not an explicit computed connection matrix.
+[FifthOrbitCriterion](../BinomialPowerSums/FifthOrbitCriterion.lean)
+proves that `FullSymplecticImage` implies independence of the four actual
+seed jets. Its orbit and polynomial-density deductions are proved, but
+the full-image hypothesis is still a hypothesis. Consequently neither
+the full differential Galois group nor unconditional four-jet
+independence is claimed here.
 
 ### Fifth-power differential orders
 

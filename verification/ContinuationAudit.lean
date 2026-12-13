@@ -1,3 +1,27 @@
+import BinomialPowerSums.FifthConifoldTransport
+import BinomialPowerSums.SymplecticVectorOrbit
+import BinomialPowerSums.SignedPrescribedUniform
+import BinomialPowerSums.SignedPrescribedQuartic
+import BinomialPowerSums.SignedPrescribedMixed
+import BinomialPowerSums.QuarticSimple
+import BinomialPowerSums.PolynomialOrbitIndependence
+import BinomialPowerSums.NoetherianRingEndomorphism
+import BinomialPowerSums.FormalLogTranslations
+import BinomialPowerSums.FifthSolutionRingComparison
+import BinomialPowerSums.FifthOriginTranslations
+import BinomialPowerSums.FifthOrbitCriterion
+import BinomialPowerSums.FifthConifoldComplex
+import BinomialPowerSums.DiscreteConsecutive
+import BinomialPowerSums.DiscreteChebyshev
+import BinomialPowerSums.DifferentialTensorProduct
+import BinomialPowerSums.DifferentialSolutionRingComparison
+import BinomialPowerSums.DifferentialSolutionRing
+import BinomialPowerSums.DifferentialPolynomialDescent
+import BinomialPowerSums.DifferentialFundamentalMatrix
+import BinomialPowerSums.DifferentialFundamentalComparison
+import BinomialPowerSums.DifferentialFractionComparison
+import BinomialPowerSums.DifferentialConstantSpecialization
+import BinomialPowerSums.DifferentialConstantDescent
 import BinomialPowerSums.CoincidentMixedInvariants
 import BinomialPowerSums.CoincidentOddInvariantTower
 import BinomialPowerSums.DifferentialConstantIndependence
@@ -168,7 +192,7 @@ import BinomialPowerSums.SimpleConstituentSerre
 import Lean.Util.CollectAxioms
 import Lean.Elab.Command
 
-/-! # Kernel recheck of the 13 December continuation
+/-! # Kernel recheck of the 13–14 December continuations
 
 The target modules are the new `BinomialPowerSums/*.lean` files relative
 to baseline commit `2609b3b671f56207d83b35703551d579b5e12846`.
@@ -354,7 +378,31 @@ run_cmd do
     `BinomialPowerSums.UnitCharacterDerivation,
     `BinomialPowerSums.TorusLaurentDensities,
     `BinomialPowerSums.TorusTopRankOne,
-    `BinomialPowerSums.AffineIsoConnection]
+    `BinomialPowerSums.AffineIsoConnection,
+    `BinomialPowerSums.DifferentialConstantDescent,
+    `BinomialPowerSums.DifferentialConstantSpecialization,
+    `BinomialPowerSums.DifferentialFractionComparison,
+    `BinomialPowerSums.DifferentialFundamentalComparison,
+    `BinomialPowerSums.DifferentialFundamentalMatrix,
+    `BinomialPowerSums.DifferentialPolynomialDescent,
+    `BinomialPowerSums.DifferentialSolutionRing,
+    `BinomialPowerSums.DifferentialSolutionRingComparison,
+    `BinomialPowerSums.DifferentialTensorProduct,
+    `BinomialPowerSums.DiscreteChebyshev,
+    `BinomialPowerSums.DiscreteConsecutive,
+    `BinomialPowerSums.FifthConifoldComplex,
+    `BinomialPowerSums.FifthOrbitCriterion,
+    `BinomialPowerSums.FifthOriginTranslations,
+    `BinomialPowerSums.FifthSolutionRingComparison,
+    `BinomialPowerSums.FormalLogTranslations,
+    `BinomialPowerSums.NoetherianRingEndomorphism,
+    `BinomialPowerSums.PolynomialOrbitIndependence,
+    `BinomialPowerSums.QuarticSimple,
+    `BinomialPowerSums.SignedPrescribedMixed,
+    `BinomialPowerSums.SignedPrescribedQuartic,
+    `BinomialPowerSums.SignedPrescribedUniform,
+    `BinomialPowerSums.SymplecticVectorOrbit,
+    `BinomialPowerSums.FifthConifoldTransport]
   let allowed := #[`propext, `Classical.choice, `Quot.sound]
   let mut found : NameSet := {}
   let mut names : NameSet := {}

@@ -29,7 +29,15 @@ jobs:
         run: |
           lake env true
           mapfile -t imports < <(grep -Erh --include='*.lean' '^(public )?import Mathlib' BinomialPowerSums StacksCore StacksFrontier .lake/packages/laguerre/PrimeNumberTheoremAnd | sed -nE 's/^(public )?import (Mathlib([.][A-Za-z0-9_]+)*).*$/\2/p' | sort -u)
-          lake exe cache get "${imports[@]}"
+          for attempt in 1 2 3; do
+            if lake exe cache get "${imports[@]}"; then
+              break
+            fi
+            if [ "$attempt" -eq 3 ]; then
+              exit 1
+            fi
+            sleep 5
+          done
       - name: Restore checked project modules
         uses: actions/cache@v4
         with:

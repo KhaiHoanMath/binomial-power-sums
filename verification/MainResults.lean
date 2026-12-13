@@ -1253,3 +1253,73 @@ example : Fintype.card
 #check FifthSolutionField.differential_embedding_range
 #check FifthSolutionField.differential_embedding_eq_automorphism
 #check FifthSolutionField.independent_constants_in_extension
+
+/-! ## Uniform prescribed signed families and arbitrary quadruples -/
+#check DiscreteChebyshev.eventually_positive
+#check DiscreteChebyshev.positive_of_initial_consecutive
+#check Coincident.SignedPrescribed.uniform_differences
+#check Coincident.SignedPrescribed.uniform_companions_with_reference
+#check Coincident.SignedPrescribed.uniform_actual_companions
+#check Coincident.SignedPrescribed.uniform_actual_with_seeds
+#check Coincident.SignedPrescribed.quartic_consecutive_positive
+#check Coincident.SignedPrescribed.reduced_three_differences_independent
+#check Coincident.SignedPrescribed.actual_quadruple_companions
+#check Coincident.SignedPrescribed.actual_quadruple_with_seeds
+#check Coincident.SignedPrescribed.quadruple_with_ordinary_tower
+#check Coincident.SignedPrescribed.uniform_with_ordinary_tower
+
+example : AlgebraicIndependent (PrimeJet.field PrimeJet.seeds)
+    ![CompanionJets.series (Companions.alternatingCompanion 8 3),
+      CompanionJets.series (Companions.alternatingCompanion 19 3),
+      CompanionJets.series (Companions.alternatingCompanion 104 3),
+      CompanionJets.series (Companions.alternatingCompanion 1001 3)] :=
+  Coincident.SignedPrescribed.actual_quadruple_companions
+    (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+
+example (n j : ℕ) (hj : 0 < j) :
+    ∃ N : ℕ, ∀ r : Fin n → ℕ, Function.Injective r → (∀ i, N ≤ r i) →
+      AlgebraicIndependent (PrimeJet.field PrimeJet.seeds)
+        (fun i ↦ CompanionJets.series (Companions.alternatingCompanion (r i) j)) :=
+  Coincident.SignedPrescribed.uniform_actual_companions n j hj
+
+/-! ## Differential descent and comparison of the actual fifth-power fields -/
+#check DifferentialConstants.eq_span_horizontal
+#check DifferentialConstants.polynomial_ideal_descent
+#check DifferentialConstants.exists_constant_specialization
+#check DifferentialMatrix.exists_differential_comparison
+#check DifferentialMatrix.exists_surjective_ring_comparison
+#check DifferentialMatrix.exists_solutionRing_equiv
+#check NoetherianRing.injective_of_surjective
+#check NoetherianRing.injective_of_mutual_surjections
+#check DifferentialFraction.equivalence_differential
+#check FifthSolutionRingComparison.origin_conifold_differential_equivalence
+#check FifthSolutionRingComparison.origin_conifold_fraction_equivalence
+#check FifthSolutionRingComparison.originFractionMap_surjective
+#check FifthSolutionRingComparison.conifold_to_origin_differential_equivalence
+
+/-! ## Actual origin translations and the explicit remaining group premise -/
+#check FifthSolutionField.originTranslationHom
+#check FifthSolutionField.originTranslationHom_injective
+#check PolynomialOrbit.independent_of_constant_orbit
+#check SymplecticVectorOrbit.exists_isometry_sending
+#check FifthSolutionField.fullColumnOrbit_of_fullSymplecticImage
+#check FifthSolutionField.four_seed_jets_of_fullOrbit
+#check FifthSolutionField.four_seed_jets_of_fullSymplecticImage
+
+/-! ## The actual ordinary quartic minimal connection -/
+#check QuarticFrobenius.module_finrank
+#check QuarticFrobenius.full_solutions
+#check QuarticFrobenius.quartic_simple
+#check QuarticFrobenius.seed_constituent
+
+/-! ## The actual conifold action in the common origin field -/
+#check FifthConifoldTransport.conifoldTurn
+#check FifthConifoldTransport.conifoldTurn_ne_one
+#check FifthConifoldTransport.transportedFunctional_solution
+#check FifthConifoldTransport.transported_basis_independent
+#check FifthConifoldTransport.transported_basis_span
+#check FifthConifoldTransport.transported_system_turn
+#check FifthConifoldTransport.transported_variation_formula
+#check FifthConifoldTransport.transported_variation_ne_zero
+#check FifthConifoldTransport.transported_variation_rank
+#check FifthConifoldTransport.transported_variation_square_zero
