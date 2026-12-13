@@ -1,3 +1,17 @@
+import BinomialPowerSums.CoincidentMixedInvariants
+import BinomialPowerSums.CoincidentOddInvariantTower
+import BinomialPowerSums.DifferentialConstantIndependence
+import BinomialPowerSums.DifferentialSolutionField
+import BinomialPowerSums.FifthSolutionAutomorphisms
+import BinomialPowerSums.FifthSolutionField
+import BinomialPowerSums.FifthSolutionNormality
+import BinomialPowerSums.JointCompanionJets
+import BinomialPowerSums.LastCompanions
+import BinomialPowerSums.PrescribedMixedSpaces
+import BinomialPowerSums.PrescribedMixedTower
+import BinomialPowerSums.SeedJetExtensions
+import BinomialPowerSums.SignedPrescribedConvexity
+import BinomialPowerSums.SignedPrescribedRecovery
 import BinomialPowerSums.AlgebraicCofiniteExtension
 import BinomialPowerSums.BoundedFractionLift
 import BinomialPowerSums.CoincidentAffineEvaluation
@@ -174,6 +188,20 @@ run_cmd do
   let env := (← getEnv).setExporting false
   let opts ← getOptions
   let targets := #[
+    `BinomialPowerSums.CoincidentMixedInvariants,
+    `BinomialPowerSums.CoincidentOddInvariantTower,
+    `BinomialPowerSums.DifferentialConstantIndependence,
+    `BinomialPowerSums.DifferentialSolutionField,
+    `BinomialPowerSums.FifthSolutionAutomorphisms,
+    `BinomialPowerSums.FifthSolutionField,
+    `BinomialPowerSums.FifthSolutionNormality,
+    `BinomialPowerSums.JointCompanionJets,
+    `BinomialPowerSums.LastCompanions,
+    `BinomialPowerSums.PrescribedMixedSpaces,
+    `BinomialPowerSums.PrescribedMixedTower,
+    `BinomialPowerSums.SeedJetExtensions,
+    `BinomialPowerSums.SignedPrescribedConvexity,
+    `BinomialPowerSums.SignedPrescribedRecovery,
     `BinomialPowerSums.AlgebraicCofiniteExtension,
     `BinomialPowerSums.BoundedFractionLift,
     `BinomialPowerSums.CoincidentAffineEvaluation,

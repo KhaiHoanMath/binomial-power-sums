@@ -20,6 +20,8 @@ adds every prescribed ordinary exponent at each fixed positive index,
 cofinite extension in both families, derivative-pair independence, and
 smooth proper realizations with explicit degree bounds.
 
+The [mixed-space continuation](formalization-mixed-spaces-2026-12-13.md) adds complete prescribed eight-space families, all last companions of both signs, arbitrary signed triples at a common index, the actual fifth-power differential solution field and its faithful symplectic automorphism action, finite projective embeddings over affine bases, and exact middle dimensions in proper residue realizations.
+
 The numbering here follows the accompanying *Binomial power sums, monodromy and arithmetic*.
 The [construction notes](proof-comparison.md) explain the different formal
 proof routes. All names below are relative to `BinomialPowerSums`.
@@ -33,9 +35,9 @@ in `Label.ordinary s` or `Label.alternating s` is $s=r-3$.
 
 | Revised result | What Lean proves without additional mathematical hypotheses |
 | --- | --- |
-| Theorem 1.5 | Every prescribed ordinary exponent at any one fixed positive index, over all seed derivatives. Every sufficiently large ordinary or alternating exponent extends any finite independent family. A prescribed mixed tower over $\mathbb C(z)$ includes all ordinary first companions, all seed values, and pairs at each higher index. The previous unrestricted linear independence and simultaneous infinite selections remain available. The fully prescribed simultaneous statement across both signs and all indices remains unformalized. |
-| Proposition 11.3 | Sharp smooth projective realizations at exponents two and three. The literal hypersurfaces are smooth, integral and nonempty of dimension $r-2$. Smooth proper compactifications and horizontal comparisons now apply to smooth integral affine algebras of finite type over fields of characteristic zero. Nonscalar simple seed constituents have proper realizations in degree at most $r-2$; the actual ordinary fifth-power module has such a realization in degree $1$, $2$ or $3$, and an affine realization in degree three. General simplicity, formal projectivity and sharp minimality remain unformalized. |
-| Theorem 12.1 | The exact eleven-element basis for the two cubics and ordinary quartic. For either seed family at $r\ge3$, a derivative pair is algebraically independent exactly when it is linearly independent. Every distinct derivative pair of the ordinary fifth-power seed is independent. Normalized derivative-field presentations remain available. Complete higher bases and predicted relative transcendence degrees remain unformalized. |
+| Theorem 1.5 | Complete bases for $F_3,F_4,F_p,F_q,T_3,T_4,T_u,T_v$ for arbitrary $5\le p<q$ and $5\le u<v$, with arbitrary minimal recurrences and rational representatives. Every last positive companion of both signs is independent over all seed derivatives. The prescribed mixed tower includes all ordinary rows at one positive index, three prescribed alternating rows at another, and pairs at each later stage. Arbitrary prescribed simultaneous collections remain unformalized. |
+| Proposition 11.3 | Sharp smooth projective realizations at exponents two and three. Actual smooth proper torus compactifications retain projective morphisms to their original closures. A nonscalar simple seed constituent occurs in $H^m$ of a smooth proper scheme of relative dimension $m\le r-2$; the actual fifth-power module has $1\le m\le3$ without extra constituent hypotheses. Projectivity and finite projective-space embedding are equivalent over every affine base. General simplicity, absolute projectivity of the resolved scheme, and sharp minimality remain unformalized. |
+| Theorem 12.1 | The exact eleven-element basis for the two cubics and ordinary quartic, and higher derivative-pair independence. The actual fifth-power solution field has a full fundamental matrix, constants exactly $\mathbb C$, and a faithful symplectic representation of all differential automorphisms containing the actual origin unipotent of index four. Cross-local comparison, full group identification, and complete higher-jet bases and relative transcendence degrees remain unformalized. |
 | Theorem A.3 | The four degree bounds, existence at degree $D_*$ with all required row factors, and the upper bound for the primitive degree. |
 | Proposition A.4 | The prescribed coefficient and certificate divisibilities at all negative rows and the support of the pure row factors. |
 
@@ -323,6 +325,28 @@ the minimal degree.
 
 ## Theorems 1.5 and 12.1. Companion derivatives
 
+
+### Current prescribed mixed endpoints
+
+[PrescribedMixedSpaces](../BinomialPowerSums/PrescribedMixedSpaces.lean)
+proves complete solution-space independence for the ordinary cubic and
+quartic, any two distinct higher ordinary exponents, the alternating
+cubic and quartic, and any two distinct higher alternating exponents.
+The result includes arbitrary rational bases, independently chosen
+minimal recurrences, and arbitrary rational representatives. For both
+signs at exponents three through six there are eighteen independent
+canonical generators.
+
+[LastCompanions](../BinomialPowerSums/LastCompanions.lean) proves joint
+independence of every last positive companion of both families over all
+seed derivatives, and retains every seed value over the rational-function
+field. No exponent is omitted. These results follow from the prescribed
+mixed tower and the strict convexity argument for every signed triple;
+the [current continuation](formalization-mixed-spaces-2026-12-13.md)
+gives the proof and exact scope. The earlier constructions described
+below remain available as separate entry points.
+
+
 ### Three ordinary first companions and the larger mixed family
 
 [`Coincident.OrdinaryBlocks.ordinary_triple`](../BinomialPowerSums/CoincidentOrdinaryTriple.lean)
@@ -562,6 +586,7 @@ For a concrete choice, at each $j\ge2$ use the following exponents.
 At $j=1$ take $F_3,F_4$ and one of $T_4,T_5$. Then
 `MixedPairs.last_with_seeds` includes every seed together with every
 last positive companion except that of the omitted alternating label.
+The new `Coincident.LastCompanions.with_all_seeds` removes that omission.
 Alternatively, `MixedPairs.last_with_eleven_jets` starts with the eleven
 entries displayed below in place of all seeds and the two first ordinary
 companions. The last positive companions alone do not exhaust the rows

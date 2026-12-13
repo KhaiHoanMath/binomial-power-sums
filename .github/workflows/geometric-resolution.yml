@@ -40,8 +40,10 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: geometry/.lake/packages/hironaka/.lake/build
-          key: hironaka-algebraic-v2-${{ hashFiles('lean-toolchain', 'geometry/lakefile.toml') }}
-          restore-keys: hironaka-algebraic-v1-${{ hashFiles('lean-toolchain', 'geometry/lakefile.toml') }}
+          key: hironaka-algebraic-v3-${{ hashFiles('lean-toolchain', 'geometry/lakefile.toml') }}
+          restore-keys: |
+            hironaka-algebraic-v2-${{ hashFiles('lean-toolchain', 'geometry/lakefile.toml') }}
+            hironaka-algebraic-v1-${{ hashFiles('lean-toolchain', 'geometry/lakefile.toml') }}
       - name: Fetch required Mathlib objects
         working-directory: geometry
         shell: bash
@@ -63,6 +65,12 @@ jobs:
           +Hironaka.Scheme.BlowUpSequence.StrictTransformIntegral
           +Hironaka.Scheme.BlowUp.Glue.Trivial
           +Hironaka.Resolution.Algebraic.Wlo05.EmbeddedRegWindow
+          +Hironaka.Algebra.SymmetricAlgebra.Lift
+          +Hironaka.Scheme.Snc.HasSncWith
+          +Hironaka.Scheme.Snc.RelativeDimension
+          +Hironaka.Scheme.ProjectiveBundle.Proper
+          +Hironaka.Algebra.Proj.BaseChange
+          +Hironaka.Scheme.BlowUpSequence.ConcatApi
       - name: Cache the checked resolution dependency
         if: steps.resolution-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -83,7 +91,7 @@ jobs:
           restore-keys: boundary-lean-v1-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'geometry/lakefile.toml') }}-
       - name: Check the period strata
         working-directory: geometry
-        run: lake --wfail build BoundaryResolution BoundaryStrata +BoundaryStrata.LogarithmicComplex +BoundaryStrata.DirectImage +BoundaryStrata.EtaleChartApplication +BoundaryStrata.MiddleDegree +BoundaryStrata.TorusHypersurfaceSmooth +BoundaryStrata.TorusPolarResidue +BoundaryStrata.TorusRelativeDimension +BoundaryStrata.TorusSeedResidue +BoundaryStrata.TorusAmbientCohomology +BoundaryStrata.FifthTorusMiddle +BoundaryStrata.TorusProperDegree
+        run: lake --wfail build BoundaryResolution BoundaryStrata +BoundaryStrata.LogarithmicComplex +BoundaryStrata.DirectImage +BoundaryStrata.EtaleChartApplication +BoundaryStrata.MiddleDegree +BoundaryStrata.TorusHypersurfaceSmooth +BoundaryStrata.TorusPolarResidue +BoundaryStrata.TorusRelativeDimension +BoundaryStrata.TorusSeedResidue +BoundaryStrata.TorusAmbientCohomology +BoundaryStrata.FifthTorusMiddle +BoundaryStrata.TorusProperDegree +BoundaryStrata.ProjectiveSpaceBundle +BoundaryStrata.TorusProjectiveModification
       - name: Verify the axioms of the geometric application
         working-directory: geometry
         run: lake env lean -DwarningAsError=true Audit.lean

@@ -1,3 +1,8 @@
+import BoundaryStrata.ProjectiveEmbedding
+import BoundaryStrata.ProjectiveModification
+import BoundaryStrata.ProjectiveSpaceBundle
+import BoundaryStrata.StratumRelativeDimension
+import BoundaryStrata.TorusProjectiveModification
 import BoundaryStrata.TorusProperDegree
 import BoundaryStrata.FifthTorusMiddle
 import BoundaryStrata.TorusAmbientCohomology
@@ -101,7 +106,19 @@ run_cmd do
       ``BinomialPowerSums.TorusProperDegree.ordinary_seed_proper_degree_le,
       ``BinomialPowerSums.TorusProperDegree.alternating_seed_proper_degree_le,
       ``BinomialPowerSums.TorusProperDegree.fifth_seed_proper_degree_le_three,
-      ``BinomialPowerSums.TorusProperDegree.fifth_seed_proper_degree_one_to_three] do
+      ``BinomialPowerSums.TorusProperDegree.fifth_seed_proper_degree_one_to_three,
+      ``BinomialPowerSums.ProjectiveEmbedding.projective_affine_embedding,
+      ``BinomialPowerSums.ProjectiveEmbedding.projective_affine_iff,
+      ``BinomialPowerSums.ProjectiveEmbedding.projective_closed_comp,
+      ``BinomialPowerSums.BoundaryResolution.ClosureResolution.closureMap_projective,
+      ``BinomialPowerSums.BoundaryResolution.ClosureResolution.modification_projective,
+      ``BinomialPowerSums.BoundaryResolution.ClosureResolution.resolved_dimension,
+      ``BinomialPowerSums.BoundaryResolution.snc_stratum_stalk_dimension,
+      ``BinomialPowerSums.BoundaryResolution.snc_stratum_relative_dimension,
+      ``BinomialPowerSums.BoundaryResolution.ResolvedOpen.stratum_relative_dimension,
+      ``BinomialPowerSums.TorusHypersurface.ordinary_modification_projective,
+      ``BinomialPowerSums.TorusHypersurface.alternating_modification_projective,
+      ``BinomialPowerSums.TorusProjectiveModification.fifth_seed_projective_modification_degree_one_to_three] do
     let axioms ← Lean.collectAxioms n
     for ax in axioms do
       unless [``propext, ``Classical.choice, ``Quot.sound].contains ax do
@@ -181,7 +198,12 @@ run_cmd do
     `BoundaryStrata.FifthTorusMiddle,
     `BoundaryStrata.SmoothAffineCompactification,
     `BoundaryStrata.SmoothAffineComparison,
-    `BoundaryStrata.TorusProperDegree]
+    `BoundaryStrata.TorusProperDegree,
+    `BoundaryStrata.ProjectiveEmbedding,
+    `BoundaryStrata.ProjectiveModification,
+    `BoundaryStrata.ProjectiveSpaceBundle,
+    `BoundaryStrata.StratumRelativeDimension,
+    `BoundaryStrata.TorusProjectiveModification]
   let allowed := #[`propext, `Classical.choice, `Quot.sound]
   let mut found : NameSet := {}
   let mut names : NameSet := {}

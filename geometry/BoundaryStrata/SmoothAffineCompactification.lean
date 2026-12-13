@@ -25,7 +25,7 @@ set_option maxHeartbeats 950000
 
 variable {k : Type} [Field k] [CharZero k]
 
-private theorem integral_image {U X : Scheme} (j : U ⟶ X)
+theorem integral_image {U X : Scheme} (j : U ⟶ X)
     [QuasiCompact j] [IsIntegral U] : IsIntegral j.image := by
   have he : j.ker = vanishingIdeal (.closure (j '' (⊤ : Set U))) := by
     calc j.ker = (⊥ : U.IdealSheafData).map j := (map_bot j).symm
@@ -44,7 +44,7 @@ private theorem integral_image {U X : Scheme} (j : U ⟶ X)
     exact h
   exact isIntegral_of_irreducibleSpace_of_isReduced _
 
-private theorem blowup_integral {X : Scheme} [IsIntegral X] [IsLocallyNoetherian X]
+theorem blowup_integral {X : Scheme} [IsIntegral X] [IsLocallyNoetherian X]
     (D : X.IdealSheafData) [Nonempty D.blowUp] : IsIntegral D.blowUp := by
   have hD : D ≠ ⊥ := by
     intro he
@@ -67,7 +67,7 @@ private theorem blowup_integral {X : Scheme} [IsIntegral X] [IsLocallyNoetherian
     (Scheme.isIso_subschemeι_iff_eq_bot _).mpr rfl
   exact @IsIntegral.of_isIso _ _ h (⊥ : D.blowUp.IdealSheafData).subschemeι inferInstance
 
-private theorem last_integral : ∀ {X : Scheme} [IsIntegral X] [IsLocallyNoetherian X]
+theorem last_integral : ∀ {X : Scheme} [IsIntegral X] [IsLocallyNoetherian X]
     (S : BlowUpSequence X) [Nonempty S.last], IsIntegral S.last
   | X, _, _, .nil _, _ => by change IsIntegral X; infer_instance
   | _, _, _, .cons _ D rest, hne => by
@@ -78,7 +78,7 @@ private theorem last_integral : ∀ {X : Scheme} [IsIntegral X] [IsLocallyNoethe
     exact last_integral rest
 
 omit [CharZero k] in
-private theorem range_smooth {U X : Scheme} (j : U ⟶ X) [IsOpenImmersion j]
+theorem range_smooth {U X : Scheme} (j : U ⟶ X) [IsOpenImmersion j]
     (p : X ⟶ Spec (.of k)) [LocallyOfFinitePresentation p] [Smooth (j ≫ p)] :
     j.opensRange ≤ p.smoothLocus := by
   rintro _ ⟨x,rfl⟩

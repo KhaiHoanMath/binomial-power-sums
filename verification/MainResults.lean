@@ -1186,3 +1186,70 @@ open scoped RatFunc
 example (k l : ℕ) (hkl : k ≠ l) :
     AlgebraicIndependent (RatFunc ℂ) ![FifthComplex.complexJet k,FifthComplex.complexJet l] :=
   FifthComplex.distinct_derivative_pairs_independent hkl
+
+/-! ## Prescribed signed triples and complete mixed solution spaces -/
+#check Coincident.SignedPrescribed.coordinate_determinant_pos
+#check Coincident.SignedPrescribed.reduced_differences_independent
+#check Coincident.SignedPrescribed.reduced_triple_independent
+#check Coincident.SignedPrescribed.relative_companions_from_differences
+#check Coincident.SignedPrescribed.actual_triple_companions
+#check Coincident.SignedPrescribed.actual_triple_with_seeds
+#check Coincident.MixedOddInvariants.all_ordinary_over_invariants
+#check Coincident.OddInvariantTower.odd_supported_moving
+#check Coincident.OddInvariantTower.ordinary_tower_joint_invariants
+#check Coincident.PrescribedMixed.independent
+#check Coincident.PrescribedMixed.with_all_seeds
+#check Coincident.MixedSpaces.labels_independent
+#check Coincident.MixedSpaces.space_of_eight
+#check Coincident.MixedSpaces.minimal_recurrences
+#check Coincident.MixedSpaces.three_through_six
+#check Coincident.MixedSpaces.three_through_six_card
+#check Coincident.LastCompanions.lastIndex_is_last
+#check Coincident.LastCompanions.independent
+#check Coincident.LastCompanions.with_all_seeds
+
+example : AlgebraicIndependent (PrimeJet.field PrimeJet.seeds)
+    ![CompanionJets.series (Companions.alternatingCompanion 8 3),
+      CompanionJets.series (Companions.alternatingCompanion 19 3),
+      CompanionJets.series (Companions.alternatingCompanion 104 3)] :=
+  Coincident.SignedPrescribed.actual_triple_companions
+    (by decide) (by decide) (by decide) (by decide) (by decide)
+
+example (s t u v : ℕ) (hst : s < t) (huv : u < v) :
+    LucasRelations.SpaceIndependent (Coincident.MixedSpaces.labels s t u v) :=
+  Coincident.MixedSpaces.labels_independent hst huv
+
+example : Fintype.card
+    (Σ k : Fin 8, Fin (Coincident.MixedSpaces.labels 0 1 0 1 k).width) = 18 :=
+  Coincident.MixedSpaces.three_through_six_card
+
+/-! ## Derivative pairs jointly with every remaining seed label -/
+#check LucasRelations.seed_field_family_with_remaining_jets
+#check LucasRelations.seed_pair_with_remaining_jets
+#check LucasRelations.seed_pair_below_arithmetic_bound_with_remaining
+#check FifthComplex.distinct_derivative_pair_with_all_other_jets
+#check FifthComplex.relative_family_with_distinct_derivative_pair
+#check Coincident.LastCompanions.with_fifth_pair_and_all_other_jets
+
+/-! ## The actual fifth-power solution field and its automorphisms -/
+#check PeriodSubquotient.Connection.solutionField_eq_basis
+#check PeriodSubquotient.Connection.solutionField_derivative
+#check PeriodSubquotient.Connection.solutionField_eq_of_full_bases
+#check DifferentialConstants.independent_over_differential_field
+#check FifthSolutionField.generated_by_fundamental_matrix
+#check FifthSolutionField.finitely_generated
+#check FifthSolutionField.derivative_mem
+#check FifthSolutionField.base_constants
+#check FifthSolutionField.constants
+#check FifthSolutionField.fundamentalMatrix_determinant_ne_zero
+#check FifthSolutionField.full_solutions
+#check FifthSolutionField.independent_of_basis
+#check FifthSolutionField.minimal
+#check FifthSolutionField.representation_injective
+#check FifthSolutionField.actionMatrix_symplectic
+#check FifthSolutionField.actionMatrix_originTurn
+#check FifthSolutionField.origin_variation_nilpotency
+#check FifthSolutionField.fundamentalMatrix_equation
+#check FifthSolutionField.differential_embedding_range
+#check FifthSolutionField.differential_embedding_eq_automorphism
+#check FifthSolutionField.independent_constants_in_extension
