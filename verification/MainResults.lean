@@ -1057,3 +1057,34 @@ The specialization to the resolved faces is checked in the geometry build.
 #check Coincident.MixedDigits.paired_independent
 #check Coincident.MixedDigits.independent_of_linearIndependent
 #check Coincident.MixedDigits.basis_independent
+
+/-! ## Actual alternating companions with unbounded coincident multiplicity -/
+#check Coincident.AlternatingEveryIndex.exponents_strictMono
+#check Coincident.AlternatingEveryIndex.in_recurrence_range
+#check Coincident.AlternatingEveryIndex.alternating_over_all_seed_derivatives
+#check Coincident.AlternatingEveryIndex.arbitrarily_many_at_every_positive_index
+#check Coincident.AlternatingEveryIndex.all_seeds_independent
+
+/-! ## Literal seed periods on both actual polar complements -/
+#check TorusSeedPeriod.ordinary_hasSum
+#check TorusSeedPeriod.ordinary_kernel
+#check TorusSeedPeriod.ordinary_laurent_quotient
+#check TorusSeedPeriod.ordinary_equation_coordinates
+#check TorusSeedPeriod.ordinaryOpenCoordinates
+#check TorusSeedPeriod.ordinaryOpenCoordinates_parameter
+#check TorusSeedPeriod.alternating_hasSum
+#check TorusSeedPeriod.alternating_kernel
+#check TorusSeedPeriod.alternating_laurent_quotient
+#check TorusSeedPeriod.alternating_equation_coordinates
+#check TorusSeedPeriod.alternatingOpenCoordinates
+#check TorusSeedPeriod.alternatingOpenCoordinates_parameter
+#check Coincident.MixedHarmonicFamily.independent_over_all_seed_derivatives
+#check Coincident.MixedHarmonicFamily.finite_independent
+
+/-! ## Cross-family constants and invariant coefficient fields -/
+#check Coincident.CrossConstants.half_affine_full_constant
+#check Coincident.CrossConstants.ordinary_half_constant
+#check Coincident.CrossConstants.ordinary_supported_half
+#check SeedInvariantScalars.independent_of_joint
+#check SeedInvariantScalars.silent
+#check PartialPrimeFlow.Operation.unit_parabolic_independent

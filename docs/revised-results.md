@@ -13,7 +13,7 @@ companions at its first positive index, actual quartic and fifth-power formal lo
 blocks, simplicity of the fifth-power minimal module over $\mathbb Q(z)$,
 a full local solution system, and degree-sensitive comparison on the
 resolved boundary.
-The [latest continuation](formalization-unbounded-2026-12-13.md) adds an infinite selected family of coincident ordinary companions at each fixed positive index, simplicity of the full actual $F_5$ derivative span over $\mathbb C(z)$, and smoothness, integrality and nonemptiness of both defining torus hypersurfaces for every exponent. The three unrestricted assertions remain incomplete.
+The [latest continuation](formalization-unbounded-2026-12-13.md) adds an infinite selected family of coincident companions in either family at each fixed positive index, simplicity of the full actual $F_5$ derivative span over $\mathbb C(z)$, and smoothness, integrality and nonemptiness of both defining torus hypersurfaces for every exponent. The three unrestricted assertions remain incomplete.
 
 The numbering here follows the accompanying *Binomial power sums, monodromy and arithmetic*.
 The [construction notes](proof-comparison.md) explain the different formal
@@ -28,8 +28,8 @@ in `Label.ordinary s` or `Label.alternating s` is $s=r-3$.
 
 | Revised result | What Lean proves without additional mathematical hypotheses |
 | --- | --- |
-| Theorem 1.5 | Algebraic independence for all seeds and the previously verified companion collections. Unrestricted joint linear independence, including `1`, for all companions, arbitrary rational solution bases and finite-prefix changes. An infinite selected family of coincident ordinary companions at each fixed positive index is algebraically independent over all seed derivatives. The quantifier over every prescribed exponent collection remains unformalized. |
-| Proposition 11.3 | Both actual torus hypersurfaces at $r=2$ and $r=3$, with smooth projective compactifications and sharp minimal degree. The signed cubic uses its structural map over the original field; the ordinary cubic has an explicit dense open embedding. The literal hypersurfaces are smooth, integral and nonempty for every $r\ge2$. The general projective degree-$r-2$ statement remains unformalized. |
+| Theorem 1.5 | Algebraic independence for all seeds and the previously verified companion collections. Unrestricted joint linear independence, including `1`, for all companions, arbitrary rational solution bases and finite-prefix changes. An infinite selected family of coincident companions in either family at each fixed positive index is algebraically independent over all seed derivatives. The quantifier over every prescribed exponent collection remains unformalized. |
+| Proposition 11.3 | Both actual torus hypersurfaces at $r=2$ and $r=3$, with smooth projective compactifications and sharp minimal degree. The signed cubic uses its structural map over the original field; the ordinary cubic has an explicit dense open embedding. The literal hypersurfaces are smooth, integral and nonempty of relative dimension $r-2$ for every $r\ge2$, with a horizontal first-residue comparison to their cohomology. The general projective degree-$r-2$ statement remains unformalized. |
 | Theorem 12.1 | The prescribed basis and exact lengths for the two cubics and ordinary quartic, with transcendence degree 11 for the triple. For arbitrary selected seeds, a rational-function presentation of the derivative field over its differential field of normalized jets, with one free variable per seed. Exact general projective dimensions and higher companion lengths remain unformalized. |
 | Theorem A.3 | The four degree bounds, existence at degree $D_*$ with all required row factors, and the upper bound for the primitive degree. |
 | Proposition A.4 | The prescribed coefficient and certificate divisibilities at all negative rows and the support of the pure row factors. |

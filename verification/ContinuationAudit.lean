@@ -1,3 +1,18 @@
+import BinomialPowerSums.CoincidentMixedHarmonicFamily
+import BinomialPowerSums.SeedInvariantScalars
+import BinomialPowerSums.PartialPrimeConstants
+import BinomialPowerSums.PartialPrimeUnitParabolic
+import BinomialPowerSums.CoincidentFieldRecovery
+import BinomialPowerSums.TorusSignedSeedCoordinates
+import BinomialPowerSums.TorusSignedSeedPeriod
+import BinomialPowerSums.TorusSeedCoordinates
+import BinomialPowerSums.TorusSeedPeriod
+import BinomialPowerSums.CoincidentCrossConstants
+import BinomialPowerSums.CoincidentAlternatingEveryIndex
+import BinomialPowerSums.CoincidentSignedRecovery
+import BinomialPowerSums.CoincidentSignedIndependence
+import BinomialPowerSums.CoincidentSignedCoordinates
+import BinomialPowerSums.CoincidentSignedVelocities
 import BinomialPowerSums.CoincidentMixedDigitIndependence
 import BinomialPowerSums.CoincidentMixedDigitCoordinates
 import BinomialPowerSums.CoincidentCoordinateIndependence
@@ -216,7 +231,22 @@ run_cmd do
     `BinomialPowerSums.PartialPrimeParabolic,
     `BinomialPowerSums.CoincidentCoordinateIndependence,
     `BinomialPowerSums.CoincidentMixedDigitCoordinates,
-    `BinomialPowerSums.CoincidentMixedDigitIndependence]
+    `BinomialPowerSums.CoincidentMixedDigitIndependence,
+    `BinomialPowerSums.CoincidentSignedVelocities,
+    `BinomialPowerSums.CoincidentSignedCoordinates,
+    `BinomialPowerSums.CoincidentSignedIndependence,
+    `BinomialPowerSums.CoincidentSignedRecovery,
+    `BinomialPowerSums.CoincidentAlternatingEveryIndex,
+    `BinomialPowerSums.CoincidentCrossConstants,
+    `BinomialPowerSums.TorusSeedPeriod,
+    `BinomialPowerSums.TorusSeedCoordinates,
+    `BinomialPowerSums.TorusSignedSeedPeriod,
+    `BinomialPowerSums.TorusSignedSeedCoordinates,
+    `BinomialPowerSums.CoincidentFieldRecovery,
+    `BinomialPowerSums.PartialPrimeUnitParabolic,
+    `BinomialPowerSums.PartialPrimeConstants,
+    `BinomialPowerSums.SeedInvariantScalars,
+    `BinomialPowerSums.CoincidentMixedHarmonicFamily]
   let allowed := #[`propext, `Classical.choice, `Quot.sound]
   let mut found : NameSet := {}
   let mut names : NameSet := {}
