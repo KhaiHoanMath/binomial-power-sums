@@ -504,6 +504,7 @@ import BinomialPowerSums.FifthConifoldField
 import BinomialPowerSums.FifthConifoldFullSolutions
 import BinomialPowerSums.FifthConifoldModule
 import BinomialPowerSums.FifthConifoldSeed
+import BinomialPowerSums.FifthConifoldTransport
 import BinomialPowerSums.FifthDerivativePairs
 import BinomialPowerSums.FifthExplicitRecurrence
 import BinomialPowerSums.FifthFrobeniusBlock

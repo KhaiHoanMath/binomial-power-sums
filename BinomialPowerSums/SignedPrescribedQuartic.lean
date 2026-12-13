@@ -39,14 +39,6 @@ def cubicCoordinate (r : ℕ) : ℚ :=
     + 420*3^r
     - 1239*2^r
 
-private theorem power_square (a : ℚ) (r : ℕ) : (a^r)^2=(a*a)^r := by
-  rw [mul_pow]
-  ring
-
-private theorem power_cube (a : ℚ) (r : ℕ) : (a^r)^3=(a*a*a)^r := by
-  simp only [mul_pow]
-  ring
-
 private theorem raw_three (r : ℕ) :
     raw r 3 = 363/70-(29/10)*7^r+(47/30)*21^r-(1/2)*35^r := by
   norm_num [raw,weight,harmonicSum,reciprocalWeight,sum_range_succ,Nat.choose]
@@ -61,10 +53,14 @@ theorem reduced_three (s : ℕ) : coeff 3 (halfReduced s) =
     reduced_constant,raw_three] at h
   unfold linearCoordinate quadraticCoordinate at h
   ring_nf at h
-  simp only [power_square,power_cube,← mul_pow] at h
+  simp only [← mul_pow] at h
   norm_num at h
   unfold cubicCoordinate
   ring_nf at h ⊢
+  have h4 : (2 : ℚ)^(s*2)=4^s := by
+    rw [Nat.mul_comm,pow_mul]
+    norm_num
+  rw [h4] at h
   linarith only [h]
 
 private def deltaFirst (r : ℕ) : ℚ := 2*3^r-2*2^r
@@ -161,17 +157,18 @@ private theorem consecutiveThird_identity (r : ℕ) : consecutiveThird r =
     + 1201200*36^r
     + 808080*30^r
     - 433440*24^r := by
-  simp only [consecutiveThird,Matrix.det_fin_three,Matrix.cons_val_zero,
-    Matrix.cons_val_one,Matrix.cons_val_two,deltaFirst,deltaSecond,deltaThird,pow_add]
+  norm_num [consecutiveThird,Matrix.det_fin_three,Matrix.vecHead,Matrix.vecTail,Matrix.cons_val_two,
+    deltaFirst,deltaSecond,deltaThird,pow_add]
   ring_nf
-  simp only [power_square,power_cube,← mul_pow]
+  simp only [← mul_pow]
   norm_num
   ring
 
 private theorem consecutiveThird_pos {r : ℕ} (hr : 3 ≤ r) : 0 < consecutiveThird r := by
   by_cases he : r=3
   · subst r
-    norm_num [consecutiveThird,deltaFirst,deltaSecond,deltaThird,Matrix.det_fin_three]
+    norm_num [consecutiveThird,deltaFirst,deltaSecond,deltaThird,Matrix.det_fin_three,
+      Matrix.vecHead,Matrix.vecTail,Matrix.cons_val_two]
   · obtain ⟨n,rfl⟩ : ∃ n,r=n+4 := ⟨r-4,by omega⟩
     rw [consecutiveThird_identity]
     have h1050 : 0 < (1050:ℚ)^n := by positivity
@@ -236,11 +233,18 @@ private theorem quartic_difference (i : Fin 3) (r : ℕ) :
     difference quarticFunctions i r =
       ((![deltaFirst (r+3),deltaSecond (r+3),deltaThird (r+3)] i : ℚ) : ℝ) := by
   fin_cases i
-  all_goals simp only [difference,quarticFunctions,Matrix.cons_val_zero,
-    Matrix.cons_val_one,Matrix.cons_val_two,Matrix.cons_val_three,div_one]
-  · rw [show r+1+3=r+3+1 by omega,← Rat.cast_sub,first_step]
-  · rw [show r+1+3=r+3+1 by omega,← Rat.cast_sub,second_step]
-  · rw [show r+1+3=r+3+1 by omega,← Rat.cast_sub,third_step]
+  · change (linearCoordinate (r+1+3) : ℝ)/1-linearCoordinate (r+3)/1 =
+      (deltaFirst (r+3) : ℝ)
+    simp only [div_one]
+    rw [show r+1+3=r+3+1 by omega,← Rat.cast_sub,first_step]
+  · change (quadraticCoordinate (r+1+3) : ℝ)/1-quadraticCoordinate (r+3)/1 =
+      (deltaSecond (r+3) : ℝ)
+    simp only [div_one]
+    rw [show r+1+3=r+3+1 by omega,← Rat.cast_sub,second_step]
+  · change (cubicCoordinate (r+1+3) : ℝ)/1-cubicCoordinate (r+3)/1 =
+      (deltaThird (r+3) : ℝ)
+    simp only [div_one]
+    rw [show r+1+3=r+3+1 by omega,← Rat.cast_sub,third_step]
 
 theorem quartic_consecutive_positive : InitialConsecutivePositive quarticFunctions 0 := by
   intro k hk r _
@@ -261,23 +265,21 @@ theorem quartic_consecutive_positive : InitialConsecutivePositive quarticFunctio
           (quadraticCoordinate (r+5)-quadraticCoordinate (r+3))-
         (quadraticCoordinate (r+4)-quadraticCoordinate (r+3))*
           (linearCoordinate (r+5)-linearCoordinate (r+3)) := by exact_mod_cast h
-    simp only [evaluation,Matrix.det_fin_three,quarticFunctions]
-    norm_num only [Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.cons_val_two,
-      Fin.castLE_mk,Fin.val_zero,Fin.val_one,Fin.reduceFinMk,Nat.add_zero,
-      Nat.add_assoc,zero_add,one_mul,mul_one] at *
+    norm_num [evaluation,Matrix.det_fin_three,quarticFunctions,
+      Matrix.vecHead,Matrix.vecTail,Matrix.cons_val_two,Fin.castLE,Nat.add_assoc]
     nlinarith only [hR]
   · have he := consecutive_identity quarticFunctions r
       (by intro i; simp [quarticFunctions])
     have hp : evaluation quarticFunctions (fun i ↦ r+i.val)=
         ((consecutiveThird (r+3) : ℚ) : ℝ) := by
       rw [he]
-      simp only [quarticFunctions,Matrix.cons_val_zero,Finset.prod_const_one,one_mul]
+      have hpivot : (∏ i : Fin 4,quarticFunctions 0 (r+i.val))=1 := by
+        simp [quarticFunctions]
+      rw [hpivot,one_mul]
       unfold evaluation consecutiveThird
-      simp only [Matrix.det_fin_three,quartic_difference,Matrix.cons_val_zero,
-        Matrix.cons_val_one,Matrix.cons_val_two,Fin.val_zero,Fin.val_one,
-        Fin.reduceFinMk,Nat.add_zero]
-      push_cast
-      simp only [Nat.add_assoc,Nat.add_left_comm,Nat.add_comm]
+      simp only [Matrix.det_fin_three,quartic_difference]
+      norm_num [Matrix.vecHead,Matrix.vecTail,Matrix.cons_val_two,Nat.add_assoc] <;>
+        push_cast <;> ring
     have h := consecutiveThird_pos (r:=r+3) (by omega)
     change 0 < evaluation quarticFunctions (fun i ↦ r+i.val)
     rw [hp]
@@ -291,27 +293,23 @@ theorem reduced_quadruple_independent {s t u v : ℕ} (hs : 2 ≤ s)
   let r : Fin 4 → ℕ := ![s-2,t-2,u-2,v-2]
   have hr : StrictMono r := by
     intro i j hij
-    fin_cases i <;> fin_cases j <;>
-      simp only [r,Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.cons_val_two,
-        Matrix.cons_val_three] at * <;> omega
+    fin_cases i <;> fin_cases j <;> dsimp [r] at * <;> omega
   have hd := positive_of_initial_consecutive quarticFunctions 0
     quartic_consecutive_positive r hr (fun _ ↦ Nat.zero_le _)
   have hli := Matrix.linearIndependent_rows_of_det_ne_zero hd.ne'
   rw [Fintype.linearIndependent_iff] at hli ⊢
   intro a ha i
   rw [Fin.sum_univ_four] at ha
+  change a 0 • halfReduced s+a 1 • halfReduced t+
+    a 2 • halfReduced u+a 3 • halfReduced v=0 at ha
   have h0 := congrArg (coeff 0) ha
   have h1 := congrArg (coeff 1) ha
   have h2 := congrArg (coeff 2) ha
   have h3 := congrArg (coeff 3) ha
-  simp only [map_add,map_smul,smul_eq_mul,map_zero,Matrix.cons_val_zero,
-    Matrix.cons_val_one,Matrix.cons_val_two,Matrix.cons_val_three,reduced_constant] at h0
-  simp only [map_add,map_smul,smul_eq_mul,map_zero,Matrix.cons_val_zero,
-    Matrix.cons_val_one,Matrix.cons_val_two,Matrix.cons_val_three,reduced_one] at h1
-  simp only [map_add,map_smul,smul_eq_mul,map_zero,Matrix.cons_val_zero,
-    Matrix.cons_val_one,Matrix.cons_val_two,Matrix.cons_val_three,reduced_two] at h2
-  simp only [map_add,map_smul,smul_eq_mul,map_zero,Matrix.cons_val_zero,
-    Matrix.cons_val_one,Matrix.cons_val_two,Matrix.cons_val_three,reduced_three] at h3
+  simp only [map_add,map_smul,smul_eq_mul,map_zero,reduced_constant] at h0
+  simp only [map_add,map_smul,smul_eq_mul,map_zero,reduced_one] at h1
+  simp only [map_add,map_smul,smul_eq_mul,map_zero,reduced_two] at h2
+  simp only [map_add,map_smul,smul_eq_mul,map_zero,reduced_three] at h3
   have he : ∑ k : Fin 4,(a k : ℝ) • (fun j ↦ quarticFunctions j (r k))=0 := by
     funext j
     simp only [Finset.sum_apply,Pi.smul_apply,Pi.zero_apply,smul_eq_mul,Fin.sum_univ_four]
@@ -320,21 +318,31 @@ theorem reduced_quadruple_independent {s t u v : ℕ} (hs : 2 ≤ s)
     have hu' : u-2+3=u+1 := by omega
     have hv' : v-2+3=v+1 := by omega
     fin_cases j
-    · simp only [quarticFunctions,Matrix.cons_val_zero,mul_one]
+    · change (a 0 : ℝ)*1+(a 1 : ℝ)*1+(a 2 : ℝ)*1+(a 3 : ℝ)*1=0
+      simp only [mul_one]
       have hq : a 0+a 1+a 2+a 3=0 := by linarith only [h0]
       exact_mod_cast hq
-    · simp only [quarticFunctions,r,Matrix.cons_val_zero,Matrix.cons_val_one,
-        Matrix.cons_val_two,Matrix.cons_val_three,hs',ht',hu',hv']
+    · change (a 0 : ℝ)*(linearCoordinate (s-2+3) : ℝ)+
+        (a 1 : ℝ)*(linearCoordinate (t-2+3) : ℝ)+
+        (a 2 : ℝ)*(linearCoordinate (u-2+3) : ℝ)+
+        (a 3 : ℝ)*(linearCoordinate (v-2+3) : ℝ)=0
+      rw [hs',ht',hu',hv']
       have hq : a 0*linearCoordinate (s+1)+a 1*linearCoordinate (t+1)+
           a 2*linearCoordinate (u+1)+a 3*linearCoordinate (v+1)=0 := by nlinarith only [h0,h1]
       exact_mod_cast hq
-    · simp only [quarticFunctions,r,Matrix.cons_val_zero,Matrix.cons_val_one,
-        Matrix.cons_val_two,Matrix.cons_val_three,hs',ht',hu',hv']
+    · change (a 0 : ℝ)*(quadraticCoordinate (s-2+3) : ℝ)+
+        (a 1 : ℝ)*(quadraticCoordinate (t-2+3) : ℝ)+
+        (a 2 : ℝ)*(quadraticCoordinate (u-2+3) : ℝ)+
+        (a 3 : ℝ)*(quadraticCoordinate (v-2+3) : ℝ)=0
+      rw [hs',ht',hu',hv']
       have hq : a 0*quadraticCoordinate (s+1)+a 1*quadraticCoordinate (t+1)+
           a 2*quadraticCoordinate (u+1)+a 3*quadraticCoordinate (v+1)=0 := by nlinarith only [h0,h2]
       exact_mod_cast hq
-    · simp only [quarticFunctions,r,Matrix.cons_val_zero,Matrix.cons_val_one,
-        Matrix.cons_val_two,Matrix.cons_val_three,hs',ht',hu',hv']
+    · change (a 0 : ℝ)*(cubicCoordinate (s-2+3) : ℝ)+
+        (a 1 : ℝ)*(cubicCoordinate (t-2+3) : ℝ)+
+        (a 2 : ℝ)*(cubicCoordinate (u-2+3) : ℝ)+
+        (a 3 : ℝ)*(cubicCoordinate (v-2+3) : ℝ)=0
+      rw [hs',ht',hu',hv']
       have hq : a 0*cubicCoordinate (s+1)+a 1*cubicCoordinate (t+1)+
           a 2*cubicCoordinate (u+1)+a 3*cubicCoordinate (v+1)=0 := by nlinarith only [h0,h3]
       exact_mod_cast hq
@@ -351,11 +359,11 @@ theorem reduced_three_differences_independent {s t u v : ℕ} (hs : 2 ≤ s)
   have hb : ∑ z : Fin 4,(![-a 0-a 1-a 2,a 0,a 1,a 2] z) •
       (![halfReduced s,halfReduced t,halfReduced u,halfReduced v] z)=0 := by
     rw [Fin.sum_univ_four]
-    simp only [Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.cons_val_two,
-      Matrix.cons_val_three]
+    change (-a 0-a 1-a 2) • halfReduced s+a 0 • halfReduced t+
+      a 1 • halfReduced u+a 2 • halfReduced v=0
     rw [Fin.sum_univ_three] at ha
-    simp only [differences,Matrix.cons_val_zero,Matrix.cons_val_one,
-      Matrix.cons_val_two] at ha
+    change a 0 • (halfReduced t-halfReduced s)+a 1 • (halfReduced u-halfReduced s)+
+      a 2 • (halfReduced v-halfReduced s)=0 at ha
     calc
       _ = a 0 • (halfReduced t-halfReduced s)+a 1 • (halfReduced u-halfReduced s)+
           a 2 • (halfReduced v-halfReduced s) := by module

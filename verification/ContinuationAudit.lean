@@ -1,3 +1,4 @@
+import BinomialPowerSums.FifthConifoldTransport
 import BinomialPowerSums.SymplecticVectorOrbit
 import BinomialPowerSums.SignedPrescribedUniform
 import BinomialPowerSums.SignedPrescribedQuartic
@@ -400,7 +401,8 @@ run_cmd do
     `BinomialPowerSums.SignedPrescribedMixed,
     `BinomialPowerSums.SignedPrescribedQuartic,
     `BinomialPowerSums.SignedPrescribedUniform,
-    `BinomialPowerSums.SymplecticVectorOrbit]
+    `BinomialPowerSums.SymplecticVectorOrbit,
+    `BinomialPowerSums.FifthConifoldTransport]
   let allowed := #[`propext, `Classical.choice, `Quot.sound]
   let mut found : NameSet := {}
   let mut names : NameSet := {}

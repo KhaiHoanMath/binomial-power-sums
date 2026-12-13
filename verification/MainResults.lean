@@ -1311,3 +1311,15 @@ example (n j : ℕ) (hj : 0 < j) :
 #check QuarticFrobenius.full_solutions
 #check QuarticFrobenius.quartic_simple
 #check QuarticFrobenius.seed_constituent
+
+/-! ## The actual conifold action in the common origin field -/
+#check FifthConifoldTransport.conifoldTurn
+#check FifthConifoldTransport.conifoldTurn_ne_one
+#check FifthConifoldTransport.transportedFunctional_solution
+#check FifthConifoldTransport.transported_basis_independent
+#check FifthConifoldTransport.transported_basis_span
+#check FifthConifoldTransport.transported_system_turn
+#check FifthConifoldTransport.transported_variation_formula
+#check FifthConifoldTransport.transported_variation_ne_zero
+#check FifthConifoldTransport.transported_variation_rank
+#check FifthConifoldTransport.transported_variation_square_zero

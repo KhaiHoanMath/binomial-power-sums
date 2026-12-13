@@ -88,11 +88,16 @@ attribute [local instance] FifthComplex.logarithmAlgebra
 
 local instance : Algebra OriginRing (FractionRing OriginRing) :=
   OreLocalization.instAlgebra
+local instance : Algebra K (FractionRing OriginRing) :=
+  OreLocalization.instAlgebra (R₀ := K) (R := OriginRing)
+local instance : IsScalarTower K OriginRing (FractionRing OriginRing) :=
+  IsScalarTower.of_algebraMap_eq (fun _ => rfl)
 
 /-- Embed the origin solution-ring fraction field in the previously
 constructed actual differential solution field. -/
 def originFractionMap : FractionRing OriginRing →ₐ[K] FifthSolutionField.Extension :=
-  IsFractionRing.liftAlgHom (K := FractionRing OriginRing)
+  IsFractionRing.liftAlgHom (R := K) (A := OriginRing)
+    (K := FractionRing OriginRing) (L := FifthSolutionField.Extension)
     (g := (OriginRing.val : OriginRing →ₐ[K] FifthSolutionField.Extension))
     Subtype.val_injective
 
@@ -127,7 +132,8 @@ def originFractionEquiv : FractionRing OriginRing ≃ₐ[K] FifthSolutionField.E
 theorem originFractionEquiv_differential (x : FractionRing OriginRing) :
     originFractionEquiv x′ = (originFractionEquiv x)′ := by
   change originFractionMap x′ = (originFractionMap x)′
-  exact DifferentialFraction.lift_differential
+  exact DifferentialFraction.lift_differential (K := K) (R := OriginRing)
+    (L := FifthSolutionField.Extension)
     (OriginRing.val : OriginRing →ₐ[K] FifthSolutionField.Extension)
     Subtype.val_injective (fun _ => rfl) x
 
