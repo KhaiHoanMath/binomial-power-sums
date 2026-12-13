@@ -1,3 +1,11 @@
+import BinomialPowerSums.AffineIsoConnection
+import BinomialPowerSums.TorusTopRankOne
+import BinomialPowerSums.TorusLaurentDensities
+import BinomialPowerSums.UnitCharacterDerivation
+import BinomialPowerSums.TorusBlockTopComparison
+import BinomialPowerSums.CoincidentBoundaryHarmonic
+import BinomialPowerSums.CoincidentBoundaryBounds
+import BinomialPowerSums.CoincidentBinomialHarmonic
 import BinomialPowerSums.CoincidentHarmonicComparison
 import BinomialPowerSums.CoincidentAllIndices
 import BinomialPowerSums.AlgebraicSelection
@@ -268,7 +276,15 @@ run_cmd do
     `BinomialPowerSums.TorusSeedCohomology,
     `BinomialPowerSums.AlgebraicSelection,
     `BinomialPowerSums.CoincidentAllIndices,
-    `BinomialPowerSums.CoincidentHarmonicComparison]
+    `BinomialPowerSums.CoincidentHarmonicComparison,
+    `BinomialPowerSums.CoincidentBinomialHarmonic,
+    `BinomialPowerSums.CoincidentBoundaryBounds,
+    `BinomialPowerSums.CoincidentBoundaryHarmonic,
+    `BinomialPowerSums.TorusBlockTopComparison,
+    `BinomialPowerSums.UnitCharacterDerivation,
+    `BinomialPowerSums.TorusLaurentDensities,
+    `BinomialPowerSums.TorusTopRankOne,
+    `BinomialPowerSums.AffineIsoConnection]
   let allowed := #[`propext, `Classical.choice, `Quot.sound]
   let mut found : NameSet := {}
   let mut names : NameSet := {}

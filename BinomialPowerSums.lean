@@ -24,6 +24,7 @@ import BinomialPowerSums.AffineHypercohomologyOne
 import BinomialPowerSums.AffineHypercohomologyValue
 import BinomialPowerSums.AffineHypercohomologyZero
 import BinomialPowerSums.AffineIntrinsicFaceSections
+import BinomialPowerSums.AffineIsoConnection
 import BinomialPowerSums.AffineKatzOda
 import BinomialPowerSums.AffineLocalPrimitives
 import BinomialPowerSums.AffineModuleStalk
@@ -169,6 +170,9 @@ import BinomialPowerSums.CofactorTruncation
 import BinomialPowerSums.CoincidentAffineFamily
 import BinomialPowerSums.CoincidentAllIndices
 import BinomialPowerSums.CoincidentAlternatingEveryIndex
+import BinomialPowerSums.CoincidentBinomialHarmonic
+import BinomialPowerSums.CoincidentBoundaryBounds
+import BinomialPowerSums.CoincidentBoundaryHarmonic
 import BinomialPowerSums.CoincidentCentralBounds
 import BinomialPowerSums.CoincidentConvexity
 import BinomialPowerSums.CoincidentCoordinateIndependence
@@ -1026,10 +1030,12 @@ import BinomialPowerSums.TensorChainsRank
 import BinomialPowerSums.TensorChainsSystem
 import BinomialPowerSums.TorusAmbient
 import BinomialPowerSums.TorusBlockCohomology
+import BinomialPowerSums.TorusBlockTopComparison
 import BinomialPowerSums.TorusContours
 import BinomialPowerSums.TorusHaarResidue
 import BinomialPowerSums.TorusHessian
 import BinomialPowerSums.TorusHypersurface
+import BinomialPowerSums.TorusLaurentDensities
 import BinomialPowerSums.TorusMoments
 import BinomialPowerSums.TorusResidue
 import BinomialPowerSums.TorusSeedCohomology
@@ -1039,6 +1045,7 @@ import BinomialPowerSums.TorusSignedSeedCoordinates
 import BinomialPowerSums.TorusSignedSeedPeriod
 import BinomialPowerSums.TorusSpectrum
 import BinomialPowerSums.TorusSymbol
+import BinomialPowerSums.TorusTopRankOne
 import BinomialPowerSums.TranslatedMoments
 import BinomialPowerSums.TrigonometricJets
 import BinomialPowerSums.TripleAssembly
@@ -1057,6 +1064,7 @@ import BinomialPowerSums.TwoChartKatzOdaLocal
 import BinomialPowerSums.TwoChartKatzOdaOverlap
 import BinomialPowerSums.TwoOpenSectionTriangle
 import BinomialPowerSums.TwoOpenVectorExact
+import BinomialPowerSums.UnitCharacterDerivation
 import BinomialPowerSums.UniversalAffineStructure
 import BinomialPowerSums.UniversalCurveDeRham
 import BinomialPowerSums.UniversalDeRhamSheaf

@@ -1,3 +1,5 @@
+import BoundaryStrata.FifthTorusMiddle
+import BoundaryStrata.TorusAmbientCohomology
 import BoundaryStrata.TorusSeedResidue
 import BoundaryStrata.SmoothCartier
 import BoundaryStrata.TorusPolarDivisor
@@ -86,7 +88,13 @@ run_cmd do
       ``BinomialPowerSums.TorusSeedResidue.ordinary_log_reduction,
       ``BinomialPowerSums.TorusSeedResidue.alternating_log_reduction,
       ``BinomialPowerSums.TorusSeedResidue.ordinary_seed_residue,
-      ``BinomialPowerSums.TorusSeedResidue.alternating_seed_residue] do
+      ``BinomialPowerSums.TorusSeedResidue.alternating_seed_residue,
+      ``BinomialPowerSums.TorusAmbientCohomology.ambient_top_mem,
+      ``BinomialPowerSums.TorusAmbientCohomology.simple_constituent_scalar,
+      ``BinomialPowerSums.TorusAmbientCohomology.not_scalar_of_finrank,
+      ``BinomialPowerSums.TorusAmbientCohomology.ordinary_seed_hypersurface,
+      ``BinomialPowerSums.TorusAmbientCohomology.alternating_seed_hypersurface,
+      ``BinomialPowerSums.FifthTorusMiddle.fifth_seed_hypersurface] do
     let axioms ← Lean.collectAxioms n
     for ax in axioms do
       unless [``propext, ``Classical.choice, ``Quot.sound].contains ax do
@@ -161,7 +169,9 @@ run_cmd do
     `BoundaryStrata.TorusPolarDivisor,
     `BoundaryStrata.TorusPolarResidue,
     `BoundaryStrata.TorusRelativeDimension,
-    `BoundaryStrata.TorusSeedResidue]
+    `BoundaryStrata.TorusSeedResidue,
+    `BoundaryStrata.TorusAmbientCohomology,
+    `BoundaryStrata.FifthTorusMiddle]
   let allowed := #[`propext, `Classical.choice, `Quot.sound]
   let mut found : NameSet := {}
   let mut names : NameSet := {}

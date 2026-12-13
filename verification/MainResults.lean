@@ -1105,3 +1105,26 @@ The specialization to the resolved faces is checked in the geometry build.
 #check TorusSeedCohomology.alternating_reduction
 #check TorusSeedCohomology.ordinary_simple_constituent
 #check TorusSeedCohomology.alternating_simple_constituent
+
+/-! ## Boundary estimates and the scalar torus contribution -/
+#check Coincident.HarmonicRank.raw_one_recurrence
+#check Coincident.HarmonicRank.raw_one_ratio
+#check Coincident.HarmonicRank.raw_mean_lt_log_two
+#check Coincident.HarmonicRank.seed_boundary_bound
+#check Coincident.HarmonicRank.seed_boundary_summable
+#check Coincident.HarmonicRank.seed_boundary_lower
+#check Coincident.HarmonicRank.weighted_seed_boundary_not_summable
+#check Coincident.HarmonicRank.harmonic_boundary_summable
+#check Coincident.HarmonicRank.seed_boundary_sum_ge_one
+#check Coincident.HarmonicRank.harmonic_boundary_ratio_lt_log_two
+#check UnitCharacterDerivation.integer_eigen
+#check TorusBlockCohomology.topToFace_surjective
+#check TorusBlockCohomology.topToFace_horizontal
+#check TorusBlockCohomology.intrinsic_top_mem
+#check TorusLaurentDensities.evaluate_surjective
+#check TorusLaurentDensities.character_exact
+#check TorusLaurentDensities.scalarClass_surjective
+#check TorusLaurentDensities.scalarClass_horizontal
+#check TorusLaurentDensities.scalar_top_mem
+#check DivisorialLog.RingComplex.affineIsoHyper_horizontal
+#check DivisorialLog.RingComplex.affineIso_property

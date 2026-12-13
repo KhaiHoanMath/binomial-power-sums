@@ -288,8 +288,9 @@ argument.
 [`Coincident.MixedEveryIndex.exists_joint_infinite`](../BinomialPowerSums/CoincidentMixedEveryIndex.lean)
 also gives a direct simultaneous recovery of the ordinary and alternating
 families at independently prescribed positive indices $j$ and $k$.
-The two selected increasing exponent sequences are jointly independent
-over $K_{\rm seeds}$; the finite statement allows arbitrary multiplicities
+The companion series associated with the two selected increasing exponent
+sequences are jointly algebraically independent over $K_{\rm seeds}$;
+the finite statement allows arbitrary multiplicities
 $N$ and $M$. `exists_joint_with_all_seeds` adjoins all seed values.
 
 The key coefficient-field calculation is specific to the corrected
@@ -344,6 +345,59 @@ separate rational linear independence in the ordinary and odd law
 spaces. No cross-family independence hypothesis is imposed. Its
 proof eliminates coefficients in the interleaved order
 $(p-1)/2,p,(3p-1)/2,2p,\ldots$.
+
+## Boundary estimates for the prescribed-exponent problem
+
+The remaining prescribed-exponent problem needs information beyond the
+infinite-rank selection argument. The following arithmetic estimates
+are now proved for the actual coefficients. Put
+
+$$
+D_r(n)=\sum_{a=0}^{n}\binom na^r(H_n-H_a).
+$$
+
+[`CoincidentHarmonicComparison`](../BinomialPowerSums/CoincidentHarmonicComparison.lean)
+proves the weighted comparison
+
+$$
+D_r(n)F_1(n)\le D_1(n)F_r(n)\qquad(r\ge1).
+$$
+
+[`CoincidentBinomialHarmonic`](../BinomialPowerSums/CoincidentBinomialHarmonic.lean)
+then proves the exact identity and its strict consequence
+
+$$
+\frac{D_1(n)}{2^n}=\sum_{a=1}^{n}\frac{1}{a2^a},
+\qquad
+\frac{D_r(n)}{F_r(n)}<\log 2\quad(r\ge1).
+$$
+
+[`CoincidentBoundaryBounds`](../BinomialPowerSums/CoincidentBoundaryBounds.lean)
+proves
+
+$$
+\frac{1}{(n+1)^r}\le\frac{F_r(n)}{2^{rn}},
+\qquad
+\frac{F_r(n)}{2^{rn}}\le\frac{4}{(n+1)^2}\quad(r\ge5).
+$$
+
+Thus the seed series is summable at $z=2^{-r}$ for $r\ge5$, whereas
+multiplying its boundary coefficients by $(n+1)^r$ gives a nonsummable
+series. The proofs use elementary central-binomial estimates.
+
+[`CoincidentBoundaryHarmonic`](../BinomialPowerSums/CoincidentBoundaryHarmonic.lean)
+also proves convergence of the harmonic numerator at the same point and
+
+$$
+\frac{\sum_{n\ge0}D_r(n)2^{-rn}}
+     {\sum_{n\ge0}F_r(n)2^{-rn}}<\log 2\qquad(r\ge5).
+$$
+
+The denominator is at least one. Strictness follows from the
+coefficient-zero term after summable domination has been established.
+These results do not yet prove independence for prescribed exponents: the
+fixed-exponent harmonic limit and the analytic nonextension argument
+still need to be formalized.
 
 ## The fifth-power module over the complex parameter field
 
@@ -413,7 +467,7 @@ proves these assertions.
 [`FifthSymplecticSolutions`](../BinomialPowerSums/FifthSymplecticSolutions.lean)
 then applies the form to the four actual logarithmic solutions at the
 origin. The pairings are complex constants and are preserved by every
-differential automorphism over the parameter field.
+differential automorphism of this formal origin field fixing $\mathbb C(z)$.
 [`FifthSymplecticGram`](../BinomialPowerSums/FifthSymplecticGram.lean)
 proves that their complex Gram matrix is alternating and nondegenerate:
 its determinant factors through the certified nonzero Wronskian and
@@ -496,8 +550,8 @@ explicit input to this theorem.
 
 Thus the geometry of the shift $r-1\mapsto r-2$ is formalized on the
 literal hypersurfaces. The actual seed has now been connected to this
-logarithmic cohomology, as described below. Excluding the ambient torus
-term remains necessary. A smooth projective
+logarithmic cohomology, as described below. The ambient term is excluded
+below for every nonscalar simple seed constituent. A smooth projective
 compactification carrying that constituent, and its exclusion from
 every smaller smooth degree, remain additional formalization tasks.
 
@@ -552,6 +606,48 @@ This is the conclusion of `ordinary_seed_residue` and
 `alternating_seed_residue`. The input is a simple constituent of the
 seed itself; no geometric realization or residue tower is assumed.
 
+### Excluding the ambient torus
+
+[`TorusLaurentDensities`](../BinomialPowerSums/TorusLaurentDensities.lean)
+works in the literal principal-open coordinate algebra. Every regular
+function is a finite Laurent sum, and every ordinary-volume character
+except $x_1^{-1}\cdots x_d^{-1}$ has an explicit primitive.
+[`TorusTopRankOne`](../BinomialPowerSums/TorusTopRankOne.lean) consequently
+constructs a horizontal surjection from the scalar connection onto the
+top density quotient.
+
+[`TorusBlockTopComparison`](../BinomialPowerSums/TorusBlockTopComparison.lean)
+and [`AffineIsoConnection`](../BinomialPowerSums/AffineIsoConnection.lean)
+transfer this calculation to intrinsic cohomology and then to the
+original scalar-extended torus, preserving its Katz–Oda connection.
+The result in
+[`TorusAmbientCohomology`](../geometry/BoundaryStrata/TorusAmbientCohomology.lean)
+is that every simple constituent in top degree is a subquotient of the
+scalar connection.
+
+Thus `ordinary_seed_hypersurface` and `alternating_seed_hypersurface`
+place every nonscalar simple constituent of the actual seed in degree
+$r-2$ on the literal smooth polar hypersurface. Here “nonscalar” means
+that the constituent is not a subquotient of the scalar connection;
+rank greater than one suffices. The theorem constructs the period,
+coordinate and residue comparisons. Its remaining input is a nonscalar
+simple constituent of the seed, rather than a geometric realization.
+
+[`FifthTorusMiddle.fifth_seed_hypersurface`](../geometry/BoundaryStrata/FifthTorusMiddle.lean)
+discharges both inputs for the actual ordinary fifth-power minimal
+module. It uses the proved simplicity and rank four, together with the
+horizontal minimal-operator equivalence, and gives
+
+$$
+M_{F_5}\quad\text{is a horizontal subquotient of}\quad
+H^3_{\mathrm{dR}}(Y_5/\mathbb Q(z)),
+$$
+
+where $Y_5$ is the original ordinary polar hypersurface inside the
+four-dimensional torus. This is an unconditional realization on that
+smooth affine threefold. Its projective realization and sharp
+minimality in degree three are not asserted here.
+
 ## Verification and remaining endpoints
 
 The root library imports the new core modules. The theorem index checks
@@ -570,6 +666,6 @@ The remaining unrestricted endpoints are:
 2. The exact predicted relative derivative lengths for higher exponents,
    with the required global differential Galois comparison.
 3. The general smooth projective realization and minimality in degree
-   $r-2$, including exclusion of the ambient torus contribution, the
-   required general seed simplicity, and the obstruction in all
-   smaller smooth degrees.
+   $r-2$, including the required general seed simplicity and local
+   monodromy block, the transfer to a smooth projective compactification,
+   and the obstruction in all smaller smooth degrees.

@@ -13,7 +13,7 @@ companions at its first positive index, actual quartic and fifth-power formal lo
 blocks, simplicity of the fifth-power minimal module over $\mathbb Q(z)$,
 a full local solution system, and degree-sensitive comparison on the
 resolved boundary.
-The [latest continuation](formalization-unbounded-2026-12-13.md) adds one jointly independent selection with infinite coincident multiplicity in both families at every positive index simultaneously, simplicity of the full actual $F_5$ derivative span over $\mathbb C(z)$, and smoothness, integrality and nonemptiness of both defining torus hypersurfaces for every exponent. The three unrestricted assertions remain incomplete.
+The [latest continuation](formalization-unbounded-2026-12-13.md) adds one jointly independent selection with infinite coincident multiplicity in both families at every positive index simultaneously, simplicity of the full actual $F_5$ derivative span over $\mathbb C(z)$, and smoothness, integrality and nonemptiness of both defining torus hypersurfaces for every exponent $r\ge2$. The three unrestricted assertions remain incomplete.
 
 The numbering here follows the accompanying *Binomial power sums, monodromy and arithmetic*.
 The [construction notes](proof-comparison.md) explain the different formal
@@ -29,8 +29,8 @@ in `Label.ordinary s` or `Label.alternating s` is $s=r-3$.
 | Revised result | What Lean proves without additional mathematical hypotheses |
 | --- | --- |
 | Theorem 1.5 | Algebraic independence for all seeds and the previously verified companion collections. Unrestricted joint linear independence, including `1`, for all companions, arbitrary rational solution bases and finite-prefix changes. One jointly independent selection has infinite coincident multiplicity in both families at every positive index simultaneously, over all seed derivatives; all finite collision patterns are permitted. The quantifier over every prescribed exponent collection remains unformalized. |
-| Proposition 11.3 | Both actual torus hypersurfaces at $r=2$ and $r=3$, with smooth projective compactifications and sharp minimal degree. The signed cubic uses its structural map over the original field; the ordinary cubic has an explicit dense open embedding. The literal hypersurfaces are smooth, integral and nonempty of relative dimension $r-2$ for every $r\ge2$, with a horizontal first-residue comparison to their cohomology. The general projective degree-$r-2$ statement remains unformalized. |
-| Theorem 12.1 | The prescribed basis and exact lengths for the two cubics and ordinary quartic, with transcendence degree 11 for the triple. For arbitrary selected seeds, a rational-function presentation of the derivative field over its differential field of normalized jets, with one free variable per seed. Exact general projective dimensions and higher companion lengths remain unformalized. |
+| Proposition 11.3 | Both actual torus hypersurfaces at $r=2$ and $r=3$, with smooth projective compactifications and sharp minimal degree. The signed cubic uses its structural map over the original field; the ordinary cubic has an explicit dense open embedding. The literal hypersurfaces are smooth, integral and nonempty of relative dimension $r-2$ for every $r\ge2$, with a horizontal first-residue comparison to their cohomology. Every nonscalar simple seed constituent occurs there in degree $r-2$, and the actual ordinary fifth-power module has an unconditional affine degree-three realization. The general projective degree-$r-2$ statement remains unformalized. |
+| Theorem 12.1 | The prescribed basis and exact lengths for the two cubics and ordinary quartic, with transcendence degree 11 for the triple. For arbitrary selected seeds, a rational-function presentation of the derivative field over its differential field of normalized jets, with one free variable per seed. The general transcendence degrees of the normalized seed-jet fields and the predicted higher companion lengths remain unformalized. |
 | Theorem A.3 | The four degree bounds, existence at degree $D_*$ with all required row factors, and the upper bound for the primitive degree. |
 | Proposition A.4 | The prescribed coefficient and certificate divisibilities at all negative rows and the support of the pure row factors. |
 
@@ -95,8 +95,12 @@ row has exact order four over both $\mathbb Q(z)$ and $\mathbb C(z)$.
 The least order with rational output is three for every representative
 of a nonzero rational solution germ of the ordinary quartic recurrence.
 
-The general lower bounds, irreducibility of the seed modules and the
-identification of the monodromy groups in Sections 9–10 remain open in Lean.
+Uniform arithmetic lower bounds are proved in
+[SeedArithmeticLower](../BinomialPowerSums/SeedArithmeticLower.lean),
+and the ordinary fifth-power seed has exact differential order four and
+a simple derivative module over $\mathbb C(z)$. The sharp predicted orders,
+seed simplicity and monodromy-group identifications in general remain
+unformalized.
 
 ## Proposition 11.1. Operators with rational output
 
@@ -149,8 +153,14 @@ relative dimension $r-2$. Their first logarithmic residue is horizontal
 and takes degree $r-1$ to degree $r-2$ on the actual hypersurface.
 The actual seed period is now connected to this intrinsic logarithmic
 cohomology. Every simple seed constituent lies either in degree $r-1$
-on the ambient torus or in degree $r-2$ on the literal hypersurface;
-the ambient term and the projective minimality steps remain.
+on the ambient torus or in degree $r-2$ on the literal hypersurface.
+The ambient term is now excluded for every nonscalar simple constituent,
+using its actual scalar top-cohomology calculation.
+[FifthTorusMiddle](../geometry/BoundaryStrata/FifthTorusMiddle.lean)
+discharges the simplicity and nonscalar inputs for the actual ordinary
+fifth-power minimal module, placing it in degree three on its original
+smooth affine hypersurface. The general projective realization and
+minimality steps remain.
 
 The new [degree-sensitive comparison](formalization-continuation-2026-12-13.md#degree-sensitive-geometry)
 retains the residue degree on the actual resolved compactification.
@@ -290,10 +300,11 @@ block to exclude all lower-degree terms in the residue tower. The
 period comparison and horizontal first residue on the original torus
 complements are now proved in
 [TorusSeedResidue](../geometry/BoundaryStrata/TorusSeedResidue.lean).
-The general application still requires exclusion of the ambient torus
-term, a projective compactification carrying the constituent, the
-required seed simplicity and local block, and the monodromy bound in
-all smaller smooth degrees. Geometric origin alone does not specify
+[TorusAmbientCohomology](../geometry/BoundaryStrata/TorusAmbientCohomology.lean)
+now excludes the ambient torus term for every nonscalar simple seed
+constituent. The general application still requires a projective
+compactification carrying the constituent, the required seed simplicity
+and local block, and the monodromy bound in all smaller smooth degrees. Geometric origin alone does not specify
 the minimal degree.
 
 ## Theorems 1.5 and 12.1. Companion derivatives
