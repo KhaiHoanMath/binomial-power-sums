@@ -40,6 +40,23 @@ omit [IsDomain R] in
 theorem differentialAlgebra : DifferentialAlgebra R (FractionRing R) :=
   ⟨derivative_algebraMap⟩
 
+omit [IsDomain R] [Differential R] in
+/-- The canonical inclusion into the fraction ring, over any coefficient ring. -/
+def inclusion {K : Type*} [CommRing K] [Algebra K R] : R →ₐ[K] FractionRing R :=
+  IsScalarTower.toAlgHom K R (FractionRing R)
+
+omit [Differential R] in
+/-- Extend an injective algebra map from a domain to its fraction field. -/
+def embedding {K L : Type*} [CommRing K] [Field L] [Algebra K R] [Algebra K L]
+    (g : R →ₐ[K] L) (hg : Function.Injective g) : FractionRing R →ₐ[K] L :=
+  IsFractionRing.liftAlgHom hg
+
+omit [Differential R] in
+@[simp] theorem embedding_algebraMap {K L : Type*} [CommRing K] [Field L]
+    [Algebra K R] [Algebra K L] (g : R →ₐ[K] L) (hg : Function.Injective g) (a : R) :
+    embedding g hg (algebraMap R (FractionRing R) a) = g a :=
+  IsFractionRing.lift_algebraMap (g := g.toRingHom) hg a
+
 variable {K T : Type*} [CommRing K] [CommRing T] [IsDomain T]
   [Algebra K R] [Algebra K T] [Differential T]
 
@@ -76,6 +93,13 @@ theorem lift_differential {L : Type*} [Field L] [Algebra K L] [Differential L]
   change (g b)⁻¹ ^ 2 * (g b * g a′ - g a * g b′) =
     (g b)⁻¹ ^ 2 * (g b * (g a)′ - g a * (g b)′)
   rw [hdg,hdg]
+
+omit [CommRing T] [IsDomain T] [Algebra K T] [Differential T] in
+theorem embedding_differential {L : Type*} [Field L] [Algebra K L] [Differential L]
+    (g : R →ₐ[K] L) (hg : Function.Injective g)
+    (hdg : ∀ a : R, g a′ = (g a)′) (x : FractionRing R) :
+    embedding g hg x′ = (embedding g hg x)′ :=
+  lift_differential g hg hdg x
 
 end
 end BinomialPowerSums.DifferentialFraction

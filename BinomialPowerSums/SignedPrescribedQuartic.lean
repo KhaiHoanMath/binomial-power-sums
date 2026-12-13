@@ -278,8 +278,7 @@ theorem quartic_consecutive_positive : InitialConsecutivePositive quarticFunctio
       rw [hpivot,one_mul]
       unfold evaluation consecutiveThird
       simp only [Matrix.det_fin_three,quartic_difference]
-      norm_num [Matrix.vecHead,Matrix.vecTail,Matrix.cons_val_two,Nat.add_assoc] <;>
-        push_cast <;> ring
+      norm_num [Matrix.vecHead,Matrix.vecTail,Matrix.cons_val_two,Nat.add_assoc]
     have h := consecutiveThird_pos (r:=r+3) (by omega)
     change 0 < evaluation quarticFunctions (fun i ↦ r+i.val)
     rw [hp]

@@ -51,6 +51,27 @@ theorem quadruple_with_ordinary_tower
       exact (lift_mk (alternatingCompanion (v+1) k)).symm
   | inr i => rfl
 
+/-- The actual-series conversion is separated from the cutoff proof so
+its field and power-series transports are checked only once. -/
+private theorem actual_joint_from_differences {ι : Type*} [Finite ι]
+    (b : ℕ) (hb : 0 < b) (P Q : ℕ → ℕ) (hpq : ∀ i,P i < Q i)
+    (s : ℕ) (t : ι → ℕ) (k : ℕ) (hk : 0 < k)
+    (hs : 2 ≤ s) (ht : ∀ i,2 ≤ t i)
+    (hks : k < (s+1)/2) (hkt : ∀ i,k < (t i+1)/2)
+    (hl : LinearIndependent ℚ (differences s t)) :
+    AlgebraicIndependent (field seeds)
+      (Sum.elim (fun o ↦ series (alternatingCompanion (parameters s t o+1) k))
+        (fun i ↦ rationalLift (ordinaryRational b P Q i))) := by
+  have h := joint_from_differences b hb P Q hpq s t k hk hs ht hks hkt hl
+  convert h using 1
+  funext z
+  cases z with
+  | inl o =>
+    change series (alternatingCompanion (parameters s t o+1) k) =
+      (liftQ (mk (alternatingCompanion (parameters s t o+1) k)) : LaurentSeries ℂ)
+    exact (lift_mk (alternatingCompanion (parameters s t o+1) k)).symm
+  | inr i => rfl
+
 /-- At each finite cardinality a single cutoff works for every signed
 tuple, jointly with its fixed reference and the whole ordinary tower. -/
 theorem uniform_with_ordinary_tower
@@ -62,17 +83,9 @@ theorem uniform_with_ordinary_tower
           (fun i ↦ rationalLift (ordinaryRational b P Q i))) := by
   obtain ⟨N,hN⟩ := uniform_differences n s
   refine ⟨max N (2*k+3),fun t ht hT ↦ ?_⟩
-  have h := joint_from_differences b hb P Q hpq s t k hk hs
+  exact actual_joint_from_differences b hb P Q hpq s t k hk hs
     (fun i ↦ by have := hT i; omega) hks (fun i ↦ by have := hT i; omega)
     (hN t ht (fun i ↦ le_trans (le_max_left _ _) (hT i)))
-  convert h using 1
-  funext z
-  cases z with
-  | inl o =>
-    change series (alternatingCompanion (parameters s t o+1) k) =
-      (liftQ (mk (alternatingCompanion (parameters s t o+1) k)) : LaurentSeries ℂ)
-    exact (lift_mk (alternatingCompanion (parameters s t o+1) k)).symm
-  | inr i => rfl
 
 end
 end BinomialPowerSums.Coincident.SignedPrescribed

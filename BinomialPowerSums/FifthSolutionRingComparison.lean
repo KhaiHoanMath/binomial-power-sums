@@ -90,22 +90,20 @@ local instance : Algebra OriginRing (FractionRing OriginRing) :=
   OreLocalization.instAlgebra
 local instance : Algebra K (FractionRing OriginRing) :=
   OreLocalization.instAlgebra (R₀ := K) (R := OriginRing)
-local instance : IsScalarTower K OriginRing (FractionRing OriginRing) :=
-  IsScalarTower.of_algebraMap_eq (fun _ => rfl)
 
 /-- Embed the origin solution-ring fraction field in the previously
 constructed actual differential solution field. -/
 def originFractionMap : FractionRing OriginRing →ₐ[K] FifthSolutionField.Extension :=
-  IsFractionRing.liftAlgHom (R := K) (A := OriginRing)
-    (K := FractionRing OriginRing) (L := FifthSolutionField.Extension)
-    (g := (OriginRing.val : OriginRing →ₐ[K] FifthSolutionField.Extension))
+  DifferentialFraction.embedding (K := K) (R := OriginRing)
+    (L := FifthSolutionField.Extension)
+    (OriginRing.val : OriginRing →ₐ[K] FifthSolutionField.Extension)
     Subtype.val_injective
 
 @[simp] theorem originFractionMap_algebraMap (a : OriginRing) :
     originFractionMap (algebraMap OriginRing (FractionRing OriginRing) a) =
       (a : FifthSolutionField.Extension) := by
-  exact IsFractionRing.lift_algebraMap (K := FractionRing OriginRing)
-    (g := OriginRing.val.toRingHom) Subtype.val_injective a
+  exact DifferentialFraction.embedding_algebraMap
+    (OriginRing.val : OriginRing →ₐ[K] FifthSolutionField.Extension) Subtype.val_injective a
 
 theorem originFractionMap_surjective : Function.Surjective originFractionMap := by
   let ψ : FractionRing OriginRing →ₐ[K] E := FifthSolutionField.field.val.comp originFractionMap
@@ -132,7 +130,7 @@ def originFractionEquiv : FractionRing OriginRing ≃ₐ[K] FifthSolutionField.E
 theorem originFractionEquiv_differential (x : FractionRing OriginRing) :
     originFractionEquiv x′ = (originFractionEquiv x)′ := by
   change originFractionMap x′ = (originFractionMap x)′
-  exact DifferentialFraction.lift_differential (K := K) (R := OriginRing)
+  exact DifferentialFraction.embedding_differential (K := K) (R := OriginRing)
     (L := FifthSolutionField.Extension)
     (OriginRing.val : OriginRing →ₐ[K] FifthSolutionField.Extension)
     Subtype.val_injective (fun _ => rfl) x

@@ -90,30 +90,37 @@ theorem projective_of_closed_affine_postcomp {Y : Scheme}
 
 /-- The final closed immersion produced by pushing a blowup sequence
 along a closed immersion of its original base. -/
-def pushforwardLastHom : {Y : Scheme} → (B : BlowUpSequence Y) →
+def pushforwardLastHom {Y : Scheme} (B : BlowUpSequence Y) :
     {X : Scheme} → (j : Y ⟶ X) → [IsClosedImmersion j] →
-      (B.last ⟶ (B.pushforward j).last)
-  | _, .nil _, _, j, _ => j
-  | _, .cons _ D tail, _, j, _ => pushforwardLastHom tail (pushforwardBlowUp j D)
+      (B.last ⟶ (B.pushforward j).last) := by
+  refine BlowUpSequence.rec
+    (motive := fun Y B => {X : Scheme} → (j : Y ⟶ X) → [IsClosedImmersion j] →
+      (B.last ⟶ (B.pushforward j).last)) ?_ ?_ B
+  · intro Y X j hj
+    exact j
+  · intro Y D tail ih X j hj
+    exact ih (pushforwardBlowUp j D)
 
-theorem pushforwardLastHom_closed : ∀ {Y : Scheme} (B : BlowUpSequence Y)
-    {X : Scheme} (j : Y ⟶ X) [IsClosedImmersion j],
-      IsClosedImmersion (pushforwardLastHom B j)
-  | _, .nil _, _, j, _ => inferInstanceAs (IsClosedImmersion j)
-  | _, .cons _ D tail, _, j, _ => pushforwardLastHom_closed tail (pushforwardBlowUp j D)
+theorem pushforwardLastHom_closed {Y : Scheme} (B : BlowUpSequence Y)
+    {X : Scheme} (j : Y ⟶ X) [IsClosedImmersion j] :
+      IsClosedImmersion (pushforwardLastHom B j) := by
+  induction B generalizing X with
+  | nil Y => exact inferInstanceAs (IsClosedImmersion j)
+  | cons Y D tail ih => exact ih (pushforwardBlowUp j D)
 
 @[reassoc]
-theorem pushforwardLastHom_over : ∀ {Y : Scheme} (B : BlowUpSequence Y)
-    {X : Scheme} (j : Y ⟶ X) [IsClosedImmersion j],
-      pushforwardLastHom B j ≫ (B.pushforward j).composite = B.composite ≫ j
-  | _, .nil _, _, j, _ => by
+theorem pushforwardLastHom_over {Y : Scheme} (B : BlowUpSequence Y)
+    {X : Scheme} (j : Y ⟶ X) [IsClosedImmersion j] :
+      pushforwardLastHom B j ≫ (B.pushforward j).composite = B.composite ≫ j := by
+  induction B generalizing X with
+  | nil Y =>
     change j ≫ 𝟙 _ = 𝟙 _ ≫ j
     rw [Category.comp_id, Category.id_comp]
-  | _, .cons _ D tail, _, j, _ => by
+  | cons Y D tail ih =>
     change pushforwardLastHom tail (pushforwardBlowUp j D) ≫
       (tail.pushforward (pushforwardBlowUp j D)).composite ≫ (D.map j).blowUpπ =
       (tail.composite ≫ D.blowUpπ) ≫ j
-    rw [← Category.assoc, pushforwardLastHom_over tail, Category.assoc,
+    rw [← Category.assoc, ih (pushforwardBlowUp j D), Category.assoc,
       pushforwardBlowUp_π, Category.assoc]
 
 /-- The affine Rees construction and the global ideal-sheaf construction

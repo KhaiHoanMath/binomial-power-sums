@@ -31,8 +31,6 @@ local instance : Differential ConifoldField.Field := ⟨ConifoldField.originalDe
 local instance : Algebra ConifoldRing (FractionRing ConifoldRing) := OreLocalization.instAlgebra
 local instance : Algebra K (FractionRing ConifoldRing) :=
   OreLocalization.instAlgebra (R₀ := K) (R := ConifoldRing)
-local instance : IsScalarTower K ConifoldRing (FractionRing ConifoldRing) :=
-  IsScalarTower.of_algebraMap_eq (fun _ => rfl)
 
 /-- The actual conifold turn fixes the complex parameter field. -/
 def ambientTurn : ConifoldField.Field ≃ₐ[K] ConifoldField.Field :=
@@ -126,7 +124,7 @@ def conifoldTurn : FifthSolutionField.Automorphism :=
 
 /-- Inclusion of conifold ring values into the common origin field. -/
 def pointMap : ConifoldRing →ₐ[K] FifthSolutionField.Extension :=
-  comparison.toAlgHom.comp (IsScalarTower.toAlgHom K ConifoldRing (FractionRing ConifoldRing))
+  comparison.toAlgHom.comp (DifferentialFraction.inclusion (K := K) (R := ConifoldRing))
 
 theorem pointMap_injective : Function.Injective pointMap :=
   comparison.injective.comp (IsFractionRing.injective ConifoldRing (FractionRing ConifoldRing))
