@@ -15,9 +15,9 @@ a full local solution system, and degree-sensitive comparison on the
 resolved boundary.
 The three general assertions remain incomplete.
 
-The numbering here follows *Binomial power sums, monodromy and arithmetic*.
-The paper files and the original [comparison](proof-comparison.md) use the
-earlier numbering. All names below are relative to `BinomialPowerSums`.
+The numbering here follows the accompanying *Binomial power sums, monodromy and arithmetic*.
+The [construction notes](proof-comparison.md) explain the different formal
+proof routes. All names below are relative to `BinomialPowerSums`.
 The [entry points](../verification/MainResults.lean) print the Lean statements,
 including any remaining hypotheses.
 

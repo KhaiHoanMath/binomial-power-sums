@@ -301,4 +301,10 @@ Lean's kernel and compares its type with the declared type. It rejects
 new axioms and unsafe or partial declarations; axiom dependencies are
 restricted to `propext`, `Classical.choice`, and `Quot.sound`.
 The companion geometry audit includes the resolved-face degree results.
-The root and geometry READMEs give the exact commands.
+For proof revision [`88cbb563c517`](https://github.com/KhaiHoanMath/binomial-power-sums/tree/88cbb563c5176619279ad7243744be57038057a6),
+strict local compilation succeeded for all 52 new core modules. The
+continuation audit rechecked 1,692 serialized declaration types and
+1,686 bodies, representing 1,692 distinct names. The three final
+four-companion modules also compile with the default heartbeat limit
+and normal kernel transparency. The root and geometry READMEs give the
+exact commands.
