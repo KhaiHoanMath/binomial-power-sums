@@ -75,11 +75,19 @@ private theorem denominator_Y (s : ℕ) : denominator s*Y s=W 2 s 1 := by
 
 private theorem denominator_field (s : ℕ) (hs : 2 ≤ s) : L (denominator s) ∈ field seeds := by
   have hc (q : ℚ) : L (C q) ∈ field seeds :=
-    (L_C q).symm ▸ SubfieldClass.ratCast_mem (field seeds) q
+    Eq.mpr (congrArg (fun z : LaurentSeries ℂ ↦ z ∈ field seeds) (L_C q))
+      (SubfieldClass.ratCast_mem (field seeds) q)
   have hf (t : ℕ) (ht : 2 ≤ t) : L (F t) ∈ field seeds :=
-    (L_coe (F t)).symm ▸ seed_mem ht
-  rw [denominator,map_mul,map_mul]
-  exact mul_mem (hc _) (mul_mem (hf 2 (by decide)) (hf s hs))
+    Eq.mpr (congrArg (fun z : LaurentSeries ℂ ↦ z ∈ field seeds) (L_coe (F t)))
+      (seed_mem (s := t) ht)
+  have he : L (denominator s) =
+      L (C (4*OrdinaryBlocks.α 2*OrdinaryBlocks.α s))*(L (F 2)*L (F s)) :=
+    (map_mul L _ _).trans (congrArg
+      (fun z : LaurentSeries ℂ ↦ L (C (4*OrdinaryBlocks.α 2*OrdinaryBlocks.α s))*z)
+      (map_mul L (F 2) (F s)))
+  exact Eq.mpr (congrArg (fun z : LaurentSeries ℂ ↦ z ∈ field seeds) he)
+    (mul_mem (hc _) (mul_mem (hf 2 (by decide)) (hf s hs)))
+
 
 private theorem denominator_ne_zero (s : ℕ) : L (denominator s) ≠ 0 := by
   have h : L (denominator s)*L (scaling s)=1 :=
@@ -91,13 +99,16 @@ private noncomputable def source : Option (Fin 3) → LaurentSeries ℂ :=
   fun o ↦ o.elim (L (U 2 1)) coordinates
 private noncomputable def original : Option (Fin 3) → LaurentSeries ℂ :=
   fun o ↦ o.elim (L (U 2 1)) ![L (U 3 1),L (U 4 1),L (U 5 1)]
-private noncomputable abbrev originalAlgebra := Algebra.adjoin (field seeds) (Set.range original)
+private noncomputable def originalAlgebra := Algebra.adjoin (field seeds) (Set.range original)
 
 private theorem original_U (o : Option (Fin 3)) : original o ∈ originalAlgebra :=
   Algebra.subset_adjoin (Set.mem_range_self o)
 
-private theorem original_F (s : ℕ) (hs : 2 ≤ s) : L (F s) ∈ originalAlgebra :=
-  originalAlgebra.algebraMap_mem (⟨_,seed_mem hs⟩ : field seeds)
+private theorem original_F (s : ℕ) (hs : 2 ≤ s) : L (F s) ∈ originalAlgebra := by
+  have h : (liftQ (F s) : LaurentSeries ℂ) ∈ originalAlgebra :=
+    originalAlgebra.algebraMap_mem (⟨_,seed_mem hs⟩ : field seeds)
+  exact Eq.mpr (congrArg (fun z : LaurentSeries ℂ ↦ z ∈ originalAlgebra) (L_coe (F s))) h
+
 
 private theorem original_Y (s : ℕ) (hs : 2 ≤ s)
     (hu : L (U s 1) ∈ originalAlgebra) : L (Y s) ∈ originalAlgebra := by
@@ -115,32 +126,47 @@ private theorem original_Y (s : ℕ) (hs : 2 ≤ s)
     change L (denominator s)*L (Y s) ∈ originalAlgebra
     have he : L (denominator s)*L (Y s) = L (W 2 s 1) :=
       (map_mul L _ _).symm.trans (congrArg L (denominator_Y s))
-    exact he.symm ▸ hw
+    exact Eq.mpr (congrArg (fun z : LaurentSeries ℂ ↦ z ∈ originalAlgebra) he) hw
   exact (originalAlgebra.toSubmodule.smul_mem_iff hd).mp hm
 
 private theorem original_C (q : ℚ) : L (C q) ∈ originalAlgebra := by
   have hq := originalAlgebra.algebraMap_mem (q : field seeds)
   have he : algebraMap (field seeds) (LaurentSeries ℂ) (q : field seeds) = L (C q) :=
     (map_ratCast _ q).trans (L_C q).symm
-  exact he ▸ hq
+  exact Eq.mp (congrArg (fun z : LaurentSeries ℂ ↦ z ∈ originalAlgebra) he) hq
 
 
-private theorem source_mem (o : Option (Fin 3)) : source o ∈ originalAlgebra := by
+private theorem x_in_original : L x ∈ originalAlgebra :=
+  original_Y 3 (by decide) (original_U (some 0))
+
+private theorem y₀_in_original : L y₀ ∈ originalAlgebra := by
+  have he : L y₀ = L (Y 4)-L (C 2)*L (Y 3) :=
+    (map_sub L (Y 4) (C 2*Y 3)).trans
+      (congrArg (fun z : LaurentSeries ℂ ↦ L (Y 4)-z) (map_mul L (C 2) (Y 3)))
+  exact Eq.mpr (congrArg (fun z : LaurentSeries ℂ ↦ z ∈ originalAlgebra) he)
+    (sub_mem (original_Y 4 (by decide) (original_U (some 1)))
+      (mul_mem (original_C 2) x_in_original))
+
+private theorem y₁_in_original : L y₁ ∈ originalAlgebra := by
+  have he : L y₁ = L (Y 5)-L (C 3)*L (Y 3) :=
+    (map_sub L (Y 5) (C 3*Y 3)).trans
+      (congrArg (fun z : LaurentSeries ℂ ↦ L (Y 5)-z) (map_mul L (C 3) (Y 3)))
+  exact Eq.mpr (congrArg (fun z : LaurentSeries ℂ ↦ z ∈ originalAlgebra) he)
+    (sub_mem (original_Y 5 (by decide) (original_U (some 2)))
+      (mul_mem (original_C 3) x_in_original))
+
+private theorem option_vec3_property {E : Type*} (P : E → Prop) (a b c d : E)
+    (ha : P a) (hb : P b) (hc : P c) (hd : P d) (o : Option (Fin 3)) :
+    P (o.elim a ![b,c,d]) := by
   cases o with
-  | none => exact original_U none
+  | none => exact ha
   | some i =>
-    fin_cases i
-    · exact original_Y 3 (by decide) (original_U (some 0))
-    · change L y₀ ∈ originalAlgebra
-      rw [y₀,map_sub,map_mul]
-      exact sub_mem (original_Y 4 (by decide) (original_U (some 1)))
-        (mul_mem (original_C 2)
-          (original_Y 3 (by decide) (original_U (some 0))))
-    · change L y₁ ∈ originalAlgebra
-      rw [y₁,map_sub,map_mul]
-      exact sub_mem (original_Y 5 (by decide) (original_U (some 2)))
-        (mul_mem (original_C 3)
-          (original_Y 3 (by decide) (original_U (some 0))))
+    fin_cases i <;> assumption
+
+private theorem source_mem (o : Option (Fin 3)) : source o ∈ originalAlgebra :=
+  option_vec3_property (fun z : LaurentSeries ℂ ↦ z ∈ originalAlgebra)
+    (L (U 2 1)) (L x) (L y₀) (L y₁)
+    (original_U none) x_in_original y₀_in_original y₁_in_original o
 
 
 private theorem union_supported :
