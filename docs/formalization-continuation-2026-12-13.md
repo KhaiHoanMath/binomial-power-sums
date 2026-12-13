@@ -306,5 +306,8 @@ strict local compilation succeeded for all 52 new core modules. The
 continuation audit rechecked 1,692 serialized declaration types and
 1,686 bodies, representing 1,692 distinct names. The three final
 four-companion modules also compile with the default heartbeat limit
-and normal kernel transparency. The root and geometry READMEs give the
-exact commands.
+and normal kernel transparency. The final library imports all 1,016
+core proof modules, and all 771 manuscript entry points pass. The
+whole-project audit examines 23,456 serialized entries in 1,017 modules
+(23,401 distinct names). The root and geometry READMEs give the exact
+commands.
