@@ -1128,3 +1128,61 @@ The specialization to the resolved faces is checked in the geometry build.
 #check TorusLaurentDensities.scalar_top_mem
 #check DivisorialLog.RingComplex.affineIsoHyper_horizontal
 #check DivisorialLog.RingComplex.affineIso_property
+
+/-! ## Every prescribed ordinary exponent at a fixed positive index -/
+#check Coincident.HarmonicRank.raw_mean_limit_varying
+#check Coincident.HarmonicRank.raw_mean_limit
+#check Coincident.HarmonicRank.no_analytic_boundary_factor
+#check Coincident.OrdinaryPrescribedComplete.affine_independent
+#check Coincident.OrdinaryPrescribedComplete.all_first_companions
+#check Coincident.OrdinaryPrescribedComplete.all_at_fixed_index
+#check Coincident.OrdinaryPrescribedComplete.prescribed_companions
+#check Coincident.OrdinaryPrescribedComplete.prescribed_companions_and_all_seeds
+#check Coincident.OrdinaryPrescribedComplete.eventually_transcendental_over_finite
+#check Coincident.OrdinaryPrescribedComplete.eventually_independent_extension
+#check Coincident.MixedPrescribed.admissible_prescribed_ordinary_selected_alternating_with_seeds
+#check Coincident.OrdinaryPrescribedTower.with_all_seeds
+
+example (j : ℕ) (hj : 0 < j) :
+    AlgebraicIndependent (PrimeJet.field PrimeJet.seeds)
+      (fun n : ℕ ↦ CompanionJets.series (Companions.ordinaryCompanion (n+2*j+1) j)) :=
+  Coincident.OrdinaryPrescribedComplete.all_at_fixed_index j hj
+
+/-! ## Cofinite extension by actual alternating companions -/
+open Filter
+#check AlgebraicSelection.finite_algebraic_members_of_infinite_subsets
+#check Coincident.SignedPrescribed.exists_independent_on_infinite
+#check Coincident.SignedPrescribed.independent_companions_in_infinite_set
+#check Coincident.SignedPrescribed.eventually_actual_alternating_transcendental
+#check Coincident.SignedPrescribed.eventually_actual_alternating_extension
+
+example {ι : Type*} [Finite ι] (j : ℕ) (hj : 0 < j)
+    (g : ι → LaurentSeries ℂ)
+    (hg : AlgebraicIndependent (PrimeJet.field PrimeJet.seeds) g) :
+    ∀ᶠ r in Filter.atTop, AlgebraicIndependent (PrimeJet.field PrimeJet.seeds)
+      (fun o : Option ι ↦ o.elim
+        (CompanionJets.series (Companions.alternatingCompanion r j)) g) :=
+  Coincident.SignedPrescribed.eventually_actual_alternating_extension j hj g hg
+
+/-! ## Higher Lucas quotients and derivative-pair independence -/
+#check LucasRelations.proper_fraction_degree_bound
+#check LucasRelations.bounded_fraction_lift
+#check LucasRelations.Digits.derivative_quotient_rational
+#check LucasRelations.seed_jet_quotient_rational
+#check LucasRelations.seed_jet_pair_iff_linearIndependent
+#check LucasRelations.seed_jet_pair_below_order
+#check LucasRelations.seed_jet_pair_below_arithmetic_bound
+#check FormalLog.no_common_taylor_derivative_ratio
+#check FifthComplex.complexJet_eq_seedJet
+#check FifthComplex.no_rational_two_derivative_relation
+#check FifthComplex.distinct_derivative_quotient_transcendental
+#check FifthComplex.distinct_derivative_pairs_independent
+#check FifthComplex.shifted_derivatives_independent
+#check FifthComplex.shifted_derivatives_span
+#check FifthComplex.four_consecutive_generate
+
+open scoped RatFunc
+
+example (k l : ℕ) (hkl : k ≠ l) :
+    AlgebraicIndependent (RatFunc ℂ) ![FifthComplex.complexJet k,FifthComplex.complexJet l] :=
+  FifthComplex.distinct_derivative_pairs_independent hkl

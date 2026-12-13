@@ -1,3 +1,24 @@
+import BinomialPowerSums.AlgebraicCofiniteExtension
+import BinomialPowerSums.BoundedFractionLift
+import BinomialPowerSums.CoincidentAffineEvaluation
+import BinomialPowerSums.CoincidentBoundaryNonextension
+import BinomialPowerSums.CoincidentHarmonicAnalytic
+import BinomialPowerSums.CoincidentHarmonicLimit
+import BinomialPowerSums.CoincidentPrescribedAnalytic
+import BinomialPowerSums.CoincidentPrescribedExtension
+import BinomialPowerSums.CoincidentPrescribedPairs
+import BinomialPowerSums.CoincidentRealEvaluation
+import BinomialPowerSums.CoincidentSignedCofinite
+import BinomialPowerSums.FifthDerivativePairs
+import BinomialPowerSums.HigherJetFractionBound
+import BinomialPowerSums.HigherJetQuotient
+import BinomialPowerSums.HigherJetRatioRational
+import BinomialPowerSums.HigherSeedPairs
+import BinomialPowerSums.LogarithmicDerivativePairs
+import BinomialPowerSums.OrdinaryPrescribedComplete
+import BinomialPowerSums.PositiveSeriesBoundary
+import BinomialPowerSums.PowerSeriesBoundaryQuotient
+import BinomialPowerSums.ScalarSeriesDerivatives
 import BinomialPowerSums.AffineIsoConnection
 import BinomialPowerSums.TorusTopRankOne
 import BinomialPowerSums.TorusLaurentDensities
@@ -153,6 +174,27 @@ run_cmd do
   let env := (← getEnv).setExporting false
   let opts ← getOptions
   let targets := #[
+    `BinomialPowerSums.AlgebraicCofiniteExtension,
+    `BinomialPowerSums.BoundedFractionLift,
+    `BinomialPowerSums.CoincidentAffineEvaluation,
+    `BinomialPowerSums.CoincidentBoundaryNonextension,
+    `BinomialPowerSums.CoincidentHarmonicAnalytic,
+    `BinomialPowerSums.CoincidentHarmonicLimit,
+    `BinomialPowerSums.CoincidentPrescribedAnalytic,
+    `BinomialPowerSums.CoincidentPrescribedExtension,
+    `BinomialPowerSums.CoincidentPrescribedPairs,
+    `BinomialPowerSums.CoincidentRealEvaluation,
+    `BinomialPowerSums.CoincidentSignedCofinite,
+    `BinomialPowerSums.FifthDerivativePairs,
+    `BinomialPowerSums.HigherJetFractionBound,
+    `BinomialPowerSums.HigherJetQuotient,
+    `BinomialPowerSums.HigherJetRatioRational,
+    `BinomialPowerSums.HigherSeedPairs,
+    `BinomialPowerSums.LogarithmicDerivativePairs,
+    `BinomialPowerSums.OrdinaryPrescribedComplete,
+    `BinomialPowerSums.PositiveSeriesBoundary,
+    `BinomialPowerSums.PowerSeriesBoundaryQuotient,
+    `BinomialPowerSums.ScalarSeriesDerivatives,
     `BinomialPowerSums.CoincidentConvexity,
     `BinomialPowerSums.CoincidentFourRecovery,
     `BinomialPowerSums.CoincidentHarmonic,

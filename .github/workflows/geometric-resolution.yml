@@ -40,12 +40,13 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: geometry/.lake/packages/hironaka/.lake/build
-          key: hironaka-algebraic-v1-${{ hashFiles('lean-toolchain', 'geometry/lakefile.toml') }}
+          key: hironaka-algebraic-v2-${{ hashFiles('lean-toolchain', 'geometry/lakefile.toml') }}
+          restore-keys: hironaka-algebraic-v1-${{ hashFiles('lean-toolchain', 'geometry/lakefile.toml') }}
       - name: Fetch required Mathlib objects
         working-directory: geometry
         shell: bash
         run: |
-          mapfile -t imports < <(grep -Erh --include='*.lean' '^(public )?import Mathlib' ../BinomialPowerSums ../StacksCore ../StacksFrontier .lake/packages/hironaka/Hironaka .lake/packages/laguerre/PrimeNumberTheoremAnd | sed -nE 's/^(public )?import (Mathlib([.][A-Za-z0-9_]+)*).*$/\2/p' | sort -u)
+          mapfile -t imports < <(grep -Erh --include='*.lean' '^(public )?import Mathlib' ../BinomialPowerSums ../StacksCore ../StacksFrontier BoundaryResolution.lean BoundaryStrata.lean BoundaryStrata .lake/packages/hironaka/Hironaka .lake/packages/laguerre/PrimeNumberTheoremAnd | sed -nE 's/^(public )?import (Mathlib([.][A-Za-z0-9_]+)*).*$/\2/p' | sort -u)
           # Only the unpacked Mathlib objects are used by the two Lean builds.
           # Isolate the downloads so we can release the archives on this runner.
           export MATHLIB_CACHE_DIR="$RUNNER_TEMP/boundary-mathlib"
@@ -53,9 +54,15 @@ jobs:
           lake exe cache get "${imports[@]}"
           find "$MATHLIB_CACHE_DIR" -type f -name '*.ltar' -delete
           df -h .
-      - name: Build Hironaka's boundary simplification
+      - name: Build the boundary and strong resolution dependencies
         working-directory: geometry
-        run: lake build +Hironaka.Resolution.Algebraic.Hir64.ComponentwiseCorollaries
+        run: >-
+          lake build
+          +Hironaka.Resolution.Algebraic.Hir64.ComponentwiseCorollaries
+          +Hironaka.Resolution.Algebraic.Kol07.Thm36.Theorem36
+          +Hironaka.Scheme.BlowUpSequence.StrictTransformIntegral
+          +Hironaka.Scheme.BlowUp.Glue.Trivial
+          +Hironaka.Resolution.Algebraic.Wlo05.EmbeddedRegWindow
       - name: Cache the checked resolution dependency
         if: steps.resolution-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -76,7 +83,7 @@ jobs:
           restore-keys: boundary-lean-v1-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'geometry/lakefile.toml') }}-
       - name: Check the period strata
         working-directory: geometry
-        run: lake --wfail build BoundaryResolution BoundaryStrata +BoundaryStrata.LogarithmicComplex +BoundaryStrata.DirectImage +BoundaryStrata.EtaleChartApplication +BoundaryStrata.MiddleDegree +BoundaryStrata.TorusHypersurfaceSmooth +BoundaryStrata.TorusPolarResidue +BoundaryStrata.TorusRelativeDimension +BoundaryStrata.TorusSeedResidue +BoundaryStrata.TorusAmbientCohomology +BoundaryStrata.FifthTorusMiddle
+        run: lake --wfail build BoundaryResolution BoundaryStrata +BoundaryStrata.LogarithmicComplex +BoundaryStrata.DirectImage +BoundaryStrata.EtaleChartApplication +BoundaryStrata.MiddleDegree +BoundaryStrata.TorusHypersurfaceSmooth +BoundaryStrata.TorusPolarResidue +BoundaryStrata.TorusRelativeDimension +BoundaryStrata.TorusSeedResidue +BoundaryStrata.TorusAmbientCohomology +BoundaryStrata.FifthTorusMiddle +BoundaryStrata.TorusProperDegree
       - name: Verify the axioms of the geometric application
         working-directory: geometry
         run: lake env lean -DwarningAsError=true Audit.lean

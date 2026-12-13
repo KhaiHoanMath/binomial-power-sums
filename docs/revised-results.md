@@ -13,7 +13,12 @@ companions at its first positive index, actual quartic and fifth-power formal lo
 blocks, simplicity of the fifth-power minimal module over $\mathbb Q(z)$,
 a full local solution system, and degree-sensitive comparison on the
 resolved boundary.
-The [latest continuation](formalization-unbounded-2026-12-13.md) adds one jointly independent selection with infinite coincident multiplicity in both families at every positive index simultaneously, simplicity of the full actual $F_5$ derivative span over $\mathbb C(z)$, and smoothness, integrality and nonemptiness of both defining torus hypersurfaces for every exponent $r\ge2$. The three unrestricted assertions remain incomplete.
+The [preceding continuation](formalization-unbounded-2026-12-13.md) adds one jointly independent selection with infinite coincident multiplicity in both families at every positive index simultaneously, simplicity of the full actual $F_5$ derivative span over $\mathbb C(z)$, and smoothness, integrality and nonemptiness of both defining torus hypersurfaces for every exponent $r\ge2$. The three unrestricted assertions remain incomplete.
+
+The [prescribed-exponent continuation](formalization-prescribed-2026-12-13.md)
+adds every prescribed ordinary exponent at each fixed positive index,
+cofinite extension in both families, derivative-pair independence, and
+smooth proper realizations with explicit degree bounds.
 
 The numbering here follows the accompanying *Binomial power sums, monodromy and arithmetic*.
 The [construction notes](proof-comparison.md) explain the different formal
@@ -28,9 +33,9 @@ in `Label.ordinary s` or `Label.alternating s` is $s=r-3$.
 
 | Revised result | What Lean proves without additional mathematical hypotheses |
 | --- | --- |
-| Theorem 1.5 | Algebraic independence for all seeds and the previously verified companion collections. Unrestricted joint linear independence, including `1`, for all companions, arbitrary rational solution bases and finite-prefix changes. One jointly independent selection has infinite coincident multiplicity in both families at every positive index simultaneously, over all seed derivatives; all finite collision patterns are permitted. The quantifier over every prescribed exponent collection remains unformalized. |
-| Proposition 11.3 | Both actual torus hypersurfaces at $r=2$ and $r=3$, with smooth projective compactifications and sharp minimal degree. The signed cubic uses its structural map over the original field; the ordinary cubic has an explicit dense open embedding. The literal hypersurfaces are smooth, integral and nonempty of relative dimension $r-2$ for every $r\ge2$, with a horizontal first-residue comparison to their cohomology. Every nonscalar simple seed constituent occurs there in degree $r-2$, and the actual ordinary fifth-power module has an unconditional affine degree-three realization. The general projective degree-$r-2$ statement remains unformalized. |
-| Theorem 12.1 | The prescribed basis and exact lengths for the two cubics and ordinary quartic, with transcendence degree 11 for the triple. For arbitrary selected seeds, a rational-function presentation of the derivative field over its differential field of normalized jets, with one free variable per seed. The general transcendence degrees of the normalized seed-jet fields and the predicted higher companion lengths remain unformalized. |
+| Theorem 1.5 | Every prescribed ordinary exponent at any one fixed positive index, over all seed derivatives. Every sufficiently large ordinary or alternating exponent extends any finite independent family. A prescribed mixed tower over $\mathbb C(z)$ includes all ordinary first companions, all seed values, and pairs at each higher index. The previous unrestricted linear independence and simultaneous infinite selections remain available. The fully prescribed simultaneous statement across both signs and all indices remains unformalized. |
+| Proposition 11.3 | Sharp smooth projective realizations at exponents two and three. The literal hypersurfaces are smooth, integral and nonempty of dimension $r-2$. Smooth proper compactifications and horizontal comparisons now apply to smooth integral affine algebras of finite type over fields of characteristic zero. Nonscalar simple seed constituents have proper realizations in degree at most $r-2$; the actual ordinary fifth-power module has such a realization in degree $1$, $2$ or $3$, and an affine realization in degree three. General simplicity, formal projectivity and sharp minimality remain unformalized. |
+| Theorem 12.1 | The exact eleven-element basis for the two cubics and ordinary quartic. For either seed family at $r\ge3$, a derivative pair is algebraically independent exactly when it is linearly independent. Every distinct derivative pair of the ordinary fifth-power seed is independent. Normalized derivative-field presentations remain available. Complete higher bases and predicted relative transcendence degrees remain unformalized. |
 | Theorem A.3 | The four degree bounds, existence at degree $D_*$ with all required row factors, and the upper bound for the primitive degree. |
 | Proposition A.4 | The prescribed coefficient and certificate divisibilities at all negative rows and the support of the pure row factors. |
 
@@ -160,7 +165,16 @@ using its actual scalar top-cohomology calculation.
 discharges the simplicity and nonscalar inputs for the actual ordinary
 fifth-power minimal module, placing it in degree three on its original
 smooth affine hypersurface. The general projective realization and
-minimality steps remain.
+minimality steps remain. [TorusProperDegree](../geometry/BoundaryStrata/TorusProperDegree.lean)
+now supplies an unconditional smooth proper realization of that module
+in some degree $m$ with $1\le m\le3$. Its general endpoint applies to
+any nonscalar simple seed constituent and retains the bound $m\le r-2$.
+[SmoothAffineCompactification](../geometry/BoundaryStrata/SmoothAffineCompactification.lean)
+preserves the entire original smooth affine open, and
+[SmoothAffineComparison](../geometry/BoundaryStrata/SmoothAffineComparison.lean)
+proves the horizontal comparison without a global freeness assumption on
+differential forms. Projectivity of the composite map and exclusion of
+all lower degrees remain explicit obligations.
 
 The new [degree-sensitive comparison](formalization-continuation-2026-12-13.md#degree-sensitive-geometry)
 retains the residue degree on the actual resolved compactification.
@@ -374,6 +388,24 @@ transcendence degrees. The general value of
 $\operatorname{trdeg}_{\mathbb C(z)}E_S$ is not asserted. Consequently,
 this field decomposition does not yet identify the higher predicted
 lengths in Theorem 12.1.
+
+### Derivative pairs of every seed
+
+[HigherSeedPairs](../BinomialPowerSums/HigherSeedPairs.lean) proves that a
+pair of derivatives of either actual seed family at $r\ge3$ is algebraically independent over
+$\mathbb C(z)$ if and only if it is linearly independent. The proof
+uses [higher Lucas quotients](../BinomialPowerSums/HigherJetRatioRational.lean):
+an algebraic quotient of two derivatives is rational. Thus distinct
+orders below the least differential order give independent pairs.
+
+[FifthDerivativePairs](../BinomialPowerSums/FifthDerivativePairs.lean)
+proves independence of every two distinct derivatives of the actual
+ordinary fifth-power seed, including arbitrarily high orders. Its first
+logarithmic solution excludes a rational ratio by comparing leading poles.
+Every four consecutive derivatives, at any starting order, also form a
+linear basis of the actual derivative module and generate its full
+derivative field. These are linear and field-generation statements; the
+complete four-jet transcendence basis remains open.
 
 ### Fifth-power differential orders
 
@@ -712,8 +744,14 @@ The full statements of Theorems 1.5 and 12.1 remain open in Lean.
 A single jointly independent selection now contains infinitely many
 companions at every positive index in both families simultaneously,
 over all seed derivatives. The exponents are selected and lie in the
-canonical recurrence ranges. Independence for every prescribed
-admissible exponent collection remains unproved.
+canonical recurrence ranges. The new
+[ordinary prescribed theorem](../BinomialPowerSums/OrdinaryPrescribedComplete.lean)
+removes exponent selection at each fixed positive ordinary index: it
+includes every admissible exponent, including $3,4$ at index one.
+[Cofinite extension](../BinomialPowerSums/CoincidentSignedCofinite.lean)
+also holds for both signs after adjoining any finite independent family.
+The fully prescribed simultaneous statement across all signs and indices
+remains unproved.
 The remaining input `CompanionJets.DegreeSteps` says that, for every
 finite selection of labels, one can order the companions so that the
 successive relative transcendence degrees of the fields generated by
