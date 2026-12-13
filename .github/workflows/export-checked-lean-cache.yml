@@ -1,0 +1,46 @@
+name: Export checked Lean caches
+on:
+  push:
+    paths:
+      - '.github/workflows/export-checked-lean-cache.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Free space for the checked build artifacts
+        shell: bash
+        run: |
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc
+          df -h .
+      - name: Restore the successful baseline library
+        uses: actions/cache/restore@v4
+        with:
+          path: .lake/build
+          key: period-lean-v1-004507ddfbc1be2c0ba80f1b5cb4ab3cbcb7dc6cf44093dace436449f27ee288-2609b3b671f56207d83b35703551d579b5e12846
+          fail-on-cache-miss: true
+      - name: Restore the pinned checked resolution library
+        uses: actions/cache/restore@v4
+        with:
+          path: geometry/.lake/packages/hironaka/.lake/build
+          key: hironaka-algebraic-v1-6d475ed90cbe85232217089e9a87784dd6cd997f274d9acd9286b3830295c689
+          fail-on-cache-miss: true
+      - name: Export the checked baseline library
+        uses: actions/upload-artifact@v4
+        with:
+          name: baseline-core-2609b3b
+          path: .lake/build
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 1
+      - name: Export the checked resolution library
+        uses: actions/upload-artifact@v4
+        with:
+          name: baseline-hironaka-29f3df9
+          path: geometry/.lake/packages/hironaka/.lake/build
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 1
