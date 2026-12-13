@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "Please cite the manuscript and the immutable Lean revision identified in its formal-verification section."
+type: software
+title: "Binomial power sums, monodromy and arithmetic: Lean formalization"
+authors:
+  - family-names: "Nguyen-Dang"
+    given-names: "Khai-Hoan"
+repository-code: "https://github.com/KhaiHoanMath/binomial-power-sums"
+url: "https://github.com/KhaiHoanMath/binomial-power-sums"
+version: "2026-12-13"
+date-released: "2026-12-13"
+keywords:
+  - Lean
+  - formal verification
+  - binomial power sums
+  - Franel numbers
+  - monodromy
+

@@ -79,9 +79,9 @@ theorem differential_squared (n : ℕ) : differential F d g n ≫ differential F
 
 abbrev sheafify := presheafToSheaf (Opens.grothendieckTopology X) (ModuleCat.{u} K)
 
-private abbrev raw := CochainComplex.of F d hd
+abbrev raw := CochainComplex.of F d hd
 
-private abbrev generated := CochainComplex.of (presheaf F d g) (differential F d g)
+abbrev generated := CochainComplex.of (presheaf F d g) (differential F d g)
   (differential_squared F d g hd)
 
 def complex : CochainComplex (TopCat.Sheaf (ModuleCat.{u} K) X) ℕ := ((sheafify (K := K) (X := X)).mapHomologicalComplex (ComplexShape.up ℕ)).obj (generated F d g hd)
@@ -95,7 +95,7 @@ theorem inclusion_mono (n : ℕ) : Mono (sheafify.map (inclusion F d g n)) := by
 /-- The ambient complex of sheafified forms. -/
 def ambientComplex : CochainComplex (TopCat.Sheaf (ModuleCat.{u} K) X) ℕ := ((sheafify (K := K) (X := X)).mapHomologicalComplex (ComplexShape.up ℕ)).obj (raw F d hd)
 
-private def rawInclusion : generated F d g hd ⟶ raw F d hd :=
+def rawInclusion : generated F d g hd ⟶ raw F d hd :=
   CochainComplex.ofHom (fun n => inclusion F d g n) fun n => by
     rw [show (generated F d g hd).d n (n+1) = differential F d g n by apply CochainComplex.of_d,
       show (raw F d hd).d n (n+1) = d n by apply CochainComplex.of_d]

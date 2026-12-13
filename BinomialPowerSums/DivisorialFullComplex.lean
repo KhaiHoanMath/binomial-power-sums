@@ -11,7 +11,7 @@ noncomputable section
 universe u
 variable {K : Type u} [Field K] {X : Scheme.{u}} (p : X ⟶ Spec (.of K)) (U : Opens X)
 
-private abbrev allGenerators := fun n => generators p U n n
+abbrev allGenerators := fun n => generators p U n n
 
 private theorem intoAll (w : ℕ) (n V) : generators p U w n V ⊆ allGenerators p U n V := by
   rintro x ⟨a,ha,rfl⟩

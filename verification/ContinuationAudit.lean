@@ -1,0 +1,178 @@
+import BinomialPowerSums.CoincidentConvexity
+import BinomialPowerSums.CoincidentFourRecovery
+import BinomialPowerSums.CoincidentHarmonic
+import BinomialPowerSums.CoincidentHarmonicDigits
+import BinomialPowerSums.CoincidentHarmonicNormalized
+import BinomialPowerSums.CoincidentHarmonicSeparation
+import BinomialPowerSums.CoincidentMixedFour
+import BinomialPowerSums.CoincidentMixedTriple
+import BinomialPowerSums.CoincidentOrdinaryBlocks
+import BinomialPowerSums.CoincidentOrdinaryFirst
+import BinomialPowerSums.CoincidentOrdinaryFour
+import BinomialPowerSums.CoincidentOrdinarySquare
+import BinomialPowerSums.CoincidentOrdinaryTriple
+import BinomialPowerSums.CoincidentParabolicCoordinates
+import BinomialPowerSums.CoincidentParabolicIndependence
+import BinomialPowerSums.DivisorialMiddleDegree
+import BinomialPowerSums.FifthCommonTop
+import BinomialPowerSums.FifthConifoldField
+import BinomialPowerSums.FifthConifoldFullSolutions
+import BinomialPowerSums.FifthConifoldModule
+import BinomialPowerSums.FifthConifoldSeed
+import BinomialPowerSums.FifthFrobeniusBlock
+import BinomialPowerSums.FifthFrobeniusCoefficients
+import BinomialPowerSums.FifthFuchsObstruction
+import BinomialPowerSums.FifthFullSolutions
+import BinomialPowerSums.FifthFundamentalMatrix
+import BinomialPowerSums.FifthIndicial
+import BinomialPowerSums.FifthLocalMonodromy
+import BinomialPowerSums.FifthLocalOperator
+import BinomialPowerSums.FifthSeedFunctional
+import BinomialPowerSums.FifthSimple
+import BinomialPowerSums.FormalLogExtension
+import BinomialPowerSums.FrobeniusSimplicity
+import BinomialPowerSums.FrobeniusVariationIndependence
+import BinomialPowerSums.FullPrimeBlocks
+import BinomialPowerSums.FullPrimeDirections
+import BinomialPowerSums.FullPrimeField
+import BinomialPowerSums.FullPrimeFlow
+import BinomialPowerSums.FullPrimeJacobian
+import BinomialPowerSums.FullPrimeParabolic
+import BinomialPowerSums.FullPrimeProduct
+import BinomialPowerSums.FullPrimeSeedRing
+import BinomialPowerSums.HigherFormalLog
+import BinomialPowerSums.HigherFormalLogCube
+import BinomialPowerSums.HigherHorizontalIndependence
+import BinomialPowerSums.HigherLogConstants
+import BinomialPowerSums.HigherRegularSingular
+import BinomialPowerSums.LocalBlockTransport
+import BinomialPowerSums.ParabolicPolynomial
+import BinomialPowerSums.QuarticFrobenius
+import BinomialPowerSums.QuarticMonodromy
+import BinomialPowerSums.SimpleConstituentSerre
+import Lean.Util.CollectAxioms
+import Lean.Elab.Command
+
+/-! # Kernel recheck of the 13 December continuation
+
+The target modules are the new `BinomialPowerSums/*.lean` files relative
+to baseline commit `2609b3b671f56207d83b35703551d579b5e12846`.
+Every serialized declaration is examined, including private and generated
+entries outside the project namespace. All declared types are kernel-checked;
+every available body is independently kernel-checked and its inferred type
+is compared with the serialized declared type by kernel definitional equality.
+Axioms, unsafe declarations, and partial declarations are rejected in these
+modules. Every serialized dependency is checked against the standard axiom
+allowlist, including the dependencies of bodies with duplicate names.
+The audit also fails if any target module is absent from the imports.
+-/
+
+open Lean in
+set_option maxHeartbeats 0 in
+run_cmd do
+  let env := (← getEnv).setExporting false
+  let opts ← getOptions
+  let targets := #[
+    `BinomialPowerSums.CoincidentConvexity,
+    `BinomialPowerSums.CoincidentFourRecovery,
+    `BinomialPowerSums.CoincidentHarmonic,
+    `BinomialPowerSums.CoincidentHarmonicDigits,
+    `BinomialPowerSums.CoincidentHarmonicNormalized,
+    `BinomialPowerSums.CoincidentHarmonicSeparation,
+    `BinomialPowerSums.CoincidentMixedFour,
+    `BinomialPowerSums.CoincidentMixedTriple,
+    `BinomialPowerSums.CoincidentOrdinaryBlocks,
+    `BinomialPowerSums.CoincidentOrdinaryFirst,
+    `BinomialPowerSums.CoincidentOrdinaryFour,
+    `BinomialPowerSums.CoincidentOrdinarySquare,
+    `BinomialPowerSums.CoincidentOrdinaryTriple,
+    `BinomialPowerSums.CoincidentParabolicCoordinates,
+    `BinomialPowerSums.CoincidentParabolicIndependence,
+    `BinomialPowerSums.DivisorialMiddleDegree,
+    `BinomialPowerSums.FifthCommonTop,
+    `BinomialPowerSums.FifthConifoldField,
+    `BinomialPowerSums.FifthConifoldFullSolutions,
+    `BinomialPowerSums.FifthConifoldModule,
+    `BinomialPowerSums.FifthConifoldSeed,
+    `BinomialPowerSums.FifthFrobeniusBlock,
+    `BinomialPowerSums.FifthFrobeniusCoefficients,
+    `BinomialPowerSums.FifthFuchsObstruction,
+    `BinomialPowerSums.FifthFullSolutions,
+    `BinomialPowerSums.FifthFundamentalMatrix,
+    `BinomialPowerSums.FifthIndicial,
+    `BinomialPowerSums.FifthLocalMonodromy,
+    `BinomialPowerSums.FifthLocalOperator,
+    `BinomialPowerSums.FifthSeedFunctional,
+    `BinomialPowerSums.FifthSimple,
+    `BinomialPowerSums.FormalLogExtension,
+    `BinomialPowerSums.FrobeniusSimplicity,
+    `BinomialPowerSums.FrobeniusVariationIndependence,
+    `BinomialPowerSums.FullPrimeBlocks,
+    `BinomialPowerSums.FullPrimeDirections,
+    `BinomialPowerSums.FullPrimeField,
+    `BinomialPowerSums.FullPrimeFlow,
+    `BinomialPowerSums.FullPrimeJacobian,
+    `BinomialPowerSums.FullPrimeParabolic,
+    `BinomialPowerSums.FullPrimeProduct,
+    `BinomialPowerSums.FullPrimeSeedRing,
+    `BinomialPowerSums.HigherFormalLog,
+    `BinomialPowerSums.HigherFormalLogCube,
+    `BinomialPowerSums.HigherHorizontalIndependence,
+    `BinomialPowerSums.HigherLogConstants,
+    `BinomialPowerSums.HigherRegularSingular,
+    `BinomialPowerSums.LocalBlockTransport,
+    `BinomialPowerSums.ParabolicPolynomial,
+    `BinomialPowerSums.QuarticFrobenius,
+    `BinomialPowerSums.QuarticMonodromy,
+    `BinomialPowerSums.SimpleConstituentSerre]
+  let allowed := #[`propext, `Classical.choice, `Quot.sound]
+  let mut found : NameSet := {}
+  let mut names : NameSet := {}
+  let mut checked : NameSet := {}
+  let mut entries : Nat := 0
+  let mut bodies : Nat := 0
+  for mod in env.header.modules, data in env.header.moduleData do
+    if targets.contains mod.module then
+      found := found.insert mod.module
+      for decl in data.constants do
+        if decl.isAxiom || decl.isUnsafe || decl.isPartial then
+          throwError "{mod.module}: forbidden declaration {decl.name}"
+        match Kernel.check env {} decl.type with
+        | .error ex =>
+          throwError "{mod.module}: type of {decl.name} failed kernel checking:\n{ex.toMessageData opts}"
+        | .ok sort =>
+          match Kernel.whnf env {} sort with
+          | .ok (.sort _) => pure ()
+          | .ok _ => throwError "{mod.module}: declared type of {decl.name} is not a type"
+          | .error ex =>
+            throwError "{mod.module}: sort of {decl.name} failed kernel checking:\n{ex.toMessageData opts}"
+        if let some body := decl.value? true then
+          let inferred ← match Kernel.check env {} body with
+            | .ok inferred => pure inferred
+            | .error ex =>
+              throwError "{mod.module}: body of {decl.name} failed kernel checking:\n{ex.toMessageData opts}"
+          match Kernel.isDefEq env {} inferred decl.type with
+          | .ok true => pure ()
+          | .ok false =>
+            throwError "{mod.module}: body of {decl.name} does not have its declared type"
+          | .error ex =>
+            throwError "{mod.module}: type comparison for {decl.name} failed:\n{ex.toMessageData opts}"
+          bodies := bodies + 1
+        for dep in decl.getUsedConstantsAsSet.insert decl.name do
+          unless checked.contains dep do
+            match env.checked.get.find? dep with
+            | none => throwError "{mod.module}: {decl.name} refers to unavailable declaration {dep}"
+            | some info =>
+              if info.isUnsafe || info.isPartial then
+                throwError "{mod.module}: {decl.name} refers to unsafe or partial declaration {dep}"
+            for ax in ← collectAxioms dep do
+              unless allowed.contains ax do
+                throwError "{mod.module}: {decl.name} depends on {ax} through {dep}"
+            checked := checked.insert dep
+        names := names.insert decl.name
+        entries := entries + 1
+  for target in targets do
+    unless found.contains target do
+      throwError "Required continuation module was not imported: {target}"
+  if entries == 0 then throwError "No continuation declarations found"
+  logInfo m!"Kernel-checked {entries} serialized declaration types and {bodies} bodies in {found.size} continuation modules ({names.size} distinct names); axiom dependencies are restricted to propext, Classical.choice, Quot.sound."
