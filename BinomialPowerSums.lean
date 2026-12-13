@@ -324,15 +324,26 @@ import BinomialPowerSums.DerivedScalarRestriction
 import BinomialPowerSums.DerivedSheafConnection
 import BinomialPowerSums.DiagonalProducts
 import BinomialPowerSums.DifferentialArithmetic
+import BinomialPowerSums.DifferentialConstantDescent
 import BinomialPowerSums.DifferentialConstantIndependence
+import BinomialPowerSums.DifferentialConstantSpecialization
 import BinomialPowerSums.DifferentialEquation
+import BinomialPowerSums.DifferentialFractionComparison
+import BinomialPowerSums.DifferentialFundamentalComparison
+import BinomialPowerSums.DifferentialFundamentalMatrix
 import BinomialPowerSums.DifferentialOperatorTransfer
 import BinomialPowerSums.DifferentialOrderBound
+import BinomialPowerSums.DifferentialPolynomialDescent
 import BinomialPowerSums.DifferentialRightFactors
 import BinomialPowerSums.DifferentialSolutionField
+import BinomialPowerSums.DifferentialSolutionRing
+import BinomialPowerSums.DifferentialSolutionRingComparison
+import BinomialPowerSums.DifferentialTensorProduct
 import BinomialPowerSums.DifferentialWindows
 import BinomialPowerSums.DigitFactors
 import BinomialPowerSums.DigitRationalFunctions
+import BinomialPowerSums.DiscreteChebyshev
+import BinomialPowerSums.DiscreteConsecutive
 import BinomialPowerSums.DividedGeometric
 import BinomialPowerSums.DivisorialAbsoluteChart
 import BinomialPowerSums.DivisorialAbsoluteStructure
@@ -488,6 +499,7 @@ import BinomialPowerSums.FifthCompanionOrder
 import BinomialPowerSums.FifthComplexField
 import BinomialPowerSums.FifthComplexModule
 import BinomialPowerSums.FifthComplexSpan
+import BinomialPowerSums.FifthConifoldComplex
 import BinomialPowerSums.FifthConifoldField
 import BinomialPowerSums.FifthConifoldFullSolutions
 import BinomialPowerSums.FifthConifoldModule
@@ -502,7 +514,9 @@ import BinomialPowerSums.FifthFundamentalMatrix
 import BinomialPowerSums.FifthIndicial
 import BinomialPowerSums.FifthLocalMonodromy
 import BinomialPowerSums.FifthLocalOperator
+import BinomialPowerSums.FifthOrbitCriterion
 import BinomialPowerSums.FifthOrder
+import BinomialPowerSums.FifthOriginTranslations
 import BinomialPowerSums.FifthPowers
 import BinomialPowerSums.FifthSeedFunctional
 import BinomialPowerSums.FifthSeedOrder
@@ -510,6 +524,7 @@ import BinomialPowerSums.FifthSimple
 import BinomialPowerSums.FifthSolutionAutomorphisms
 import BinomialPowerSums.FifthSolutionField
 import BinomialPowerSums.FifthSolutionNormality
+import BinomialPowerSums.FifthSolutionRingComparison
 import BinomialPowerSums.FifthSymplecticCoefficients
 import BinomialPowerSums.FifthSymplecticForm
 import BinomialPowerSums.FifthSymplecticGram
@@ -524,6 +539,7 @@ import BinomialPowerSums.FixedFiberHaar
 import BinomialPowerSums.FixedFiberPeriod
 import BinomialPowerSums.FormalGermEquivalence
 import BinomialPowerSums.FormalLogExtension
+import BinomialPowerSums.FormalLogTranslations
 import BinomialPowerSums.ForwardCertificateRows
 import BinomialPowerSums.FourierBeta
 import BinomialPowerSums.FourierHalfLattice
@@ -792,6 +808,7 @@ import BinomialPowerSums.NegativeRemovable
 import BinomialPowerSums.NegativeRowVanishing
 import BinomialPowerSums.NegativeSeparation
 import BinomialPowerSums.NegativeStrip
+import BinomialPowerSums.NoetherianRingEndomorphism
 import BinomialPowerSums.OddBoundary
 import BinomialPowerSums.OddOrders
 import BinomialPowerSums.OddQuadraticOrders
@@ -849,6 +866,7 @@ import BinomialPowerSums.PiSquare
 import BinomialPowerSums.PointDeRhamSections
 import BinomialPowerSums.PointGaussManin
 import BinomialPowerSums.PolarResidueExterior
+import BinomialPowerSums.PolynomialOrbitIndependence
 import BinomialPowerSums.PolynomialResidues
 import BinomialPowerSums.PolynomialRows
 import BinomialPowerSums.PositiveConstants
@@ -922,6 +940,7 @@ import BinomialPowerSums.QuarticJetRecurrence
 import BinomialPowerSums.QuarticJetSeed
 import BinomialPowerSums.QuarticJetSteps
 import BinomialPowerSums.QuarticMonodromy
+import BinomialPowerSums.QuarticSimple
 import BinomialPowerSums.RankOne
 import BinomialPowerSums.RationalBlockKernel
 import BinomialPowerSums.RationalCompanionBasis
@@ -1034,7 +1053,10 @@ import BinomialPowerSums.SignedMiddleScalars
 import BinomialPowerSums.SignedMiddleTransfer
 import BinomialPowerSums.SignedMobius
 import BinomialPowerSums.SignedPrescribedConvexity
+import BinomialPowerSums.SignedPrescribedMixed
+import BinomialPowerSums.SignedPrescribedQuartic
 import BinomialPowerSums.SignedPrescribedRecovery
+import BinomialPowerSums.SignedPrescribedUniform
 import BinomialPowerSums.SignedReverseTransfer
 import BinomialPowerSums.SignedSparseRows
 import BinomialPowerSums.SimpleConstituentSerre
@@ -1057,6 +1079,7 @@ import BinomialPowerSums.SplitResidueWeight
 import BinomialPowerSums.SplitTorusRealization
 import BinomialPowerSums.StratumStalkComparison
 import BinomialPowerSums.SummationCertificates
+import BinomialPowerSums.SymplecticVectorOrbit
 import BinomialPowerSums.TaylorTracking
 import BinomialPowerSums.Telescoping
 import BinomialPowerSums.TensorChains

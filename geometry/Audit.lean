@@ -1,3 +1,6 @@
+import BoundaryStrata.QuarticProjectiveDegree
+import BoundaryStrata.ProjectiveCone
+import BoundaryStrata.TorusProjectiveDegree
 import BoundaryStrata.ProjectiveEmbedding
 import BoundaryStrata.ProjectiveModification
 import BoundaryStrata.ProjectiveSpaceBundle
@@ -118,7 +121,15 @@ run_cmd do
       ``BinomialPowerSums.BoundaryResolution.ResolvedOpen.stratum_relative_dimension,
       ``BinomialPowerSums.TorusHypersurface.ordinary_modification_projective,
       ``BinomialPowerSums.TorusHypersurface.alternating_modification_projective,
-      ``BinomialPowerSums.TorusProjectiveModification.fifth_seed_projective_modification_degree_one_to_three] do
+      ``BinomialPowerSums.TorusProjectiveModification.fifth_seed_projective_modification_degree_one_to_three,
+      ``BinomialPowerSums.ProjectiveCone.projective_blowup_sequence,
+      ``BinomialPowerSums.BoundaryResolution.ClosureResolution.resolved_projective,
+      ``BinomialPowerSums.BoundaryResolution.ClosureResolution.resolved_projective_embedding,
+      ``BinomialPowerSums.BoundaryResolution.ClosureResolution.simple_affine_middle_projective_degree_le,
+      ``BinomialPowerSums.TorusProjectiveDegree.ordinary_simple_projective_degree_le,
+      ``BinomialPowerSums.TorusProjectiveDegree.alternating_simple_projective_degree_le,
+      ``BinomialPowerSums.TorusProjectiveDegree.fifth_middle_projective_degree_one_to_three,
+      ``BinomialPowerSums.TorusProjectiveDegree.fifth_projective_degree_one_to_three] do
     let axioms ← Lean.collectAxioms n
     for ax in axioms do
       unless [``propext, ``Classical.choice, ``Quot.sound].contains ax do
@@ -203,7 +214,9 @@ run_cmd do
     `BoundaryStrata.ProjectiveModification,
     `BoundaryStrata.ProjectiveSpaceBundle,
     `BoundaryStrata.StratumRelativeDimension,
-    `BoundaryStrata.TorusProjectiveModification]
+    `BoundaryStrata.TorusProjectiveModification,
+    `BoundaryStrata.ProjectiveCone,
+    `BoundaryStrata.TorusProjectiveDegree, `BoundaryStrata.QuarticProjectiveDegree]
   let allowed := #[`propext, `Classical.choice, `Quot.sound]
   let mut found : NameSet := {}
   let mut names : NameSet := {}
@@ -255,3 +268,6 @@ run_cmd do
       throwError "Required geometry module was not imported: {target}"
   if entries == 0 then throwError "No new geometry declarations found"
   logInfo m!"Kernel-checked {entries} serialized declaration types and {bodies} bodies in {found.size} new geometry modules ({names.size} distinct names); axiom dependencies are restricted to propext, Classical.choice, Quot.sound."
+
+#check BinomialPowerSums.QuarticProjectiveDegree.quartic_middle_projective_degree_one_to_two
+#check BinomialPowerSums.QuarticProjectiveDegree.quartic_projective_degree_one_to_two

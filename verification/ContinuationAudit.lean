@@ -1,3 +1,26 @@
+import BinomialPowerSums.SymplecticVectorOrbit
+import BinomialPowerSums.SignedPrescribedUniform
+import BinomialPowerSums.SignedPrescribedQuartic
+import BinomialPowerSums.SignedPrescribedMixed
+import BinomialPowerSums.QuarticSimple
+import BinomialPowerSums.PolynomialOrbitIndependence
+import BinomialPowerSums.NoetherianRingEndomorphism
+import BinomialPowerSums.FormalLogTranslations
+import BinomialPowerSums.FifthSolutionRingComparison
+import BinomialPowerSums.FifthOriginTranslations
+import BinomialPowerSums.FifthOrbitCriterion
+import BinomialPowerSums.FifthConifoldComplex
+import BinomialPowerSums.DiscreteConsecutive
+import BinomialPowerSums.DiscreteChebyshev
+import BinomialPowerSums.DifferentialTensorProduct
+import BinomialPowerSums.DifferentialSolutionRingComparison
+import BinomialPowerSums.DifferentialSolutionRing
+import BinomialPowerSums.DifferentialPolynomialDescent
+import BinomialPowerSums.DifferentialFundamentalMatrix
+import BinomialPowerSums.DifferentialFundamentalComparison
+import BinomialPowerSums.DifferentialFractionComparison
+import BinomialPowerSums.DifferentialConstantSpecialization
+import BinomialPowerSums.DifferentialConstantDescent
 import BinomialPowerSums.CoincidentMixedInvariants
 import BinomialPowerSums.CoincidentOddInvariantTower
 import BinomialPowerSums.DifferentialConstantIndependence
@@ -354,7 +377,30 @@ run_cmd do
     `BinomialPowerSums.UnitCharacterDerivation,
     `BinomialPowerSums.TorusLaurentDensities,
     `BinomialPowerSums.TorusTopRankOne,
-    `BinomialPowerSums.AffineIsoConnection]
+    `BinomialPowerSums.AffineIsoConnection,
+    `BinomialPowerSums.DifferentialConstantDescent,
+    `BinomialPowerSums.DifferentialConstantSpecialization,
+    `BinomialPowerSums.DifferentialFractionComparison,
+    `BinomialPowerSums.DifferentialFundamentalComparison,
+    `BinomialPowerSums.DifferentialFundamentalMatrix,
+    `BinomialPowerSums.DifferentialPolynomialDescent,
+    `BinomialPowerSums.DifferentialSolutionRing,
+    `BinomialPowerSums.DifferentialSolutionRingComparison,
+    `BinomialPowerSums.DifferentialTensorProduct,
+    `BinomialPowerSums.DiscreteChebyshev,
+    `BinomialPowerSums.DiscreteConsecutive,
+    `BinomialPowerSums.FifthConifoldComplex,
+    `BinomialPowerSums.FifthOrbitCriterion,
+    `BinomialPowerSums.FifthOriginTranslations,
+    `BinomialPowerSums.FifthSolutionRingComparison,
+    `BinomialPowerSums.FormalLogTranslations,
+    `BinomialPowerSums.NoetherianRingEndomorphism,
+    `BinomialPowerSums.PolynomialOrbitIndependence,
+    `BinomialPowerSums.QuarticSimple,
+    `BinomialPowerSums.SignedPrescribedMixed,
+    `BinomialPowerSums.SignedPrescribedQuartic,
+    `BinomialPowerSums.SignedPrescribedUniform,
+    `BinomialPowerSums.SymplecticVectorOrbit]
   let allowed := #[`propext, `Classical.choice, `Quot.sound]
   let mut found : NameSet := {}
   let mut names : NameSet := {}
