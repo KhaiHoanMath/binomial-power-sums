@@ -16,6 +16,7 @@ namespace BinomialPowerSums.DifferentialMatrix
 open scoped Differential
 noncomputable section
 attribute [local instance 2000] Ring.toIntAlgebra
+set_option backward.isDefEq.respectTransparency false
 
 variable {K S n : Type*} [Field K] [CommRing S] [Algebra K S]
   [Fintype n] [DecidableEq n]

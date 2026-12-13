@@ -62,7 +62,9 @@ theorem translation_add (c d : F) (x : Extension F) :
     translation F (c+d) x = translation F c (translation F d x) := by
   have h := algHom_ext_log F (translation F (c+d)).toAlgHom
     ((translation F c).toAlgHom.comp (translation F d).toAlgHom) (by
-      simp [add_assoc])
+      change translation F (c+d) RatFunc.X =
+        translation F c (translation F d RatFunc.X)
+      simp only [translation_log,map_add,translation_coefficient,add_assoc])
   exact DFunLike.congr_fun h x
 
 @[simp] theorem translation_one : translation F 1 = turn F := rfl

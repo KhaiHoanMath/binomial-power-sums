@@ -78,7 +78,7 @@ theorem scaled_column_independent_of_fullOrbit (j : Fin 4) (h : FullColumnOrbit 
       (fundamentalMatrix.isUnit_iff_isUnit_det.mpr
         (isUnit_iff_ne_zero.mpr fundamentalMatrix_determinant_ne_zero))
   let M : Matrix (Fin 4) (Fin 4) Extension := fun i r => a' * fundamentalMatrix i r
-  let T : (Fin 4 → Extension) →ₗ[Extension] (Fin 4 → Extension) := M.mulVecLin
+  let T := M.mulVecLin
   have hTi (y : Fin 4 → Extension) (i : Fin 4) :
       T y i = a' * fundamentalMatrix.mulVecLin y i := by
     change (∑ r, (a' * fundamentalMatrix i r) * y r) =
@@ -123,7 +123,9 @@ theorem seed_column_value (i : Fin 4) :
   rw [topFunctional_value]
   congr 1
   congr 1
-  simp [seedMap,Pi.single_apply,ite_smul]
+  change (∑ x : Fin 4, algebraMap K L (Pi.single i 1 x) * complexJet x.val) =
+    complexJet i.val
+  simp [Pi.single_apply]
 
 /-- A full actual seed-column orbit implies joint algebraic independence
 of all four actual fifth-power seed jets over ℂ(z). -/
@@ -137,7 +139,7 @@ theorem four_seed_jets_of_fullOrbit (h : FullColumnOrbit 3) :
     rw [map_mul]
     change (algebraMap K E (1/6 : K)) * (fundamentalMatrix i 3 : E) = _
     rw [seed_column_value]
-    norm_num [map_ofNat]
+    norm_num [map_ofNat,← mul_assoc]
   simp only [Function.comp_def,he] at hi
   exact AlgebraicIndependent.of_comp (IsScalarTower.toAlgHom K L E) hi
 

@@ -147,7 +147,7 @@ theorem eventually_positive {n : ℕ} (f : Fin n → ℕ → ℝ) (ρ a : Fin n 
   | zero =>
     refine ⟨0,fun r _ _ => ?_⟩
     have hz : evaluation f r = 1 :=
-      Matrix.det_fin_zero (Matrix.of (fun i j : Fin 0 ↦ f j (r i)))
+      Matrix.det_fin_zero (A := Matrix.of (fun i j : Fin 0 ↦ f j (r i)))
     exact hz.symm ▸ (zero_lt_one : (0:ℝ) < 1)
   | succ n ih =>
     let μ : Fin n → ℝ := fun i => ρ i.succ/ρ 0

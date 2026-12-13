@@ -25,6 +25,7 @@ theorem injective_of_surjective (f : R →+* R) (hf : Function.Surjective f) :
     rw [hx,map_zero]
   obtain ⟨n,hn⟩ := monotone_stabilizes_iff_noetherian.mpr
     (inferInstance : IsNoetherian R R) ⟨_,hmono⟩
+  change ∀ m, n ≤ m → RingHom.ker (f^n) = RingHom.ker (f^m) at hn
   apply (RingHom.injective_iff_ker_eq_bot f).mpr
   apply le_antisymm ?_ bot_le
   intro x hx

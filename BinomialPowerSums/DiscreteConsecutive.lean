@@ -62,7 +62,7 @@ theorem positive_of_initial_consecutive {n : ℕ} (f : Fin n → ℕ → ℝ) (N
   induction n with
   | zero =>
     have hz : evaluation f r = 1 :=
-      Matrix.det_fin_zero (Matrix.of (fun i j : Fin 0 ↦ f j (r i)))
+      Matrix.det_fin_zero (A := Matrix.of (fun i j : Fin 0 ↦ f j (r i)))
     exact hz.symm ▸ (zero_lt_one : (0:ℝ) < 1)
   | succ n ih =>
     have hp (t : ℕ) (ht : N ≤ t) : 0 < f 0 t := by

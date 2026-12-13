@@ -18,13 +18,15 @@ attribute [local instance 2000] Ring.toIntAlgebra
 
 variable {R : Type*} [CommRing R] [IsDomain R] [Differential R]
 
+omit [IsDomain R] [Differential R] in
 private theorem fraction_formallyEtale : Algebra.FormallyEtale R (FractionRing R) :=
   Algebra.FormallyEtale.of_isLocalization (nonZeroDivisors R)
 
 /-- The unique extension of a domain's derivation to its fraction field. -/
 @[instance_reducible] def differential : Differential (FractionRing R) := by
   have := fraction_formallyEtale (R := R)
-  exact ⟨RelativePeriodAlgebra.liftEtale (FractionRing R) Differential.deriv⟩
+  exact ⟨RelativePeriodAlgebra.liftEtale (FractionRing R)
+    (Differential.deriv : Derivation ℤ R R)⟩
 
 attribute [local instance] differential
 
@@ -43,6 +45,7 @@ variable {K T : Type*} [CommRing K] [CommRing T] [IsDomain T]
 def equivalence (e : R ≃ₐ[K] T) : FractionRing R ≃ₐ[K] FractionRing T :=
   IsFractionRing.algEquivOfAlgEquiv e
 
+omit [IsDomain R] [Differential R] [IsDomain T] [Differential T] in
 @[simp] theorem equivalence_algebraMap (e : R ≃ₐ[K] T) (a : R) :
     equivalence e (algebraMap R (FractionRing R) a) =
       algebraMap T (FractionRing T) (e a) :=
@@ -67,7 +70,10 @@ theorem lift_differential {L : Type*} [Field L] [Algebra K L] [Differential L]
   obtain ⟨a,b,_,rfl⟩ := IsFractionRing.div_surjective R x
   simp only [IsFractionRing.coe_liftAlgHom,Derivation.leibniz_div,smul_eq_mul,
     derivative_algebraMap,map_div₀,map_mul,map_sub,map_inv₀,map_pow,
-    IsFractionRing.lift_algebraMap,hdg]
+    IsFractionRing.lift_algebraMap]
+  change (g b)⁻¹ ^ 2 * (g b * g a′ - g a * g b′) =
+    (g b)⁻¹ ^ 2 * (g b * (g a)′ - g a * (g b)′)
+  rw [hdg,hdg]
 
 end
 end BinomialPowerSums.DifferentialFraction

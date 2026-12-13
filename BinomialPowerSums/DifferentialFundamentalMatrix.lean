@@ -20,18 +20,22 @@ variable {R n : Type*} [CommRing R] [Differential R] [Fintype n] [DecidableEq n]
 /-- Entrywise differentiation of a matrix. -/
 def derivative (Y : Matrix n n R) : Matrix n n R := fun i j => (Y i j)′
 
+omit [Fintype n] [DecidableEq n] in
 @[simp] theorem derivative_apply (Y : Matrix n n R) (i j : n) :
     derivative Y i j = (Y i j)′ := rfl
 
+omit [Fintype n] [DecidableEq n] in
 @[simp] theorem derivative_zero : derivative (0 : Matrix n n R) = 0 := by
   ext i j
   exact map_zero Differential.deriv
 
+omit [Fintype n] in
 @[simp] theorem derivative_one : derivative (1 : Matrix n n R) = 0 := by
   ext i j
   simp only [derivative_apply,Matrix.one_apply,Matrix.zero_apply]
   split_ifs <;> simp
 
+omit [DecidableEq n] in
 theorem derivative_mul (Y Z : Matrix n n R) :
     derivative (Y*Z) = derivative Y*Z + Y*derivative Z := by
   ext i j
@@ -80,6 +84,7 @@ theorem transition_horizontal (Y Z : (Matrix n n R)ˣ) (A : Matrix n n R)
   have hh := congrArg (fun W : Matrix n n R => (↑Y⁻¹ : Matrix n n R)*W) hz
   simpa only [Units.inv_mul_cancel_left,mul_zero] using hh
 
+omit [Fintype n] [DecidableEq n] in
 /-- A differential ring homomorphism carries entrywise differentiation
 to entrywise differentiation. -/
 theorem derivative_map {S : Type*} [CommRing S] [Differential S]

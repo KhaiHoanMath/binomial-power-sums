@@ -57,7 +57,7 @@ private theorem fundamental_functionals :
         (variation σ)^[i.val] QuarticJet.Frobenius.logarithmicSolution := by
   obtain ⟨u,hu,hc,he⟩ := quartic_independent_solutions
   have hi : LinearIndependent E u :=
-    Connection.independent_over_solution_field (K := K) (C := ℂ) (L := E) connection
+    Connection.independent_over_solution_field («K» := K) (C := ℂ) («L» := E) connection
       (fun a ha => FormalLog.Constants.logarithm_constants a ha) u hu hc
   refine ⟨u,hu,hi,hi.span_eq_top_of_card_eq_finrank ?_,he⟩
   rw [_root_.Module.finrank_linearMap_self,module_finrank]
@@ -220,8 +220,9 @@ private theorem top_eq_twice_seed : basisFunctionals 2 = (2 : E) • seedFunctio
   have hn (n : ℕ) :
       basisFunctionals 2 (Submodule.Quotient.mk (Finsupp.single n (1 : K))) =
         2*seedFunctional (Submodule.Quotient.mk (Finsupp.single n (1 : K))) := by
-    rw [solution_monomial (basisFunctionals_solution 2),basisFunctionals_value,
-      QuarticJet.Frobenius.second_variation,← expand_seed,derivative_two,
+    rw [solution_monomial (basisFunctionals_solution 2),basisFunctionals_value]
+    change (Dlog^[n]) ((variation σ)^[2] QuarticJet.Frobenius.logarithmicSolution) = _
+    rw [QuarticJet.Frobenius.second_variation,← expand_seed,derivative_two,
       FifthFrobenius.SeedFunctional.embedQ_iterate,seedFunctional_monomial]
   apply LinearMap.ext
   intro x
@@ -249,7 +250,7 @@ theorem quartic_simple : connection.Simple :=
     top_functional_injective common_top
 
 theorem seed_constituent : connection.IsSubquotientOf
-    (formalDerivativeConnection (PowerSeries.mk QuarticJet.primary)) := by
+    (HarmonicPeriods.formalDerivativeConnection (PowerSeries.mk QuarticJet.primary)) := by
   let e := minimalOperatorEquiv QuarticJet.least_rational
     QuarticJet.Frobenius.rationalOperator_annihilates
     QuarticJet.Frobenius.rationalOperator_leading_ne_zero

@@ -157,7 +157,7 @@ private theorem evaluateBasis_injective : Function.Injective evaluateBasis := by
   intro i _
   rw [show Pi.single i (v i) = (v i) • Pi.single i (1 : K) by
     rw [← Pi.single_smul']; simp only [smul_eq_mul,mul_one]]
-  rw [map_smul,map_smul]
+  rw [f.map_smul,g.map_smul]
   exact congrArg ((v i) • ·) (congrFun h i)
 
 theorem fundamentalMatrix_isUnit : IsUnit fundamentalMatrix := by
@@ -185,7 +185,7 @@ theorem fundamentalMatrix_equation :
     rw [map_sum]
     apply Finset.sum_congr rfl
     intro k _
-    rw [map_smul]
+    rw [(functional j).map_smul]
     simp only [Pi.basisFun_apply,Pi.basisFun_repr,Algebra.smul_def]
   exact he (connection.deriv (Pi.single i 1))
 

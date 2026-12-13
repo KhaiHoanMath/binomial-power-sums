@@ -34,7 +34,10 @@ private theorem system_map {R T : Type*} [CommRing R] [CommRing T]
     (A : Matrix n n K) (Y : Matrix n n R)
     (hY : derivative Y = A.map (algebraMap K R)*Y) :
     derivative (Y.map f) = A.map (algebraMap K T)*Y.map f := by
-  rw [derivative_map f.toRingHom hf,hY]
+  have hd : derivative (Y.map f) = (derivative Y).map f := by
+    ext i j
+    exact hf (Y i j)
+  rw [hd,hY]
   change f.toRingHom.mapMatrix ((algebraMap K R).mapMatrix A*Y) = _
   rw [map_mul]
   congr 1
