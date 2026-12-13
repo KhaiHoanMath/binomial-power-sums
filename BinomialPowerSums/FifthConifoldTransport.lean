@@ -165,6 +165,7 @@ private def complexFunctions : ConifoldModule.Parameters →ₗ[ℂ]
     rfl
   map_smul' c p := by
     funext v
+    simp only [RingHom.id_apply,Pi.smul_apply,Algebra.smul_def]
     change (∑ i, algebraMap K ConifoldField.Field (v i)*
       ConifoldModule.functionals (c • p) (rationalBasis i)) =
       algebraMap ℂ ConifoldField.Field c * ∑ i,
@@ -180,6 +181,7 @@ private theorem complexFunctions_injective : Function.Injective complexFunctions
   intro p q h
   apply ConifoldModule.functionals_injective
   funext x
+  change ConifoldModule.scalarFunctional p x = ConifoldModule.scalarFunctional q x
   have hh := congrFun h (Connection.inclusion rationalBasis x)
   change Connection.extendFunctional rationalBasis (ConifoldModule.scalarFunctional p)
       (Connection.inclusion rationalBasis x) =
@@ -194,7 +196,7 @@ private theorem basis_value_mem (i : Fin 4) (v : FifthComplex.Module) :
   intro j _
   rw [(FifthConifoldComplex.functional i).map_smul]
   change algebraMap K ConifoldField.Field (v j)*
-    FifthConifoldComplex.fundamentalMatrix j i ∈ _
+    FifthConifoldComplex.fundamentalMatrix j i ∈ ConifoldRing
   rw [← FifthConifoldComplex.fundamentalUnit_val]
   exact ConifoldRing.mul_mem (ConifoldRing.algebraMap_mem _)
     (coordinate_mem_solutionRing FifthConifoldComplex.fundamentalUnit (.inl (j,i)))
@@ -205,7 +207,7 @@ private theorem functional_mem (p : ConifoldModule.Parameters) (v : FifthComplex
       (ConifoldModule.parameterBasis.repr p i)*FifthConifoldComplex.functional i v := by
     change complexFunctions p v = _
     conv_lhs => rw [← ConifoldModule.parameterBasis.sum_repr p]
-    simp only [map_sum,map_smul,Finset.sum_apply,Pi.smul_apply,Algebra.smul_def]
+    simp only [map_sum,map_smul,Finset.sum_apply,Algebra.smul_def]
     rfl
   rw [he]
   apply ConifoldRing.sum_mem
@@ -262,6 +264,14 @@ theorem transportedFunctional_solution (p : ConifoldModule.Parameters) :
   apply Subtype.ext
   exact complexFunctional_solution p v
 
+local instance : SMulCommClass K FifthSolutionField.Extension FifthSolutionField.Extension where
+  smul_comm a b x := by
+    simp only [Algebra.smul_def,smul_eq_mul]
+    ring
+
+local instance : _root_.Module FifthSolutionField.Extension
+    (FifthComplex.Module →ₗ[K] FifthSolutionField.Extension) := LinearMap.module
+
 private def evaluateBasis :
     (FifthComplex.Module →ₗ[K] FifthSolutionField.Extension) →ₗ[FifthSolutionField.Extension]
       (Fin 4 → FifthSolutionField.Extension) where
@@ -302,7 +312,9 @@ private theorem complex_variation (p : ConifoldModule.Parameters) (v : FifthComp
     congrFun (ConifoldModule.functionals_parameterVariation p) x
   change ambientTurn (∑ i, algebraMap K ConifoldField.Field (v i)*
       ConifoldModule.functionals p (rationalBasis i)) -
-    (∑ i, algebraMap K ConifoldField.Field (v i)*ConifoldModule.functionals p (rationalBasis i)) = _
+    (∑ i, algebraMap K ConifoldField.Field (v i)*ConifoldModule.functionals p (rationalBasis i)) =
+      ∑ i, algebraMap K ConifoldField.Field (v i)*
+        ConifoldModule.functionals (ConifoldModule.parameterVariation p) (rationalBasis i)
   rw [map_sum,← Finset.sum_sub_distrib]
   apply Finset.sum_congr rfl
   intro i _
@@ -312,9 +324,10 @@ private theorem complex_variation (p : ConifoldModule.Parameters) (v : FifthComp
 theorem transported_system_turn (p : ConifoldModule.Parameters) (v : FifthComplex.Module) :
     conifoldTurn.val (transportedSystem p v)-transportedSystem p v =
       transportedSystem (ConifoldModule.parameterVariation p) v := by
-  change conifoldTurn.val (pointMap (ringFunctional p v))-pointMap (ringFunctional p v) = _
+  change conifoldTurn.val (pointMap (ringFunctional p v))-pointMap (ringFunctional p v) =
+    pointMap (ringFunctional (ConifoldModule.parameterVariation p) v)
   rw [turn_pointMap,← map_sub]
-  congr 1
+  apply congrArg pointMap
   apply Subtype.ext
   exact complex_variation p v
 
@@ -332,7 +345,8 @@ private theorem parameterVariation_formula (p : ConifoldModule.Parameters) :
 
 theorem transported_variation_formula (p : ConifoldModule.Parameters) :
     transportedVariation p = p.val.2 1 • transportedVariation ConifoldModule.logarithmicPoint := by
-  change transportedSystem (ConifoldModule.parameterVariation p) = _
+  change transportedSystem (ConifoldModule.parameterVariation p) =
+    p.val.2 1 • transportedSystem (ConifoldModule.parameterVariation ConifoldModule.logarithmicPoint)
   rw [parameterVariation_formula,transportedSystem.map_smul]
 
 theorem transported_variation_ne_zero :

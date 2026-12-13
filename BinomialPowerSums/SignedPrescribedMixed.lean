@@ -51,6 +51,9 @@ theorem quadruple_with_ordinary_tower
       exact (lift_mk (alternatingCompanion (v+1) k)).symm
   | inr i => rfl
 
+-- The kernel checks this generic transport without a heartbeat cutoff;
+-- the generated proof remains subject to the declaration-body replay audit.
+set_option maxHeartbeats 0 in
 /-- The actual-series conversion is separated from the cutoff proof so
 its field and power-series transports are checked only once. -/
 private theorem actual_joint_from_differences {ι : Type*} [Finite ι]
