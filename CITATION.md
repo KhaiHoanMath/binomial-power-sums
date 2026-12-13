@@ -6,9 +6,9 @@ contains the bibliography.
 
 ## Current formalization
 
-Cite the [checked proof revision](https://github.com/KhaiHoanMath/binomial-power-sums/tree/586036770f8962dde336d45f747ea8b79ee06c91), rather than an unpinned branch.
+Cite the [checked proof revision](https://github.com/KhaiHoanMath/binomial-power-sums/tree/55f2420f0638a33f53b6c16a84f04c1d494c37ec), rather than an unpinned branch.
 The [theorem guide](docs/revised-results.md) and the
-[continuation report](docs/formalization-unbounded-2026-12-13.md) specify
+[continuation report](docs/formalization-prescribed-2026-12-13.md) specify
 its statements and the remaining general assertions. The citation
 identifies the source snapshot; it does not assert that every result
 of the manuscript has been formalized.
@@ -20,8 +20,8 @@ of the manuscript has been formalized.
            {Lean} formalization},
   year = {2026},
   howpublished = {Software repository},
-  url = {https://github.com/KhaiHoanMath/binomial-power-sums/tree/586036770f8962dde336d45f747ea8b79ee06c91},
-  note = {Lean 4.33.1, revision 586036770f89}
+  url = {https://github.com/KhaiHoanMath/binomial-power-sums/tree/55f2420f0638a33f53b6c16a84f04c1d494c37ec},
+  note = {Lean 4.33.1, revision 55f2420f0638}
 }
 ```
 
