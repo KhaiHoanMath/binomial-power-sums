@@ -201,6 +201,48 @@ Each assertion fixes one repeated index. The theorem does not assert
 infinite multiplicity simultaneously at several positive indices, or
 an unbounded number of alternating companions at a fixed index.
 
+## Signed harmonic corrections and the joint criterion
+
+The alternating argument uses the odd binomial row. Put
+
+$$
+\widetilde q_r(z)=\frac{1}{T_r(z)}
+ \sum_{n\ge0}\sum_{k=0}^{2n+1}(-1)^{n+k}
+ \binom{2n+1}{k}^{r}(H_k-H_{2n+1-k})z^n.
+$$
+
+This is the actual normalized odd harmonic correction;
+`Coincident.OddHarmonicRank.halfReduced_eq` checks the identity with
+the series used in the prime-block proof. In an odd row, precisely
+the two middle binomial coefficients are maximal, and their harmonic
+weights are both $-1/(n+1)$. The finite-sum limit and the strict
+central-binomial product inequality therefore give
+
+$$
+\frac{[z^n]\widetilde q_r}{M_{2n+1}^{r}}
+ \longrightarrow -\frac{2}{n+1}.
+$$
+
+[`CoincidentOddAsymptotics`](../BinomialPowerSums/CoincidentOddAsymptotics.lean)
+checks the quotient induction, retaining the signs. Subtracting
+$\widetilde q_4$ and applying the exponential-growth argument proves
+infinite rank of the actual differences
+$\widetilde q_r-\widetilde q_4$ for $r\ge5$.
+[`CoincidentOddRank`](../BinomialPowerSums/CoincidentOddRank.lean)
+selects an infinite rationally independent family without an
+additional rank hypothesis.
+
+The corresponding prime-digit law has its jumps at
+$ap+(p-1)/2$, whereas the ordinary law has jumps at $ap$.
+[`CoincidentOddDigitIndependence`](../BinomialPowerSums/CoincidentOddDigitIndependence.lean)
+proves the signed-law independence criterion. More generally,
+[`Coincident.MixedDigits.independent_of_linearIndependent`](../BinomialPowerSums/CoincidentMixedDigitIndependence.lean)
+proves **joint** algebraic independence over $K_{\rm seeds}$ from
+separate rational linear independence in the ordinary and odd law
+spaces. No cross-family independence hypothesis is imposed. Its
+proof eliminates coefficients in the interleaved order
+$(p-1)/2,p,(3p-1)/2,2p,\ldots$.
+
 ## The fifth-power module over the complex parameter field
 
 The preceding continuation proved simplicity over $\mathbb Q(z)$.
@@ -266,8 +308,20 @@ of $\mathbb Q(z)$.
 [`FifthSymplecticForm`](../BinomialPowerSums/FifthSymplecticForm.lean)
 proves these assertions.
 
-This supplies the invariant form required for a symplectic-group
-argument. It does not identify the global group with $\operatorname{Sp}_4$.
+[`FifthSymplecticSolutions`](../BinomialPowerSums/FifthSymplecticSolutions.lean)
+then applies the form to the four actual logarithmic solutions at the
+origin. The pairings are complex constants and are preserved by every
+differential automorphism over the parameter field.
+[`FifthSymplecticGram`](../BinomialPowerSums/FifthSymplecticGram.lean)
+proves that their complex Gram matrix is alternating and nondegenerate:
+its determinant factors through the certified nonzero Wronskian and
+the determinant of the rational concomitant.
+
+This supplies the invariant form on an actual full solution basis
+required for a symplectic-group argument. It does not identify the
+global group with $\operatorname{Sp}_4$. In particular, local solution
+fields at different singularities have not yet been placed in one
+common global Picard–Vessiot representation.
 
 ## The literal generic hypersurfaces
 
@@ -309,10 +363,41 @@ hypersurfaces for every $r=n+2$. It does not assert geometric
 integrality of the signed hypersurface, which splits after the relevant
 quadratic extension of constants.
 
-This is a uniform geometric input to Proposition 11.3. It does not yet
-supply the period residue in degree $r-2$, a smooth projective
-compactification carrying that constituent, or exclusion from every
-smaller smooth degree. Those steps remain explicit formalization tasks.
+### Dimension and the actual first residue
+
+Both hypersurfaces have relative dimension $r-2$ over $K$.
+[`GenericHypersurfaceDimension`](../BinomialPowerSums/GenericHypersurfaceDimension.lean)
+first proves this at the level of transcendence degree. Localization
+preserves the transcendence degree over $\mathbb Q$, and passing to
+the generic parameter field subtracts one.
+[`TorusRelativeDimension`](../geometry/BoundaryStrata/TorusRelativeDimension.lean)
+proves the geometric assertion `SmoothOfRelativeDimension (r-2)`
+for the actual structure morphisms and the Krull dimension $r-2$
+of the local ring at every closed point.
+
+The defining equation is a non-zero-divisor in the ambient torus.
+[`TorusPolarDivisor`](../geometry/BoundaryStrata/TorusPolarDivisor.lean)
+constructs its invertible ideal sheaf and proves that the actual
+smooth divisor has an adapted simple normal-crossing affine cover.
+There is only one irreducible component over $K$. Every nonempty
+residue stratum is therefore the original divisor, and there are
+no strata involving two distinct components.
+
+[`TorusPolarResidue`](../geometry/BoundaryStrata/TorusPolarResidue.lean)
+identifies the first graded logarithmic cohomology in degree $q$ with
+the degree-$q-1$ cohomology of this actual divisor. Its first residue
+map is horizontal for the Katz–Oda connections. The theorem
+`polar_simple_constituent` consequently places a simple constituent
+of the logarithmic connection either in degree $q$ on the ambient
+torus or in degree $q-1$ on the hypersurface. The constituent is an
+explicit input to this theorem.
+
+Thus the geometry of the shift $r-1\mapsto r-2$ is formalized on the
+literal hypersurfaces. Applying this statement to the canonical seed
+still requires identifying its period in this logarithmic cohomology
+and excluding the ambient torus term. A smooth projective
+compactification carrying that constituent, and its exclusion from
+every smaller smooth degree, remain additional formalization tasks.
 
 ## Verification and remaining endpoints
 

@@ -1023,3 +1023,37 @@ The specialization to the resolved faces is checked in the geometry build.
 #check FifthSymplectic.rationalPairing_nondegenerate
 #check FifthSymplectic.extendedPairing_nondegenerate
 #check FifthSymplectic.horizontal
+
+/-! ## Actual fifth-power solution pairings over the complex constants -/
+#check FifthSymplectic.Solutions.pair_constant
+#check FifthSymplectic.Solutions.automorphism_preserves
+#check FifthSymplectic.Solutions.originSolution_equation
+#check FifthSymplectic.Solutions.complexGram_alternating
+#check FifthSymplectic.Solutions.complexGram_nondegenerate
+
+/-! ## Dimension and the actual polar divisor -/
+#check GenericHypersurface.coordinateRing_trdeg_add_one
+#check TorusHypersurface.ordinary_trdeg
+#check TorusHypersurface.alternating_trdeg
+#check TorusHypersurface.equation_ne_zero
+#check TorusHypersurface.equation_regular
+#check DivisorialLog.SmoothBoundary.residue_horizontal
+#check DivisorialLog.SmoothBoundary.simple_constituent
+
+/-! ## Infinite rank of the actual signed harmonic corrections -/
+#check Coincident.OddHarmonicRank.leading_neg
+#check Coincident.OddHarmonicRank.odd_raw
+#check Coincident.OddHarmonicRank.halfReduced_eq
+#check Coincident.OddHarmonicRank.quotient_limit
+#check Coincident.OddHarmonicRank.exists_independent_affine
+#check Coincident.SignedHarmonicDigits.half_normalized_law
+#check Coincident.SignedHarmonicDigits.half_reduced_law
+#check Coincident.SignedHarmonicDigits.half_affine_law
+#check Coincident.OddDigitLaw.independent_of_linearIndependent
+#check WeightedHalfPrimeBlocks.First.mul
+#check WeightedHalfPrimeBlocks.First.raise
+
+/-! ## Joint independence for ordinary and odd prime digits -/
+#check Coincident.MixedDigits.paired_independent
+#check Coincident.MixedDigits.independent_of_linearIndependent
+#check Coincident.MixedDigits.basis_independent

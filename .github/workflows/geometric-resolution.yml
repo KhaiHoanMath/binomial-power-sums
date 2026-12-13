@@ -76,7 +76,7 @@ jobs:
           restore-keys: boundary-lean-v1-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'geometry/lakefile.toml') }}-
       - name: Check the period strata
         working-directory: geometry
-        run: lake --wfail build BoundaryResolution BoundaryStrata +BoundaryStrata.LogarithmicComplex +BoundaryStrata.DirectImage +BoundaryStrata.EtaleChartApplication +BoundaryStrata.MiddleDegree +BoundaryStrata.TorusHypersurfaceSmooth
+        run: lake --wfail build BoundaryResolution BoundaryStrata +BoundaryStrata.LogarithmicComplex +BoundaryStrata.DirectImage +BoundaryStrata.EtaleChartApplication +BoundaryStrata.MiddleDegree +BoundaryStrata.TorusHypersurfaceSmooth +BoundaryStrata.TorusPolarResidue +BoundaryStrata.TorusRelativeDimension
       - name: Verify the axioms of the geometric application
         working-directory: geometry
         run: lake env lean -DwarningAsError=true Audit.lean

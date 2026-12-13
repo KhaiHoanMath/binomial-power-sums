@@ -1,3 +1,23 @@
+import BinomialPowerSums.CoincidentMixedDigitIndependence
+import BinomialPowerSums.CoincidentMixedDigitCoordinates
+import BinomialPowerSums.CoincidentCoordinateIndependence
+import BinomialPowerSums.GenericHypersurfaceDimension
+import BinomialPowerSums.TorusAmbient
+import BinomialPowerSums.DivisorialSmoothResidue
+import BinomialPowerSums.FifthSymplecticSolutions
+import BinomialPowerSums.FifthSymplecticGram
+import BinomialPowerSums.CoincidentOddCentral
+import BinomialPowerSums.CoincidentOddAsymptotics
+import BinomialPowerSums.CoincidentOddAffine
+import BinomialPowerSums.CoincidentOddRank
+import BinomialPowerSums.CoincidentSignedHalfNormalized
+import BinomialPowerSums.CoincidentSignedRaw
+import BinomialPowerSums.CoincidentSignedNormalized
+import BinomialPowerSums.CoincidentSignedHalfDigits
+import BinomialPowerSums.CoincidentOddDigitLaw
+import BinomialPowerSums.CoincidentOddDigitIndependence
+import BinomialPowerSums.WeightedHalfPrimeBlocks
+import BinomialPowerSums.PartialPrimeParabolic
 import BinomialPowerSums.CoincidentHigherCoordinates
 import BinomialPowerSums.CoincidentHigherIndependence
 import BinomialPowerSums.CoincidentHigherRecovery
@@ -176,7 +196,27 @@ run_cmd do
     `BinomialPowerSums.CoincidentHigherRecovery,
     `BinomialPowerSums.CoincidentEveryIndex,
     `BinomialPowerSums.FifthSymplecticCoefficients,
-    `BinomialPowerSums.FifthSymplecticForm]
+    `BinomialPowerSums.FifthSymplecticForm,
+    `BinomialPowerSums.GenericHypersurfaceDimension,
+    `BinomialPowerSums.TorusAmbient,
+    `BinomialPowerSums.DivisorialSmoothResidue,
+    `BinomialPowerSums.FifthSymplecticSolutions,
+    `BinomialPowerSums.FifthSymplecticGram,
+    `BinomialPowerSums.CoincidentOddCentral,
+    `BinomialPowerSums.CoincidentOddAsymptotics,
+    `BinomialPowerSums.CoincidentOddAffine,
+    `BinomialPowerSums.CoincidentOddRank,
+    `BinomialPowerSums.CoincidentSignedHalfNormalized,
+    `BinomialPowerSums.CoincidentSignedRaw,
+    `BinomialPowerSums.CoincidentSignedNormalized,
+    `BinomialPowerSums.CoincidentSignedHalfDigits,
+    `BinomialPowerSums.CoincidentOddDigitLaw,
+    `BinomialPowerSums.CoincidentOddDigitIndependence,
+    `BinomialPowerSums.WeightedHalfPrimeBlocks,
+    `BinomialPowerSums.PartialPrimeParabolic,
+    `BinomialPowerSums.CoincidentCoordinateIndependence,
+    `BinomialPowerSums.CoincidentMixedDigitCoordinates,
+    `BinomialPowerSums.CoincidentMixedDigitIndependence]
   let allowed := #[`propext, `Classical.choice, `Quot.sound]
   let mut found : NameSet := {}
   let mut names : NameSet := {}

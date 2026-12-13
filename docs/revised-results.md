@@ -143,6 +143,13 @@ prescribed constant term for the self-adjoint equation.
 
 ## Proposition 11.3. Middle cohomology
 
+The [literal generic hypersurfaces](formalization-unbounded-2026-12-13.md#the-literal-generic-hypersurfaces)
+are smooth, integral and nonempty for every exponent $r\ge2$, with
+relative dimension $r-2$. Their first logarithmic residue is horizontal
+and takes degree $r-1$ to degree $r-2$ on the actual hypersurface.
+The associated constituent theorem retains a possible ambient torus
+term; identifying and locating the seed constituent remains necessary.
+
 The new [degree-sensitive comparison](formalization-continuation-2026-12-13.md#degree-sensitive-geometry)
 retains the residue degree on the actual resolved compactification.
 A simple constituent in degree $q$ of an affine face has a smooth

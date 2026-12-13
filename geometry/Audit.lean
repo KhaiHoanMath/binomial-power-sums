@@ -1,3 +1,7 @@
+import BoundaryStrata.SmoothCartier
+import BoundaryStrata.TorusPolarDivisor
+import BoundaryStrata.TorusPolarResidue
+import BoundaryStrata.TorusRelativeDimension
 import BoundaryStrata.GenericFiberSmooth
 import BoundaryStrata.TorusHypersurfaceSmooth
 import BoundaryStrata.LogarithmicComplex
@@ -63,7 +67,18 @@ run_cmd do
       ``BinomialPowerSums.GenericHypersurface.coordinateRing_smooth,
       ``BinomialPowerSums.TorusHypersurface.ordinary_smooth,
       ``BinomialPowerSums.TorusHypersurface.alternating_smooth,
-      ``BinomialPowerSums.TorusHypersurface.both_smooth_integral] do
+      ``BinomialPowerSums.TorusHypersurface.both_smooth_integral,
+      ``BinomialPowerSums.TorusHypersurface.both_polar_adapted,
+      ``BinomialPowerSums.TorusHypersurface.polar_component_eq,
+      ``BinomialPowerSums.TorusHypersurface.polar_stratum_eq,
+      ``BinomialPowerSums.TorusHypersurface.polar_only_first_weight,
+      ``BinomialPowerSums.TorusHypersurface.firstResidueIso,
+      ``BinomialPowerSums.TorusHypersurface.firstResidue_horizontal,
+      ``BinomialPowerSums.TorusHypersurface.polar_simple_constituent,
+      ``BinomialPowerSums.TorusHypersurface.ordinary_relative_dimension,
+      ``BinomialPowerSums.TorusHypersurface.alternating_relative_dimension,
+      ``BinomialPowerSums.TorusHypersurface.ordinary_closed_stalk_dimension,
+      ``BinomialPowerSums.TorusHypersurface.alternating_closed_stalk_dimension] do
     let axioms ← Lean.collectAxioms n
     for ax in axioms do
       unless [``propext, ``Classical.choice, ``Quot.sound].contains ax do
@@ -133,7 +148,11 @@ run_cmd do
   let env := (← getEnv).setExporting false
   let opts ← getOptions
   let targets := #[`BoundaryStrata.GenericFiberSmooth,
-    `BoundaryStrata.TorusHypersurfaceSmooth]
+    `BoundaryStrata.TorusHypersurfaceSmooth,
+    `BoundaryStrata.SmoothCartier,
+    `BoundaryStrata.TorusPolarDivisor,
+    `BoundaryStrata.TorusPolarResidue,
+    `BoundaryStrata.TorusRelativeDimension]
   let allowed := #[`propext, `Classical.choice, `Quot.sound]
   let mut found : NameSet := {}
   let mut names : NameSet := {}
