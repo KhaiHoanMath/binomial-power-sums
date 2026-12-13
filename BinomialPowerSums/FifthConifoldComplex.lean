@@ -158,7 +158,10 @@ private theorem evaluateBasis_injective : Function.Injective evaluateBasis := by
   rw [show Pi.single i (v i) = (v i) • Pi.single i (1 : K) by
     rw [← Pi.single_smul']; simp only [smul_eq_mul,mul_one]]
   rw [f.map_smul,g.map_smul]
-  exact congrArg ((v i) • ·) (congrFun h i)
+  change algebraMap K ConifoldField.Field (v i) * f (Pi.single i 1) =
+    algebraMap K ConifoldField.Field (v i) * g (Pi.single i 1)
+  exact congrArg (fun x : ConifoldField.Field => algebraMap K ConifoldField.Field (v i) * x)
+    (congrFun h i)
 
 theorem fundamentalMatrix_isUnit : IsUnit fundamentalMatrix := by
   apply Matrix.linearIndependent_cols_iff_isUnit.mp

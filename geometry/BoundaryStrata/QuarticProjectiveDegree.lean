@@ -11,7 +11,7 @@ or two. Exclusion of degree one is not asserted.
 
 namespace BinomialPowerSums.QuarticProjectiveDegree
 
-open PeriodSubquotient DifferentialBound RelativePeriodAlgebra QuarticFrobenius
+open PeriodSubquotient DifferentialBound RelativePeriodAlgebra QuarticFrobenius ParameterCotangent
 open AlgebraicGeometry CategoryTheory ProjectiveEmbedding ProjectivePolynomialChart
 noncomputable section
 local notation "K" => RatFunc ℚ

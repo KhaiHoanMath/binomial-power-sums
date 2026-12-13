@@ -30,11 +30,13 @@ private theorem fraction_formallyEtale : Algebra.FormallyEtale R (FractionRing R
 
 attribute [local instance] differential
 
+omit [IsDomain R] in
 @[simp] theorem derivative_algebraMap (a : R) :
     (algebraMap R (FractionRing R) a)′ = algebraMap R (FractionRing R) a′ := by
   have := fraction_formallyEtale (R := R)
   exact RelativePeriodAlgebra.liftEtale_algebraMap (FractionRing R) Differential.deriv a
 
+omit [IsDomain R] in
 theorem differentialAlgebra : DifferentialAlgebra R (FractionRing R) :=
   ⟨derivative_algebraMap⟩
 

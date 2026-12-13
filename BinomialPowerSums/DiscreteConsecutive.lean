@@ -29,17 +29,18 @@ theorem consecutive_identity {n : ℕ} (f : Fin (n+1) → ℕ → ℝ) (r : ℕ)
       (fun _ ↦ rfl) (fun i j ↦ by dsimp [B]; ring)
   have hB0 : B 0 0=1 := by dsimp [B,A]; exact div_self (hf 0)
   have hBs (i : Fin n) : B i.succ 0=0 := by
+    have hs : f 0 (r+(i.val+1)) ≠ 0 := by
+      simpa only [Fin.val_succ] using hf i.succ
+    have hc : f 0 (r+i.val) ≠ 0 := by
+      simpa only [Fin.val_castSucc] using hf i.castSucc
     dsimp [B,A]
-    rw [div_self (hf i.succ),div_self (hf i.castSucc),sub_self]
+    rw [div_self hs,div_self hc,sub_self]
   have hB : B.det=evaluation (difference f) (fun i : Fin n ↦ r+i.val) := by
     rw [Matrix.det_succ_column_zero,Fin.sum_univ_succ]
     simp only [Fin.val_zero,pow_zero,one_mul,hB0,hBs,mul_zero,zero_mul,
       Finset.sum_const_zero,add_zero,Fin.succAbove_zero]
     unfold evaluation
     congr 1
-    funext i j
-    dsimp [B,A,difference]
-    rw [Nat.add_assoc]
   rw [← hB,← hAB,← Matrix.det_mul_column]
   unfold evaluation
   congr 1
@@ -67,7 +68,7 @@ theorem positive_of_initial_consecutive {n : ℕ} (f : Fin n → ℕ → ℝ) (N
   | succ n ih =>
     have hp (t : ℕ) (ht : N ≤ t) : 0 < f 0 t := by
       have hh := h 1 (by omega) t ht
-      simpa only [evaluation,Matrix.det_fin_one,Fin.val_zero,Nat.add_zero] using hh
+      simpa only [evaluation,Matrix.det_fin_one,Fin.val_zero,Nat.add_zero,Fin.castLE_zero] using hh
     have hg : InitialConsecutivePositive (difference f) N := by
       intro k hk t ht
       let F : Fin (k+1) → ℕ → ℝ := fun i ↦ f (i.castLE (Nat.succ_le_succ hk))

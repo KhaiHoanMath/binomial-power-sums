@@ -191,7 +191,7 @@ import BinomialPowerSums.SimpleConstituentSerre
 import Lean.Util.CollectAxioms
 import Lean.Elab.Command
 
-/-! # Kernel recheck of the 13 December continuation
+/-! # Kernel recheck of the 13–14 December continuations
 
 The target modules are the new `BinomialPowerSums/*.lean` files relative
 to baseline commit `2609b3b671f56207d83b35703551d579b5e12846`.

@@ -59,6 +59,7 @@ variable (A : Type) [CommRing A] [Algebra K A] [Algebra.Smooth K A] [IsDomain A]
   (C : ClosureResolution (k := K) A)
   {M : Type} [AddCommGroup M] [Module K M] {G : Connection K M}
 
+include C in
 /-- A simple constituent of middle affine cohomology has a genuinely
 projective realization in a degree equal to the realizing scheme's
 relative dimension, bounded by the original middle degree. -/

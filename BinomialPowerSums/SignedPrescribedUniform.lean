@@ -19,9 +19,9 @@ noncomputable section
 set_option maxHeartbeats 400000
 set_option backward.isDefEq.respectTransparency false
 
-local instance seedBaseAlgebra : Algebra (RatFunc ℂ) (field seeds) :=
+local instance uniformSeedBaseAlgebra : Algebra (RatFunc ℂ) (field seeds) :=
   (field seeds).toSubalgebra.algebra
-local instance seedBaseTower : IsScalarTower (RatFunc ℂ) (field seeds) (LaurentSeries ℂ) :=
+local instance uniformSeedBaseTower : IsScalarTower (RatFunc ℂ) (field seeds) (LaurentSeries ℂ) :=
   .of_algebraMap_eq (R:=RatFunc ℂ) (S:=field seeds) (A:=LaurentSeries ℂ) fun _ ↦ rfl
 
 /-- A nonsingular real coefficient matrix certifies rational independence
@@ -49,7 +49,7 @@ private theorem difference_coefficient_limit (s n : ℕ) :
     Tendsto (fun r : ℕ ↦
       -((coeff (n+1) (halfReduced (r+4)-halfReduced s) : ℚ) : ℝ) /
         (peak (2*(n+1)+1) : ℝ)^r) atTop
-      (𝓝 (-(leading (n+1)*(peak (2*(n+1)+1) : ℝ)^5))) := by
+      (𝓝 (-(OddHarmonicRank.leading (n+1)*(peak (2*(n+1)+1) : ℝ)^5))) := by
   have hp : (1:ℝ) < peak (2*(n+1)+1) := by
     exact_mod_cast one_lt_peak (by omega : 2 ≤ 2*(n+1)+1)
   have hc : Tendsto (fun r : ℕ ↦
@@ -70,17 +70,19 @@ private theorem sorted_differences_tail (n s : ℕ) :
   let f : Fin n → ℕ → ℝ := fun i r ↦
     -((coeff (i.val+1) (halfReduced (r+4)-halfReduced s) : ℚ) : ℝ)
   let ρ : Fin n → ℝ := fun i ↦ (peak (2*(i.val+1)+1) : ℝ)
-  let a : Fin n → ℝ := fun i ↦ -(leading (i.val+1)*(ρ i)^5)
+  let a : Fin n → ℝ := fun i ↦ -(OddHarmonicRank.leading (i.val+1)*(ρ i)^5)
   have hρ : StrictMono ρ := by
     intro i j hij
     have hij' : i.val < j.val := hij
+    change (peak (2*(i.val+1)+1) : ℝ) < peak (2*(j.val+1)+1)
     exact_mod_cast peak_strictMonoOn (by change 1 ≤ 2*(i.val+1)+1; omega)
       (by change 1 ≤ 2*(j.val+1)+1; omega)
       (by omega : 2*(i.val+1)+1 < 2*(j.val+1)+1)
   have hp (i : Fin n) : 0 < ρ i := by
+    change (0:ℝ) < peak (2*(i.val+1)+1)
     exact_mod_cast peak_pos (2*(i.val+1)+1)
   have ha (i : Fin n) : 0 < a i := by
-    exact neg_pos.mpr (mul_neg_of_neg_of_pos (leading_neg (i.val+1)) (pow_pos (hp i) 5))
+    exact neg_pos.mpr (mul_neg_of_neg_of_pos (OddHarmonicRank.leading_neg (i.val+1)) (pow_pos (hp i) 5))
   obtain ⟨N,hN⟩ := DiscreteChebyshev.eventually_positive f ρ a hρ hp ha
     (fun i ↦ difference_coefficient_limit s i.val)
   refine ⟨N,fun r hr hR ↦ ?_⟩
@@ -195,6 +197,7 @@ theorem uniform_actual_companions (n j : ℕ) (hj : 0 < j) :
     apply hr
     have hri := hR i
     have hrk := hR k
+    change r i-1=r k-1 at hik
     omega
   have h := (hN (fun i ↦ r i-1) hi (fun i ↦ by have := hR i; omega)).comp
     Option.some (Option.some_injective _)

@@ -120,12 +120,7 @@ theorem column_independent_of_fullOrbit (j : Fin 4) (h : FullColumnOrbit j) :
 theorem seed_column_value (i : Fin 4) :
     (fundamentalMatrix i 3 : E) = 6 * QuarticJet.Frobenius.coefficient (complexJet i.val) := by
   change topFunctional (Pi.single i 1) = _
-  rw [topFunctional_value]
-  congr 1
-  congr 1
-  change (∑ x : Fin 4, algebraMap K L (Pi.single i 1 x) * complexJet x.val) =
-    complexJet i.val
-  simp [Pi.single_apply]
+  rw [topFunctional_value,seedMap_single]
 
 /-- A full actual seed-column orbit implies joint algebraic independence
 of all four actual fifth-power seed jets over ℂ(z). -/
