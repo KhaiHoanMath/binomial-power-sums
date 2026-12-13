@@ -165,15 +165,26 @@ import BinomialPowerSums.CofactorRowSum
 import BinomialPowerSums.CofactorScaling
 import BinomialPowerSums.CofactorTensorRing
 import BinomialPowerSums.CofactorTruncation
+import BinomialPowerSums.CoincidentAffineFamily
+import BinomialPowerSums.CoincidentCentralBounds
 import BinomialPowerSums.CoincidentConvexity
 import BinomialPowerSums.CoincidentDerivativeIndependence
 import BinomialPowerSums.CoincidentDigitContraction
+import BinomialPowerSums.CoincidentDigitIndependence
 import BinomialPowerSums.CoincidentDigitLifting
+import BinomialPowerSums.CoincidentEveryIndex
+import BinomialPowerSums.CoincidentFamilyRecovery
 import BinomialPowerSums.CoincidentFourRecovery
 import BinomialPowerSums.CoincidentHarmonic
+import BinomialPowerSums.CoincidentHarmonicAffine
+import BinomialPowerSums.CoincidentHarmonicAsymptotics
 import BinomialPowerSums.CoincidentHarmonicDigits
 import BinomialPowerSums.CoincidentHarmonicNormalized
+import BinomialPowerSums.CoincidentHarmonicRank
 import BinomialPowerSums.CoincidentHarmonicSeparation
+import BinomialPowerSums.CoincidentHigherCoordinates
+import BinomialPowerSums.CoincidentHigherIndependence
+import BinomialPowerSums.CoincidentHigherRecovery
 import BinomialPowerSums.CoincidentLinearIndependence
 import BinomialPowerSums.CoincidentLinearRelation
 import BinomialPowerSums.CoincidentMixedFour
@@ -185,7 +196,9 @@ import BinomialPowerSums.CoincidentOrdinarySquare
 import BinomialPowerSums.CoincidentOrdinaryTriple
 import BinomialPowerSums.CoincidentParabolicCoordinates
 import BinomialPowerSums.CoincidentParabolicIndependence
+import BinomialPowerSums.CoincidentRationalDigitLaw
 import BinomialPowerSums.CoincidentRepresentatives
+import BinomialPowerSums.CoincidentSelectedInfinite
 import BinomialPowerSums.CommonBasis
 import BinomialPowerSums.CompactificationBoundary
 import BinomialPowerSums.CompanionContourPeriods
@@ -390,6 +403,7 @@ import BinomialPowerSums.EvenRationalPeriods
 import BinomialPowerSums.EvenRows
 import BinomialPowerSums.EvenSections
 import BinomialPowerSums.ExponentOneGeometry
+import BinomialPowerSums.ExponentialLinearIndependence
 import BinomialPowerSums.ExteriorDescent
 import BinomialPowerSums.FaceCategoricalTotal
 import BinomialPowerSums.FaceCohomologyComparison
@@ -421,6 +435,9 @@ import BinomialPowerSums.FaceTopComparison
 import BinomialPowerSums.FactorCriterion
 import BinomialPowerSums.FifthCommonTop
 import BinomialPowerSums.FifthCompanionOrder
+import BinomialPowerSums.FifthComplexField
+import BinomialPowerSums.FifthComplexModule
+import BinomialPowerSums.FifthComplexSpan
 import BinomialPowerSums.FifthConifoldField
 import BinomialPowerSums.FifthConifoldFullSolutions
 import BinomialPowerSums.FifthConifoldModule
@@ -439,6 +456,8 @@ import BinomialPowerSums.FifthPowers
 import BinomialPowerSums.FifthSeedFunctional
 import BinomialPowerSums.FifthSeedOrder
 import BinomialPowerSums.FifthSimple
+import BinomialPowerSums.FifthSymplecticCoefficients
+import BinomialPowerSums.FifthSymplecticForm
 import BinomialPowerSums.FilteredCohomologyDevissage
 import BinomialPowerSums.FirstApery
 import BinomialPowerSums.FirstAperyIsomorphism
@@ -485,6 +504,8 @@ import BinomialPowerSums.FullPrimeSeedRing
 import BinomialPowerSums.GFunctions
 import BinomialPowerSums.GeneratedFormSheaf
 import BinomialPowerSums.GenericBlockClass
+import BinomialPowerSums.GenericHypersurface
+import BinomialPowerSums.GenericHypersurfacePresentation
 import BinomialPowerSums.GeometricExtensions
 import BinomialPowerSums.GermGrowth
 import BinomialPowerSums.GermRates
@@ -526,6 +547,7 @@ import BinomialPowerSums.HarmonicBulkBounds
 import BinomialPowerSums.HarmonicCoefficient
 import BinomialPowerSums.HarmonicPeriods
 import BinomialPowerSums.HarmonicShellIntegral
+import BinomialPowerSums.HigherConnectionExtension
 import BinomialPowerSums.HigherFormalLog
 import BinomialPowerSums.HigherFormalLogCube
 import BinomialPowerSums.HigherHarmonicGap
@@ -537,6 +559,7 @@ import BinomialPowerSums.HigherJetNormalization
 import BinomialPowerSums.HigherJetProjective
 import BinomialPowerSums.HigherLogConstants
 import BinomialPowerSums.HigherRegularSingular
+import BinomialPowerSums.HigherSymplecticConcomitant
 import BinomialPowerSums.HypercohomologyBoundary
 import BinomialPowerSums.HypercohomologyCone
 import BinomialPowerSums.HypercohomologyConeMap
@@ -744,6 +767,7 @@ import BinomialPowerSums.ParameterContraction
 import BinomialPowerSums.ParameterCotangent
 import BinomialPowerSums.ParameterExterior
 import BinomialPowerSums.ParameterKatzOda
+import BinomialPowerSums.PartialPrimeFlow
 import BinomialPowerSums.Pascal
 import BinomialPowerSums.PeriodCancellation
 import BinomialPowerSums.PeriodCubeChain
@@ -965,6 +989,7 @@ import BinomialPowerSums.TensorChainsSystem
 import BinomialPowerSums.TorusContours
 import BinomialPowerSums.TorusHaarResidue
 import BinomialPowerSums.TorusHessian
+import BinomialPowerSums.TorusHypersurface
 import BinomialPowerSums.TorusMoments
 import BinomialPowerSums.TorusResidue
 import BinomialPowerSums.TorusSpectrum
@@ -1013,6 +1038,7 @@ import BinomialPowerSums.VectorSheafScalars
 import BinomialPowerSums.WeierstrassProjectiveClosure
 import BinomialPowerSums.WeightedHarmonicGap
 import BinomialPowerSums.WeightedHarmonicSquare
+import BinomialPowerSums.WeightedPrimeBlocks
 import BinomialPowerSums.WindowError
 
 /-! # Minimal recurrences and arithmetic of binomial power sums -/

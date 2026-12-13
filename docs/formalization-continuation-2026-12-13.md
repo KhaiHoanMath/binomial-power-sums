@@ -1,5 +1,7 @@
 # Further formalization of the three remaining assertions
 
+For subsequent advances, see [the infinite coincident family and generic hypersurfaces](formalization-unbounded-2026-12-13.md). The statements and verification counts below describe the cited earlier proof revision.
+
 This continuation follows the [earlier update](formalization-2026-12-13.md).
 The three general assertions are still not fully formalized.
 

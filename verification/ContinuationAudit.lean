@@ -1,3 +1,29 @@
+import BinomialPowerSums.CoincidentHigherCoordinates
+import BinomialPowerSums.CoincidentHigherIndependence
+import BinomialPowerSums.CoincidentHigherRecovery
+import BinomialPowerSums.CoincidentEveryIndex
+import BinomialPowerSums.FifthSymplecticCoefficients
+import BinomialPowerSums.FifthSymplecticForm
+import BinomialPowerSums.CoincidentAffineFamily
+import BinomialPowerSums.CoincidentCentralBounds
+import BinomialPowerSums.CoincidentDigitIndependence
+import BinomialPowerSums.CoincidentFamilyRecovery
+import BinomialPowerSums.CoincidentHarmonicAffine
+import BinomialPowerSums.CoincidentHarmonicAsymptotics
+import BinomialPowerSums.CoincidentHarmonicRank
+import BinomialPowerSums.CoincidentRationalDigitLaw
+import BinomialPowerSums.CoincidentSelectedInfinite
+import BinomialPowerSums.ExponentialLinearIndependence
+import BinomialPowerSums.FifthComplexField
+import BinomialPowerSums.FifthComplexModule
+import BinomialPowerSums.FifthComplexSpan
+import BinomialPowerSums.GenericHypersurface
+import BinomialPowerSums.GenericHypersurfacePresentation
+import BinomialPowerSums.HigherConnectionExtension
+import BinomialPowerSums.HigherSymplecticConcomitant
+import BinomialPowerSums.PartialPrimeFlow
+import BinomialPowerSums.TorusHypersurface
+import BinomialPowerSums.WeightedPrimeBlocks
 import BinomialPowerSums.CoincidentConvexity
 import BinomialPowerSums.CoincidentFourRecovery
 import BinomialPowerSums.CoincidentHarmonic
@@ -124,7 +150,33 @@ run_cmd do
     `BinomialPowerSums.ParabolicPolynomial,
     `BinomialPowerSums.QuarticFrobenius,
     `BinomialPowerSums.QuarticMonodromy,
-    `BinomialPowerSums.SimpleConstituentSerre]
+    `BinomialPowerSums.SimpleConstituentSerre,
+    `BinomialPowerSums.CoincidentAffineFamily,
+    `BinomialPowerSums.CoincidentCentralBounds,
+    `BinomialPowerSums.CoincidentDigitIndependence,
+    `BinomialPowerSums.CoincidentFamilyRecovery,
+    `BinomialPowerSums.CoincidentHarmonicAffine,
+    `BinomialPowerSums.CoincidentHarmonicAsymptotics,
+    `BinomialPowerSums.CoincidentHarmonicRank,
+    `BinomialPowerSums.CoincidentRationalDigitLaw,
+    `BinomialPowerSums.CoincidentSelectedInfinite,
+    `BinomialPowerSums.ExponentialLinearIndependence,
+    `BinomialPowerSums.FifthComplexField,
+    `BinomialPowerSums.FifthComplexModule,
+    `BinomialPowerSums.FifthComplexSpan,
+    `BinomialPowerSums.GenericHypersurface,
+    `BinomialPowerSums.GenericHypersurfacePresentation,
+    `BinomialPowerSums.HigherConnectionExtension,
+    `BinomialPowerSums.HigherSymplecticConcomitant,
+    `BinomialPowerSums.PartialPrimeFlow,
+    `BinomialPowerSums.TorusHypersurface,
+    `BinomialPowerSums.WeightedPrimeBlocks,
+    `BinomialPowerSums.CoincidentHigherCoordinates,
+    `BinomialPowerSums.CoincidentHigherIndependence,
+    `BinomialPowerSums.CoincidentHigherRecovery,
+    `BinomialPowerSums.CoincidentEveryIndex,
+    `BinomialPowerSums.FifthSymplecticCoefficients,
+    `BinomialPowerSums.FifthSymplecticForm]
   let allowed := #[`propext, `Classical.choice, `Quot.sound]
   let mut found : NameSet := {}
   let mut names : NameSet := {}

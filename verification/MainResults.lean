@@ -965,3 +965,61 @@ The specialization to the resolved faces is checked in the geometry build.
 #check Coincident.HarmonicDigits.ordinary_three_four_five_six
 #check Coincident.MixedFour.initial_independent
 #check Coincident.MixedFour.with_all_seeds
+
+/-! ## Infinite selected families at a coincident first index -/
+#check Coincident.HarmonicRank.peak_mul_lt
+#check Coincident.HarmonicRank.quotient_limit
+#check Coincident.HarmonicRank.affine_limit
+#check linearIndependent_of_exponential_limits
+#check Coincident.HarmonicRank.exists_independent_affine
+#check Coincident.HarmonicDigits.digit_independent_of_linearIndependent
+#check Coincident.HarmonicDigits.full_first_family_of_linearIndependent
+#check Coincident.SelectedInfinite.exponents_strictMono
+#check Coincident.SelectedInfinite.invariant_independent
+#check Coincident.SelectedInfinite.ordinary_over_all_seed_derivatives
+#check Coincident.SelectedInfinite.arbitrarily_many_coincident_first
+#check Coincident.SelectedInfinite.all_seeds_independent
+#check Coincident.SelectedInfinite.with_all_seeds_and_mixed_tails
+
+/-! ## The actual complex fifth-power derivative module -/
+#check FifthComplex.initial_jets_independent
+#check FifthComplex.seedMap_injective
+#check FifthComplex.topFunctional_injective
+#check FifthComplex.simple
+#check FifthComplex.full_solutions
+#check FifthComplex.seedEquiv
+#check FifthComplex.derivativeSpan_rank
+#check FifthComplex.derivativeSpan_stable
+#check FifthComplex.derivativeSpan_simple
+#check FourthConcomitant.pairing_alternating
+#check FourthConcomitant.pairing_nondegenerate
+#check FourthConcomitant.derivative_eq_zero
+
+/-! ## Literal torus hypersurfaces over the original parameter field -/
+#check GenericHypersurface.existsUnique_lift
+#check GenericHypersurface.presentation
+#check GenericHypersurface.coordinateRing_domain
+#check TorusHypersurface.ordinary_point
+#check TorusHypersurface.alternating_point
+
+/-! ## Partial prime operations at every positive denominator weight -/
+#check WeightedPrimeBlocks.First.mul
+#check WeightedPrimeBlocks.First.raise
+#check PartialPrimeFlow.Operation.relation_flow
+#check PartialPrimeFlow.Operation.linear_independent
+
+/-! ## Unbounded multiplicity at every prescribed positive index -/
+#check Coincident.HigherIndex.coordinates_independent
+#check Coincident.HigherIndex.companions_of_linearIndependent
+#check Coincident.EveryIndex.exponents_strictMono
+#check Coincident.EveryIndex.in_recurrence_range
+#check Coincident.EveryIndex.ordinary_over_all_seed_derivatives
+#check Coincident.EveryIndex.arbitrarily_many_at_every_positive_index
+#check Coincident.EveryIndex.all_seeds_independent
+#check Coincident.EveryIndex.with_all_seeds_and_mixed_tails
+
+/-! ## A horizontal alternating form for the actual fifth-power equation -/
+#check FifthSymplectic.rationalPairing_alternating
+#check FifthSymplectic.rationalPairing_nondegenerate
+#check FifthSymplectic.extendedPairing_nondegenerate
+#check FifthSymplectic.horizontal

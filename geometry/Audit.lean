@@ -1,3 +1,5 @@
+import BoundaryStrata.GenericFiberSmooth
+import BoundaryStrata.TorusHypersurfaceSmooth
 import BoundaryStrata.LogarithmicComplex
 import BoundaryStrata.DirectImage
 import BoundaryStrata.EtaleChartApplication
@@ -56,7 +58,12 @@ run_cmd do
       ``BinomialPowerSums.BoundaryResolution.ResolvedOpen.simple_face_proper_degree_le,
       ``BinomialPowerSums.BoundaryResolution.ResolvedOpen.simple_face_in_ambient_of_minimal,
       ``BinomialPowerSums.BoundaryResolution.ResolvedOpen.simple_face_zero_in_ambient,
-      ``BinomialPowerSums.BoundaryResolution.face_simple_proper_degree_le] do
+      ``BinomialPowerSums.BoundaryResolution.face_simple_proper_degree_le,
+      ``BinomialPowerSums.GenericFiber.smooth_generic_fiber,
+      ``BinomialPowerSums.GenericHypersurface.coordinateRing_smooth,
+      ``BinomialPowerSums.TorusHypersurface.ordinary_smooth,
+      ``BinomialPowerSums.TorusHypersurface.alternating_smooth,
+      ``BinomialPowerSums.TorusHypersurface.both_smooth_integral] do
     let axioms ← Lean.collectAxioms n
     for ax in axioms do
       unless [``propext, ``Classical.choice, ``Quot.sound].contains ax do
@@ -118,3 +125,63 @@ example {r d : ℕ} (hr : 2 ≤ r)
   exact alternating_grade_order_origin Q hl hm hf u hu hn
 
 end BinomialPowerSums.HarmonicPeriods
+
+/-! Kernel replay of the new generic hypersurface comparisons. -/
+open Lean in
+set_option maxHeartbeats 0 in
+run_cmd do
+  let env := (← getEnv).setExporting false
+  let opts ← getOptions
+  let targets := #[`BoundaryStrata.GenericFiberSmooth,
+    `BoundaryStrata.TorusHypersurfaceSmooth]
+  let allowed := #[`propext, `Classical.choice, `Quot.sound]
+  let mut found : NameSet := {}
+  let mut names : NameSet := {}
+  let mut checked : NameSet := {}
+  let mut entries : Nat := 0
+  let mut bodies : Nat := 0
+  for mod in env.header.modules, data in env.header.moduleData do
+    if targets.contains mod.module then
+      found := found.insert mod.module
+      for decl in data.constants do
+        if decl.isAxiom || decl.isUnsafe || decl.isPartial then
+          throwError "{mod.module}: forbidden declaration {decl.name}"
+        match Kernel.check env {} decl.type with
+        | .error ex =>
+          throwError "{mod.module}: type of {decl.name} failed kernel checking:\n{ex.toMessageData opts}"
+        | .ok sort =>
+          match Kernel.whnf env {} sort with
+          | .ok (.sort _) => pure ()
+          | .ok _ => throwError "{mod.module}: declared type of {decl.name} is not a type"
+          | .error ex =>
+            throwError "{mod.module}: sort of {decl.name} failed kernel checking:\n{ex.toMessageData opts}"
+        if let some body := decl.value? true then
+          let inferred ← match Kernel.check env {} body with
+            | .ok inferred => pure inferred
+            | .error ex =>
+              throwError "{mod.module}: body of {decl.name} failed kernel checking:\n{ex.toMessageData opts}"
+          match Kernel.isDefEq env {} inferred decl.type with
+          | .ok true => pure ()
+          | .ok false =>
+            throwError "{mod.module}: body of {decl.name} does not have its declared type"
+          | .error ex =>
+            throwError "{mod.module}: type comparison for {decl.name} failed:\n{ex.toMessageData opts}"
+          bodies := bodies + 1
+        for dep in decl.getUsedConstantsAsSet.insert decl.name do
+          unless checked.contains dep do
+            match env.checked.get.find? dep with
+            | none => throwError "{mod.module}: {decl.name} refers to unavailable declaration {dep}"
+            | some info =>
+              if info.isUnsafe || info.isPartial then
+                throwError "{mod.module}: {decl.name} refers to unsafe or partial declaration {dep}"
+            for ax in ← collectAxioms dep do
+              unless allowed.contains ax do
+                throwError "{mod.module}: {decl.name} depends on {ax} through {dep}"
+            checked := checked.insert dep
+        names := names.insert decl.name
+        entries := entries + 1
+  for target in targets do
+    unless found.contains target do
+      throwError "Required geometry module was not imported: {target}"
+  if entries == 0 then throwError "No new geometry declarations found"
+  logInfo m!"Kernel-checked {entries} serialized declaration types and {bodies} bodies in {found.size} new geometry modules ({names.size} distinct names); axiom dependencies are restricted to propext, Classical.choice, Quot.sound."
