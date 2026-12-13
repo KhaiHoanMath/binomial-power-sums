@@ -11,7 +11,14 @@ short classical proof that the actual fifth-power differential operator
 has no proper right factor over `ℂ(z)`. The general theorems about
 Fuchsian factors and Fuchs' relation used in that proof have **not** been
 formalized in this repository. Accordingly, **this note does not claim a
-Lean-verified irreducibility theorem**.
+Lean-verified Fuchs-relation proof of irreducibility over `ℂ(z)`**.
+
+A separate formal argument now proves simplicity of the actual minimal
+fifth-power differential module over `ℚ(z)`:
+[`FifthFrobenius.fifth_simple`](../BinomialPowerSums/FifthSimple.lean).
+It uses the complete formal logarithmic solution system, its exact constant
+field, the common top variation, and faithful evaluation on the actual seed.
+It does not use the unformalized Fuchs-relation bridge discussed here.
 
 The distinction matters for Theorem 12.1. Irreducibility of a linear
 differential operator does not, by itself, establish algebraic independence
@@ -193,7 +200,8 @@ separately.
 
 The finite certificate `FifthLocal.FuchsObstruction.all_choices` checks
 these lower bounds for every selection of the required number of indexed
-exponents at all four relevant finite points. Repeated exponents have
+exponents at the three conifold-type points and the double-zero point.
+The origin's exponent sum is always zero. Repeated exponents have
 distinct indices, so their multiplicities are preserved.
 `no_fuchs_balance` also allows an arbitrary nonnegative integer
 contribution from additional points. These theorems verify the finite
@@ -229,7 +237,7 @@ Ordinary points have zero summand. Additional apparent singularities
 have nonnegative summand. Adding `2T` to the infinity summand converts
 this formula exactly into the divisor table above.
 
-## What remains to turn this into a Lean irreducibility theorem
+## What remains to formalize this Fuchs-relation argument
 
 The checked operator and indicial identities supply the concrete input.
 A complete formal proof still needs the general bridge from a rational

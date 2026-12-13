@@ -5,8 +5,8 @@ The three general assertions are still not fully formalized.
 
 | Target | New result | Remaining |
 | --- | --- | --- |
-| Theorem 1.5 | Any three ordinary first companions are algebraically independent over all seed derivatives. A larger infinite mixed family is jointly independent. | Arbitrarily many coincident companions. |
-| Theorem 12.1 | Actual fifth-power local equations, a four-dimensional conifold solution space with rank-one variation, exact indicial identities, and a length-four formal local block in the minimal scalar module. | Exact higher relative transcendence lengths and the prescribed algebraic independence. |
+| Theorem 1.5 | Any three ordinary first companions; the four ordinary exponents $3,4,5,6$; and infinite mixed families including five companions at the first index, jointly with all seeds. | Arbitrarily many coincident companions. |
+| Theorem 12.1 | Simplicity of the actual fifth-power minimal module over $\mathbb Q(z)$; a full four-dimensional local solution system with maximal logarithmic block; a four-dimensional conifold system with rank-one variation; exact indicial identities. | Exact higher relative transcendence lengths and the prescribed algebraic independence. |
 | Proposition 11.3 | Degree-sensitive extraction of simple constituents on the actual resolved boundary; formal blocks of lengths three and four for the quartic and fifth-power minimal scalar modules. | The uniform lower-degree obstruction, the local-to-geometric comparison, and general degree-$r-2$ realization and minimality. |
 
 The earlier cubic compactifications and fifth-power differential-order
@@ -52,7 +52,87 @@ exponents are arbitrary increasing integers at least three; the
 alternating first exponent is at least four. The higher pairs satisfy
 the explicit ordering and admissibility inequalities in the theorem.
 This is an infinite-family theorem with four first companions in that
-arrangement. Arbitrary coincident multiplicity remains open.
+arrangement. Arbitrary coincident multiplicity remains unformalized.
+
+## Four ordinary first companions and a five-companion mixed family
+
+[`Coincident.HarmonicDigits.ordinary_three_four_five_six`](../BinomialPowerSums/CoincidentOrdinaryFour.lean)
+proves algebraic independence over $K_{\mathrm{seeds}}$ of
+
+$$
+\mathcal A_{3,1},\quad\mathcal A_{4,1},\quad
+\mathcal A_{5,1},\quad\mathcal A_{6,1}.
+$$
+
+This four-exponent theorem uses one further prime block. Write
+$H_n=\sum_{k=1}^n1/k$ and
+
+$$
+\mathcal H_r(z)=r\sum_{n\ge0}\sum_{k=0}^n
+\binom nk^r(H_n-H_k)z^n,\qquad h_r=\mathcal H_r/F_r.
+$$
+
+The two normalized harmonic combinations
+
+$$
+B_5=h_5-2h_4+h_3,\qquad B_6=h_6-3h_4+2h_3
+$$
+
+are algebraically independent over $K_{\mathrm{seeds}}$.
+The checked coefficients are
+
+$$
+[z^2]B_5=28,\quad [z^3]B_5=644,\qquad
+[z^2]B_6=120,\quad [z^3]B_6=3678.
+$$
+
+Thus $28B_6-120B_5$ has its first nonzero coefficient at degree three,
+equal to $25704$. The full prime-digit congruence for $h_r$ transfers
+these facts to the first nonintegral coefficients at $2p$ and $3p$.
+[`CoincidentHarmonicSeparation`](../BinomialPowerSums/CoincidentHarmonicSeparation.lean)
+proves the resulting two successive transcendental extensions.
+
+For $r=4,5,6$, set
+
+$$
+Y_r=\frac{\mathcal A_{r,1}}{r(r+1)F_r}
+    -\frac{\mathcal A_{3,1}}{12F_3},\qquad
+x=Y_4,\quad y_0=Y_5-2Y_4,\quad y_1=Y_6-3Y_4.
+$$
+
+The prime-block relations induce the polynomial flow
+
+$$
+x\longmapsto x+(h_4-h_3)t+\tfrac12t^2,\qquad
+y_0\longmapsto y_0+B_5t,\qquad
+y_1\longmapsto y_1+B_6t.
+$$
+
+The top weighted part, with weights $(2,1,1)$, cannot vanish because
+$B_5,B_6$ are algebraically independent. This proves independence of
+the three normalized coordinates. The original cubic companion then
+adds a fourth transcendental extension by its larger denominator jump.
+[`CoincidentFourRecovery`](../BinomialPowerSums/CoincidentFourRecovery.lean)
+checks recovery of the original four companions over the seed field.
+
+The coefficient ring used for this argument is the intersection of
+the integral prime-window ring with the inverse image of the seed
+field. [`FullPrimeSeedRing`](../BinomialPowerSums/FullPrimeSeedRing.lean)
+proves that the seed field is algebraic over this ring and verifies
+the scalar transfer. The polynomial-flow and top-weight arguments are
+general theorems in [`FullPrimeFlow`](../BinomialPowerSums/FullPrimeFlow.lean),
+[`ParabolicPolynomial`](../BinomialPowerSums/ParabolicPolynomial.lean), and
+[`FullPrimeParabolic`](../BinomialPowerSums/FullPrimeParabolic.lean).
+
+Finally, [`Coincident.MixedFour.with_all_seeds`](../BinomialPowerSums/CoincidentMixedFour.lean)
+combines these four ordinary first companions with one alternating
+first companion of any exponent at least four, all seeds of both
+families, and two ordinary and two alternating companions at every
+higher index. All are jointly algebraically independent over
+$\mathbb C(z)$ under the explicit higher-tail admissibility conditions.
+This gives five coincident companions at $j=1$ in that arrangement.
+The four ordinary exponents here are specifically $3,4,5,6$;
+arbitrary increasing triples remain covered by the preceding theorem.
 
 ## Actual fifth-power equations and logarithmic solutions
 
@@ -74,6 +154,20 @@ space; $\tau-1$ has rank one and square zero and is nonzero.
 checks the field realization, the original ordinary equation, and the
 rank computation. This is an actual local solution space of the
 certified operator, not an abstract Jordan matrix.
+
+[`FifthConifoldModule`](../BinomialPowerSums/FifthConifoldModule.lean)
+then places this construction on the original $\mathbb Q(z)$-module.
+It checks the affine embedding $z\mapsto(x+1)/32$ and its compatibility
+with $d/dz=32d/dx$. The resulting space of horizontal functionals has
+complex dimension four, is preserved by the logarithm translation,
+and has square-zero variation of exact rank one.
+
+[`FifthConifoldFullSolutions`](../BinomialPowerSums/FifthConifoldFullSolutions.lean)
+proves completeness: every horizontal functional in this field has
+unique coordinates in the constructed system. Its first variation
+lies on the same nonzero one-dimensional line, and its second
+variation is zero. Thus the rank-one calculation describes the entire
+horizontal solution space in this formal field.
 
 At the origin, recursive inhomogeneous equations construct solutions
 with top logarithmic coefficients $F_4\ell^2$ and $F_5\ell^3$:
@@ -125,18 +219,49 @@ every local exponent selection for proper orders one, two, and three
 has Wronskian-degree lower bound $1,2,1$, respectively, and extra
 nonnegative contributions cannot give degree zero.
 
-[`FrobeniusSimplicity`](../BinomialPowerSums/FrobeniusSimplicity.lean)
-gives a separate general criterion: a full system of scalar solutions
-is simple if every nonzero solution functional has a nonzero multiple
-of a fixed injective functional as an iterated top variation. Its
-full-system and common-top hypotheses remain explicit. This criterion
-alone is not counted as simplicity of the fifth-power module.
+### Simplicity of the actual fifth-power module
+
+[`FifthFrobenius.fifth_simple`](../BinomialPowerSums/FifthSimple.lean)
+proves simplicity of the actual minimal scalar module over
+$\mathbb Q(z)$. This uses a second route, independent of the general
+Fuchs-relation bridge in the mathematical note.
+
+[`FifthFundamentalMatrix`](../BinomialPowerSums/FifthFundamentalMatrix.lean)
+proves that the four successive variations of the constructed
+logarithmic solution have a nonzero Wronskian. An exact specialization
+of the formal Euler matrix has determinant $1296$. The change from
+Euler derivatives to ordinary derivatives preserves nonvanishing.
+[`FifthFullSolutions`](../BinomialPowerSums/FifthFullSolutions.lean)
+then shows that the corresponding horizontal functionals form a full
+solution system and that every horizontal functional has a
+constant-coefficient expansion in that basis. The constants are the
+already identified field $\mathbb C$.
+
+[`FifthCommonTop`](../BinomialPowerSums/FifthCommonTop.lean)
+proves that every nonzero horizontal functional has an iterated
+variation equal to a nonzero multiple of the top functional. The
+iteration number is at most three.
+[`FifthSeedFunctional`](../BinomialPowerSums/FifthSeedFunctional.lean)
+identifies that top functional with six times evaluation on $F_5$.
+The minimal differential order of $F_5$ makes this evaluation injective.
+Finally, [`FrobeniusSimplicity`](../BinomialPowerSums/FrobeniusSimplicity.lean)
+shows that a proper stable submodule would give a nonzero horizontal
+functional vanishing on it; all its variations would also vanish
+there, contradicting injectivity of the top functional. Thus every
+hypothesis of the simplicity criterion is discharged for this module.
+
+The theorem `FifthFrobenius.fifth_simple_full_block` packages
+simplicity, rank four, the full local solution system, and the maximal
+formal local block. Its scalar field is explicitly $\mathbb Q(z)$.
 
 These translations are formal differential-field automorphisms. The
 checked statements do not identify analytic monodromy in a common
 Picard–Vessiot field, determine the global differential Galois group, or
 prove algebraic independence of four fifth-power derivatives. Exact
 linear differential order alone does not imply that independence.
+The origin and conifold constructions use their respective parameter
+embeddings and derivations; their actions have not been identified in
+one global representation.
 
 ## Degree-sensitive geometry
 

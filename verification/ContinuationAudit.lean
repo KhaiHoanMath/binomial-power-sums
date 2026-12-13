@@ -1,31 +1,52 @@
 import BinomialPowerSums.CoincidentConvexity
+import BinomialPowerSums.CoincidentFourRecovery
 import BinomialPowerSums.CoincidentHarmonic
+import BinomialPowerSums.CoincidentHarmonicDigits
+import BinomialPowerSums.CoincidentHarmonicNormalized
+import BinomialPowerSums.CoincidentHarmonicSeparation
+import BinomialPowerSums.CoincidentMixedFour
 import BinomialPowerSums.CoincidentMixedTriple
 import BinomialPowerSums.CoincidentOrdinaryBlocks
 import BinomialPowerSums.CoincidentOrdinaryFirst
+import BinomialPowerSums.CoincidentOrdinaryFour
 import BinomialPowerSums.CoincidentOrdinarySquare
 import BinomialPowerSums.CoincidentOrdinaryTriple
+import BinomialPowerSums.CoincidentParabolicCoordinates
+import BinomialPowerSums.CoincidentParabolicIndependence
 import BinomialPowerSums.DivisorialMiddleDegree
+import BinomialPowerSums.FifthCommonTop
 import BinomialPowerSums.FifthConifoldField
+import BinomialPowerSums.FifthConifoldFullSolutions
+import BinomialPowerSums.FifthConifoldModule
 import BinomialPowerSums.FifthConifoldSeed
 import BinomialPowerSums.FifthFrobeniusBlock
 import BinomialPowerSums.FifthFrobeniusCoefficients
 import BinomialPowerSums.FifthFuchsObstruction
+import BinomialPowerSums.FifthFullSolutions
+import BinomialPowerSums.FifthFundamentalMatrix
 import BinomialPowerSums.FifthIndicial
 import BinomialPowerSums.FifthLocalMonodromy
 import BinomialPowerSums.FifthLocalOperator
+import BinomialPowerSums.FifthSeedFunctional
+import BinomialPowerSums.FifthSimple
 import BinomialPowerSums.FormalLogExtension
 import BinomialPowerSums.FrobeniusSimplicity
+import BinomialPowerSums.FrobeniusVariationIndependence
 import BinomialPowerSums.FullPrimeBlocks
 import BinomialPowerSums.FullPrimeDirections
 import BinomialPowerSums.FullPrimeField
+import BinomialPowerSums.FullPrimeFlow
 import BinomialPowerSums.FullPrimeJacobian
+import BinomialPowerSums.FullPrimeParabolic
 import BinomialPowerSums.FullPrimeProduct
+import BinomialPowerSums.FullPrimeSeedRing
 import BinomialPowerSums.HigherFormalLog
 import BinomialPowerSums.HigherFormalLogCube
+import BinomialPowerSums.HigherHorizontalIndependence
 import BinomialPowerSums.HigherLogConstants
 import BinomialPowerSums.HigherRegularSingular
 import BinomialPowerSums.LocalBlockTransport
+import BinomialPowerSums.ParabolicPolynomial
 import BinomialPowerSums.QuarticFrobenius
 import BinomialPowerSums.QuarticMonodromy
 import BinomialPowerSums.SimpleConstituentSerre
@@ -53,33 +74,54 @@ run_cmd do
   let opts ← getOptions
   let targets := #[
     `BinomialPowerSums.CoincidentConvexity,
+    `BinomialPowerSums.CoincidentFourRecovery,
     `BinomialPowerSums.CoincidentHarmonic,
+    `BinomialPowerSums.CoincidentHarmonicDigits,
+    `BinomialPowerSums.CoincidentHarmonicNormalized,
+    `BinomialPowerSums.CoincidentHarmonicSeparation,
+    `BinomialPowerSums.CoincidentMixedFour,
     `BinomialPowerSums.CoincidentMixedTriple,
     `BinomialPowerSums.CoincidentOrdinaryBlocks,
     `BinomialPowerSums.CoincidentOrdinaryFirst,
+    `BinomialPowerSums.CoincidentOrdinaryFour,
     `BinomialPowerSums.CoincidentOrdinarySquare,
     `BinomialPowerSums.CoincidentOrdinaryTriple,
+    `BinomialPowerSums.CoincidentParabolicCoordinates,
+    `BinomialPowerSums.CoincidentParabolicIndependence,
     `BinomialPowerSums.DivisorialMiddleDegree,
+    `BinomialPowerSums.FifthCommonTop,
     `BinomialPowerSums.FifthConifoldField,
+    `BinomialPowerSums.FifthConifoldFullSolutions,
+    `BinomialPowerSums.FifthConifoldModule,
     `BinomialPowerSums.FifthConifoldSeed,
     `BinomialPowerSums.FifthFrobeniusBlock,
     `BinomialPowerSums.FifthFrobeniusCoefficients,
     `BinomialPowerSums.FifthFuchsObstruction,
+    `BinomialPowerSums.FifthFullSolutions,
+    `BinomialPowerSums.FifthFundamentalMatrix,
     `BinomialPowerSums.FifthIndicial,
     `BinomialPowerSums.FifthLocalMonodromy,
     `BinomialPowerSums.FifthLocalOperator,
+    `BinomialPowerSums.FifthSeedFunctional,
+    `BinomialPowerSums.FifthSimple,
     `BinomialPowerSums.FormalLogExtension,
     `BinomialPowerSums.FrobeniusSimplicity,
+    `BinomialPowerSums.FrobeniusVariationIndependence,
     `BinomialPowerSums.FullPrimeBlocks,
     `BinomialPowerSums.FullPrimeDirections,
     `BinomialPowerSums.FullPrimeField,
+    `BinomialPowerSums.FullPrimeFlow,
     `BinomialPowerSums.FullPrimeJacobian,
+    `BinomialPowerSums.FullPrimeParabolic,
     `BinomialPowerSums.FullPrimeProduct,
+    `BinomialPowerSums.FullPrimeSeedRing,
     `BinomialPowerSums.HigherFormalLog,
     `BinomialPowerSums.HigherFormalLogCube,
+    `BinomialPowerSums.HigherHorizontalIndependence,
     `BinomialPowerSums.HigherLogConstants,
     `BinomialPowerSums.HigherRegularSingular,
     `BinomialPowerSums.LocalBlockTransport,
+    `BinomialPowerSums.ParabolicPolynomial,
     `BinomialPowerSums.QuarticFrobenius,
     `BinomialPowerSums.QuarticMonodromy,
     `BinomialPowerSums.SimpleConstituentSerre]

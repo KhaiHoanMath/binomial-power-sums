@@ -919,3 +919,49 @@ The specialization to the resolved faces is checked in the geometry build.
 #check FifthLocal.FuchsObstruction.all_choices
 #check FifthLocal.FuchsObstruction.no_fuchs_balance
 #check PeriodSubquotient.Connection.FullSolutions.simple_of_top_variation
+
+/-! ## Full fifth-power solution system and simplicity over the rational parameter field -/
+#check FrobeniusVariations.nilpotent_chain_independent
+#check FrobeniusVariations.solution_ext
+#check FifthFrobenius.Fundamental.specialized_determinant
+#check FifthFrobenius.Fundamental.determinant_ne_zero
+#check FifthFrobenius.Fundamental.ordinary_determinant_ne_zero
+#check FifthFrobenius.Full.module_finrank
+#check FifthFrobenius.Full.full_solutions
+#check FifthFrobenius.Full.constant_expansion
+#check FifthFrobenius.Full.common_top
+#check FifthFrobenius.SeedFunctional.seedFunctional_injective
+#check FifthFrobenius.top_functional_injective
+#check FifthFrobenius.fifth_simple
+#check FifthFrobenius.fifth_simple_full_block
+
+/-! ## Conifold action on the original rational differential module -/
+#check FifthLocal.ConifoldModule.baseMap_derivative
+#check FifthLocal.ConifoldModule.conifold_long_block
+#check FifthLocal.ConifoldModule.functionals_finrank
+#check FifthLocal.ConifoldModule.moduleVariation_mem
+#check FifthLocal.ConifoldModule.moduleVariation_square_zero
+#check FifthLocal.ConifoldModule.moduleVariation_rank
+#check PeriodSubquotient.Connection.independent_over_solution_field
+#check FifthLocal.ConifoldModule.full_solutions
+#check FifthLocal.ConifoldModule.unique_solution_coordinates
+#check FifthLocal.ConifoldModule.every_variation_on_one_line
+#check FifthLocal.ConifoldModule.every_second_variation_zero
+
+/-! ## Full harmonic prime digits and parabolic polynomial relations -/
+#check Coincident.harmonicCorrection_lucas
+#check Coincident.HarmonicDigits.harmonic_pair_independent
+#check Coincident.HarmonicDigits.B5_two
+#check Coincident.HarmonicDigits.B6_two
+#check Coincident.HarmonicDigits.separated_three
+#check FullPrimeBlocks.relation_flow
+#check ParabolicPolynomial.eval_ne_zero
+#check FullPrimeBlocks.parabolic_independent
+#check FullPrimeBlocks.seed_field_algebraic
+#check FullPrimeBlocks.independent_over_seed_field
+
+/-! ## Four ordinary and five mixed coincident first companions -/
+#check Coincident.HarmonicDigits.parabolic_coordinates_independent
+#check Coincident.HarmonicDigits.ordinary_three_four_five_six
+#check Coincident.MixedFour.initial_independent
+#check Coincident.MixedFour.with_all_seeds

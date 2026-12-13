@@ -7,9 +7,12 @@ higher normalized seed fields, and exact fifth-power differential orders.
 It states separately the remaining general assertions.
 
 The [continuation](formalization-continuation-2026-12-13.md) adds
-arbitrary increasing triples of ordinary first companions, a larger
-simultaneous mixed family, actual quartic and fifth-power formal local
-blocks, and degree-sensitive comparison on the resolved boundary.
+arbitrary increasing triples of ordinary first companions, the four
+ordinary exponents $3,4,5,6$, a simultaneous mixed family with five
+companions at its first positive index, actual quartic and fifth-power formal local
+blocks, simplicity of the fifth-power minimal module over $\mathbb Q(z)$,
+a full local solution system, and degree-sensitive comparison on the
+resolved boundary.
 The three general assertions remain incomplete.
 
 The numbering here follows *Binomial power sums, monodromy and arithmetic*.

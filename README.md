@@ -25,12 +25,16 @@ For integer exponents the least recurrence orders over $\mathbb C(n)$ are $m_r=\
 
 The [continuation](docs/formalization-continuation-2026-12-13.md) proves
 algebraic independence of any three ordinary first companions over all
-seed derivatives. It combines all seeds with three ordinary and one
-alternating first companion, and two companions of each family at every
-higher index. It also constructs formal local blocks of lengths three
+seed derivatives, and also of the four ordinary first companions at
+exponents $3,4,5,6$. The latter combine with all seeds, one alternating
+first companion, and two companions of each family at every higher index.
+It also constructs formal local blocks of lengths three
 and four in the minimal quartic and fifth-power scalar modules, a
 four-dimensional fifth-power conifold solution space with rank-one
-variation, and exact indicial identities. The geometric comparison now
+variation on its complete horizontal solution system, and exact
+indicial identities. The actual fifth-power
+minimal module is proved simple over $\mathbb Q(z)$, with a full
+four-dimensional local solution system. The geometric comparison now
 retains the degree of simple constituents on the actual resolved
 boundary. The general higher transcendence lengths and degree-$r-2$
 minimality remain unformalized. A separate
