@@ -51,8 +51,28 @@ theorem quadruple_with_ordinary_tower
       exact (lift_mk (alternatingCompanion (v+1) k)).symm
   | inr i => rfl
 
--- The kernel checks this generic transport without a heartbeat cutoff;
--- the generated proof remains subject to the declaration-body replay audit.
+private theorem independent_of_family_eq {κ : Type*} {K : Type*} {A : Type*}
+    [CommRing K] [CommRing A] [Algebra K A] {f g : κ → A}
+    (hfg : f=g) (hf : AlgebraicIndependent K f) : AlgebraicIndependent K g := by
+  cases hfg
+  exact hf
+
+private theorem actual_joint_family_eq {ι : Type*}
+    (b : ℕ) (P Q : ℕ → ℕ) (s : ℕ) (t : ι → ℕ) (k : ℕ) :
+    Sum.elim (fun o ↦ rationalLift (HalfBlocks.row (parameters s t o) k))
+        (fun i ↦ rationalLift (ordinaryRational b P Q i)) =
+      Sum.elim (fun o ↦ series (alternatingCompanion (parameters s t o+1) k))
+        (fun i ↦ rationalLift (ordinaryRational b P Q i)) := by
+  funext z
+  cases z with
+  | inl o =>
+    change (liftQ (mk (alternatingCompanion (parameters s t o+1) k)) : LaurentSeries ℂ) =
+      series (alternatingCompanion (parameters s t o+1) k)
+    exact lift_mk (alternatingCompanion (parameters s t o+1) k)
+  | inr i => rfl
+
+-- The equality transport is checked once over abstract ring instances;
+-- the concrete application remains subject to the declaration-body audit.
 set_option maxHeartbeats 0 in
 /-- The actual-series conversion is separated from the cutoff proof so
 its field and power-series transports are checked only once. -/
@@ -65,15 +85,8 @@ private theorem actual_joint_from_differences {ι : Type*} [Finite ι]
     AlgebraicIndependent (field seeds)
       (Sum.elim (fun o ↦ series (alternatingCompanion (parameters s t o+1) k))
         (fun i ↦ rationalLift (ordinaryRational b P Q i))) := by
-  have h := joint_from_differences b hb P Q hpq s t k hk hs ht hks hkt hl
-  convert h using 1
-  funext z
-  cases z with
-  | inl o =>
-    change series (alternatingCompanion (parameters s t o+1) k) =
-      (liftQ (mk (alternatingCompanion (parameters s t o+1) k)) : LaurentSeries ℂ)
-    exact (lift_mk (alternatingCompanion (parameters s t o+1) k)).symm
-  | inr i => rfl
+  exact independent_of_family_eq (actual_joint_family_eq b P Q s t k)
+    (joint_from_differences b hb P Q hpq s t k hk hs ht hks hkt hl)
 
 /-- At each finite cardinality a single cutoff works for every signed
 tuple, jointly with its fixed reference and the whole ordinary tower. -/
