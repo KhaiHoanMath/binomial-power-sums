@@ -18,6 +18,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
+      - name: Free space for the geometry dependencies
+        shell: bash
+        run: |
+          # These hosted-runner SDKs are unused by this Lean-only job. Keep the
+          # complete Lean, Mathlib, and resolution artifacts for verification.
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc
+          df -h .
       - uses: leanprover/lean-action@v1
         with:
           auto-config: false
@@ -39,7 +46,13 @@ jobs:
         shell: bash
         run: |
           mapfile -t imports < <(grep -Erh --include='*.lean' '^(public )?import Mathlib' ../BinomialPowerSums ../StacksCore ../StacksFrontier .lake/packages/hironaka/Hironaka .lake/packages/laguerre/PrimeNumberTheoremAnd | sed -nE 's/^(public )?import (Mathlib([.][A-Za-z0-9_]+)*).*$/\2/p' | sort -u)
+          # Only the unpacked Mathlib objects are used by the two Lean builds.
+          # Isolate the downloads so we can release the archives on this runner.
+          export MATHLIB_CACHE_DIR="$RUNNER_TEMP/boundary-mathlib"
+          mkdir -p "$MATHLIB_CACHE_DIR"
           lake exe cache get "${imports[@]}"
+          find "$MATHLIB_CACHE_DIR" -type f -name '*.ltar' -delete
+          df -h .
       - name: Build Hironaka's boundary simplification
         working-directory: geometry
         run: lake build +Hironaka.Resolution.Algebraic.Hir64.ComponentwiseCorollaries
@@ -49,9 +62,21 @@ jobs:
         with:
           path: geometry/.lake/packages/hironaka/.lake/build
           key: ${{ steps.resolution-cache.outputs.cache-primary-key }}
+      - name: Restore checked core proof modules
+        uses: actions/cache/restore@v4
+        with:
+          path: .lake/build
+          key: period-lean-v1-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-${{ github.sha }}
+          restore-keys: period-lean-v1-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-
+      - name: Restore checked geometric application modules
+        uses: actions/cache@v4
+        with:
+          path: geometry/.lake/build
+          key: boundary-lean-v1-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'geometry/lakefile.toml') }}-${{ github.sha }}
+          restore-keys: boundary-lean-v1-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'geometry/lakefile.toml') }}-
       - name: Check the period strata
         working-directory: geometry
-        run: lake --wfail build BoundaryResolution BoundaryStrata +BoundaryStrata.LogarithmicComplex +BoundaryStrata.DirectImage +BoundaryStrata.EtaleChartApplication
+        run: lake --wfail build BoundaryResolution BoundaryStrata +BoundaryStrata.LogarithmicComplex +BoundaryStrata.DirectImage +BoundaryStrata.EtaleChartApplication +BoundaryStrata.MiddleDegree
       - name: Verify the axioms of the geometric application
         working-directory: geometry
         run: lake env lean -DwarningAsError=true Audit.lean

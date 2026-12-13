@@ -335,3 +335,633 @@ The specialization to the resolved faces is checked in the geometry build.
 /-! ## Appendix A. An actual summation certificate for every minimal recurrence -/
 #check RationalCertificate.ordinary_certificate
 #check RationalCertificate.normalized_alternating_certificate
+
+/-! # Binomial power sums, monodromy and arithmetic (revised numbering) -/
+
+/-! ## Sections 9 and 10. Tensor chains and the differential system -/
+#check TensorChains.swap_chain
+#check TensorChains.lower_chain_top
+#check TensorChains.lower_chain_zero
+#check TensorChains.rank_full_power
+#check TensorChains.rank_symmetric_power
+#check TensorChains.rank_full
+#check TensorChains.rank_symmetric
+#check TensorChains.reduced_step
+#check TensorChains.reduced_transfer
+#check TensorChains.ordinary_entry
+#check TensorChains.alternating_even_entry
+#check TensorChains.alternating_odd_entry
+#check TensorChains.order_of_closed_system
+#check TensorChains.rank_ordinary
+#check TensorChains.rank_alternating
+#check TensorChains.ordinary_order_upper
+#check TensorChains.signed_order_upper
+#check TensorChains.alternating_order_upper
+
+/-! ## Cubic seed orders -/
+#check Franel.cubic_seed_least_differential_order
+
+/-! ## Dixon cubic -/
+#check DixonElliptic.least_rational_order_two
+#check DixonElliptic.ProperCech.minimal_module
+
+/-! ## Truncated lengths -/
+#check ChainDimensions.tensor_sum
+#check ChainDimensions.symmetric_sum
+
+/-! ## Proposition 11.1. Rational output and the minimal equation -/
+#check DifferentialBound.ordinary_eulerEquation_of_tail
+#check DifferentialBound.alternating_eulerEquation_of_tail
+#check DifferentialBound.ordinary_rationalOutput_transfer
+#check DifferentialBound.alternating_rationalOutput_transfer
+#check DifferentialBound.logarithmicLift_product
+#check DifferentialBound.InhomogeneousFormula
+#check DifferentialBound.ordinary_inhomogeneous_formula
+#check DifferentialBound.alternating_inhomogeneous_formula
+#check DifferentialBound.hasComplexOrderAtMost_iff
+#check DifferentialBound.InhomogeneousFormula.complex_principal
+#check DifferentialBound.InhomogeneousFormula.complex_orders
+#check DifferentialBound.ordinary_exactExpansion
+#check DifferentialBound.alternating_exactExpansion
+#check DifferentialBound.InhomogeneousFormula.zero_iff_canonical
+#check DifferentialBound.InhomogeneousFormula.central_cases
+#check DifferentialBound.InhomogeneousFormula.self_adjoint_cases
+#check DifferentialBound.InhomogeneousFormula.franel_cases
+#check DifferentialBound.InhomogeneousFormula.dixon_cases
+
+/-! ## Proposition 11.3. Subquotients and cohomological degree -/
+#check PeriodSubquotient.variation_power_top
+#check PeriodSubquotient.Connection.Simple.gaussManinSubquotient
+#check PeriodSubquotient.Connection.Simple.middle_degree_of_residues
+#check PeriodSubquotient.Connection.HasLongBlock.minimal_degree
+
+/-! ## Geometric applications -/
+#check CentralBinomialGeometry.cover_projective
+#check CentralBinomialGeometry.seed_least_order_one
+#check CentralBinomialGeometry.two_minimal_operator_realization
+
+/-! ## Theorems 1.5 and 12.1. Transcendence bases and the independence criterion -/
+#check CompanionJets.initial_derivatives_basis
+#check CompanionJets.joint_initial_independent
+#check CompanionJets.all_bases_of_finite_jets
+#check CompanionJets.DegreeSteps.transcendence_basis
+#check CompanionJets.DegreeSteps.finite_jets
+#check CompanionJets.DegreeSteps.all_bases
+#check CompanionJets.DegreeSteps.all_selected
+#check CompanionJets.DegreeSteps.all_labels
+#check CompanionJets.all_minimal_recurrences
+#check CompanionJets.full_translation_space
+#check CompanionJets.correction_mod_kernel
+#check CompanionJets.Increments.basis
+#check CompanionJets.alternating_band
+#check CompanionJets.DegreeSteps.trdeg_eq
+#check CompanionJets.leadingValue_injOn
+#check CompanionJets.binomial_product
+#check CompanionJets.simultaneous_product
+#check CompanionJets.stabilizer_drop
+
+/-! ## Transcendence degree calculation -/
+#check CompanionJets.Label.total_depth
+
+/-! ## Theorem A.3. Cofactor estimates and the degree formulas -/
+#check Cofactor.degree_ordinary_even
+#check Cofactor.degree_ordinary_odd
+#check Cofactor.degree_alternating_even
+#check Cofactor.degree_alternating_odd
+#check Cofactor.det_degree_le
+#check Cofactor.cancel_row_factors
+#check Cofactor.reduced_minor
+#check Cofactor.pow_dvd_det_of_surjection
+#check Cofactor.cofactor_dvd
+#check Cofactor.localEval_delta
+#check Cofactor.localEval_onto
+#check Cofactor.centered_cofactor_dvd
+#check Cofactor.centered_minor_estimate
+#check Cofactor.centered_kernel
+
+/-! ## Proposition A.4. First nonzero coefficient -/
+#check NegativeRow.sparse_multiplicity
+#check NegativeRow.initial_coefficient
+
+/-! ## Proposition A.4. Determinants of partial products -/
+#check PositiveProductMinors.det_pos
+
+/-! ## Polynomial certificates and primitive factors -/
+#check RationalCertificate.RowIdentity.primitive_factor_dvd
+#check RationalCertificate.ordinary_polynomial_certificate
+#check RationalCertificate.alternating_polynomial_certificate
+#check RationalCertificate.ordinary_bidegree
+#check RationalCertificate.alternating_bidegree
+#check RationalCertificate.PolynomialCertificate.reduced
+#check RationalCertificate.RowIdentity.factor_dvd_iff
+#check RationalCertificate.RowIdentity.lower_shifts
+#check RationalCertificate.RowIdentity.negative_row_iff
+#check RationalCertificate.PolynomialCertificate.negative_product
+
+/-! ## Proposition 11.3. Exponent two on the actual hypersurfaces -/
+#check CentralBinomialGeometry.Torus.ordinary_hypersurface
+#check CentralBinomialGeometry.Torus.signed_hypersurface
+#check CentralBinomialGeometry.Torus.middle_two
+
+/-! ## Degree-zero de Rham comparison -/
+#check EtaleFieldGaussManin.fieldEquiv
+#check EtaleFieldGaussManin.fieldEquiv_deriv
+
+/-! ## Finite spectra and point evaluations -/
+#check PeriodSubquotient.ProjectiveDegree.subquotient
+#check PeriodSubquotient.finite_field_projective
+#check PeriodSubquotient.fieldH0_projective
+#check PeriodSubquotient.fieldH0_monodromy
+#check PeriodSubquotient.Connection.DetectedOnAffineCharts
+#check PeriodSubquotient.Connection.DetectedOnAffineCharts.separates
+#check PeriodSubquotient.Connection.SeparatedByFinitePoints.algebraic
+#check PeriodSubquotient.fieldH0_solution_algebraic
+
+/-! ## Affine charts -/
+#check AffineZeroEvaluation.algebraic_of_closed
+#check AffineZeroEvaluation.isUnit_of_closed
+#check AffineZeroEvaluation.finite_of_closed
+#check AffineZeroEvaluation.exists_evaluation
+#check AffineZeroEvaluation.detected
+#check AffineZeroEvaluation.finite_hypercohomology_zero
+#check AffineZeroEvaluation.higher_seeds_exclude_affine_degree_zero
+#check AffineZeroEvaluation.higher_seeds_exclude_degree_zero_of_restrictions
+
+/-! ## Degree-zero exclusions for the binomial series -/
+#check CentralBinomialGeometry.two_projective_minimal
+#check CentralBinomialGeometry.higher_seeds_exclude_degree_zero_of_charts
+#check CentralBinomialGeometry.ordinary_finite_spectrum_iff
+#check CentralBinomialGeometry.alternating_finite_spectrum_iff
+#check CentralBinomialGeometry.higher_seeds_exclude_finite_spectra
+
+/-! ## Theorem 1.5. Prime denominators and simultaneous independence -/
+#check PrimeJet.Jump.transcendental
+#check PrimeJet.Row.jump
+#check PrimeJet.Row.transcendental
+#check PrimeJet.companion_transcendental
+#check PrimeJet.rows_independent_over
+#check PrimeJet.rows_independent
+#check PrimeJet.companions_independent
+#check PrimeJet.seeds_and_rows
+#check PrimeJet.increment_positive
+#check PrimeJet.single_label_positive
+
+/-! ## Lucas congruences and the first-order obstruction -/
+#check LucasRelations.linear_transfer_int
+#check LucasRelations.descend
+#check LucasRelations.seed_cartier
+#check LucasRelations.ordinary_digits
+#check LucasRelations.alternating_digits
+#check LucasRelations.rational_quotient
+#check LucasRelations.Digits.power_relation
+#check LucasRelations.seed_wronskian
+#check LucasRelations.no_order_one
+#check LucasRelations.ordinary_no_order_one
+#check LucasRelations.alternating_no_order_one
+#check LucasRelations.ordinary_no_complex_order_one
+#check LucasRelations.alternating_no_complex_order_one
+#check LucasRelations.Digits.transcendental
+#check LucasRelations.ordinary_transcendental
+#check LucasRelations.alternating_transcendental
+
+/-! ## Theorem 1.5. Arbitrary bases at one label and across two families -/
+#check LucasRelations.seed_transcendental
+#check LucasRelations.companions_independent
+#check LucasRelations.representatives_independent
+#check LucasRelations.minimal_basis
+#check LucasRelations.descend_pair
+#check LucasRelations.independent_of_quotients
+#check LucasRelations.ordinary_dixon_seeds
+#check LucasRelations.combine_bases
+#check LucasRelations.pair_bases
+
+/-! ## Theorem 12.1. Bounds, finite generation and bases using actual relative degrees -/
+#check CompanionJets.common_jet_equation
+#check CompanionJets.jet_equation
+#check CompanionJets.boundedJets_generate
+#check CompanionJets.width_le_jetField_trdeg
+#check CompanionJets.jetField_trdeg_le
+#check CompanionJets.singleton_jetField_bounds
+#check CompanionJets.companion_trdeg_le
+#check CompanionJets.relativeDepth
+#check CompanionJets.relativeDepth_increments
+#check CompanionJets.relativeDepth_le
+#check CompanionJets.finite_relative_basis
+#check CompanionJets.Increments.enumerated_basis
+#check CompanionJets.relative_basis
+#check CompanionJets.enumerated_basis
+#check CompanionJets.cubic_lengths
+#check CompanionJets.global_cubic_lengths
+#check CompanionJets.singleton_relativeDepth_pos
+#check CompanionJets.singleton_enumerated_lengths
+#check CompanionJets.singleton_relative_basis
+#check CompanionJets.ordinary_cubic_relativeDepth
+#check CompanionJets.alternating_cubic_relativeDepth
+
+/-! ## Unconditional results for infinite collections -/
+#check PrimeJet.trdeg_le_countable
+#check PrimeJet.infinite_trdeg
+#check PrimeJet.all_trdeg
+#check PrimeJet.extend_cubes
+#check PrimeJet.tail_exponents
+#check PrimeJet.all_exponents
+
+/-! ## Cubic equations, logarithmic derivatives and the Wronskian -/
+#check PrimeJet.slow_growth_transcendental
+#check PrimeJet.riccati_primitive
+#check PrimeJet.zero_residue
+#check PrimeJet.cubic_transcendental
+#check PrimeJet.cubic_initial_jets
+#check PrimeJet.W_jump
+#check PrimeJet.W_transcendental
+#check PrimeJet.cubic_companion_jets
+#check PrimeJet.cubic_all_jets
+#check PrimeJet.cubic_singleton_basis
+#check PrimeJet.cubic_singleton_trdeg
+
+/-! ## Alternating cubic -/
+#check PrimeJet.Dixon.cubic_initial_jets
+#check PrimeJet.Dixon.cubic_generates
+#check PrimeJet.Dixon.cubic_transcendence_basis
+#check PrimeJet.Dixon.cubic_singleton_trdeg
+#check PrimeJet.Dixon.jets_over_outer
+
+/-! ## The six cubic entries -/
+#check PrimeJet.cubic_six
+
+/-! ## Theorem 12.1 for both cubic labels simultaneously -/
+#check PrimeJet.CubicPair.generates
+#check PrimeJet.CubicPair.transcendence_basis
+#check PrimeJet.CubicPair.trdeg
+#check PrimeJet.CubicPair.arbitrary_bases
+#check PrimeJet.CubicPair.minimal_recurrences
+
+/-! ## Proposition 11.3. Arbitrary smooth varieties and the alternating cubic -/
+#check MiddleDescent.finite_and_detected
+#check MiddleDescent.degree_zero_monodromy
+#check MiddleDescent.open_monodromy_below_one
+#check MiddleDescent.higher_seeds_exclude_degree_zero
+#check MiddleDescent.higher_seeds_positive_degree
+#check MiddleDescent.smooth_zero_iff
+#check MiddleDescent.cubic_lower_bound
+#check DixonElliptic.SignedTorus.signed_cubic_compactification
+#check DixonElliptic.SignedTorus.signed_cubic_residue
+#check DixonElliptic.SignedTorus.residue_spans
+#check DixonElliptic.SignedTorus.signed_residue_class
+#check DixonElliptic.Affine.alternating_three_projective_minimal
+#check DixonElliptic.Affine.monicEquation_projective
+#check DixonElliptic.Affine.monicEquation_unique
+#check DixonElliptic.Affine.proper_invariant_jets
+
+/-! ## Theorem 1.5. Simultaneous seed values and repeated positive stages -/
+#check LucasRelations.family_independent_iff
+#check LucasRelations.alternating_upper
+#check LucasRelations.seed_family_independent
+#check LucasRelations.seeds_independent
+#check PrimeJet.WeakJump.over_field
+#check PrimeJet.SharedPrime.W_adjacent
+#check PrimeJet.SharedPrime.ordinary_pair
+#check PrimeJet.SharedPrime.ordinary_pair_over_lower
+#check PrimeJet.SharedPrime.paired_independent
+#check PrimeJet.SharedPrime.paired_and_alternating
+#check LucasRelations.seeds_and_towers
+#check LucasRelations.ordinary_spaces_independent
+#check LucasRelations.mixed_independent
+#check LucasRelations.twoMixedDixon_independent
+#check LucasRelations.four_minimal_recurrences
+#check HalfBlocks.signed_first_digit
+#check HalfBlocks.Both.mul
+#check HalfBlocks.Directions.mul
+#check HalfBlocks.independent_of_det
+#check Companions.alternating_all_half
+#check HalfBlocks.alternating_both
+#check HalfBlocks.alternating_pair
+#check LucasRelations.all_seeds_alternating_pair
+#check LucasRelations.threeAlternating_independent
+#check HalfBlocks.slope
+#check HalfBlocks.cross_supported
+#check HalfBlocks.cross_jump
+#check HalfBlocks.higher_pair
+#check HalfBlocks.alternating_tower
+#check HalfBlocks.seeds_and_alternating_tower
+#check HalfBlocks.alternating_spaces
+#check HalfBlocks.three_minimal
+
+/-! ## Theorem 12.1. Two jets per row for every individual label -/
+#check LucasRelations.seed_log_transcendental
+#check LucasRelations.seed_first_two
+#check LucasRelations.seeds_with_derivatives_iff
+#check LucasRelations.seeds_with_one_derivative
+#check PrimeJet.SharedPrime.ordinary_jet_pair
+#check HalfBlocks.alternating_jets
+#check HalfBlocks.skew_jump
+#check HalfBlocks.skew_supported
+#check HalfBlocks.alternating_jet_pair
+#check CompanionJets.distinct_stage_pairs
+#check CompanionJets.same_scale_pairs
+#check CompanionJets.singleton_lengths_ge_two
+#check CompanionJets.singleton_enumerated_bounds
+#check CompanionJets.singleton_trdeg_lower
+#check CompanionJets.singleton_initial_pairs
+#check CompanionJets.positive_pairs_over_seeds
+#check CompanionJets.positive_pairs_and_all_seeds
+#check CompanionJets.minimal_recurrence_pairs
+#check CompanionJets.minimal_recurrence_pairs_and_other_seeds
+
+/-! ## The ordinary quartic and its joint derivative fields -/
+#check QuarticJet.least_rational
+#check QuarticJet.least_complex
+#check QuarticJet.secondary_least_rational
+#check QuarticJet.secondary_least_complex
+#check QuarticJet.least_rational_output
+#check QuarticJet.lengths
+#check QuarticJet.enumerated_lengths
+#check QuarticJet.trdeg
+#check QuarticJet.transcendence_basis
+#check QuarticJet.Pair.lengths
+#check QuarticJet.Pair.trdeg
+#check QuarticJet.Pair.transcendence_basis
+#check QuarticJet.LogPair.seeds_and_three
+#check QuarticJet.LogPair.with_cubic_companion
+#check QuarticJet.generates_of_subset
+
+/-! ## Theorem 12.1. Joint lengths for the two cubics and the ordinary quartic -/
+#check QuarticJet.Relative.extend
+#check QuarticJet.CubicLast.top
+#check QuarticJet.SeedTriple.g_transcendental
+#check QuarticJet.Triple.independent
+#check QuarticJet.Triple.relative_lengths
+#check QuarticJet.Triple.prescribed_basis
+#check QuarticJet.Triple.trdeg_formula
+#check QuarticJet.Triple.eleven_jet_basis
+
+/-! ## Initial derivatives in the simultaneous family and mixed companion indices -/
+#check QuarticJet.Triple.prefix_lengths
+#check CompanionJets.even_alternating_top_positive
+#check CompanionJets.even_alternating_top_ge_two
+#check MixedPairs.alternating_tail
+#check MixedPairs.ordinary_tail
+#check MixedPairs.with_all_seeds
+#check MixedPairs.with_eleven_jets
+#check MixedPairs.last_indices
+#check MixedPairs.last_with_seeds
+#check MixedPairs.last_with_eleven_jets
+
+/-! ## Theorem A.3. Local presentation and recurrence -/
+#check Cofactor.exists_chainMap
+#check Cofactor.local_presentation_of_chainMap
+#check Cofactor.truncated_minor_estimate
+#check Cofactor.signed_minor_bound
+#check Cofactor.exponent_formula
+#check Cofactor.row_relation
+#check Cofactor.centered_minor_ne_zero
+#check Cofactor.ordinary_endpoints
+#check Cofactor.alternating_endpoints
+#check Cofactor.DegreeWitness
+#check Cofactor.degree_witness
+#check Cofactor.ordinary_degree_witness
+#check Cofactor.alternating_degree_witness
+
+/-! ## Theorem A.3. Primitive degree bounds -/
+#check Cofactor.multiple_of_primitive
+#check Cofactor.ordinary_primitive_exists
+#check Cofactor.alternating_primitive_exists
+#check Cofactor.ordinary_primitive_degree
+#check Cofactor.alternating_primitive_degree
+#check Cofactor.bostan_even
+#check Cofactor.bostan_odd
+#check Cofactor.alternating_even_bound
+#check Cofactor.alternating_odd_bound
+
+/-! ## Proposition A.4. Shift of the vertical contours -/
+#check NegativeKernel.remove
+#check NegativeKernel.decay
+#check NegativeKernel.integrable_of_decay
+#check NegativeKernel.shift_strip
+#check NegativeKernel.shift
+#check NegativeKernel.rising_center
+#check NegativeKernel.difference_zero
+#check NegativeKernel.combination
+
+/-! ## Proposition A.4. Mixed moment determinant -/
+#check MixedMoments.hyperbolic_moment_det_ne_zero
+#check MixedMoments.appendix_moment_det_ne_zero
+#check MixedMoments.centered_independent
+
+/-! ## Proposition A.4. Vanishing at every negative row -/
+#check RationalCertificate.Negative.local_numerator
+#check RationalCertificate.Negative.LocalNumerator.initial
+#check RationalCertificate.Negative.LocalNumerator.leading
+#check RationalCertificate.Negative.vanish_at_row
+#check RationalCertificate.Negative.expectedPower
+#check RationalCertificate.Negative.NegativeRowBounds
+#check RationalCertificate.Negative.bounds_of_separation
+#check RationalCertificate.Negative.ordinary_bounds
+#check RationalCertificate.Negative.alternating_bounds
+
+/-! ## Theorems A.3 and A.4 for the same primitive recurrence -/
+#check RationalCertificate.PrimitiveBounds
+#check RationalCertificate.ordinary_primitive_bounds
+#check RationalCertificate.alternating_primitive_bounds
+#check RationalCertificate.ordinary_certificate_exists
+#check RationalCertificate.alternating_certificate_exists
+
+
+/-! ## Unrestricted coincident indices: linear relations and arbitrary representatives -/
+#check Coincident.polynomial_relation_zero
+#check Coincident.all_with_one
+#check Coincident.all_representatives
+#check Coincident.all_finite_prefixes
+#check Coincident.all_bases_with_one
+#check Coincident.all_bases
+#check Coincident.all_minimal_recurrences
+#check Coincident.ordinary_contraction
+#check Coincident.ordinary_digit
+#check Coincident.alternating_digit
+#check Coincident.ordinary_high_digit_tracks
+#check Coincident.alternating_high_digit_tracks
+
+
+/-! ## Higher seed derivatives: relative transcendence basis and field generation -/
+#check LucasRelations.all_seeds_over_all_projective_jets
+#check LucasRelations.selectedSeedValues_independent
+#check LucasRelations.projective_adjoin_seeds
+#check LucasRelations.seedScalingRationalEquiv
+#check LucasRelations.seedScalings_basis
+#check LucasRelations.seedScalingField_trdeg
+#check LucasRelations.seedDifferentialField_trdeg
+#check LucasRelations.projective_eq_logarithmic_differentialField
+#check LucasRelations.seed_forcing_eq_zero
+#check LucasRelations.boundedProjectiveJets_generate
+#check LucasRelations.projectiveSeedField_trdeg_le
+#check LucasRelations.all_selected_seed_jets_independent
+#check LucasRelations.selected_seed_jets_over_disjoint_derivatives
+
+
+/-! ## Proposition 11.3: the ordinary cubic on its actual compactification -/
+#check Franel.DixonPullback.ordinary_cubic_eq_pulled_dixon
+#check Franel.DixonPullback.ordinary_projective
+#check Franel.DixonPullback.Period.linearResidue_horizontal
+#check Franel.DixonPullback.Period.linearResidue_factors
+#check Franel.DixonPullback.Period.normalized_period
+#check Franel.DixonPullback.ordinary_three_projective_minimal
+#check Franel.DixonPullback.Torus.ordinary_cubic_compactification
+#check Franel.DixonPullback.Torus.ordinary_cubic_middle
+#check Franel.DixonPullback.Torus.ordinary_cubic_integer_bound
+
+
+/-! ## Proposition 11.3: the signed cubic over the original parameter field -/
+#check DixonElliptic.SignedTorus.signed_deRhamIso
+#check DixonElliptic.SignedTorus.signed_hyperIso
+#check DixonElliptic.SignedTorus.signed_residue_class_over_K
+#check DixonElliptic.SignedTorus.constantProjection_derivative
+#check DixonElliptic.SignedTorus.signedCoefficientPeriod_horizontal
+#check DixonElliptic.SignedTorus.signedCoefficientPeriod_factors
+#check DixonElliptic.SignedTorus.signedCoefficientPeriod_inverseY
+#check DixonElliptic.SignedTorus.least_in_signed_H1
+#check DixonElliptic.SignedTorus.least_signed_integer_bound
+#check DixonElliptic.SignedTorus.alternating_three_signed_projective_minimal
+
+
+/-! ## Exact fifth-power differential orders -/
+#check FifthSeedOrder.least_rational
+#check FifthSeedOrder.least_complex
+#check FifthSeedOrder.top_companion_least_rational
+#check FifthSeedOrder.top_companion_least_complex
+
+/-! ## Arithmetic differential-order bounds for every exponent -/
+#check SeedArithmeticLower.ordinary_companion_order
+#check SeedArithmeticLower.alternating_companion_order
+#check SeedArithmeticLower.companion_order
+#check SeedArithmeticLower.seed_order_at_index
+#check SeedArithmeticLower.seed_order
+#check SeedArithmeticLower.seed_complex_order
+
+/-! ## Further higher-seed field statements -/
+#check LucasRelations.projectiveSeedJet_mem_initial
+#check LucasRelations.selected_seed_jets_over_all_projective
+#check LucasRelations.selected_seed_jets_independent
+#check LucasRelations.unselected_seeds_over_seed_differentialField
+
+/-! ## Arbitrary selected derivatives of every companion -/
+#check Coincident.Derivatives.derivative_tracks
+#check Coincident.Derivatives.polynomial_relation_zero
+#check Coincident.Derivatives.all_with_one
+#check Coincident.Derivatives.all_selected_derivatives
+
+
+/-! ## Fifth-power recurrence and complete differential-order classification -/
+#check FifthExplicit.recurrence
+#check FifthCompanionOrder.first_least_rational
+#check FifthCompanionOrder.first_least_complex
+#check FifthCompanionOrder.canonical_orders
+#check FifthCompanionOrder.canonical_complex_orders
+#check FifthCompanionOrder.representative_least_rational
+#check FifthCompanionOrder.representative_least_complex
+
+/-! ## Three coincident ordinary first companions and a larger mixed family -/
+#check CoincidentConvexity.second_difference_pos
+#check CoincidentConvexity.secant_det_pos
+#check FullPrimeBlocks.independent_of_det
+#check Coincident.OrdinaryBlocks.cancelling_pair
+#check Coincident.OrdinaryBlocks.ordinary_triple
+#check Coincident.OrdinaryBlocks.ordinary_three_four_five
+#check Coincident.MixedTriple.initial_independent
+#check Coincident.MixedTriple.with_all_seeds
+
+/-! ## Actual local fifth-power equations and conifold solutions -/
+#check FifthLocal.fifth_seed_euler_equation
+#check FifthLocal.fifth_seed_ordinary_equation
+#check FifthLocal.local_operator_normalization
+#check FifthLocal.constructed_solutions
+#check FifthLocal.ConifoldField.solution_ordinary_equation
+#check FifthLocal.ConifoldField.realization_ordinary_equation
+#check FifthLocal.ConifoldField.fieldSpace_finrank
+#check FifthLocal.ConifoldField.fieldVariation_range
+#check FifthLocal.ConifoldField.fieldVariation_rank
+#check FifthLocal.ConifoldField.turn_original_differential
+
+/-! ## Actual local blocks in the minimal quartic and fifth-power modules -/
+#check QuarticJet.Frobenius.monodromy_differential
+#check QuarticJet.Frobenius.quartic_minimal_with_long_block
+#check QuarticJet.Frobenius.ramified_top_ne_zero
+#check FifthFrobenius.solution_equation
+#check FifthFrobenius.fifth_minimal_with_long_block
+#check FifthFrobenius.ramified_top_ne_zero
+#check PeriodSubquotient.Connection.HasLongBlock.map
+
+/-! ## Concrete fifth-power indicial identities -/
+#check FifthLocal.Indicial.regular_zero
+#check FifthLocal.Indicial.at_zero
+#check FifthLocal.Indicial.regular_conifold
+#check FifthLocal.Indicial.at_rational_conifold
+#check FifthLocal.Indicial.at_quadratic_conifold
+#check FifthLocal.Indicial.quadratic_conifold_leading_ne_zero
+#check FifthLocal.Indicial.regular_double_zero
+#check FifthLocal.Indicial.at_double_zero
+#check FifthLocal.Indicial.at_infinity
+#check FifthLocal.Indicial.infinity_symbol
+
+/-! ## Degree-sensitive simple constituents of the logarithmic comparison -/
+#check PeriodSubquotient.Connection.Simple.exclusion_serreClosed
+#check DivisorialLog.log_property_in_degree
+#check DivisorialLog.simple_log_constituent
+#check DivisorialLog.simple_log_constituent_nonnegative
+#check DivisorialLog.simple_in_ambient_of_boundary_exclusion
+
+/-! ## Local constant fields and the finite Fuchs obstruction -/
+#check FormalLog.Constants.no_new_constants
+#check FormalLog.Constants.inverse_parameter_has_no_primitive
+#check FormalLog.Constants.laurent_constant
+#check FormalLog.Constants.logarithm_constants
+#check FifthLocal.Indicial.leading_zero_iff
+#check FifthLocal.Indicial.origin_leading
+#check FifthLocal.FuchsObstruction.all_choices
+#check FifthLocal.FuchsObstruction.no_fuchs_balance
+#check PeriodSubquotient.Connection.FullSolutions.simple_of_top_variation
+
+/-! ## Full fifth-power solution system and simplicity over the rational parameter field -/
+#check FrobeniusVariations.nilpotent_chain_independent
+#check FrobeniusVariations.solution_ext
+#check FifthFrobenius.Fundamental.specialized_determinant
+#check FifthFrobenius.Fundamental.determinant_ne_zero
+#check FifthFrobenius.Fundamental.ordinary_determinant_ne_zero
+#check FifthFrobenius.Full.module_finrank
+#check FifthFrobenius.Full.full_solutions
+#check FifthFrobenius.Full.constant_expansion
+#check FifthFrobenius.Full.common_top
+#check FifthFrobenius.SeedFunctional.seedFunctional_injective
+#check FifthFrobenius.top_functional_injective
+#check FifthFrobenius.fifth_simple
+#check FifthFrobenius.fifth_simple_full_block
+
+/-! ## Conifold action on the original rational differential module -/
+#check FifthLocal.ConifoldModule.baseMap_derivative
+#check FifthLocal.ConifoldModule.conifold_long_block
+#check FifthLocal.ConifoldModule.functionals_finrank
+#check FifthLocal.ConifoldModule.moduleVariation_mem
+#check FifthLocal.ConifoldModule.moduleVariation_square_zero
+#check FifthLocal.ConifoldModule.moduleVariation_rank
+#check PeriodSubquotient.Connection.independent_over_solution_field
+#check FifthLocal.ConifoldModule.full_solutions
+#check FifthLocal.ConifoldModule.unique_solution_coordinates
+#check FifthLocal.ConifoldModule.every_variation_on_one_line
+#check FifthLocal.ConifoldModule.every_second_variation_zero
+
+/-! ## Full harmonic prime digits and parabolic polynomial relations -/
+#check Coincident.harmonicCorrection_lucas
+#check Coincident.HarmonicDigits.harmonic_pair_independent
+#check Coincident.HarmonicDigits.B5_two
+#check Coincident.HarmonicDigits.B6_two
+#check Coincident.HarmonicDigits.separated_three
+#check FullPrimeBlocks.relation_flow
+#check ParabolicPolynomial.eval_ne_zero
+#check FullPrimeBlocks.parabolic_independent
+#check FullPrimeBlocks.seed_field_algebraic
+#check FullPrimeBlocks.independent_over_seed_field
+
+/-! ## Four ordinary and five mixed coincident first companions -/
+#check Coincident.HarmonicDigits.parabolic_coordinates_independent
+#check Coincident.HarmonicDigits.ordinary_three_four_five_six
+#check Coincident.MixedFour.initial_independent
+#check Coincident.MixedFour.with_all_seeds
