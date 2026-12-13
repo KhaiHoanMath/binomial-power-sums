@@ -25,9 +25,9 @@ attribute [local instance] constantAlgebra constantTower constantInclusionTower
 set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 400000
 
-local instance : Differential L := ⟨CompanionJets.laurentD⟩
-local instance : Differential E := ⟨QuarticJet.Frobenius.logDerivative⟩
-local instance : CharZero L :=
+local instance originTranslationLaurentDifferential : Differential L := ⟨CompanionJets.laurentD⟩
+local instance originTranslationLogDifferential : Differential E := ⟨QuarticJet.Frobenius.logDerivative⟩
+local instance originTranslationLaurentCharZero : CharZero L :=
   charZero_of_injective_algebraMap (algebraMap ℂ L).injective
 
 /-- Translation of the origin logarithm by an arbitrary complex constant. -/

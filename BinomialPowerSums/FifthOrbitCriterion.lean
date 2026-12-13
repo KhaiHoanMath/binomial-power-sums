@@ -31,9 +31,9 @@ set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 400000
 set_option synthInstance.maxHeartbeats 2000
 
-local instance : Differential L := ⟨CompanionJets.laurentD⟩
-local instance : Differential E := ⟨QuarticJet.Frobenius.logDerivative⟩
-local instance : CharZero L :=
+local instance orbitCriterionLaurentDifferential : Differential L := ⟨CompanionJets.laurentD⟩
+local instance orbitCriterionLogDifferential : Differential E := ⟨QuarticJet.Frobenius.logDerivative⟩
+local instance orbitCriterionLaurentCharZero : CharZero L :=
   charZero_of_injective_algebraMap (algebraMap ℂ L).injective
 
 /-- The actual differential automorphism group covers every nonzero
