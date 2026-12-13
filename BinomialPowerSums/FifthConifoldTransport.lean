@@ -173,8 +173,7 @@ private def complexFunctions : ConifoldModule.Parameters →ₗ[ℂ]
     rw [ConifoldModule.functionals.map_smul,Finset.mul_sum]
     apply Finset.sum_congr rfl
     intro i _
-    change algebraMap K ConifoldField.Field (v i)*
-      (algebraMap ℂ ConifoldField.Field c*ConifoldModule.functionals p (rationalBasis i)) = _
+    simp only [Pi.smul_apply,Algebra.smul_def]
     ring
 
 private theorem complexFunctions_injective : Function.Injective complexFunctions := by
@@ -195,6 +194,7 @@ private theorem basis_value_mem (i : Fin 4) (v : FifthComplex.Module) :
   apply ConifoldRing.sum_mem
   intro j _
   rw [(FifthConifoldComplex.functional i).map_smul]
+  simp only [Pi.basisFun_repr,Pi.basisFun_apply,Algebra.smul_def]
   change algebraMap K ConifoldField.Field (v j)*
     FifthConifoldComplex.fundamentalMatrix j i ∈ ConifoldRing
   rw [← FifthConifoldComplex.fundamentalUnit_val]
@@ -266,11 +266,14 @@ theorem transportedFunctional_solution (p : ConifoldModule.Parameters) :
 
 local instance : SMulCommClass K FifthSolutionField.Extension FifthSolutionField.Extension where
   smul_comm a b x := by
-    simp only [Algebra.smul_def,smul_eq_mul]
+    simp only [Algebra.smul_def]
     ring
 
 local instance : _root_.Module FifthSolutionField.Extension
     (FifthComplex.Module →ₗ[K] FifthSolutionField.Extension) := LinearMap.module
+
+local instance : _root_.Module FifthSolutionField.Extension
+    (Fin 4 → FifthSolutionField.Extension) := Pi.module _ _ _
 
 private def evaluateBasis :
     (FifthComplex.Module →ₗ[K] FifthSolutionField.Extension) →ₗ[FifthSolutionField.Extension]

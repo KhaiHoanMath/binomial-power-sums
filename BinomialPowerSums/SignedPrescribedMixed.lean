@@ -57,19 +57,23 @@ private theorem independent_of_family_eq {κ : Type*} {K : Type*} {A : Type*}
   cases hfg
   exact hf
 
+private theorem actual_row_eq (s k : ℕ) :
+    rationalLift (HalfBlocks.row s k) = series (alternatingCompanion (s+1) k) := by
+  exact (rationalLift_apply (HalfBlocks.row s k)).trans
+    (lift_mk (alternatingCompanion (s+1) k))
+
+private theorem sum_elim_eq {α : Type*} {β : Type*} {A : Type*}
+    (f g : α → A) (h : β → A) (hf : ∀ a,f a=g a) :
+    Sum.elim f h = Sum.elim g h :=
+  congrArg (fun v : α → A ↦ Sum.elim v h) (funext hf)
+
 private theorem actual_joint_family_eq {ι : Type*}
     (b : ℕ) (P Q : ℕ → ℕ) (s : ℕ) (t : ι → ℕ) (k : ℕ) :
     Sum.elim (fun o ↦ rationalLift (HalfBlocks.row (parameters s t o) k))
         (fun i ↦ rationalLift (ordinaryRational b P Q i)) =
       Sum.elim (fun o ↦ series (alternatingCompanion (parameters s t o+1) k))
         (fun i ↦ rationalLift (ordinaryRational b P Q i)) := by
-  funext z
-  cases z with
-  | inl o =>
-    change (liftQ (mk (alternatingCompanion (parameters s t o+1) k)) : LaurentSeries ℂ) =
-      series (alternatingCompanion (parameters s t o+1) k)
-    exact lift_mk (alternatingCompanion (parameters s t o+1) k)
-  | inr i => rfl
+  exact sum_elim_eq _ _ _ (fun o ↦ actual_row_eq (parameters s t o) k)
 
 -- The equality transport is checked once over abstract ring instances;
 -- the concrete application remains subject to the declaration-body audit.
