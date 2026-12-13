@@ -1088,3 +1088,20 @@ The specialization to the resolved faces is checked in the geometry build.
 #check SeedInvariantScalars.independent_of_joint
 #check SeedInvariantScalars.silent
 #check PartialPrimeFlow.Operation.unit_parabolic_independent
+
+/-! ## Simultaneous infinite coincidence at every positive index -/
+#check AlgebraicSelection.exists_transcendental_field_finite
+#check AlgebraicSelection.exists_repeated_selection
+#check Coincident.AllIndices.exponents_strictMono
+#check Coincident.AllIndices.exponents_admissible
+#check Coincident.AllIndices.all_companions_over_all_seed_derivatives
+#check Coincident.AllIndices.arbitrary_finite_pattern
+#check Coincident.AllIndices.all_seeds_independent
+#check Coincident.MixedEveryIndex.exists_joint_infinite
+#check Coincident.MixedEveryIndex.arbitrarily_many_in_both_families
+#check Coincident.MixedEveryIndex.exists_joint_with_all_seeds
+#check Coincident.HarmonicRank.raw_mean_le_binomial
+#check TorusSeedCohomology.ordinary_reduction
+#check TorusSeedCohomology.alternating_reduction
+#check TorusSeedCohomology.ordinary_simple_constituent
+#check TorusSeedCohomology.alternating_simple_constituent

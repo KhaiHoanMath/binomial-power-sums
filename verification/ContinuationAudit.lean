@@ -1,3 +1,14 @@
+import BinomialPowerSums.CoincidentHarmonicComparison
+import BinomialPowerSums.CoincidentAllIndices
+import BinomialPowerSums.AlgebraicSelection
+import BinomialPowerSums.TorusSeedCohomology
+import BinomialPowerSums.TorusBlockCohomology
+import BinomialPowerSums.CoincidentMixedEveryIndex
+import BinomialPowerSums.CoincidentMixedCompanions
+import BinomialPowerSums.CoincidentMixedSignedRecovery
+import BinomialPowerSums.CoincidentMixedSignedFlows
+import BinomialPowerSums.CoincidentMixedSignedVelocities
+import BinomialPowerSums.CoincidentMixedOrdinary
 import BinomialPowerSums.CoincidentMixedHarmonicFamily
 import BinomialPowerSums.SeedInvariantScalars
 import BinomialPowerSums.PartialPrimeConstants
@@ -246,7 +257,18 @@ run_cmd do
     `BinomialPowerSums.PartialPrimeUnitParabolic,
     `BinomialPowerSums.PartialPrimeConstants,
     `BinomialPowerSums.SeedInvariantScalars,
-    `BinomialPowerSums.CoincidentMixedHarmonicFamily]
+    `BinomialPowerSums.CoincidentMixedHarmonicFamily,
+    `BinomialPowerSums.CoincidentMixedOrdinary,
+    `BinomialPowerSums.CoincidentMixedSignedVelocities,
+    `BinomialPowerSums.CoincidentMixedSignedFlows,
+    `BinomialPowerSums.CoincidentMixedSignedRecovery,
+    `BinomialPowerSums.CoincidentMixedCompanions,
+    `BinomialPowerSums.CoincidentMixedEveryIndex,
+    `BinomialPowerSums.TorusBlockCohomology,
+    `BinomialPowerSums.TorusSeedCohomology,
+    `BinomialPowerSums.AlgebraicSelection,
+    `BinomialPowerSums.CoincidentAllIndices,
+    `BinomialPowerSums.CoincidentHarmonicComparison]
   let allowed := #[`propext, `Classical.choice, `Quot.sound]
   let mut found : NameSet := {}
   let mut names : NameSet := {}

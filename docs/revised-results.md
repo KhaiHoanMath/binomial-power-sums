@@ -13,7 +13,7 @@ companions at its first positive index, actual quartic and fifth-power formal lo
 blocks, simplicity of the fifth-power minimal module over $\mathbb Q(z)$,
 a full local solution system, and degree-sensitive comparison on the
 resolved boundary.
-The [latest continuation](formalization-unbounded-2026-12-13.md) adds an infinite selected family of coincident companions in either family at each fixed positive index, simplicity of the full actual $F_5$ derivative span over $\mathbb C(z)$, and smoothness, integrality and nonemptiness of both defining torus hypersurfaces for every exponent. The three unrestricted assertions remain incomplete.
+The [latest continuation](formalization-unbounded-2026-12-13.md) adds one jointly independent selection with infinite coincident multiplicity in both families at every positive index simultaneously, simplicity of the full actual $F_5$ derivative span over $\mathbb C(z)$, and smoothness, integrality and nonemptiness of both defining torus hypersurfaces for every exponent. The three unrestricted assertions remain incomplete.
 
 The numbering here follows the accompanying *Binomial power sums, monodromy and arithmetic*.
 The [construction notes](proof-comparison.md) explain the different formal
@@ -28,7 +28,7 @@ in `Label.ordinary s` or `Label.alternating s` is $s=r-3$.
 
 | Revised result | What Lean proves without additional mathematical hypotheses |
 | --- | --- |
-| Theorem 1.5 | Algebraic independence for all seeds and the previously verified companion collections. Unrestricted joint linear independence, including `1`, for all companions, arbitrary rational solution bases and finite-prefix changes. An infinite selected family of coincident companions in either family at each fixed positive index is algebraically independent over all seed derivatives. The quantifier over every prescribed exponent collection remains unformalized. |
+| Theorem 1.5 | Algebraic independence for all seeds and the previously verified companion collections. Unrestricted joint linear independence, including `1`, for all companions, arbitrary rational solution bases and finite-prefix changes. One jointly independent selection has infinite coincident multiplicity in both families at every positive index simultaneously, over all seed derivatives; all finite collision patterns are permitted. The quantifier over every prescribed exponent collection remains unformalized. |
 | Proposition 11.3 | Both actual torus hypersurfaces at $r=2$ and $r=3$, with smooth projective compactifications and sharp minimal degree. The signed cubic uses its structural map over the original field; the ordinary cubic has an explicit dense open embedding. The literal hypersurfaces are smooth, integral and nonempty of relative dimension $r-2$ for every $r\ge2$, with a horizontal first-residue comparison to their cohomology. The general projective degree-$r-2$ statement remains unformalized. |
 | Theorem 12.1 | The prescribed basis and exact lengths for the two cubics and ordinary quartic, with transcendence degree 11 for the triple. For arbitrary selected seeds, a rational-function presentation of the derivative field over its differential field of normalized jets, with one free variable per seed. Exact general projective dimensions and higher companion lengths remain unformalized. |
 | Theorem A.3 | The four degree bounds, existence at degree $D_*$ with all required row factors, and the upper bound for the primitive degree. |
@@ -147,8 +147,10 @@ The [literal generic hypersurfaces](formalization-unbounded-2026-12-13.md#the-li
 are smooth, integral and nonempty for every exponent $r\ge2$, with
 relative dimension $r-2$. Their first logarithmic residue is horizontal
 and takes degree $r-1$ to degree $r-2$ on the actual hypersurface.
-The associated constituent theorem retains a possible ambient torus
-term; identifying and locating the seed constituent remains necessary.
+The actual seed period is now connected to this intrinsic logarithmic
+cohomology. Every simple seed constituent lies either in degree $r-1$
+on the ambient torus or in degree $r-2$ on the literal hypersurface;
+the ambient term and the projective minimality steps remain.
 
 The new [degree-sensitive comparison](formalization-continuation-2026-12-13.md#degree-sensitive-geometry)
 retains the residue degree on the actual resolved compactification.
@@ -285,10 +287,14 @@ proves that a simple constituent lifts through the residue sequences to a
 projective realization in degree $q$, and that no smaller smooth degree
 works, under the displayed hypotheses. The proof uses the long monodromy
 block to exclude all lower-degree terms in the residue tower. The
-general application still needs the period comparison, the exact residue
-and compactification data, simplicity, the local block and the monodromy
-bound for open varieties. The earlier geometric-origin result alone
-does not specify the minimal degree.
+period comparison and horizontal first residue on the original torus
+complements are now proved in
+[TorusSeedResidue](../geometry/BoundaryStrata/TorusSeedResidue.lean).
+The general application still requires exclusion of the ambient torus
+term, a projective compactification carrying the constituent, the
+required seed simplicity and local block, and the monodromy bound in
+all smaller smooth degrees. Geometric origin alone does not specify
+the minimal degree.
 
 ## Theorems 1.5 and 12.1. Companion derivatives
 
@@ -692,9 +698,11 @@ proves that the transcendence degree for every infinite set of labels
 is $\aleph_0$.
 
 The full statements of Theorems 1.5 and 12.1 remain open in Lean.
-The collision results above handle two exponents at a time. Arbitrarily
-many companions can occupy the same positive stage. Their simultaneous
-independence over all labels is still unproved.
+A single jointly independent selection now contains infinitely many
+companions at every positive index in both families simultaneously,
+over all seed derivatives. The exponents are selected and lie in the
+canonical recurrence ranges. Independence for every prescribed
+admissible exponent collection remains unproved.
 The remaining input `CompanionJets.DegreeSteps` says that, for every
 finite selection of labels, one can order the companions so that the
 successive relative transcendence degrees of the fields generated by

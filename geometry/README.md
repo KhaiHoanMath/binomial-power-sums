@@ -37,8 +37,7 @@ ambient torus or in degree $q-1$ on that hypersurface.
 [Polar divisor](BoundaryStrata/TorusPolarDivisor.lean) ·
 [Horizontal residue](BoundaryStrata/TorusPolarResidue.lean)
 
-Identification of the seed period in this particular logarithmic
-group, exclusion of the torus contribution, and the degree-$r-2$
+Exclusion of the ambient torus contribution and the general degree-$r-2$
 projective realization remain separate tasks.
 
 The core library now gives the two explicit single-torus seed periods,
@@ -46,8 +45,12 @@ with numerator one and denominators $1-z(U+W)$ and $1+z(U-W)^2$.
 Their cyclic top-form modules have horizontal quotients onto the
 actual Laurent derivative modules, and their coordinate rings are
 identified with the literal polar complements over the original
-parameter field. The intrinsic cohomological transport is an
-additional comparison; it is not inferred from a ring isomorphism.
+parameter field. A separate intrinsic comparison proves that these
+seed connections are controlled by the actual degree-$r-1$ Katz–Oda
+connection on the polar complement. The horizontal first residue then
+places every simple seed constituent either on the ambient torus in
+degree $r-1$ or on the literal hypersurface in degree $r-2$.
+[Actual seed residue](BoundaryStrata/TorusSeedResidue.lean)
 [Ordinary period](../BinomialPowerSums/TorusSeedPeriod.lean) ·
 [Signed period](../BinomialPowerSums/TorusSignedSeedPeriod.lean) ·
 [Ordinary coordinates](../BinomialPowerSums/TorusSeedCoordinates.lean) ·
@@ -58,6 +61,6 @@ The two entry points in [GeometricOperator.lean](BoundaryStrata/GeometricOperato
 Run these commands in this directory.
 
 ```sh
-lake --wfail build BoundaryResolution BoundaryStrata +BoundaryStrata.LogarithmicComplex +BoundaryStrata.DirectImage +BoundaryStrata.EtaleChartApplication +BoundaryStrata.MiddleDegree +BoundaryStrata.TorusHypersurfaceSmooth +BoundaryStrata.TorusPolarResidue +BoundaryStrata.TorusRelativeDimension
+lake --wfail build BoundaryResolution BoundaryStrata +BoundaryStrata.LogarithmicComplex +BoundaryStrata.DirectImage +BoundaryStrata.EtaleChartApplication +BoundaryStrata.MiddleDegree +BoundaryStrata.TorusHypersurfaceSmooth +BoundaryStrata.TorusPolarResidue +BoundaryStrata.TorusRelativeDimension +BoundaryStrata.TorusSeedResidue
 lake env lean -DwarningAsError=true Audit.lean
 ```

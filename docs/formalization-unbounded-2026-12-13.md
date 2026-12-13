@@ -1,13 +1,64 @@
 # Unbounded coincident families and the actual higher modules
 
 This update continues the [earlier formalization](formalization-continuation-2026-12-13.md).
-It removes the bound on coincident multiplicity at every fixed positive
-index in either family, for selected infinite sequences of exponents.
+It gives one jointly independent selection with infinite coincident
+multiplicity at every positive index in both families simultaneously.
 It also proves simplicity
 of the actual fifth-power derivative module over the complex parameter
-field and smoothness of both literal torus hypersurfaces in every exponent.
+field and smoothness of both literal torus hypersurfaces for every $r\ge2$.
 The unrestricted assertions of Theorems 1.5 and 12.1 and Proposition 11.3
 are still not all formalized.
+
+## One simultaneous selection at every positive index
+
+Let $K_{\rm seeds}$ be the field generated over $\mathbb C(z)$ by every
+derivative of both seed families for $r\ge3$. There are strictly
+increasing exponent sequences $e_j^+(i)$ and $e_j^-(i)$, for all
+$j\ge1$, such that
+
+$$
+j<\left\lfloor\frac{e_j^+(i)+1}{2}\right\rfloor,
+\qquad
+j<\left\lfloor\frac{e_j^-(i)}2\right\rfloor,
+$$
+
+and the single collection
+
+$$
+\{\mathcal A_{e_j^+(i),j}:j\ge1,\ i\ge0\}
+\;\cup\;
+\{\mathcal T_{e_j^-(i),j}:j\ge1,\ i\ge0\}
+$$
+
+is algebraically independent over $K_{\rm seeds}$. Here $\mathcal A$
+and $\mathcal T$ denote the generating series of the canonical
+ordinary and alternating companions. All selected exponents are at
+least three. The choices are simultaneous in every positive index,
+and each index occurs infinitely often in each family.
+
+The public declaration is
+[`Coincident.AllIndices.all_companions_over_all_seed_derivatives`](../BinomialPowerSums/CoincidentAllIndices.lean).
+`exponents_strictMono` and `exponents_admissible` certify the selections;
+`all_seeds_independent` adjoins all seed values over $\mathbb C(z)$.
+The corollary `arbitrary_finite_pattern` allows any finite prescribed
+list of families and positive companion indices, with any repetitions.
+It chooses admissible exponents for which the entire list is jointly
+independent.
+
+The final selection uses a general field-theoretic lemma, proved in
+[`AlgebraicSelection`](../BinomialPowerSums/AlgebraicSelection.lean).
+The algebraic closure of a finitely generated algebra has finite
+transcendence degree, so it cannot contain an infinite independent
+candidate family. At each stage one can therefore choose a candidate
+transcendental over all previous choices. Independent finite prefixes
+give an independent infinite sequence. Enumerating the family, index
+and multiplicity labels makes the choices simultaneous. Finally,
+taking increasing subsequences within each label preserves independence.
+The fixed-index candidate theorems are proved below.
+
+**The exponent sequences are selected.** Independence for every
+prescribed admissible exponent list remains unproved; the new theorem
+places no restriction on the finite pattern of families and indices.
 
 ## An infinite family at the same first index
 
@@ -198,8 +249,8 @@ with all seeds, one alternating first companion, two alternating
 companions at every index at least two, and two ordinary companions
 at every index strictly above $j$.
 
-Each assertion fixes one repeated index. The theorem does not assert
-infinite multiplicity simultaneously at several positive indices.
+These fixed-index families supply the candidates used in the
+simultaneous selection at all indices above.
 
 ## Every fixed positive alternating index
 
@@ -231,6 +282,26 @@ index the corrected coordinates have constant velocities.
 proves independence after the invertible normalization is undone.
 The required independent velocities come from the following infinite-rank
 argument.
+
+### A direct joint theorem for two prescribed indices
+
+[`Coincident.MixedEveryIndex.exists_joint_infinite`](../BinomialPowerSums/CoincidentMixedEveryIndex.lean)
+also gives a direct simultaneous recovery of the ordinary and alternating
+families at independently prescribed positive indices $j$ and $k$.
+The two selected increasing exponent sequences are jointly independent
+over $K_{\rm seeds}$; the finite statement allows arbitrary multiplicities
+$N$ and $M$. `exists_joint_with_all_seeds` adjoins all seed values.
+
+The key coefficient-field calculation is specific to the corrected
+series: subtracting the odd reference correction cancels its first
+half-prime residue. The resulting invariants are constants for the
+ordinary prime operation. Conversely, every ordinary companion is
+constant for the half-prime operation. These identities are proved in
+[`CoincidentCrossConstants`](../BinomialPowerSums/CoincidentCrossConstants.lean).
+[`SeedInvariantScalars`](../BinomialPowerSums/SeedInvariantScalars.lean)
+justifies the two enlarged coefficient fields and the transfers of
+algebraic independence. Thus the direct mixed recovery uses the
+actual arithmetic of both families.
 
 ## Signed harmonic corrections and the joint criterion
 
@@ -424,9 +495,9 @@ torus or in degree $q-1$ on the hypersurface. The constituent is an
 explicit input to this theorem.
 
 Thus the geometry of the shift $r-1\mapsto r-2$ is formalized on the
-literal hypersurfaces. Applying this statement to the canonical seed
-still requires identifying its period in this logarithmic cohomology
-and excluding the ambient torus term. A smooth projective
+literal hypersurfaces. The actual seed has now been connected to this
+logarithmic cohomology, as described below. Excluding the ambient torus
+term remains necessary. A smooth projective
 compactification carrying that constituent, and its exclusion from
 every smaller smooth degree, remain additional formalization tasks.
 
@@ -461,9 +532,25 @@ identify their coordinate rings with the respective literal polar
 complements over $\mathbb Q(z)$. They take the defining equations to
 the displayed denominators exactly, without replacing an equation
 by its radical or selecting a component. These are algebra
-isomorphisms over the original parameter field. The remaining
-intrinsic cohomological comparison must identify their coordinate
-connections with the logarithmic Katz–Oda connections above.
+isomorphisms over the original parameter field.
+
+[`TorusBlockCohomology`](../BinomialPowerSums/TorusBlockCohomology.lean)
+proves that every positive face column vanishes when there are no
+interval coordinates. Consequently
+[`TorusSeedCohomology`](../BinomialPowerSums/TorusSeedCohomology.lean)
+places the actual seed connection in the Serre class generated by
+the single intrinsic Gauss–Manin group in degree $r-1$ on its
+polar complement.
+
+[`TorusSeedResidue`](../geometry/BoundaryStrata/TorusSeedResidue.lean)
+then constructs the actual open immersion into the original torus,
+proves its exact range and compatibility with the structure map,
+and applies the horizontal logarithmic comparison. Thus every simple
+constituent of the actual seed occurs either in degree $r-1$ on the
+ambient torus or in degree $r-2$ on the literal polar hypersurface.
+This is the conclusion of `ordinary_seed_residue` and
+`alternating_seed_residue`. The input is a simple constituent of the
+seed itself; no geometric realization or residue tower is assumed.
 
 ## Verification and remaining endpoints
 
@@ -483,5 +570,6 @@ The remaining unrestricted endpoints are:
 2. The exact predicted relative derivative lengths for higher exponents,
    with the required global differential Galois comparison.
 3. The general smooth projective realization and minimality in degree
-   $r-2$, including the actual period and residue comparison and the
-   obstruction in all smaller smooth degrees.
+   $r-2$, including exclusion of the ambient torus contribution, the
+   required general seed simplicity, and the obstruction in all
+   smaller smooth degrees.
