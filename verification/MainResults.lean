@@ -1550,3 +1550,6 @@ example : AlgebraicIndependent (PrimeJet.field PrimeJet.seeds)
 #check ThreeFamilyDerivativeFields.degree_eq_rank_formula
 #check ThreeFamilyDerivativeFields.family_rational
 #check ThreeFamilyDerivativeFields.relative_trdeg
+#check ThreeFamilyDerivativeFields.exact_increments
+#check ThreeFamilyDerivativeFields.successive_transcendenceBasis
+#check ThreeFamilyDerivativeFields.sum_lengths

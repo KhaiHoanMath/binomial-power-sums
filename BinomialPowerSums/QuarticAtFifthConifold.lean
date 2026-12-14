@@ -146,7 +146,7 @@ theorem derivative_two (j : Fin 3) :
   rw [derivative_embed,formalMatrix_derivative_two]
   simp only [map_mul,map_neg,map_add,embed_C,map_div₀,map_one,map_ofNat]
   dsimp only [fundamentalMatrix,Matrix.map_apply]
-  field_simp <;> ring
+  field_simp
 
 theorem scalar_equation (j : Fin 3) :
     ConifoldField.embed (coefficients 0)*fundamentalMatrix 0 j+

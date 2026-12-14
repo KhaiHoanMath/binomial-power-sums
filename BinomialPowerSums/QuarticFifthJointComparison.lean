@@ -1,6 +1,7 @@
 import BinomialPowerSums.QuarticAtFifthConifoldModule
 import BinomialPowerSums.DifferentialDirectSum
 import BinomialPowerSums.FifthConifoldTransport
+import Mathlib.Algebra.Field.ULift
 
 /-!
 # Comparing the actual joint quartic–fifth solution rings
@@ -65,10 +66,12 @@ theorem differentialAlgebra : DifferentialAlgebra K Ambient where
 
 attribute [local instance] differentialAlgebra
 
-theorem constantTower : IsScalarTower ℂ K Ambient := by
-  apply IsScalarTower.of_algebraMap_eq
-  intro c
-  exact congrArg ULift.up (FifthSolutionField.complex_constant_tower c)
+theorem constantTower : IsScalarTower ℂ K Ambient where
+  smul_assoc c a x := by
+    apply ULift.ext
+    change (c • a) • x.down = c • (a • x.down)
+    simp only [Algebra.smul_def,map_mul]
+    rw [← FifthSolutionField.complex_constant_tower,mul_assoc]
 
 attribute [local instance] constantTower
 
@@ -108,8 +111,6 @@ theorem quartic_equation : derivative (quarticUnit : Matrix (Fin 3) (Fin 3) Ambi
   change quarticInclusion.toRingHom.mapMatrix (_*_) = _
   rw [map_mul]
   congr 1
-  ext i j
-  exact quarticInclusion.commutes (QuarticSolutionField.systemMatrix i j)
 
 theorem fifth_equation : derivative (fifthUnit : Matrix (Fin 4) (Fin 4) Ambient) =
     FifthSolutionField.systemMatrix.map (algebraMap K Ambient)*fifthUnit := by
@@ -119,8 +120,6 @@ theorem fifth_equation : derivative (fifthUnit : Matrix (Fin 4) (Fin 4) Ambient)
   change fifthInclusion.toRingHom.mapMatrix (_*_) = _
   rw [map_mul]
   congr 1
-  ext i j
-  exact fifthInclusion.commutes (FifthSolutionField.systemMatrix i j)
 
 def fundamentalUnit : (Matrix Index Index Ambient)ˣ := directSumUnit quarticUnit fifthUnit
 
@@ -160,9 +159,9 @@ def quarticFunctional (j : Fin 3) : QuarticComplex.Module →ₗ[K] Ring :=
 @[simp] theorem quarticFunctional_coe (j : Fin 3) (v : QuarticComplex.Module) :
     (quarticFunctional j v : Ambient) = copy (QuarticSolutionField.functional j v) := rfl
 
-theorem quarticFunctional_solution (j : Fin 3) :
-    QuarticComplex.connection.IsSolution (quarticFunctional j) := by
-  intro v
+theorem quarticFunctional_solution (j : Fin 3) (v : QuarticComplex.Module) :
+    (quarticFunctional j v)′ =
+      quarticFunctional j (QuarticComplex.connection.deriv v) := by
   apply Subtype.ext
   change (copy (QuarticSolutionField.functional j v))′ =
     copy (QuarticSolutionField.functional j (QuarticComplex.connection.deriv v))

@@ -1312,5 +1312,6 @@ import BinomialPowerSums.QuarticFifthJointField
 import BinomialPowerSums.CubicQuarticDixonDerivativeBase
 import BinomialPowerSums.CubicRepresentativeDerivativeFields
 import BinomialPowerSums.ThreeFamilyDerivativeFields
+import BinomialPowerSums.ThreeFamilyDerivativeTower
 
 /-! # Minimal recurrences and arithmetic of binomial power sums -/

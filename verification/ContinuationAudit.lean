@@ -1,6 +1,7 @@
 import BinomialPowerSums.CubicQuarticDixonDerivativeBase
 import BinomialPowerSums.CubicRepresentativeDerivativeFields
 import BinomialPowerSums.ThreeFamilyDerivativeFields
+import BinomialPowerSums.ThreeFamilyDerivativeTower
 import BinomialPowerSums.SeedChainKernelContinuation
 import BinomialPowerSums.SeedRestoredTaylorContinuation
 import BinomialPowerSums.SeedAlternatingTaylorContinuation
@@ -368,6 +369,7 @@ run_cmd do
     `BinomialPowerSums.CubicQuarticDixonDerivativeBase,
     `BinomialPowerSums.CubicRepresentativeDerivativeFields,
     `BinomialPowerSums.ThreeFamilyDerivativeFields,
+    `BinomialPowerSums.ThreeFamilyDerivativeTower,
     `BinomialPowerSums.SeedChainKernelContinuation,
     `BinomialPowerSums.SeedRestoredTaylorContinuation,
     `BinomialPowerSums.SeedAlternatingTaylorContinuation,
