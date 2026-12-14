@@ -1309,4 +1309,8 @@ import BinomialPowerSums.SeedRestoredTaylorContinuation
 import BinomialPowerSums.SeedAlternatingTaylorContinuation
 import BinomialPowerSums.QuarticFifthJointField
 
+import BinomialPowerSums.CubicQuarticDixonDerivativeBase
+import BinomialPowerSums.CubicRepresentativeDerivativeFields
+import BinomialPowerSums.ThreeFamilyDerivativeFields
+
 /-! # Minimal recurrences and arithmetic of binomial power sums -/

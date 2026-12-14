@@ -1544,3 +1544,9 @@ example : AlgebraicIndependent (PrimeJet.field PrimeJet.seeds)
 
 /-! ## Actual extension into the joint quartic/fifth-power fraction field -/
 #check QuarticFifthJoint.Origin.exists_fifth_automorphism_extension
+
+/-! ## Arbitrary finite ordinary-cubic, quartic, and signed-cubic families -/
+#check CubicRepresentativeDerivativeFields.family_trdeg
+#check ThreeFamilyDerivativeFields.degree_eq_rank_formula
+#check ThreeFamilyDerivativeFields.family_rational
+#check ThreeFamilyDerivativeFields.relative_trdeg

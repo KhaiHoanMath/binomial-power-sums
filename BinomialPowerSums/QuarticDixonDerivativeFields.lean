@@ -6,7 +6,7 @@ import BinomialPowerSums.QuarticRepresentativeDerivativeTower
 The two signed cubic derivatives are independent over the whole ordinary
 quartic derivative field. Consequently every finite rational quartic family
 can be combined with the complete signed cubic field, adding precisely two
-transcendental degrees. The assertion concerns actual analytic derivative
+transcendental degrees. The assertion concerns actual Laurent-series derivative
 fields and uses no extension of standalone Picard--Vessiot automorphisms.
 -/
 

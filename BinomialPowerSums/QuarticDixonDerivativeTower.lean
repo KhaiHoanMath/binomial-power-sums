@@ -119,7 +119,9 @@ theorem mixed_successive_jets_independent {ι : Type} [Fintype ι]
     (ord : ι → ℕ) (hinj : Function.Injective ord) :
     AlgebraicIndependent K (fun z : Σ i, Fin (mixedStepLength U tag ord i) =>
       jet (U z.1) z.2.val) :=
-  (mixed_exact_increments U tag hU ord hinj).independent laurentD hinj stable_ratfunc
+  CompanionJets.Increments.independent (K := K) (L := L)
+    (y := fun i => jet (U i)) (ord := ord) (s := mixedStepLength U tag ord) (D := laurentD)
+    (mixed_exact_increments U tag hU ord hinj) hinj stable_ratfunc
     (fun i k => laurentD_jet (U i) k)
 
 /-- Complete prescribed derivative bases for all finite rational quartic
@@ -130,7 +132,9 @@ theorem mixed_successive_transcendenceBasis {ι : Type} [Fintype ι]
     (ord : ι → ℕ) (hinj : Function.Injective ord) :
     IsTranscendenceBasis K
       (initialTuple K (fun i => jet (U i)) (mixedStepLength U tag ord)) :=
-  (mixed_exact_increments U tag hU ord hinj).basis laurentD hinj stable_ratfunc
+  CompanionJets.Increments.basis (K := K) (L := L)
+    (y := fun i => jet (U i)) (ord := ord) (s := mixedStepLength U tag ord) (D := laurentD)
+    (mixed_exact_increments U tag hU ord hinj) hinj stable_ratfunc
     (fun i k => laurentD_jet (U i) k)
 
 theorem mixed_sum_lengths {ι : Type} [Fintype ι]

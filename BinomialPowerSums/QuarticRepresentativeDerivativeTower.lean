@@ -93,7 +93,9 @@ theorem successive_jets_independent {ι : Type} [Fintype ι]
     (ord : ι → ℕ) (hinj : Function.Injective ord) :
     AlgebraicIndependent K (fun z : Σ i, Fin (stepLength U ord i) =>
       jet (U z.1) z.2.val) :=
-  (exact_increments U hU ord hinj).independent laurentD hinj stable_ratfunc
+  CompanionJets.Increments.independent (K := K) (L := L)
+    (y := fun i => jet (U i)) (ord := ord) (s := stepLength U ord) (D := laurentD)
+    (exact_increments U hU ord hinj) hinj stable_ratfunc
     (fun i k => laurentD_jet (U i) k)
 
 /-- Theorem 12.1's complete derivative-basis conclusion for any finite
@@ -103,7 +105,9 @@ theorem successive_transcendenceBasis {ι : Type} [Fintype ι]
     (ord : ι → ℕ) (hinj : Function.Injective ord) :
     IsTranscendenceBasis K
       (initialTuple K (fun i => jet (U i)) (stepLength U ord)) :=
-  (exact_increments U hU ord hinj).basis laurentD hinj stable_ratfunc
+  CompanionJets.Increments.basis (K := K) (L := L)
+    (y := fun i => jet (U i)) (ord := ord) (s := stepLength U ord) (D := laurentD)
+    (exact_increments U hU ord hinj) hinj stable_ratfunc
     (fun i k => laurentD_jet (U i) k)
 
 end

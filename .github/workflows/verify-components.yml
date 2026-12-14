@@ -21,7 +21,7 @@ jobs:
           - QuarticRepresentativeBasisCoordinates
           - QuarticFifthJointTurn
           - QuarticFifthJointField
-          - DifferentialFractionGeneration
+          - ThreeFamilyDerivativeFields
     steps:
       - uses: actions/checkout@v6
       - name: Install pinned Lean
@@ -61,6 +61,9 @@ jobs:
           from pathlib import Path
           import hashlib, json, shutil, subprocess
           modules = [
+              "CubicQuarticDixonDerivativeBase",
+              "CubicRepresentativeDerivativeFields",
+              "ThreeFamilyDerivativeFields",
               "SeedChainKernelContinuation",
               "SeedRestoredTaylorContinuation",
               "SeedAlternatingTaylorContinuation",

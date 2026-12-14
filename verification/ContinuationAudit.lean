@@ -1,3 +1,6 @@
+import BinomialPowerSums.CubicQuarticDixonDerivativeBase
+import BinomialPowerSums.CubicRepresentativeDerivativeFields
+import BinomialPowerSums.ThreeFamilyDerivativeFields
 import BinomialPowerSums.SeedChainKernelContinuation
 import BinomialPowerSums.SeedRestoredTaylorContinuation
 import BinomialPowerSums.SeedAlternatingTaylorContinuation
@@ -362,6 +365,9 @@ run_cmd do
   let env := (← getEnv).setExporting false
   let opts ← getOptions
   let targets := #[
+    `BinomialPowerSums.CubicQuarticDixonDerivativeBase,
+    `BinomialPowerSums.CubicRepresentativeDerivativeFields,
+    `BinomialPowerSums.ThreeFamilyDerivativeFields,
     `BinomialPowerSums.SeedChainKernelContinuation,
     `BinomialPowerSums.SeedRestoredTaylorContinuation,
     `BinomialPowerSums.SeedAlternatingTaylorContinuation,

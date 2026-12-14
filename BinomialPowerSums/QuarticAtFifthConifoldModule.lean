@@ -36,6 +36,8 @@ local instance : DifferentialAlgebra QK LocalField where
 
 private theorem parameter_map :
     algebraMap QK LocalField RatFunc.X = ConifoldField.embed parameterSeries := by
+  change ConifoldField.coefficient (ConifoldModule.baseMap RatFunc.X) =
+    ConifoldField.coefficient (PrimeJet.emb parameterSeries)
   have h := congrArg ConifoldField.coefficient
     (ConifoldModule.baseMap_polynomial (Polynomial.X : Polynomial ℚ))
   simpa only [RatFunc.algebraMap_X,Polynomial.map_X,Polynomial.X_comp,parameterSeries,
