@@ -88,9 +88,14 @@ theorem fraction_constant_derivative (c : ℂ) : (algebraMap ℂ Extension c)′
 def fractionUnit : (Matrix Index Index Extension)ˣ :=
   mapUnit (algebraMap Ring Extension) (ringMatrix (K := K) fundamentalUnit)
 
+local instance : DistribMulAction Ring Ring :=
+  (Semiring.toModule : _root_.Module Ring Ring).toDistribMulAction
+
+set_option synthInstance.maxHeartbeats 100000 in
 theorem fractionUnit_equation : derivative fractionUnit.val =
     systemMatrix.map (algebraMap K Extension)*fractionUnit.val :=
-  fraction_system_equation systemMatrix (ringMatrix (K := K) fundamentalUnit)
+  fraction_system_equation (K := K) (R := Ring) (F := Extension) (n := Index)
+    systemMatrix (ringMatrix (K := K) fundamentalUnit)
     (ringMatrix_equation systemMatrix fundamentalUnit equation)
 
 /-- The exact fraction-field hypothesis required by differential extension. -/

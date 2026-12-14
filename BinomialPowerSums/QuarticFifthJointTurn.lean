@@ -68,6 +68,12 @@ theorem turn_differential (x : Origin.Ring) : turn x′ = (turn x)′ := by
 def ambientComparison : Origin.Ring →ₐ[K] ConifoldField.Field :=
   Conifold.Ring.val.comp comparison.toAlgHom
 
+private theorem ambientComparison_apply (x : Origin.Ring) :
+    ambientComparison x = (comparison x : ConifoldField.Field) := rfl
+
+private theorem ambientTurn_apply (x : ConifoldField.Field) :
+    FifthConifoldTransport.ambientTurn x = ConifoldField.turn x := rfl
+
 theorem ambientComparison_differential (x : Origin.Ring) :
     ambientComparison x′ = (ambientComparison x)′ :=
   congrArg (fun a : Conifold.Ring => (a : ConifoldField.Field)) (comparison_differential x)
@@ -88,7 +94,10 @@ theorem turn_quarticFunctional (j : Fin 3) (v : QuarticComplex.Module) :
     change (ambientComparison (Origin.quarticFunctional j w))′ =
       ambientComparison (Origin.quarticFunctional j (QuarticComplex.connection.deriv w))
     rw [← ambientComparison_differential,Origin.quarticFunctional_solution j]
-  change ConifoldField.turn (f v) = f v
+  have he : f v = (comparison (Origin.quarticFunctional j v) : ConifoldField.Field) := by
+    change ambientComparison (Origin.quarticFunctional j v) = _
+    exact ambientComparison_apply _
+  rw [ambientTurn_apply,← he]
   exact QuarticAtFifthConifold.every_solution_fixed f hf v
 
 private abbrev FifthRing := FifthSolutionRingComparison.ConifoldRing
@@ -118,15 +127,30 @@ private def fifthInclusion : FifthRing →ₐ[K] Conifold.Ring :=
   Subalgebra.inclusion (solutionRing_directSum_right
     QuarticAtFifthConifold.fundamentalUnit FifthConifoldComplex.fundamentalUnit)
 
+private theorem fifthInclusion_coe (x : FifthRing) :
+    (fifthInclusion x : ConifoldField.Field) = (x : ConifoldField.Field) :=
+  Subalgebra.coe_inclusion _ x
+
+private theorem fifthInclusion_injective : Function.Injective fifthInclusion :=
+  Subalgebra.inclusion_injective _
+
+private theorem fifth_ringTurn_coe (x : FifthRing) :
+    (FifthConifoldTransport.ringTurn x : ConifoldField.Field) =
+      FifthConifoldTransport.ambientTurn (x : ConifoldField.Field) := rfl
+
+private theorem localTurn_fifthInclusion (x : FifthRing) :
+    localTurn (fifthInclusion x) = fifthInclusion (FifthConifoldTransport.ringTurn x) := by
+  apply Subtype.ext
+  rw [localTurn_coe,fifthInclusion_coe,fifthInclusion_coe,fifth_ringTurn_coe]
+
 theorem localTurn_ne_one : localTurn ≠ 1 := by
   intro h
   obtain ⟨x,hx⟩ := fifth_ring_turn_moves
   apply hx
-  apply Subtype.ext
-  have he := congrArg (fun e : Conifold.Ring ≃ₐ[K] Conifold.Ring =>
-    (e (fifthInclusion x) : ConifoldField.Field)) h
-  rw [localTurn_coe] at he
-  exact he
+  apply fifthInclusion_injective
+  have he := localTurn_fifthInclusion x
+  rw [h,AlgEquiv.one_apply] at he
+  exact he.symm
 
 theorem turn_ne_one : turn ≠ 1 := by
   intro h

@@ -61,6 +61,36 @@ def withDixon {ι : Type*} (U : ι → ℕ → ℚ) : IntermediateField K L :=
   singleField dixon ⊔ field U
 
 set_option diagnostics true in
+/-- The imported Dixon independence premise in the exact tuple notation
+used by the coordinate specialization below. -/
+theorem dixon_independent_over_full :
+    AlgebraicIndependent (jetField QuarticJet.labels)
+      (fun i : Fin 2 => jet dixon i.val) := QuarticJet.dixon_over_quartic
+
+/-- Coordinate reconstruction over abstract fields, including the relative
+independence argument and the finite reindexing. -/
+theorem coordinates_union_of_relative {R A : Type} [Field R] [Field A] [Algebra R A]
+    (B E F : IntermediateField R A) {n m : ℕ} (x : Fin n → A) (y : Fin m → A)
+    (hx : AlgebraicIndependent R x) (hy : AlgebraicIndependent B y)
+    (hm : ∀ i, x i ∈ B)
+    (hEx : IntermediateField.adjoin R (range x) = E)
+    (hFy : IntermediateField.adjoin R (range y) = F) :
+    ∃ z : Fin (n+m) → A, AlgebraicIndependent R z ∧
+      IntermediateField.adjoin R (range z) = F ⊔ E := by
+  let : Algebra R B := B.toSubalgebra.algebra
+  let : IsScalarTower R B A :=
+    .of_algebraMap_eq (R := R) (S := B) (A := A) (fun _ => rfl)
+  have hj : AlgebraicIndependent R (Sum.elim y x) :=
+    AlgebraicIndependent.sumElim_of_tower (R := R) (S := B) (A := A)
+      (x := x) (y := y) hx
+      (by rintro _ ⟨i,rfl⟩; exact ⟨⟨_,hm i⟩,rfl⟩) hy
+  let e : Fin (n+m) ≃ Fin m ⊕ Fin n :=
+    (finCongr (Nat.add_comm n m)).trans finSumFinEquiv.symm
+  refine ⟨Sum.elim y x ∘ e,hj.comp e e.injective,?_⟩
+  rw [range_comp,e.surjective.range_eq,image_univ,Set.Sum.elim_range,
+    IntermediateField.adjoin_union,hFy,hEx]
+
+set_option diagnostics true in
 set_option maxHeartbeats 1000000 in
 /-- A coordinate-level relative lemma, with an abstract coordinate count,
 for every rational subfield of the complete quartic derivative field. -/
@@ -72,17 +102,10 @@ theorem dixon_coordinates_of_coordinates (E : IntermediateField K L) (n : ℕ)
     apply hE
     rw [← hgen]
     exact IntermediateField.subset_adjoin K _ (mem_range_self i)
-  have hi : AlgebraicIndependent K
-      (Sum.elim (fun i : Fin 2 => jet dixon i.val) x) :=
-    AlgebraicIndependent.sumElim_of_tower (R := K) (S := jetField QuarticJet.labels)
-      (A := L) (x := x) (y := fun i : Fin 2 => jet dixon i.val) hx
-      (by rintro _ ⟨i,rfl⟩; exact ⟨⟨_,hm i⟩,rfl⟩) QuarticJet.dixon_over_quartic
-  have hg : IntermediateField.adjoin K
-      (range (Sum.elim (fun i : Fin 2 => jet dixon i.val) x)) = singleField dixon ⊔ E := by
-    rw [Set.Sum.elim_range,IntermediateField.adjoin_union,dixon_initial_generated,hgen]
-  have h := coordinates_of_tuple _ hi
-  rw [hg] at h
-  simpa only [Fintype.card_sum,Fintype.card_fin,Nat.add_comm] using h
+  exact coordinates_union_of_relative (R := K) (A := L)
+    (jetField QuarticJet.labels) E (singleField dixon) x
+    (fun i : Fin 2 => jet dixon i.val) hx dixon_independent_over_full hm
+    hgen dixon_initial_generated
 
 /-- Two signed cubic coordinates remain independent jointly with every
 coordinate of a finite rational quartic derivative field. -/

@@ -62,15 +62,11 @@ theorem family_coordinates {ι κ μ : Type*} [Fintype ι] [Fintype κ] [Fintype
     apply quarticDixon_contains W Z hW hZ
     rw [← hygen]
     exact IntermediateField.subset_adjoin K _ (mem_range_self i)
-  have hi : AlgebraicIndependent K (Sum.elim x y) :=
-    hy.sumElim_of_tower (S := CubicRepresentativeDerivativeFields.quarticDixon)
-      (by rintro _ ⟨i,rfl⟩; exact ⟨⟨_,hm i⟩,rfl⟩) hx
-  have hg : IntermediateField.adjoin K (range (Sum.elim x y)) =
-      field (collection U W Z) := by
-    rw [Set.Sum.elim_range,IntermediateField.adjoin_union,hxgen,hygen,collection,field_sum]
-  have h := coordinates_of_tuple _ hi
-  rw [hg] at h
-  simpa only [Fintype.card_sum,Fintype.card_fin,degree,mixedSpanDegree] using h
+  have hc := coordinates_union_of_relative (R := K) (A := L)
+    CubicRepresentativeDerivativeFields.quarticDixon (field (Sum.elim W Z)) (field U)
+    y x hy hx hm hygen hxgen
+  rw [collection,field_sum]
+  simpa only [HasCoordinates,degree,mixedSpanDegree,Nat.add_comm] using hc
 
 theorem family_trdeg {ι κ μ : Type*} [Fintype ι] [Fintype κ] [Fintype μ]
     (U : ι → ℕ → ℚ) (W : κ → ℕ → ℚ) (Z : μ → ℕ → ℚ)
