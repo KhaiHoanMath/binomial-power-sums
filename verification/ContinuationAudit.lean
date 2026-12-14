@@ -1,3 +1,8 @@
+import BinomialPowerSums.SignedPrescribedAllIndices
+import BinomialPowerSums.SignedPrescribedFirstStage
+import BinomialPowerSums.RegularSingularMonodromy
+import BinomialPowerSums.FifthRelativeDerivativeBasis
+import BinomialPowerSums.FifthRelativeGalois
 import BinomialPowerSums.NilpotentResidueMonodromy
 import BinomialPowerSums.NilpotentExponentialBounds
 import BinomialPowerSums.FifthRelativeOrbitCriterion
@@ -297,6 +302,11 @@ run_cmd do
     `BinomialPowerSums.FifthRelativeOrbitCriterion,
     `BinomialPowerSums.NilpotentExponentialBounds,
     `BinomialPowerSums.NilpotentResidueMonodromy,
+    `BinomialPowerSums.FifthRelativeGalois,
+    `BinomialPowerSums.FifthRelativeDerivativeBasis,
+    `BinomialPowerSums.RegularSingularMonodromy,
+    `BinomialPowerSums.SignedPrescribedFirstStage,
+    `BinomialPowerSums.SignedPrescribedAllIndices,
     `BinomialPowerSums.FifthDerivativeMixed,
     `BinomialPowerSums.AutomorphismConstantDescent,
     `BinomialPowerSums.ConstantCoordinateAnnihilator,

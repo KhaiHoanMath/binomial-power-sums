@@ -38,6 +38,13 @@ local instance jointOriginLaurentCharZero : CharZero L :=
 
 abbrev F := FifthSolutionField.Extension
 
+local instance jointOriginBaseSMul : SMul K E := logarithmAlgebra.toSMul
+local instance jointOriginBaseModule : Module K E :=
+  @Algebra.toModule K E _ _ logarithmAlgebra
+local instance jointOriginFifthSMul : SMul F E := FifthSolutionField.inclusionAlgebra.toSMul
+local instance jointOriginFifthModule : Module F E :=
+  @Algebra.toModule F E _ _ FifthSolutionField.inclusionAlgebra
+
 def lowerMatrix : Matrix LowerEulerSystems.Index LowerEulerSystems.Index F :=
   LowerEulerSystems.ordinaryRationalMatrix.map (algebraMap K F)
 

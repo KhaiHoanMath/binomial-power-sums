@@ -23,8 +23,7 @@ def variation (φ : A →+* A) (a : A) : A := φ a - a
 
 theorem variation_mul_fixed (φ : A →+* A) (a b : A) (hb : φ b = b) :
     variation φ (a*b) = variation φ a*b := by
-  rw [variation,map_mul,hb,sub_mul]
-  rfl
+  simp only [variation,map_mul,hb,sub_mul]
 
 /-- A fixed right multiplier computes every iterated variation. -/
 theorem variation_iterate (φ : A →+* A) (a b : A)
@@ -48,8 +47,9 @@ theorem map_nilpotent_exponential (σ : S →+* S) (N : Matrix n n S)
     (IsNilpotent.exp (t • N)).map σ = IsNilpotent.exp (σ t • N) := by
   have ht : (t • N).map σ = σ t • N := by
     ext i j
-    have h := congrFun (congrFun hN i) j
-    simpa only [Matrix.map_apply,Matrix.smul_apply,smul_eq_mul,map_mul,h]
+    have h : σ (N i j) = N i j := congrFun (congrFun hN i) j
+    change σ (t*N i j) = σ t*N i j
+    rw [map_mul,h]
   exact (IsNilpotent.map_exp (hn.smul t) σ.mapMatrix).trans (congrArg IsNilpotent.exp ht)
 
 /-- Translation by any scalar has the finite exponential as multiplier. -/
@@ -67,7 +67,7 @@ theorem gauge_exponential_translation (σ : S →+* S)
       (((Commute.refl N).smul_left t).smul_right c) (hn.smul t) (hn.smul c),mul_assoc]
 
 /-- The residue exponent bounds formal logarithm variation, including
-every fixed scalar translation and every positive ramification degree. -/
+every fixed scalar multiple of the translation. -/
 theorem gauge_exponential_variation_bound (σ : S →+* S)
     (H N : Matrix n n S) (q : ℕ) (hNq : N^q = 0)
     (hH : H.map σ = H) (hN : N.map σ = N) (t c : S)

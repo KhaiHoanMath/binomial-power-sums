@@ -130,8 +130,11 @@ theorem companion_mem (l : CompanionJets.Label) (hl : l ∈ QuarticJet.triple)
   · exact ordinary_quartic_mem i
   · change Fin 1 at i
     fin_cases i
-    simpa only [CompanionJets.Label.companion,Companions.alternatingCompanion_zero] using
-      alternating_cubic_mem
+    change coefficient (CompanionJets.series (Companions.alternatingCompanion 3 0)) ∈ field
+    have he : Companions.alternatingCompanion 3 0 = (fun n => (alternating 3 n : ℚ)) :=
+      funext (Companions.alternatingCompanion_zero 3)
+    rw [he]
+    exact alternating_cubic_mem
 
 theorem jet_mem (l : CompanionJets.Label) (hl : l ∈ QuarticJet.triple)
     (i : Fin l.width) (k : ℕ) :

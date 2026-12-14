@@ -63,7 +63,7 @@ theorem graded_with_invariants {ι κ : Type*} [Finite ι]
       (Sum.elim (fun i ↦ (liftQ (x i) : L)) (fun i ↦ (liftQ (v i) : L))) := by
   classical
   let stage : ℕ → ι → ℚ⟦X⟧ := fun k i ↦ if w i < k then x i else y i
-  have prefix (k : ℕ) : AlgebraicIndependent (field seeds)
+  have hstage (k : ℕ) : AlgebraicIndependent (field seeds)
       (Sum.elim (fun i ↦ (liftQ (stage k i) : L)) (fun i ↦ (liftQ (v i) : L))) := by
     induction k with
     | zero => simpa only [stage,Nat.not_lt_zero,if_false] using hi
@@ -133,7 +133,7 @@ theorem graded_with_invariants {ι κ : Type*} [Finite ι]
     | inl i => simp only [Sum.elim_inl,stage,if_pos (hN i)]
     | inr i => rfl
   rw [← he]
-  exact prefix N
+  exact hstage N
 
 /-- The version with no additional fixed invariants. -/
 theorem graded {ι : Type*} [Finite ι]
@@ -147,7 +147,7 @@ theorem graded {ι : Type*} [Finite ι]
   let v : Empty → ℚ⟦X⟧ := fun i ↦ nomatch i
   have hsum : AlgebraicIndependent (field seeds)
       (Sum.elim (fun i ↦ (liftQ (y i) : L)) (fun i ↦ (liftQ (v i) : L))) := by
-    have h := hi.comp (Equiv.sumEmpty ι) (Equiv.sumEmpty ι).injective
+    have h := hi.comp (Equiv.sumEmpty ι Empty) (Equiv.sumEmpty ι Empty).injective
     convert h using 1
     funext z
     cases z with

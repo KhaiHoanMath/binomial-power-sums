@@ -23,8 +23,20 @@ variable (E : IntermediateField K L)
 
 local instance coefficientBaseAlgebra : Algebra K E := E.toSubalgebra.algebra
 
+local instance coefficientBaseSMul : SMul K E := (coefficientBaseAlgebra E).toSMul
+
 local instance coefficientBaseModule : _root_.Module K E :=
   @Algebra.toModule K E _ _ (coefficientBaseAlgebra E)
+
+local instance coefficientLaurentAlgebra : Algebra E L := E.toAlgebra
+
+local instance coefficientLaurentSMul : SMul E L := (coefficientLaurentAlgebra E).toSMul
+
+local instance coefficientLaurentModule : _root_.Module E L :=
+  @Algebra.toModule E L _ _ (coefficientLaurentAlgebra E)
+
+local instance coefficientLaurentTower : IsScalarTower K E L :=
+  IsScalarTower.of_algebraMap_eq fun _ => rfl
 
 /-- Adjoin every derivative of the fifth-power seed to the chosen field. -/
 def field : IntermediateField E L := IntermediateField.adjoin E (Set.range complexJet)
@@ -38,6 +50,17 @@ local instance relativeFieldModule : _root_.Module E (field E) :=
 local instance relativeFieldFaithful : FaithfulSMul E (field E) :=
   (faithfulSMul_iff_algebraMap_injective E (field E)).mpr
     (algebraMap E (field E)).injective
+
+local instance totalFieldAlgebra : Algebra K (field E) :=
+  ((algebraMap E (field E)).comp (algebraMap K E)).toAlgebra
+
+local instance totalFieldSMul : SMul K (field E) := (totalFieldAlgebra E).toSMul
+
+local instance totalFieldModule : _root_.Module K (field E) :=
+  @Algebra.toModule K (field E) _ _ (totalFieldAlgebra E)
+
+local instance totalFieldTower : IsScalarTower K E (field E) :=
+  IsScalarTower.of_algebraMap_eq fun _ => rfl
 
 /-- Four consecutive seed derivatives inside the relative derivative field. -/
 def quartet (k : ℕ) (i : Fin 4) : field E :=
@@ -88,7 +111,8 @@ include hi
 theorem initial_basis : IsTranscendenceBasis E (quartet E 0) := by
   have h : AlgebraicIndependent E (quartet E 0) := by
     apply AlgebraicIndependent.of_comp (field E).val
-    simpa only [Function.comp_def,quartet,Nat.zero_add] using hi
+    change AlgebraicIndependent E (fun i : Fin 4 => complexJet (0+i.val))
+    simpa only [Nat.zero_add] using hi
   exact h.isTranscendenceBasis_iff_isAlgebraic.mpr (quartet_algebraic E 0)
 
 /-- Exact relative transcendence degree of the full seed derivative field. -/
@@ -103,12 +127,6 @@ theorem shifted_basis (k : ℕ) : IsTranscendenceBasis E (quartet E k) := by
 theorem shifted_independent (k : ℕ) :
     AlgebraicIndependent E (fun i : Fin 4 => complexJet (k+i.val)) :=
   (shifted_basis E hi k).1.map' (f := (field E).val) (field E).val.injective
-
-/-- Rational generation persists over the larger coefficient field. -/
-def rationalEquiv (k : ℕ) :
-    FractionRing (MvPolynomial (Fin 4) E) ≃ₐ[E] field E :=
-  (shifted_independent E hi k).aevalEquivField.trans
-    (IntermediateField.equivOfEq (four_consecutive_generate E k))
 
 /-- A basis of the coefficient field followed by any shifted quartet is
 a basis of the complete joint derivative field. -/

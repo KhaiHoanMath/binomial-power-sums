@@ -44,6 +44,8 @@ abbrev Joint := FifthJointSolutionField.Joint
 abbrev T := ConifoldField.Field
 
 local instance jointConifoldFieldDifferential : Differential T := ⟨ConifoldField.originalDerivative⟩
+local instance jointConifoldFifthSMul : SMul F T := FifthConifoldEmbedding.pointAlgebra.toSMul
+local instance jointConifoldBaseSMul : SMul K T := FifthConifoldComplex.complexAlgebra.toSMul
 local instance jointConifoldFifthModule : Module F T :=
   @Algebra.toModule F T _ _ FifthConifoldEmbedding.pointAlgebra
 local instance jointConifoldBaseModule : Module K T :=
@@ -147,6 +149,8 @@ theorem conifold_lift (t : ℂ) :
   refine ⟨τ,hτ,?_,?_⟩
   · intro a
     apply comparison.injective
+    change comparison (τ (algebraMap F Joint a)) =
+      comparison (algebraMap F Joint ((conifoldTranslation t).val a))
     rw [hcomp,comparison_fifth]
     change ambientTranslation t (comparison (algebraMap F Joint a)) = _
     rw [comparison_fifth,FifthConifoldEmbedding.embedding_translation]
@@ -156,6 +160,8 @@ theorem conifold_lift (t : ℂ) :
         τ (coordinates FifthJointSolutionField.lowerUnit i) =
           coordinates FifthJointSolutionField.lowerUnit i := by
       apply comparison.injective
+      change comparison (τ (coordinates FifthJointSolutionField.lowerUnit i)) =
+        comparison (coordinates FifthJointSolutionField.lowerUnit i)
       rw [hcomp]
       exact comparison_lower_fixed t i
     induction hx using IntermediateField.adjoin_induction with

@@ -27,8 +27,14 @@ set_option synthInstance.maxHeartbeats 2000
 abbrev K := FifthComplex.K
 abbrev F := FifthSolutionField.Extension
 
-variable {S : Type*} [Field S] [Algebra K S] [Algebra F S]
-  [IsScalarTower K F S] [Differential S]
+variable {S : Type*} [Field S] [aK : Algebra K S] [aF : Algebra F S]
+
+local instance ambientBaseSMul : SMul K S := aK.toSMul
+local instance ambientFifthSMul : SMul F S := aF.toSMul
+local instance ambientBaseModule : Module K S := @Algebra.toModule K S _ _ aK
+local instance ambientFifthModule : Module F S := @Algebra.toModule F S _ _ aF
+
+variable [IsScalarTower K F S] [Differential S]
 
 /-- A differential lift of an actual fifth-power automorphism. -/
 structure IsLift (σ : Automorphism) (τ : S ≃ₐ[K] S) : Prop where

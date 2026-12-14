@@ -56,6 +56,8 @@ theorem fundamentalField_mul_constant (Y M : (Matrix n n S)ˣ)
 variable [Differential K] [Differential S] [Differential T]
   [DifferentialAlgebra K S] [DifferentialAlgebra K T]
 
+omit [Differential K] [DifferentialAlgebra K S] [DifferentialAlgebra K T]
+  [Algebra C S] [IsScalarTower C K S] in
 /-- Any two differential embeddings of a fundamental field have the same range. -/
 theorem differential_embeddings_range_eq
     (hc : ∀ a : T, a′ = 0 → ∃ c : C, a = algebraMap C T c)
@@ -87,6 +89,8 @@ theorem differential_embeddings_range_eq
   change fundamentalField (K := K) U = fundamentalField (K := K) V
   rw [he,fundamentalField_mul_constant U M hcM]
 
+omit [Differential K] [DifferentialAlgebra K S] [DifferentialAlgebra K T]
+  [Algebra C S] [IsScalarTower C K S] in
 /-- Comparing two differential embeddings gives a genuine differential
 automorphism of the generated source field. -/
 theorem exists_automorphism_of_differential_embeddings
@@ -106,7 +110,8 @@ theorem exists_automorphism_of_differential_embeddings
   refine ⟨σ,?_,hσ⟩
   intro a
   apply f.injective
-  rw [hσ,hf,← hσ a,hg]
+  change f (σ a′) = f ((σ a)′)
+  rw [hσ,hf,hσ,hg]
 
 /-- A generated fundamental field embeds differentially into any
 ambient field carrying a fundamental matrix for the same system. -/
