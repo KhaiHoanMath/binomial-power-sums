@@ -17,12 +17,15 @@ open scoped LaurentSeries RatFunc
 noncomputable section
 attribute [local instance 2000] Ring.toIntAlgebra
 set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 400000
+set_option maxHeartbeats 800000
 set_option synthInstance.maxHeartbeats 2000
 
 local notation "K" => RatFunc ℂ
 local notation "L" => LaurentSeries ℂ
 local notation "S" => Label.solutions (Label.ordinary 2)
+
+local instance : Algebra K (FractionRing (MvPolynomial (Fin 3 × Fin 4) K)) :=
+  OreLocalization.instAlgebra (R₀ := K) (R := MvPolynomial (Fin 3 × Fin 4) K)
 
 /-- The full derivative field of the chosen three rational sequences. -/
 def field (U : Fin 3 → ℕ → ℚ) : IntermediateField K L :=
@@ -124,11 +127,34 @@ theorem trdeg_twelve : Algebra.trdeg K (field U) = 12 := by
 
 /-- The complete field for any chosen representatives is a rational
 function field in their twelve specified initial derivatives. -/
-def rationalEquiv : FractionRing (MvPolynomial (Fin 3 × Fin 4) K) ≃ₐ[K] field U :=
-  (twelve_jets_independent B U hU).aevalEquivField.trans
-    (IntermediateField.equivOfEq (twelve_jets_generate B U hU))
+def rationalEquiv : FractionRing (MvPolynomial (Fin 3 × Fin 4) K) ≃ₐ[K] field U := by
+  let T := IntermediateField.adjoin K (range fun p : Fin 3 × Fin 4 ↦
+    jet (U p.1) p.2.val)
+  let : Algebra K T := T.toSubalgebra.algebra
+  let : Algebra K (field U) := (field U).toSubalgebra.algebra
+  let e : FractionRing (MvPolynomial (Fin 3 × Fin 4) K) ≃ₐ[K] T :=
+    (twelve_jets_independent B U hU).aevalEquivField
+  let f : T ≃ₐ[K] field U :=
+    IntermediateField.equivOfEq (twelve_jets_generate B U hU)
+  exact e.trans f
 
 end Basis
+
+/-- Rational generation also transfers to any least-order annihilator,
+with no specified coefficients for its recurrence. -/
+theorem minimal_recurrence_generates
+    (Q : Fin 4 → K) (hl : Q (Fin.last 3) ≠ 0)
+    (hf : Ann Q (Label.ordinary 2).source)
+    (B : _root_.Module.Basis (Fin 3) ℚ (rationalSolutions Q))
+    (U : Fin 3 → ℕ → ℚ) (hU : ∀ i, (U i : SequenceGerm) = (B i).val) :
+    IntermediateField.adjoin K (range (initialTuple U)) = ⊤ := by
+  have transfer (T : Submodule ℚ SequenceGerm) (hT : T = S)
+      (B : _root_.Module.Basis (Fin 3) ℚ T)
+      (hU : ∀ i, (U i : SequenceGerm) = (B i).val) :
+      IntermediateField.adjoin K (range (initialTuple U)) = ⊤ := by
+    subst T
+    exact initialTuple_generates B U hU
+  exact transfer (rationalSolutions Q) ((Label.ordinary 2).solution_space Q hl hf) B hU
 
 /-- The full basis assertion applies to the rational solution space
 of every least-order fifth-power annihilating recurrence. -/

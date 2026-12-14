@@ -145,6 +145,12 @@ theorem twelve_laurent_jets_generate :
   rw [IntermediateField.lift_adjoin,← Set.range_comp,IntermediateField.lift_top] at h
   exact h
 
+local instance initialJetAdjoinAlgebra : Algebra K
+    (IntermediateField.adjoin K (Set.range (fun p : Fin 3 × Fin 4 =>
+      jet (ordinaryCompanion 5 p.1.val) p.2.val))) :=
+  (IntermediateField.adjoin K (Set.range (fun p : Fin 3 × Fin 4 =>
+    jet (ordinaryCompanion 5 p.1.val) p.2.val))).toSubalgebra.algebra
+
 /-- The twelve initial jets are rational coordinates on the complete
 fifth-power companion derivative field. -/
 def fieldRationalEquiv :

@@ -27,11 +27,15 @@ open BinomialPowerSums
 #check FifthCompanionJets.relativeDepth_eq_four
 #check FifthCompanionJets.prescribed_increments
 #check FifthCompanionJets.prescribed_transcendenceBasis
+#check FifthCompanionTranslations.tuple_transcendenceBasis
+#check FifthCompanionTranslations.relative_trdeg_eight
+#check FifthCompanionTranslations.relativeRationalEquiv
 #check FifthCompanionRepresentatives.twelve_jets_independent
 #check FifthCompanionRepresentatives.initialTuple_transcendenceBasis
 #check FifthCompanionRepresentatives.trdeg_twelve
 #check FifthCompanionRepresentatives.rationalEquiv
 #check FifthCompanionRepresentatives.minimal_recurrence_basis
+#check FifthCompanionRepresentatives.minimal_recurrence_generates
 #check FifthCompanionRepresentatives.minimal_recurrence_trdeg
 
 /-! ## Theorem 1.1.1. Least orders and leading characteristic polynomials -/

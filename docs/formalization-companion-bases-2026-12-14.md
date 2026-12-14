@@ -135,6 +135,33 @@ All public endpoints are in
 | The manuscript's successive-degree formulation | `prescribed_increments` |
 | The manuscript's prescribed initial-tuple formulation | `prescribed_transcendenceBasis` |
 
+### Arbitrary rational bases and representatives
+
+The result transfers to every rational basis of the solution-germ space
+of every least-order recurrence for the ordinary fifth-power seed.
+For any three rational representatives $U_0,U_1,U_2$ of that basis, the
+twelve initial derivatives $U_i^{(k)}$, $0\le i\le2$, $0\le k\le3$, are
+independent and rationally generate their complete derivative field.
+Finite changes to the chosen representatives are allowed.
+
+[CompanionJetBasisChange.lean](../BinomialPowerSums/CompanionJetBasisChange.lean)
+proves a reusable transfer theorem: rational spanning of sequence germs
+gives algebraic containment for every bounded derivative block. A finite
+change of representative contributes a polynomial, and differentiation
+keeps its contribution in the rational base field. Spanning in the
+reverse direction then transfers independence of a finite rectangular
+jet family to any same-sized rational basis.
+
+The concrete endpoints in
+[FifthCompanionRepresentativeJets.lean](../BinomialPowerSums/FifthCompanionRepresentativeJets.lean)
+are `FifthCompanionRepresentatives.minimal_recurrence_basis`,
+`minimal_recurrence_generates`, and `minimal_recurrence_trdeg`. The file
+also constructs `rationalEquiv` for the chosen representatives. The
+recurrence hypotheses specify a nonzero coefficient at the highest
+shift and actual annihilation of the fifth-power seed; the equality of
+its rational solution space with the canonical one is proved in the
+existing library.
+
 The field in this statement is the field of actual canonical companion
 series and their derivatives. It is distinct from the homogeneous
 Picard–Vessiot field used as an intermediate field in the proof.
@@ -169,6 +196,12 @@ Picard–Vessiot field used as an intermediate field in the proof.
 The intermediate eight-jet lower bound and twelve-jet upper bound remain
 available in [FifthCompanionJetBounds.lean](../BinomialPowerSums/FifthCompanionJetBounds.lean).
 The final theorem identifies the upper bound exactly.
+
+[FifthCompanionRelativeBasis.lean](../BinomialPowerSums/FifthCompanionRelativeBasis.lean)
+also records the exact intermediate extension: the augmented solution
+field is rational of relative transcendence degree eight over the entire
+homogeneous fifth-power Picard–Vessiot field. Its eight rational
+coordinates are the initial jets of the two positive companions.
 
 ## Precise remaining scope
 

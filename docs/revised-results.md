@@ -529,6 +529,13 @@ four to the successive relative degree for every injective companion
 ordering. It also gives the manuscript's prescribed initial-tuple and
 `Increments` statements directly.
 
+[FifthCompanionRepresentativeJets](../BinomialPowerSums/FifthCompanionRepresentativeJets.lean)
+transfers the twelve-jet basis and rational generation to every rational
+basis of every minimal fifth-power recurrence and to all rational
+representatives of its germs, including arbitrary finite-prefix changes.
+The generic bounded-jet transfer is in
+[CompanionJetBasisChange](../BinomialPowerSums/CompanionJetBasisChange.lean).
+
 The proof constructs the actual augmented differential field, lifts
 homogeneous automorphisms, and proves independence of all eight positive
 companion jets over the homogeneous solution field. The existing seed
