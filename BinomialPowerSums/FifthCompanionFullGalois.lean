@@ -112,29 +112,45 @@ theorem homogeneous_preserved (τ : Automorphism) (b : B) :
       exact FifthSolutionField.field.inv_mem hx
   exact h b b.property
 
+/-- Restrict the composed ambient inclusion using the proved preservation statement. -/
+def restrictedHom (τ : Automorphism) : B →ₐ[K] B :=
+  ((FifthCompanionField.field.val.comp τ.val.toAlgHom).comp
+    homogeneousEmbedding).codRestrict FifthSolutionField.field.toSubalgebra
+      (homogeneous_preserved τ)
+
+@[simp] theorem restrictedHom_apply (τ : Automorphism) (b : B) :
+    algebraMap B S (restrictedHom τ b) = τ.val (algebraMap B S b) := by
+  apply Subtype.ext
+  rfl
+
+theorem restrictedHom_surjective (τ : Automorphism) :
+    Function.Surjective (restrictedHom τ) := by
+  intro b
+  refine ⟨restrictedHom τ⁻¹ b,?_⟩
+  apply (algebraMap B S).injective
+  rw [restrictedHom_apply,restrictedHom_apply]
+  exact τ.val.apply_symm_apply (algebraMap B S b)
+
+/-- The restricted algebra map is invertible on the actual homogeneous field. -/
+def restrictedEquiv (τ : Automorphism) : B ≃ₐ[K] B :=
+  AlgEquiv.ofBijective (restrictedHom τ)
+    ⟨(restrictedHom τ).injective,restrictedHom_surjective τ⟩
+
+@[simp] theorem restrictedEquiv_apply (τ : Automorphism) (b : B) :
+    algebraMap B S (restrictedEquiv τ b) = τ.val (algebraMap B S b) :=
+  restrictedHom_apply τ b
+
 /-- Restriction is an actual differential automorphism of the homogeneous field. -/
 def restriction (τ : Automorphism) : FifthSolutionField.Automorphism := by
-  refine ⟨
-    { toFun := fun b => ⟨(τ.val (algebraMap B S b) : E),homogeneous_preserved τ b⟩
-      invFun := fun b => ⟨((τ⁻¹).val (algebraMap B S b) : E),homogeneous_preserved τ⁻¹ b⟩
-      left_inv := fun b => Subtype.ext
-        (congrArg (fun x : S => (x : E)) (τ.val.symm_apply_apply (algebraMap B S b)))
-      right_inv := fun b => Subtype.ext
-        (congrArg (fun x : S => (x : E)) (τ.val.apply_symm_apply (algebraMap B S b)))
-      map_add' := fun b c => Subtype.ext
-        (congrArg (fun x : S => (x : E)) (map_add τ.val (algebraMap B S b) (algebraMap B S c)))
-      map_mul' := fun b c => Subtype.ext
-        (congrArg (fun x : S => (x : E)) (map_mul τ.val (algebraMap B S b) (algebraMap B S c)))
-      commutes' := fun a => Subtype.ext
-        (congrArg (fun x : S => (x : E)) (τ.val.commutes a)) },?_⟩
+  refine ⟨restrictedEquiv τ,?_⟩
   intro b
-  apply Subtype.ext
-  change ((τ.val (algebraMap B S b) : S) : E)′ =
-    ((τ.val (algebraMap B S b′) : S) : E)
-  rw [← derivative_inclusion,τ.property,deriv_algebraMap]
+  apply (algebraMap B S).injective
+  rw [← deriv_algebraMap,restrictedEquiv_apply,τ.property,deriv_algebraMap,
+    restrictedEquiv_apply]
 
 @[simp] theorem restriction_apply (τ : Automorphism) (b : B) :
-    algebraMap B S ((restriction τ).val b) = τ.val (algebraMap B S b) := rfl
+    algebraMap B S ((restriction τ).val b) = τ.val (algebraMap B S b) :=
+  restrictedEquiv_apply τ b
 
 /-- Restriction respects the ordinary composition group law. -/
 def restrictionHom : Automorphism →* FifthSolutionField.Automorphism where
@@ -153,6 +169,7 @@ def restrictionHom : Automorphism →* FifthSolutionField.Automorphism where
     change algebraMap B S ((restriction (σ*τ)).val b) =
       algebraMap B S ((restriction σ).val ((restriction τ).val b))
     rw [restriction_apply,restriction_apply,restriction_apply]
+    rfl
 
 /-- The two constant translation vectors of an actual differential automorphism. -/
 def displacement (τ : Automorphism) : TranslationVector :=
@@ -182,6 +199,7 @@ theorem automorphism_ext {σ τ : Automorphism}
   have he : σ.val.toRingHom = τ.val.toRingHom := by
     apply ringHom_ext_of_generated tuple tuple_generates
     · intro b
+      change σ.val (algebraMap B S b) = τ.val (algebraMap B S b)
       rw [← restriction_apply,← restriction_apply,hB]
     · rintro ⟨j,i⟩
       change σ.val (companionFunctional j (Pi.single i 1)) =
@@ -219,18 +237,18 @@ theorem exists_unique_coordinates (σ : FifthSolutionField.Automorphism)
 /-- The actual constant translation columns satisfy the affine composition law. -/
 theorem displacement_mul (σ τ : Automorphism) :
     displacement (σ*τ) = fun j => displacement σ j+
-      FifthSolutionField.actionEquiv (restriction σ) (displacement τ j) := by
+      FifthTransvectionOrbit.actionEquiv (restriction σ) (displacement τ j) := by
   apply displacement_unique
   intro j v
   change σ.val (τ.val (companionFunctional j v)) = _
   rw [displacement_spec,map_add,displacement_spec,← restriction_apply,originSystem_action]
   have he : originSystem (displacement σ j+
-      FifthSolutionField.actionEquiv (restriction σ) (displacement τ j)) v =
+      FifthTransvectionOrbit.actionEquiv (restriction σ) (displacement τ j)) v =
       originSystem (displacement σ j) v+
-        originSystem (FifthSolutionField.actionEquiv (restriction σ) (displacement τ j)) v :=
+        originSystem (FifthTransvectionOrbit.actionEquiv (restriction σ) (displacement τ j)) v :=
     congrFun (originSystem.map_add _ _) v
   rw [he,map_add]
-  simp only [FifthSolutionField.actionEquiv_apply,add_assoc]
+  simp only [FifthTransvectionOrbit.actionEquiv_apply,add_assoc]
 
 /-- The full symplectic group acts diagonally on the two translation columns. -/
 def symplecticTranslationAction :
@@ -271,13 +289,14 @@ def affineRepresentation : Automorphism →* AffineSymplecticGroup where
     apply SemidirectProduct.ext
     · change Multiplicative.ofAdd (displacement 1) = 1
       rw [displacement_one]
+      exact Multiplicative.ofAdd_zero
     · change FifthSolutionField.differentialGaloisEquiv (restrictionHom 1) = 1
       rw [map_one,map_one]
   map_mul' σ τ := by
     apply SemidirectProduct.ext
     · change Multiplicative.ofAdd (displacement (σ*τ)) = Multiplicative.ofAdd
         (fun j => displacement σ j+
-          FifthSolutionField.actionEquiv (restriction σ) (displacement τ j))
+          FifthTransvectionOrbit.actionEquiv (restriction σ) (displacement τ j))
       rw [displacement_mul]
     · change FifthSolutionField.differentialGaloisEquiv (restrictionHom (σ*τ)) =
         FifthSolutionField.differentialGaloisEquiv (restrictionHom σ)*
@@ -299,6 +318,7 @@ theorem affineRepresentation_bijective : Function.Bijective affineRepresentation
     apply SemidirectProduct.ext
     · change Multiplicative.ofAdd (displacement τ) = g.left
       rw [hτ.2]
+      exact Multiplicative.ofAdd_toAdd _
     · change FifthSolutionField.differentialGaloisEquiv (restriction τ) = g.right
       rw [hτ.1,FifthSolutionField.differentialGaloisEquiv.apply_symm_apply]
 

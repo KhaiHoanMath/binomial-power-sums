@@ -27,9 +27,9 @@ attribute [local instance] differential differentialAlgebra inclusionDifferentia
 attribute [local instance] constantAlgebra constantTower constantInclusionTower
 set_option backward.isDefEq.respectTransparency false
 
-local instance : Differential L := ⟨CompanionJets.laurentD⟩
-local instance : Differential E := ⟨QuarticJet.Frobenius.logDerivative⟩
-local instance : CharZero L :=
+local instance quarticFixedLaurentDifferential : Differential L := ⟨CompanionJets.laurentD⟩
+local instance quarticFixedLogDifferential : Differential E := ⟨QuarticJet.Frobenius.logDerivative⟩
+local instance quarticFixedLaurentCharZero : CharZero L :=
   charZero_of_injective_algebraMap (algebraMap ℂ L).injective
 
 /-- The rational connection matrix of the actual rank-three module. -/

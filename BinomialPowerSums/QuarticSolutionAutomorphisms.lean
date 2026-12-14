@@ -24,9 +24,9 @@ attribute [local instance] differential differentialAlgebra inclusionDifferentia
 attribute [local instance] constantAlgebra constantTower constantInclusionTower
 set_option backward.isDefEq.respectTransparency false
 
-local instance : Differential L := ⟨CompanionJets.laurentD⟩
-local instance : Differential E := ⟨QuarticJet.Frobenius.logDerivative⟩
-local instance : CharZero L :=
+local instance quarticActionLaurentDifferential : Differential L := ⟨CompanionJets.laurentD⟩
+local instance quarticActionLogDifferential : Differential E := ⟨QuarticJet.Frobenius.logDerivative⟩
+local instance quarticActionLaurentCharZero : CharZero L :=
   charZero_of_injective_algebraMap (algebraMap ℂ L).injective
 
 /-- All differential automorphisms of the actual generated extension over ℂ(z). -/

@@ -19,7 +19,7 @@ jobs:
           - SeedQuarticContinuation
           - SeedBesselContinuation
           - QuarticGaloisFixedField
-          - QuarticOrthogonalAutomorphisms
+          - QuarticOrthogonalCoordinates
           - QuarticOriginTranslations
           - QuarticDeterminantCharacter
     steps:
@@ -65,7 +65,7 @@ jobs:
               "MixedNineSpaces", "MixedTowerVariableIndices", "MixedTowerVariableTails",
               "QuarticDeterminantCharacter", "QuarticGaloisFixedField",
               "QuarticOriginTranslations", "QuarticOrthogonalAutomorphisms",
-              "QuarticOrthogonalForm", "QuarticOrthogonalSolutions",
+              "QuarticOrthogonalForm", "QuarticOrthogonalSolutions", "QuarticOrthogonalCoordinates",
               "QuarticSolutionAutomorphisms", "QuarticSolutionField",
               "RationalTranslationAutomorphism", "SeedFactorialContinuation", "SeedBesselContinuation",
               "SeedQuarticContinuation", "SeedQuarticDeterminantContinuation",

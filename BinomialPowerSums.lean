@@ -1,3 +1,4 @@
+import BinomialPowerSums.QuarticOrthogonalCoordinates
 import BinomialPowerSums.SeedBesselContinuation
 import BinomialPowerSums.QuarticDeterminantCharacter
 import BinomialPowerSums.FifthCompanionFullGalois

@@ -26,9 +26,9 @@ abbrev K := FifthComplex.K
 abbrev L := FifthComplex.L
 abbrev E := FifthComplex.E
 
-local instance : Differential L := ⟨CompanionJets.laurentD⟩
-local instance : Differential E := ⟨QuarticJet.Frobenius.logDerivative⟩
-local instance : CharZero L :=
+local instance quarticGramLaurentDifferential : Differential L := ⟨CompanionJets.laurentD⟩
+local instance quarticGramLogDifferential : Differential E := ⟨QuarticJet.Frobenius.logDerivative⟩
+local instance quarticGramLaurentCharZero : CharZero L :=
   charZero_of_injective_algebraMap (algebraMap ℂ L).injective
 local instance : DifferentialAlgebra QK E where
   deriv_algebraMap a := by

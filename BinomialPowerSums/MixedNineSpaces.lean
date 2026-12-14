@@ -19,6 +19,14 @@ noncomputable section
 set_option maxHeartbeats 500000
 set_option backward.isDefEq.respectTransparency false
 
+private theorem independent_of_value_eq {K A ι : Type*}
+    [CommRing K] [CommRing A] [Algebra K A]
+    {x y : ι → A} (h : AlgebraicIndependent K x) (hxy : ∀ i,x i=y i) :
+    AlgebraicIndependent K y := by
+  have he : x=y := funext hxy
+  rw [← he]
+  exact h
+
 abbrev TowerIndex := (ℕ × Fin 2) ⊕ (Fin 4 ⊕ OrdinaryIndex)
 
 /-- The first signed stage has room for the two fixed small exponents
@@ -45,13 +53,13 @@ theorem tower_independent {s t u v : ℕ} (hst : s < t) (huv : u < v) :
     1 (by decide) (fun _ ↦ le_rfl)
     (alternatingLeft (u+1) (v+1)) (alternatingRight (u+1) (v+1))
     (alternating_order (by omega)) (alternating_range (u+1) (v+1))
-  convert h using 1
-  funext z
+  apply independent_of_value_eq h
+  intro z
   rcases z with ⟨i,z⟩|(z|(⟨i,z⟩|n))
   · fin_cases z <;> rfl
   · fin_cases z <;> rfl
-  · exact (ordinary_tail_value 1 (ordinaryLeft s t) (ordinaryRight s t) i z).symm
-  · exact (ordinary_base_value 1 (ordinaryLeft s t) (ordinaryRight s t) n).symm
+  · exact ordinary_tail_value 1 (ordinaryLeft s t) (ordinaryRight s t) i z
+  · exact ordinary_base_value 1 (ordinaryLeft s t) (ordinaryRight s t) n
 
 /-- Any distinct subfamily of the nine complete prescribed spaces.
 The higher actual exponents are `s+5,t+5` and `u+6,v+6`. -/

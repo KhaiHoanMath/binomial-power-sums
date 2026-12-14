@@ -23,8 +23,17 @@ variable {K : Type*} [Field K]
 /-- The actual coefficient equations for `δ^r y = ε x y`, with
 `δ = x ∂_x + ∂_L`, on formal series with polynomial log coefficients. -/
 def BesselSolution (r : ℕ) (ε : K) (f : LogSeries K) : Prop :=
-  ∀ n, action ((X + C (n : K)) ^ r) (f n) =
+  ∀ n : ℕ, action ((X + C (n : K)) ^ r) (f n) =
     if n = 0 then 0 else ε • f (n - 1)
+
+/-- The coefficient predicate is exactly the formal Euler equation. -/
+theorem bessel_iff_euler_equation (r : ℕ) (ε : K) (f : LogSeries K) :
+    BesselSolution r ε f ↔
+      eulerAction (X ^ r) f = shift 1 (fun n => ε • f n) := by
+  have h (n : ℕ) : (if n = 0 then (0 : K[X]) else ε • f (n - 1)) =
+      (if 1 ≤ n then ε • f (n - 1) else 0) := by
+    cases n <;> simp
+  simp only [BesselSolution, funext_iff, eulerAction, pow_comp, X_comp, shift, h]
 
 @[simp] theorem restore_zero (r : ℕ) (f : LogSeries K) : restore r f 0 = f 0 := by
   simp [restore, factorialPolynomial, falling, action]

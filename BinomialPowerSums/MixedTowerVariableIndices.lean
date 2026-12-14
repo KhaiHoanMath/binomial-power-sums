@@ -4,7 +4,7 @@ import BinomialPowerSums.PrescribedMixedTower
 
 /-! # Individually prescribed signed indices over repeated ordinary blocks
 
-The ordinary family consists of every exponent at one positive base
+The ordinary family consists of every admissible exponent at one positive base
 index and two independently prescribed exponents at each larger index.
 Exponents may recur at different indices. This entire family is retained
 while recovering a finite signed family at individual prescribed indices.
@@ -27,6 +27,21 @@ local instance seedBaseAlgebra : Algebra (RatFunc ℂ) (field seeds) :=
   (field seeds).toSubalgebra.algebra
 local instance seedBaseTower : IsScalarTower (RatFunc ℂ) (field seeds) L :=
   .of_algebraMap_eq (R:=RatFunc ℂ) (S:=field seeds) (A:=L) fun _ ↦ rfl
+
+private theorem independent_sum_left_replace {K A ι κ : Type*}
+    [CommRing K] [CommRing A] [Algebra K A]
+    {x y : ι → A} (v : κ → A) (hxy : ∀ i,x i=y i)
+    (h : AlgebraicIndependent K (Sum.elim x v)) :
+    AlgebraicIndependent K (Sum.elim y v) := by
+  have he : x=y := funext hxy
+  rw [← he]
+  exact h
+
+private theorem actual_signed_row (r k : ℕ) (hr : 1 ≤ r) :
+    rationalLift (HalfBlocks.row (r-1) k)=series (alternatingCompanion r k) := by
+  change (liftQ (mk (alternatingCompanion (r-1+1) k)) : L)=_
+  rw [Nat.sub_add_cancel hr]
+  exact lift_mk (alternatingCompanion r k)
 
 /-- The full repeated ordinary tower, represented by rational series. -/
 abbrev ordinaryFamily (b : ℕ) (P Q : ℕ → ℕ) : OrdinaryIndex → L :=
@@ -117,6 +132,25 @@ theorem joint_of_reduced {n : ℕ}
     | inl i => refine Fin.cases ?_ (fun i ↦ ?_) i <;> rfl
     | inr i => rfl
 
+/-- The actual-exponent form of variable-index recovery. The conversion
+acts on the signed values before the independent families are joined. -/
+theorem actual_joint_of_reduced {n : ℕ}
+    (b : ℕ) (hb : 0 < b) (P Q : ℕ → ℕ) (hpq : ∀ i,P i < Q i)
+    (e j : Fin n → ℕ) (he : ∀ i,3 ≤ e i)
+    (hj : ∀ i,0 < j i) (hje : ∀ i,j i < e i/2)
+    (hlin : LinearIndependent ℚ (fun i ↦ halfReduced (e i-1))) :
+    AlgebraicIndependent (field seeds)
+      (Sum.elim (fun i ↦ series (alternatingCompanion (e i) (j i)))
+        (ordinaryFamily b P Q)) := by
+  have h := joint_of_reduced b hb P Q hpq (fun i ↦ e i-1) j
+    (fun i ↦ by have := he i; omega) hj
+    (fun i ↦ by
+      simpa only [Nat.sub_add_cancel (by have := he i; omega : 1 ≤ e i)] using hje i)
+    hlin
+  apply independent_sum_left_replace (ordinaryFamily b P Q) ?_ h
+  intro i
+  exact actual_signed_row (e i) (j i) (by have := he i; omega)
+
 /-- Up to six distinct signed exponents at independently prescribed
 positive admissible indices coexist with the full repeated ordinary tower.
 The ordinary and signed exponent sets need not be disjoint. -/
@@ -135,18 +169,9 @@ theorem at_most_six {n : ℕ} (hn : n ≤ 6)
     have hk := hmin k
     change e i-1=e k-1 at hik
     omega
-  have h := joint_of_reduced b hb P Q hpq (fun i ↦ e i-1) j
-    (fun i ↦ by have := hmin i; omega) hj
-    (fun i ↦ by
-      simpa only [Nat.sub_add_cancel (by have := hmin i; omega : 1 ≤ e i)] using hje i)
+  exact actual_joint_of_reduced b hb P Q hpq e j
+    (fun i ↦ by have := hmin i; omega) hj hje
     (reduced_at_most_six hn (fun i ↦ e i-1) hei (fun i ↦ by have := hmin i; omega))
-  convert h using 1
-  funext z
-  cases z with
-  | inl i =>
-    simp only [Sum.elim_inl,HalfBlocks.row,rationalLift_apply,lift_mk,
-      Nat.sub_add_cancel (by have := hmin i; omega : 1 ≤ e i)]
-  | inr i => rfl
 
 /-- One signed cutoff depends only on its finite cardinality. It is
 uniform over the whole repeated ordinary tower, its base index, and every
@@ -171,18 +196,8 @@ theorem uniform (n : ℕ) :
     omega
   have hlin := MixedVariable.reduced_linear_of_differences 3 (fun i ↦ e i-1)
     (hN (fun i ↦ e i-1) hei (fun i ↦ by have := hE i; omega))
-  have h := joint_of_reduced b hb P Q hpq (fun i ↦ e i-1) j
-    (fun i ↦ by have := hmin i; omega) hj
-    (fun i ↦ by
-      simpa only [Nat.sub_add_cancel (by have := hmin i; omega : 1 ≤ e i)] using hje i)
-    hlin
-  convert h using 1
-  funext z
-  cases z with
-  | inl i =>
-    simp only [Sum.elim_inl,HalfBlocks.row,rationalLift_apply,lift_mk,
-      Nat.sub_add_cancel (by have := hmin i; omega : 1 ≤ e i)]
-  | inr i => rfl
+  exact actual_joint_of_reduced b hb P Q hpq e j
+    (fun i ↦ by have := hmin i; omega) hj hje hlin
 
 /-- Every seed value may be retained with the full exact mixed tower
 over the original rational function field. -/

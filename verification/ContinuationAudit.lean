@@ -1,3 +1,4 @@
+import BinomialPowerSums.QuarticOrthogonalCoordinates
 import BinomialPowerSums.FifthCompanionFullGalois
 import BinomialPowerSums.FifthCompanionTranslationActions
 import BinomialPowerSums.MixedNineSpaces
@@ -319,6 +320,7 @@ run_cmd do
   let env := (← getEnv).setExporting false
   let opts ← getOptions
   let targets := #[
+    `BinomialPowerSums.QuarticOrthogonalCoordinates,
     `BinomialPowerSums.FifthCompanionFullGalois,
     `BinomialPowerSums.FifthCompanionTranslationActions,
     `BinomialPowerSums.MixedNineSpaces,

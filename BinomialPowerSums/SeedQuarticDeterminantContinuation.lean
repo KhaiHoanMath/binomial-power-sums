@@ -96,7 +96,6 @@ theorem determinantFactor_simple_root :
   change (X ^ 2 * p).rootMultiplicity (1 / 16 : ℂ) = 1
   rw [rootMultiplicity_mul (mul_ne_zero (pow_ne_zero 2 X_ne_zero) hp),
     rootMultiplicity_power _ X X_ne_zero 2, hx, hm]
-  norm_num
 
 /-- The actual quartic determinant cannot be made constant by the square
 of any rational function, for every nonzero complex constant. -/

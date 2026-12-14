@@ -26,9 +26,9 @@ attribute [local instance] differential differentialAlgebra inclusionDifferentia
 attribute [local instance] constantAlgebra constantTower constantInclusionTower
 set_option backward.isDefEq.respectTransparency false
 
-local instance : Differential L := ⟨CompanionJets.laurentD⟩
-local instance : Differential E := ⟨QuarticJet.Frobenius.logDerivative⟩
-local instance : CharZero L :=
+local instance quarticDeterminantLaurentDifferential : Differential L := ⟨CompanionJets.laurentD⟩
+local instance quarticDeterminantLogDifferential : Differential E := ⟨QuarticJet.Frobenius.logDerivative⟩
+local instance quarticDeterminantLaurentCharZero : CharZero L :=
   charZero_of_injective_algebraMap (algebraMap ℂ L).injective
 
 private theorem parameter_factor :

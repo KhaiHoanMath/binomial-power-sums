@@ -27,9 +27,9 @@ attribute [local instance] logarithmDifferentialAlgebra
 attribute [local instance] QuarticJet.Frobenius.baseAlgebra QuarticJet.Frobenius.logBaseAlgebra
 set_option backward.isDefEq.respectTransparency false
 
-local instance : Differential L := ⟨CompanionJets.laurentD⟩
-local instance : Differential E := ⟨QuarticJet.Frobenius.logDerivative⟩
-local instance : CharZero L :=
+local instance quarticFieldLaurentDifferential : Differential L := ⟨CompanionJets.laurentD⟩
+local instance quarticFieldLogDifferential : Differential E := ⟨QuarticJet.Frobenius.logDerivative⟩
+local instance quarticFieldLaurentCharZero : CharZero L :=
   charZero_of_injective_algebraMap (algebraMap ℂ L).injective
 
 /-- The actual quartic horizontal functionals over the complex parameter field. -/
