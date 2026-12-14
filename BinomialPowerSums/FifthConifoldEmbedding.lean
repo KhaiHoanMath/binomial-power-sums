@@ -96,6 +96,14 @@ theorem pointDifferentialAlgebra :
     DifferentialAlgebra FifthSolutionField.Extension ConifoldField.Field where
   deriv_algebraMap a := (embedding_differential a).symm
 
+theorem pointConstantTower : @IsScalarTower ℂ FifthSolutionField.Extension ConifoldField.Field
+    FifthSolutionField.constantAlgebra.toSMul pointAlgebra.toSMul
+      (inferInstance : Algebra ℂ ConifoldField.Field).toSMul := by
+  apply IsScalarTower.of_algebraMap_eq
+  intro c
+  rw [IsScalarTower.algebraMap_apply ℂ K ConifoldField.Field]
+  exact (embedding.commutes (algebraMap ℂ K c)).symm
+
 /-- The complete lower fundamental matrix is ordinary at the conifold. -/
 def lowerUnit : (Matrix LowerEulerSystems.Index LowerEulerSystems.Index ConifoldField.Field)ˣ :=
   LowerEulerSystems.mappedConifoldFundamental ConifoldField.embed

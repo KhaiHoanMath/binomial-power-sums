@@ -110,5 +110,19 @@ def rationalEquiv (k : ℕ) :
   (shifted_independent E hi k).aevalEquivField.trans
     (IntermediateField.equivOfEq (four_consecutive_generate E k))
 
+/-- A basis of the coefficient field followed by any shifted quartet is
+a basis of the complete joint derivative field. -/
+theorem joint_basis {ι : Type*} (b : ι → E) (hb : IsTranscendenceBasis K b) (k : ℕ) :
+    IsTranscendenceBasis K
+      (Sum.elim (quartet E k) (algebraMap E (field E) ∘ b)) :=
+  hb.sumElim_comp (shifted_basis E hi k)
+
+/-- Exact addition of the relative degree to any known coefficient-field degree. -/
+theorem total_trdeg (n : Cardinal) (hn : Algebra.trdeg K E = n) :
+    Algebra.trdeg K (field E) = n + 4 := by
+  have h := (Algebra.trdeg_add_eq K E (A := field E)).symm
+  rw [hn,trdeg E hi] at h
+  exact h
+
 end
 end BinomialPowerSums.FifthComplex.RelativeBasis

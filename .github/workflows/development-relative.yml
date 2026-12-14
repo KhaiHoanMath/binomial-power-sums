@@ -31,6 +31,8 @@ jobs:
           path: .lake/build
           key: period-lean-v1-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-${{ github.sha }}
           restore-keys: period-lean-v1-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-
+      - name: Build the pinned prime-number dependency
+        run: lake build PrimeNumberTheoremAnd.MediumPNT
       - name: Check the new modules
         shell: bash
         run: |

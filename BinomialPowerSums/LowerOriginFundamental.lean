@@ -16,7 +16,7 @@ every derivative of all five lower companions.
 namespace BinomialPowerSums.LowerOriginFundamental
 
 open LowerEulerSystems DifferentialMatrix FifthComplex
-open scoped Differential PowerSeries LaurentSeries RatFunc
+open scoped Differential PowerSeries LaurentSeries RatFunc Matrix
 noncomputable section
 attribute [local instance 2000] Ring.toIntAlgebra
 attribute [local instance] FifthComplex.parameter FifthComplex.logarithmAlgebra

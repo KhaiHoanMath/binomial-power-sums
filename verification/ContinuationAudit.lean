@@ -1,3 +1,9 @@
+import BinomialPowerSums.NilpotentResidueMonodromy
+import BinomialPowerSums.NilpotentExponentialBounds
+import BinomialPowerSums.FifthRelativeOrbitCriterion
+import BinomialPowerSums.FifthJointConifold
+import BinomialPowerSums.FifthJointSolutionField
+import BinomialPowerSums.DifferentialFieldNormality
 import BinomialPowerSums.SymplecticNormalTransvections
 import BinomialPowerSums.SignedPrescribedGraded
 import BinomialPowerSums.LowerOriginFundamental
@@ -274,6 +280,23 @@ run_cmd do
     `BinomialPowerSums.SignedPrescribedFiniteExtension,
     `BinomialPowerSums.LowerEulerMatrices,
     `BinomialPowerSums.LowerEulerEquations,
+    `BinomialPowerSums.DifferentialMatrixBlocks,
+    `BinomialPowerSums.DifferentialMatrixFieldActions,
+    `BinomialPowerSums.DifferentialVectorSolutions,
+    `BinomialPowerSums.LowerEulerSystems,
+    `BinomialPowerSums.FifthConifoldEmbedding,
+    `BinomialPowerSums.FifthRelativeBasisCriterion,
+    `BinomialPowerSums.GradedPrimeFlow,
+    `BinomialPowerSums.NilpotentLogFundamental,
+    `BinomialPowerSums.LowerOriginFundamental,
+    `BinomialPowerSums.SignedPrescribedGraded,
+    `BinomialPowerSums.SymplecticNormalTransvections,
+    `BinomialPowerSums.DifferentialFieldNormality,
+    `BinomialPowerSums.FifthJointSolutionField,
+    `BinomialPowerSums.FifthJointConifold,
+    `BinomialPowerSums.FifthRelativeOrbitCriterion,
+    `BinomialPowerSums.NilpotentExponentialBounds,
+    `BinomialPowerSums.NilpotentResidueMonodromy,
     `BinomialPowerSums.FifthDerivativeMixed,
     `BinomialPowerSums.AutomorphismConstantDescent,
     `BinomialPowerSums.ConstantCoordinateAnnihilator,
