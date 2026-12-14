@@ -1,0 +1,60 @@
+name: Check main-result development
+on:
+  push:
+    branches: ['work/main-results-2026-12-14']
+    paths:
+      - 'BinomialPowerSums/**'
+      - '.github/workflows/check-main-result-work.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: leanprover/lean-action@v1
+        with:
+          auto-config: false
+          build: false
+          test: false
+          lint: false
+          use-mathlib-cache: false
+      - name: Fetch dependencies
+        shell: bash
+        run: |
+          lake env true
+          mapfile -t imports < <(grep -Erh --include='*.lean' '^(public )?import Mathlib' BinomialPowerSums .lake/packages/laguerre/PrimeNumberTheoremAnd | sed -nE 's/^(public )?import (Mathlib([.][A-Za-z0-9_]+)*).*$/\2/p' | sort -u)
+          lake exe cache get "${imports[@]}"
+      - uses: actions/cache/restore@v4
+        with:
+          path: .lake/build
+          key: period-lean-v1-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-${{ github.sha }}
+          restore-keys: period-lean-v1-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-
+      - uses: actions/download-artifact@v4
+        with:
+          name: checked-pnt-cache
+          run-id: 49209004761
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: /tmp/pnt-cache
+      - run: tar -xzf /tmp/pnt-cache/checked-pnt-cache.tar.gz
+      - name: Check foundations in order
+        shell: bash
+        run: |
+          mkdir -p development-check
+          failed=0
+          for module in DifferentialIdealQuotient DifferentialSolutionRingSimple DifferentialConstantSeparation TensorNilpotentDescent DifferentialSolutionRingAutomorphism DifferentialGaloisFixedField FifthGaloisFixedField; do
+            echo "CHECK $module"
+            if timeout 180 lake env lean -DwarningAsError=true -o ".lake/build/lib/lean/BinomialPowerSums/$module.olean" "BinomialPowerSums/$module.lean" > "development-check/$module.log" 2>&1; then
+              echo "$module" >> development-check/successful.txt
+            else
+              failed=1
+            fi
+            cat "development-check/$module.log"
+          done
+          echo "$failed" > development-check/failures.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: main-result-development-check
+          path: development-check
+          retention-days: 2
