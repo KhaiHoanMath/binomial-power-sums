@@ -34,9 +34,10 @@ theorem linearIndependent_of_lifts (σ : Γ → F ≃ₐ[K] F)
     change Finsupp.linearCombination F v w = 0 at hw
     have he : Finsupp.linearCombination F v (coefficientAction (σ g) w) =
         τ (Finsupp.linearCombination F v w) := by
-      simp only [Finsupp.linearCombination_apply,coefficientAction,
-        Finsupp.sum_mapRange_index (fun i => zero_smul F (v i)),Finsupp.sum,
-        map_sum,Algebra.smul_def,map_mul,hτ,hvτ]
+      simp only [Finsupp.linearCombination_apply,coefficientAction]
+      rw [Finsupp.sum_mapRange_index (h := fun i a => a • v i)
+        (fun i => zero_smul F (v i))]
+      simp only [Finsupp.sum,map_sum,Algebra.smul_def,map_mul,hτ,hvτ]
     rw [he,hw,map_zero]
   apply linearIndependent_iff.mpr
   intro w hw

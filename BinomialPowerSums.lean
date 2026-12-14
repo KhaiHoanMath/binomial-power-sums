@@ -1,3 +1,4 @@
+import BinomialPowerSums.FifthOriginFixedSolution
 import BinomialPowerSums.FifthRelativeFieldDisjoint
 import BinomialPowerSums.FixedFieldLinearDisjoint
 import BinomialPowerSums.FifthLowerFieldComparison

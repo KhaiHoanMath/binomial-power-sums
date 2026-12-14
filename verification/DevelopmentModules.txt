@@ -16,6 +16,7 @@ LowerOriginFundamental
 FifthJointSolutionField
 FifthJointConifold
 FifthLowerFieldComparison
+FifthOriginFixedSolution
 FifthRelativeBasisCriterion
 SymplecticNormalTransvections
 FifthRelativeOrbitCriterion

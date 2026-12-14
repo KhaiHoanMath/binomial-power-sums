@@ -46,6 +46,10 @@ local instance lowerComparisonLowerBaseModule : _root_.Module K lowerField :=
   @Algebra.toModule K lowerField _ _ lowerComparisonLowerBaseAlgebra
 local instance lowerComparisonLowerInclusionAlgebra : Algebra lowerField Joint :=
   lowerField.toAlgebra
+local instance lowerComparisonImageBaseAlgebra : Algebra K (lowerField.map ambientInclusion) :=
+  (lowerField.map ambientInclusion).toSubalgebra.algebra
+local instance lowerComparisonImageBaseModule : _root_.Module K (lowerField.map ambientInclusion) :=
+  @Algebra.toModule K (lowerField.map ambientInclusion) _ _ lowerComparisonImageBaseAlgebra
 
 theorem ambientInclusion_fifth (x : F) :
     ambientInclusion (algebraMap F Joint x) = algebraMap F E x :=
@@ -86,9 +90,11 @@ attribute [local instance] lowerAmbientAlgebra
 
 theorem lowerBaseMap_ambient (x : lowerLaurentField) :
     algebraMap lowerField E (lowerBaseMap x) = QuarticJet.Frobenius.coefficient (x : L) := by
+  change ambientInclusion ((lowerBaseMap x : lowerField) : Joint) = _
   have h := (IntermediateField.equivMap lowerField ambientInclusion).apply_symm_apply
     (lowerBaseImage x)
-  exact congrArg (fun y : lowerField.map ambientInclusion => (y : E)) h
+  simpa only [IntermediateField.coe_equivMap_apply] using
+    congrArg (fun y : lowerField.map ambientInclusion => (y : E)) h
 
 def lowerAmbientInclusion : Joint →ₐ[lowerField] E :=
   { ambientInclusion.toRingHom with commutes' := fun _ => rfl }

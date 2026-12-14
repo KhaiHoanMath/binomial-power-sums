@@ -416,8 +416,9 @@ version retains any finite family already proved independent, and its
 quintuple version retains five arbitrary initial exponents with their
 own indices and adjoins a prescribed finite uniform tail. The cutoff is
 existential and independent of all tail index choices and gaps. These
-endpoints choose one companion per distinct exponent; simultaneous
-multiple intermediate indices at the same exponent remain open.
+endpoints choose one companion per distinct exponent. Arbitrary prescribed
+collections containing several intermediate indices at the same exponent
+remain unformalized.
 
 ### Three ordinary first companions and the larger mixed family
 

@@ -25,8 +25,31 @@ local instance relativeLowerLaurentAlgebra : Algebra K L := RatFunc.liftAlgebra 
 /-- The complete derivative field of the five already proved lower companions. -/
 abbrev lowerField : IntermediateField K L := jetField QuarticJet.triple
 
+local instance relativeLowerBaseAlgebra : Algebra K lowerField :=
+  lowerField.toSubalgebra.algebra
+
+local instance relativeLowerBaseSMul : SMul K lowerField :=
+  relativeLowerBaseAlgebra.toSMul
+
+local instance relativeLowerBaseModule : _root_.Module K lowerField :=
+  @Algebra.toModule K lowerField _ _ relativeLowerBaseAlgebra
+
 /-- The complete lower field with every derivative of the fifth-power seed adjoined. -/
 abbrev jointField : IntermediateField lowerField L := RelativeBasis.field lowerField
+
+local instance relativeJointAlgebra : Algebra lowerField jointField :=
+  jointField.toSubalgebra.algebra
+
+local instance totalJointAlgebra : Algebra K jointField :=
+  ((algebraMap lowerField jointField).comp (algebraMap K lowerField)).toAlgebra
+
+local instance totalJointSMul : SMul K jointField := totalJointAlgebra.toSMul
+
+local instance totalJointModule : _root_.Module K jointField :=
+  @Algebra.toModule K jointField _ _ totalJointAlgebra
+
+local instance totalJointTower : IsScalarTower K lowerField jointField :=
+  IsScalarTower.of_algebraMap_eq fun _ => rfl
 
 /-- Every shifted quartet of fifth-power derivatives, in the actual joint field. -/
 abbrev quartet (k : ℕ) : Fin 4 → jointField := RelativeBasis.quartet lowerField k
@@ -57,6 +80,14 @@ theorem fifteen_jet_basis (k : ℕ) :
         (algebraMap lowerField jointField ∘ jetTuple QuarticJet.triple)) :=
   RelativeBasis.joint_basis lowerField FifthRelativeGalois.four_seed_jets_over_lower
     (jetTuple QuarticJet.triple) QuarticJet.Triple.eleven_jet_basis.1 k
+
+/-- The fifteen displayed jets generate the joint field rationally. -/
+theorem fifteen_jets_generate (k : ℕ) :
+    IntermediateField.adjoin K
+      (Set.range (Sum.elim (quartet k)
+        (algebraMap lowerField jointField ∘ jetTuple QuarticJet.triple))) = ⊤ :=
+  RelativeBasis.joint_generates lowerField (jetTuple QuarticJet.triple)
+    QuarticJet.Triple.eleven_jet_basis.2.1 k
 
 /-- The complete joint derivative field has exact transcendence degree fifteen. -/
 theorem joint_trdeg : Algebra.trdeg K jointField = 15 := by

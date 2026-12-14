@@ -1392,12 +1392,16 @@ example : AlgebraicIndependent (PrimeJet.field PrimeJet.seeds)
 #check LowerOriginFundamental.lower_jetField_mem
 #check FifthJointConifold.conifold_lift
 #check FifthRelativeFullImage.full_symplectic_lifts
+#check FifthRelativeFullImage.lift_fifth_fixing_lower
+#check FifthRelativeFullImage.fifth_lower_intersection
+#check FifthRelativeFullImage.lowerField_linearlyDisjoint
 #check FifthRelativeGalois.four_seed_jets_over_lower
 #check FifthComplex.RelativeToLower.relative_trdeg
 #check FifthComplex.RelativeToLower.quartet_generates
 #check FifthComplex.RelativeToLower.quartet_basis
 #check FifthComplex.RelativeToLower.shifted_independent
 #check FifthComplex.RelativeToLower.fifteen_jet_basis
+#check FifthComplex.RelativeToLower.fifteen_jets_generate
 #check FifthComplex.RelativeToLower.joint_trdeg
 
 /-! ## Individually prescribed signed indices and finite coefficient sets -/

@@ -47,7 +47,8 @@ theorem variable_companions_of_reduced {ι : Type*} [Finite ι]
         omega
       have hxA (i : A) : First 1 (coordinate (s i.val) 1) (halfReduced (s i.val)) := by
         apply coordinate_first (s i.val) 1 (by have := hs i.val; omega) (by decide)
-        simpa only [i.property] using hjs i.val
+        have hi : j i.val=1 := i.property
+        simpa only [hi] using hjs i.val
       have hred (i : ι) : First 1 (halfReduced (s i)) 2 := by
         have hh := First.of_half (half_reduced_first (s i))
         rw [show (C (2:ℚ) : ℚ⟦X⟧)=2 by norm_cast] at hh

@@ -44,12 +44,13 @@ $$
 
 Every displayed quartet is a relative transcendence basis. The lower
 eleven jets together with any shifted quartet are a transcendence basis
-of the complete joint derivative field over $K$.
+of the complete joint derivative field over $K$, and they generate that
+field rationally.
 
 The endpoints in
 [`FifthRelativeDerivativeBasis`](../BinomialPowerSums/FifthRelativeDerivativeBasis.lean)
 are `relative_trdeg`, `quartet_generates`, `quartet_basis`,
-`shifted_independent`, `fifteen_jet_basis`, and `joint_trdeg` in
+`shifted_independent`, `fifteen_jet_basis`, `fifteen_jets_generate`, and `joint_trdeg` in
 `FifthComplex.RelativeToLower`.
 
 ### The actual relative-field argument
@@ -90,7 +91,15 @@ logarithm field.
 
 [`FifthRelativeFullImage.full_symplectic_lifts`](../BinomialPowerSums/FifthRelativeFullImage.lean)
 records the full image with actual differential joint-field lift
-witnesses. The construction does not assume an embedding of the entire
+witnesses. Its `lift_fifth_fixing_lower` extends each prescribed actual
+fifth-field automorphism while fixing the entire lower factor, and
+`fifth_lower_intersection` shows that the two factors intersect in $K$.
+The stronger
+[`lowerField_linearlyDisjoint`](../BinomialPowerSums/FifthRelativeFieldDisjoint.lean)
+proves that the complete solution fields are linearly disjoint over $K$.
+It descends a minimal linear relation to coefficients in the certified
+common fixed field. Neither field is assumed algebraic over $K$.
+The construction does not assume an embedding of the entire
 Laurent field into that joint field: only the required coefficient
 field is mapped, with its ambient compatibility proved.
 
@@ -162,7 +171,8 @@ At the lowest signed prime weight, every reduced harmonic velocity
 $q_i$ has derivative $2$. Relative to one unused velocity $a$, the
 differences $q_i-a$ are invariant, while $a^2/4$ has derivative $a$ and
 second derivative $2$. A parabolic argument recovers first-index
-coordinates while retaining unused velocities. Higher indices are then
+coordinates while retaining unused velocities. When all requested indices
+are one, an actual first coordinate supplies the reference. Higher indices are then
 replaced in increasing odd weight; every later operation fixes the
 previously recovered coordinates. These steps are in `GradedPrimeFlow`,
 `SignedPrescribedFirstStage`, and `SignedPrescribedAllIndices`.

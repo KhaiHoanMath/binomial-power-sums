@@ -93,6 +93,42 @@ theorem quartet_generates (k : ℕ) :
   rw [IntermediateField.lift_adjoin,← Set.range_comp,IntermediateField.lift_top]
   exact four_consecutive_generate E k
 
+/-- Generators of the coefficient field together with a shifted quartet
+generate the joint field over the original rational-function field. -/
+theorem joint_generates {ι : Type*} (b : ι → E)
+    (hb : IntermediateField.adjoin K (Set.range b) = ⊤) (k : ℕ) :
+    IntermediateField.adjoin K
+      (Set.range (Sum.elim (quartet E k) (algebraMap E (field E) ∘ b))) = ⊤ := by
+  let H : IntermediateField K (field E) := IntermediateField.adjoin K
+    (Set.range (Sum.elim (quartet E k) (algebraMap E (field E) ∘ b)))
+  have hbase (a : E) : algebraMap E (field E) a ∈ H := by
+    have ha : a ∈ IntermediateField.adjoin K (Set.range b) := by
+      rw [hb]
+      exact IntermediateField.mem_top
+    induction ha using IntermediateField.adjoin_induction with
+    | mem x hx =>
+      obtain ⟨i,rfl⟩ := hx
+      exact IntermediateField.subset_adjoin K _ ⟨Sum.inr i,rfl⟩
+    | algebraMap a =>
+      rw [← IsScalarTower.algebraMap_apply K E (field E)]
+      exact H.algebraMap_mem a
+    | add x y _ _ hx hy => rw [map_add]; exact H.add_mem hx hy
+    | mul x y _ _ hx hy => rw [map_mul]; exact H.mul_mem hx hy
+    | inv x _ hx => rw [map_inv₀]; exact H.inv_mem hx
+  apply top_le_iff.mp
+  intro x _
+  have hx : x ∈ IntermediateField.adjoin E (Set.range (quartet E k)) := by
+    rw [quartet_generates]
+    exact IntermediateField.mem_top
+  induction hx using IntermediateField.adjoin_induction with
+  | mem x hx =>
+    obtain ⟨i,rfl⟩ := hx
+    exact IntermediateField.subset_adjoin K _ ⟨Sum.inl i,rfl⟩
+  | algebraMap a => exact hbase a
+  | add x y _ _ hx hy => exact H.add_mem hx hy
+  | mul x y _ _ hx hy => exact H.mul_mem hx hy
+  | inv x _ hx => exact H.inv_mem hx
+
 private theorem quartet_algebraic (k : ℕ) :
     Algebra.IsAlgebraic (Algebra.adjoin E (Set.range (quartet E k))) (field E) := by
   apply IntermediateField.isAlgebraic_adjoin_iff_top.mp
