@@ -31,7 +31,7 @@ independence gives arbitrary fixed signed cardinalities.
 - [`MixedVariableCompanions`](../BinomialPowerSums/MixedVariableCompanions.lean): `at_most_six` and its joint-seed version.
 - [`MixedVariableUniform`](../BinomialPowerSums/MixedVariableUniform.lean): one signed cutoff uniform over all ordinary families.
 - [`MixedVariableRepresentatives`](../BinomialPowerSums/MixedVariableRepresentatives.lean): arbitrary finite-prefix changes.
-- [`MixedVariableTails`](../BinomialPowerSums/MixedVariableTails.lean): two signed rows at each index above the finite signed base family, with ordinary indices in their recurrence-basis ranges.
+- [`MixedVariableTails`](../BinomialPowerSums/MixedVariableTails.lean): two distinct, admissible signed rows at every index above a positive cutoff bounding the indices of a signed base of at most six distinct exponents, with ordinary indices in their recurrence-basis ranges.
 
 The unrestricted ordinary family still selects one companion per exponent.
 The tail may reuse exponents at different admissible indices.
@@ -92,8 +92,8 @@ they do not identify all higher derivative contributions of those values.
 
 ## Fifth-power fields of arbitrary rational solution families
 
-Let $U_1,\ldots,U_m$ be rational representatives of solution germs of the
-ordinary fifth-power recurrence, and put
+Let $U_1,\ldots,U_m:\mathbb N\to\mathbb Q$ be rational-valued sequences
+representing solution germs of the ordinary fifth-power recurrence, and put
 
 $$
 d=\dim_{\mathbb Q}\operatorname{span}\{[U_1],\ldots,[U_m]\}.
@@ -140,7 +140,7 @@ The external entries are companion values, not full higher derivative blocks.
 ## Projective filtrations without seed simplicity
 
 For every $r\ge2$, the entire ordinary or normalized alternating seed
-connection is a finite extension of horizontal subquotients of
+connection has a finite filtration whose successive quotients are horizontal subquotients of
 
 $$
 H^m_{\mathrm{dR}}(X/\mathbb Q(z)),\qquad
@@ -185,5 +185,25 @@ partial declarations in the continuation, and permits only `propext`,
 `Classical.choice`, and `Quot.sound`. The geometric specialization has a
 separate build and kernel/axiom audit against the pinned resolution library.
 
-The exact CI conclusions are attached to the published revision. The
-remaining unrestricted assertions are not marked complete by these results.
+The proof revision is
+[`14ca6c992e04c4889d8c4ff0772e7c28c1a00726`](https://github.com/KhaiHoanMath/binomial-power-sums/tree/14ca6c992e04c4889d8c4ff0772e7c28c1a00726).
+All three workflows passed on this exact revision:
+
+| Verification | Result |
+| --- | --- |
+| [Full Lean build, manuscript entry points, and declaration audits](https://github.com/KhaiHoanMath/binomial-power-sums/actions/runs/49283424633) | Passed |
+| [All six main-result component builds](https://github.com/KhaiHoanMath/binomial-power-sums/actions/runs/49283424541) | Passed |
+| [Geometry build and kernel/axiom audit](https://github.com/KhaiHoanMath/binomial-power-sums/actions/runs/49283424655) | Passed |
+
+The full project audit examined 28,444 serialized entries in 1,244 project
+modules, including the root import module. The continuation audit independently
+kernel-checked 6,680 declaration types and 6,662 available bodies in 279
+modules. The geometry audit examined 785 entries in 36 modules and replayed
+509 types and 503 bodies in its 21 selected continuation modules. These totals
+include earlier work; this continuation adds 18 core proof modules and one
+geometric specialization. Every new core module also passed a fresh strict
+source check with `-DwarningAsError=true`.
+
+The final documentation and citation update changes no Lean source or build
+configuration. The remaining unrestricted assertions are not marked complete
+by these results.

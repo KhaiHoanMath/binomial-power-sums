@@ -13,7 +13,7 @@ companions at its first positive index, actual quartic and fifth-power formal lo
 blocks, simplicity of the fifth-power minimal module over $\mathbb Q(z)$,
 a full local solution system, and degree-sensitive comparison on the
 resolved boundary.
-The [preceding continuation](formalization-unbounded-2026-12-13.md) adds one jointly independent selection with infinite coincident multiplicity in both families at every positive index simultaneously, simplicity of the full actual $F_5$ derivative span over $\mathbb C(z)$, and smoothness, integrality and nonemptiness of both defining torus hypersurfaces for every exponent $r\ge2$. The three unrestricted assertions remain incomplete.
+The [preceding continuation](formalization-unbounded-2026-12-13.md) adds one jointly independent selection with infinite coincident multiplicity in both families at every positive index simultaneously, simplicity of the full actual $F_5$ derivative span over $\mathbb C(z)$, and smoothness, integrality and nonemptiness of both defining torus hypersurfaces for every exponent $r\ge2$. The remaining general assertions are listed in the scope table below.
 
 The [prescribed-exponent continuation](formalization-prescribed-2026-12-13.md)
 adds every prescribed ordinary exponent at each fixed positive index,
@@ -48,7 +48,7 @@ in `Label.ordinary s` or `Label.alternating s` is $s=r-3$.
 | Revised result | What Lean proves without additional mathematical hypotheses |
 | --- | --- |
 | Theorem 1.4 | Exact grades, geometric origin, seed differential-order upper bounds, arithmetic lower bounds, and the stated low-exponent exact cases. The general sharp orders, seed simplicity, full symplectic/orthogonal Galois images, and canonical homogeneous-solution criterion remain unformalized; the latter still uses `SeedSolutionSpan` in general. |
-| Theorem 1.5 | Complete prescribed eight-space bases and every last companion of both signs. The mixed variable-index theorem combines arbitrary ordinary families (one positive companion per distinct exponent at least five) with up to six signed companions at distinct signed exponents and independently chosen admissible indices. Arbitrary finite signed sizes have one cutoff uniform over the ordinary family and both index choices. Finite-prefix changes are covered; repeated signed tails require the ordinary indices to lie in their recurrence-basis ranges. Any fixed finite adjunction, including the entire derivative fields of finitely many labeled recurrence families, preserves uniform independence of sufficiently large ordinary or signed tuples at distinct exponents. The unrestricted assertion involving all intermediate companions remains unformalized. |
+| Theorem 1.5 | Complete prescribed eight-space bases and every last companion of both signs. The mixed variable-index theorem combines arbitrary ordinary families (one positive companion per distinct exponent at least five) with up to six signed companions at distinct signed exponents and independently chosen admissible indices. Arbitrary finite signed sizes have one cutoff uniform over the ordinary family and both index choices. Finite-prefix changes are covered; repeated signed tails have a signed base of at most six distinct exponents, two distinct admissible signed rows at each tail index, and ordinary indices in their recurrence-basis ranges. Any fixed finite adjunction, including the entire derivative fields of finitely many labeled recurrence families, preserves uniform independence of sufficiently large ordinary or signed tuples at distinct exponents. The unrestricted assertion involving all intermediate companions remains unformalized. |
 | Proposition 11.3 | Sharp smooth projective realizations at exponents two and three. For every exponent at least two, the entire seed connection and its actual least scalar module have a finite filtration by projective cohomological subquotients with degree equal to relative dimension and at most $r-2$, without assuming seed simplicity. Finite projective embeddings are retained over the original parameter field. The simple actual quartic and fifth-power cases have degrees in $[1,2]$ and $[1,3]$. General sharp minimality remains unformalized. |
 | Theorem 12.1 | The exact cubic/quartic basis, higher derivative-pair independence, and full symplectic Galois image of the actual fifth-power seed equation. Any finite family of rational fifth-power solutions has a rational complete derivative field over $\mathbb C(z)$ of transcendence degree four times its rational germ-span dimension. Independent solution germs admit four consecutive derivative coordinates per representative, with arbitrary individual starts. The whole fifth-power field also coexists with specified infinite mixed companion towers. Complete bases and exact successive relative degrees for arbitrary higher-exponent collections remain unformalized. |
 | Theorem A.3 | The four degree bounds, existence at degree $D_*$ with all required row factors, and the upper bound for the primitive degree. |
@@ -597,8 +597,10 @@ More generally, a rational representative of a nonzero fifth-power
 recurrence germ has order four exactly when its full generating series
 is a scalar multiple of the seed, and order five otherwise. This
 includes arbitrary finite changes to initial coefficients. These are
-linear differential-order statements; the prescribed higher
-transcendence bases in Theorem 12.1 remain unformalized.
+linear differential-order statements. The [mixed-field continuation](formalization-mixed-fields-2026-12-14.md#fifth-power-fields-of-arbitrary-rational-solution-families)
+now proves the complete derivative-field statement for arbitrary finite
+rational fifth-power solution families. Prescribed derivative bases for
+general higher-exponent collections in Theorem 12.1 remain unformalized.
 
 ### Independence for an entire solution space
 
