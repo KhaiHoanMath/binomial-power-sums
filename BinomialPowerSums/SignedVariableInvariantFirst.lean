@@ -60,7 +60,7 @@ open PowerSeries PrimeJet CompanionJets HarmonicDigits SignedHarmonicDigits
 open WeightedHalfPrimeBlocks FullPrimeBlocks
 open scoped PowerSeries LaurentSeries RatFunc
 noncomputable section
-set_option maxHeartbeats 900000
+set_option maxHeartbeats 100000
 set_option backward.isDefEq.respectTransparency false
 local notation "E" => field seeds
 local notation "L" => LaurentSeries ℂ
@@ -107,6 +107,48 @@ private theorem independent_family_eq {K A α : Type*}
   cases hfg
   exact hf
 
+private theorem option_subtype_independence_iff {K A ι κ : Type*}
+    [CommRing K] [CommRing A] [Algebra K A]
+    (a : ι) (f : ι → A) (v : κ → A) :
+    AlgebraicIndependent K (Sum.elim f v) ↔
+      AlgebraicIndependent K
+        (Sum.elim (fun o : Option {i : ι // i≠a} ↦
+          o.elim (f a) (fun i ↦ f i.val)) v) := by
+  classical
+  let e := Equiv.sumCongr (Equiv.optionSubtypeNe a) (Equiv.refl κ)
+  have hfun : (Sum.elim (fun o : Option {i : ι // i≠a} ↦
+      o.elim (f a) (fun i ↦ f i.val)) v) = (Sum.elim f v) ∘ e := by
+    funext z
+    rcases z with (_|i)|k <;> rfl
+  rw [hfun]
+  exact (algebraicIndependent_equiv e).symm
+
+/-- Perform the empty/nonempty case split before substituting concrete
+series, so the reindexing proof remains independent of their definitions. -/
+private theorem recover_from_option {K A ι κ : Type*}
+    [CommRing K] [CommRing A] [Algebra K A]
+    (f g : ι → A) (v : κ → A)
+    (hstep : ∀ a : ι,
+      AlgebraicIndependent K (Sum.elim
+        (fun o : Option {i : ι // i≠a} ↦ o.elim (f a) (fun i ↦ f i.val)) v) →
+      AlgebraicIndependent K (Sum.elim
+        (fun o : Option {i : ι // i≠a} ↦ o.elim (g a) (fun i ↦ g i.val)) v))
+    (h : AlgebraicIndependent K (Sum.elim f v)) :
+    AlgebraicIndependent K (Sum.elim g v) := by
+  classical
+  cases isEmpty_or_nonempty ι with
+  | inl he =>
+    let : IsEmpty ι := he
+    apply independent_family_eq (hf:=h)
+    funext z
+    cases z with
+    | inl i => exact isEmptyElim i
+    | inr k => rfl
+  | inr he =>
+    let a : ι := Classical.choice he
+    exact (option_subtype_independence_iff a g v).mpr
+      (hstep a ((option_subtype_independence_iff a f v).mp h))
+
 private theorem restore_differences {K A ι κ : Type*}
     [Field K] [Field A] [Algebra K A] [Finite ι] [Finite κ]
     (a : A) (y : ι → A) (v : κ → A)
@@ -123,6 +165,33 @@ private theorem restore_differences {K A ι κ : Type*}
   · exact hm (.inl none)
   · exact W.sub_mem (hm (.inl (some i))) (hm (.inl none))
   · exact hm (.inr k)
+
+private theorem first_parabolic_replace {ι κ : Type*}
+    (x a : ℚ⟦X⟧) (y b : ι → ℚ⟦X⟧) (v : κ → ℚ⟦X⟧)
+    (hx : First 1 x a) (ha : First 1 a 2)
+    (hy : ∀ i,First 1 (y i) (b i)) (hb : ∀ i,First 1 (b i) 0)
+    (hv : ∀ i,First 1 (v i) 0)
+    (hi : AlgebraicIndependent E
+      (Sum.elim (fun i ↦ rationalLift (b i)) (fun i ↦ rationalLift (v i)))) :
+    AlgebraicIndependent E
+      (Sum.elim (fun o : Option ι ↦ o.elim (rationalLift x)
+        (fun i ↦ rationalLift (y i))) (fun i ↦ rationalLift (v i))) := by
+  have hi' : AlgebraicIndependent E
+      (Sum.elim (fun i ↦ (liftQ (b i) : L)) (fun i ↦ (liftQ (v i) : L))) := by
+    apply independent_family_eq (hf:=hi)
+    funext z
+    cases z with
+    | inl i => exact rationalLift_apply (b i)
+    | inr i => exact rationalLift_apply (v i)
+  have hp := GradedPrimeFlow.parabolic_replace
+    (halfOperation 1 (by decide)) (halfOperation_silent 1 (by decide))
+    x a y b v hx ha first_one_zero hy hb hv hi'
+  apply independent_family_eq (hf:=hp)
+  funext z
+  rcases z with (_|i)|i
+  · exact (rationalLift_apply x).symm
+  · exact (rationalLift_apply (y i)).symm
+  · exact (rationalLift_apply (v i)).symm
 
 private theorem first_coordinates_option_joint {ι κ : Type*} [Finite ι] [Finite κ]
     (s : ℕ) (t : ι → ℕ) (hs : 3 ≤ s) (ht : ∀ i,3 ≤ t i)
@@ -144,15 +213,13 @@ private theorem first_coordinates_option_joint {ι κ : Type*} [Finite ι] [Fini
   have hy (i : ι) : First 1 (coordinate (t i) 1) (halfReduced (t i)) :=
     coordinate_first (t i) 1 (by have := ht i; omega) (by decide)
       (by have := ht i; omega)
-  have hp := GradedPrimeFlow.parabolic_replace
-    (halfOperation 1 (by decide)) (halfOperation_silent 1 (by decide))
+  have hp := first_parabolic_replace
     (coordinate s 1) (halfReduced s)
     (fun i ↦ coordinate (t i) 1-coordinate s 1)
     (fun i ↦ halfReduced (t i)-halfReduced s) v
-    hx (reduced_first_two s) first_one_zero
+    hx (reduced_first_two s)
     (fun i ↦ (hy i).sub hx)
     (fun i ↦ by
-      change First 1 (halfReduced (t i)-halfReduced s) 0
       simpa only [sub_self] using
         ((reduced_first_two (t i)).sub (reduced_first_two s))) hv hd
   apply restore_differences
@@ -175,33 +242,11 @@ theorem first_coordinates_joint {ι κ : Type*} [Finite ι] [Finite κ]
     AlgebraicIndependent E
       (Sum.elim (fun i ↦ rationalLift (coordinate (s i) 1))
         (fun k ↦ rationalLift (v k))) := by
-  classical
-  cases isEmpty_or_nonempty ι with
-  | inl h =>
-    let : IsEmpty ι := h
-    apply independent_family_eq (hf:=hb)
-    funext z
-    cases z with
-    | inl i => exact isEmptyElim i
-    | inr k => rfl
-  | inr h =>
-    let : Nonempty ι := h
-    let a : ι := Classical.choice h
-    let τ := {i : ι // i≠a}
-    let e := Equiv.sumCongr (Equiv.optionSubtypeNe a) (Equiv.refl κ)
-    have hr : AlgebraicIndependent E
-        (Sum.elim (fun o : Option τ ↦ o.elim (rationalLift (halfReduced (s a)))
-          (fun i ↦ rationalLift (halfReduced (s i.val))))
-          (fun k ↦ rationalLift (v k))) := by
-      apply independent_family_eq (hf:=hb.comp e e.injective)
-      funext z
-      rcases z with (_|i)|k <;> rfl
-    have ho := first_coordinates_option_joint (s a) (fun i : τ ↦ s i.val)
-      (hs a) (fun i ↦ hs i.val) v hv hr
-    apply (algebraicIndependent_equiv e).mp
-    apply independent_family_eq (hf:=ho)
-    funext z
-    rcases z with (_|i)|k <;> rfl
+  apply recover_from_option (fun i ↦ rationalLift (halfReduced (s i)))
+    (fun i ↦ rationalLift (coordinate (s i) 1)) (fun k ↦ rationalLift (v k)) ?_ hb
+  intro a hr
+  exact first_coordinates_option_joint (s a) (fun i : {i : ι // i≠a} ↦ s i.val)
+    (hs a) (fun i ↦ hs i.val) v hv hr
 
 /-- Recover first coordinates and future velocities while all additional
 invariants remain available. -/
@@ -245,9 +290,7 @@ theorem first_replace_future_joint {ι κ ν : Type*} [Finite ι] [Finite κ] [F
     convert hi using 1
     funext z
     rcases z with i|(i|i) <;> rfl
-  have hp := GradedPrimeFlow.parabolic_replace
-    (halfOperation 1 (by decide)) (halfOperation_silent 1 (by decide))
-    q a z b w hq ha first_one_zero hz hb0 hw0 hstart
+  have hp := first_parabolic_replace q a z b w hq ha hz hb0 hw0 hstart
   apply independent_of_mem_adjoin hp
   let A := Algebra.adjoin E
     (Set.range (Sum.elim (fun o : Option ι ↦ o.elim (rationalLift a)
