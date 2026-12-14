@@ -15,9 +15,9 @@ noncomputable section
 set_option maxHeartbeats 600000
 set_option backward.isDefEq.respectTransparency false
 
-local instance seedBaseAlgebra : Algebra (RatFunc ℂ) (field seeds) :=
+local instance variableTailSeedBaseAlgebra : Algebra (RatFunc ℂ) (field seeds) :=
   (field seeds).toSubalgebra.algebra
-local instance seedBaseTower :
+local instance variableTailSeedBaseTower :
     IsScalarTower (RatFunc ℂ) (field seeds) (LaurentSeries ℂ) :=
   .of_algebraMap_eq (R:=RatFunc ℂ) (S:=field seeds) (A:=LaurentSeries ℂ) fun _ ↦ rfl
 
