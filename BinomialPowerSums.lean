@@ -1269,4 +1269,15 @@ import BinomialPowerSums.OrdinaryVariableOddInvariants
 import BinomialPowerSums.SignedVariableInvariantFirst
 import BinomialPowerSums.SignedVariableInvariantRecovery
 
+import BinomialPowerSums.FormalNilpotentGauge
+import BinomialPowerSums.FormalNilpotentLogarithm
+import BinomialPowerSums.FormalNilpotentFundamental
+import BinomialPowerSums.FormalNilpotentSolutions
+import BinomialPowerSums.NilpotentExponentialBlocks
+import BinomialPowerSums.SeedBesselBasisContinuation
+import BinomialPowerSums.SeedBesselParameterContinuation
+import BinomialPowerSums.SeedBesselProductContinuation
+import BinomialPowerSums.RationalGermDerivativeFields
+import BinomialPowerSums.QuarticRepresentativeDerivativeFields
+
 /-! # Minimal recurrences and arithmetic of binomial power sums -/

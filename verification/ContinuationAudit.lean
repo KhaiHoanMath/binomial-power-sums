@@ -1,3 +1,13 @@
+import BinomialPowerSums.FormalNilpotentGauge
+import BinomialPowerSums.FormalNilpotentLogarithm
+import BinomialPowerSums.FormalNilpotentFundamental
+import BinomialPowerSums.FormalNilpotentSolutions
+import BinomialPowerSums.NilpotentExponentialBlocks
+import BinomialPowerSums.SeedBesselBasisContinuation
+import BinomialPowerSums.SeedBesselParameterContinuation
+import BinomialPowerSums.SeedBesselProductContinuation
+import BinomialPowerSums.RationalGermDerivativeFields
+import BinomialPowerSums.QuarticRepresentativeDerivativeFields
 import BinomialPowerSums.OrthogonalThreeOppositeRoot
 import BinomialPowerSums.QuarticFullGalois
 import BinomialPowerSums.QuarticOriginTranslationMatrices
@@ -325,6 +335,16 @@ run_cmd do
   let env := (← getEnv).setExporting false
   let opts ← getOptions
   let targets := #[
+    `BinomialPowerSums.FormalNilpotentGauge,
+    `BinomialPowerSums.FormalNilpotentLogarithm,
+    `BinomialPowerSums.FormalNilpotentFundamental,
+    `BinomialPowerSums.FormalNilpotentSolutions,
+    `BinomialPowerSums.NilpotentExponentialBlocks,
+    `BinomialPowerSums.SeedBesselBasisContinuation,
+    `BinomialPowerSums.SeedBesselParameterContinuation,
+    `BinomialPowerSums.SeedBesselProductContinuation,
+    `BinomialPowerSums.RationalGermDerivativeFields,
+    `BinomialPowerSums.QuarticRepresentativeDerivativeFields,
     `BinomialPowerSums.OrthogonalThreeOppositeRoot,
     `BinomialPowerSums.QuarticFullGalois,
     `BinomialPowerSums.QuarticOriginTranslationMatrices,

@@ -1480,3 +1480,24 @@ example : AlgebraicIndependent (PrimeJet.field PrimeJet.seeds)
 #check QuarticSolutionField.fullOrthogonalImage
 #check QuarticSolutionField.orthogonalRepresentation_bijective
 #check QuarticSolutionField.differentialGaloisEquiv
+
+
+/-! ## General nilpotent-residue formal systems and complete Bessel bases -/
+#check FormalNilpotentGauge.existsUnique_gauge
+#check FormalNilpotentFundamental.fundamental_equation
+#check FormalNilpotentFundamental.translation_fundamental
+#check FormalNilpotentFundamental.existsUnique_solution
+#check NilpotentExponentialBlocks.exp_sub_one_pow_eq_zero_iff
+#check SeedBesselBasisContinuation.solutionSpace_finrank
+#check SeedBesselBasisContinuation.solutionSpace_eq_span
+#check SeedBesselParameterContinuation.basisSeries_parameter_formula
+#check SeedBesselProductContinuation.primitive_eq_constant
+#check SeedBesselProductContinuation.restore_primitive
+
+/-! ## Exact complete derivative fields of every quartic representative -/
+#check QuarticRepresentativeDerivativeFields.adaptedTuple_independent
+#check QuarticRepresentativeDerivativeFields.singleField_three_generated
+#check QuarticRepresentativeDerivativeFields.nonseedField_trdeg
+#check QuarticRepresentativeDerivativeFields.seedLineField_trdeg
+#check QuarticRepresentativeDerivativeFields.seedLine_two_generated
+#check QuarticRepresentativeDerivativeFields.seedLine_two_independent
