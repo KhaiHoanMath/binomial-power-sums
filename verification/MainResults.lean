@@ -8,6 +8,32 @@ and its behavior at a Laurent pole. The commands print the public statements.
 
 open BinomialPowerSums
 
+/-! ## Quartic structure, factorial restoration, and the fifth-power affine group -/
+#check SeedQuarticContinuation.formal_solution_eq_seed
+#check SeedQuarticContinuation.seedSolutionSpan
+#check SeedQuarticContinuation.representative_least_rational
+#check SeedQuarticContinuation.representative_least_complex
+#check SeedFactorialContinuation.restore_bijective
+#check SeedFactorialContinuation.restore_intertwining
+#check SeedFactorialContinuation.euler_falling_kernel_degree
+#check SeedFactorialContinuation.restored_derivatives_solution
+#check SeedBesselContinuation.bessel_iff_restored_geometric
+#check SeedBesselContinuation.existsUnique_bessel_solution
+#check SeedBesselContinuation.bessel_initial_values
+#check QuarticSolutionField.fixed_iff_mem_base
+#check QuarticSolutionField.representation_irreducible
+#check QuarticSolutionField.actionMatrix_orthogonal
+#check QuarticSolutionField.origin_variation_nilpotency
+#check QuarticSolutionField.originTranslationHom_injective
+#check QuarticSolutionField.exists_determinant_neg_one
+#check Coincident.MixedTowerVariable.at_most_six
+#check Coincident.MixedTowerVariable.uniform
+#check Coincident.MixedNineSpaces.labels_independent
+#check Coincident.MixedNineSpaces.through_six_and_signed_seven
+#check Coincident.MixedNineSpaces.minimal_recurrences
+#check FifthCompanionGalois.affineRepresentation_bijective
+#check FifthCompanionGalois.differentialGaloisEquiv
+
 /-! ## Mixed fields, shifted fifth-power bases, and projective filtrations -/
 #check Coincident.MixedVariable.at_most_six
 #check Coincident.MixedVariable.at_most_six_with_seeds

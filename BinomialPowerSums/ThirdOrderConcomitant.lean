@@ -35,6 +35,10 @@ theorem pairing_symmetric (h k l : F) (a b : Fin 3 → F) :
   rw [pairing_apply,pairing_apply]
   ring
 
+theorem pairing_determinant (h k l : F) : (pairing h k l).toMatrix'.det = h^3 := by
+  simp [pairing,Matrix.det_fin_three]
+  ring
+
 theorem pairing_nondegenerate {h k l : F} (hh : h ≠ 0) :
     (pairing h k l).Nondegenerate := by
   have hleft (a : Fin 3 → F) (ha : ∀ b, pairing h k l a b = 0) : a = 0 := by

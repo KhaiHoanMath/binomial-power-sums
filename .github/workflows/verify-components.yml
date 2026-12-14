@@ -9,6 +9,7 @@ jobs:
   component:
     name: ${{ matrix.module }}
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
@@ -16,10 +17,11 @@ jobs:
           - MixedNineSpaces
           - FifthCompanionFullGalois
           - SeedQuarticContinuation
-          - SeedFactorialContinuation
+          - SeedBesselContinuation
           - QuarticGaloisFixedField
           - QuarticOrthogonalAutomorphisms
           - QuarticOriginTranslations
+          - QuarticDeterminantCharacter
     steps:
       - uses: actions/checkout@v6
       - name: Install pinned Lean
@@ -52,3 +54,40 @@ jobs:
           restore-keys: period-lean-v1-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-
       - name: Build the complete component
         run: lake --wfail build BinomialPowerSums.${{ matrix.module }}
+      - name: Collect checked continuation modules
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib, json, shutil, subprocess
+          modules = [
+              "FifthCompanionFullGalois", "FifthCompanionTranslationActions",
+              "MixedNineSpaces", "MixedTowerVariableIndices", "MixedTowerVariableTails",
+              "QuarticDeterminantCharacter", "QuarticGaloisFixedField",
+              "QuarticOriginTranslations", "QuarticOrthogonalAutomorphisms",
+              "QuarticOrthogonalForm", "QuarticOrthogonalSolutions",
+              "QuarticSolutionAutomorphisms", "QuarticSolutionField",
+              "RationalTranslationAutomorphism", "SeedFactorialContinuation", "SeedBesselContinuation",
+              "SeedQuarticContinuation", "SeedQuarticDeterminantContinuation",
+              "ThirdOrderConcomitant",
+          ]
+          destination = Path("checked-continuation")
+          destination.mkdir(exist_ok=True)
+          manifest = {"commit": subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(), "modules": {}}
+          for name in modules:
+              source = Path("BinomialPowerSums") / (name + ".lean")
+              build = Path(".lake/build/lib/lean/BinomialPowerSums")
+              if not source.exists() or not (build / (name + ".olean")).exists():
+                  continue
+              manifest["modules"][name] = hashlib.sha256(source.read_bytes()).hexdigest()
+              for artifact in build.glob(name + ".*"):
+                  if artifact.is_file():
+                      shutil.copy2(artifact, destination / artifact.name)
+          (destination / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
+          PY
+      - name: Save checked continuation modules
+        uses: actions/upload-artifact@v4
+        with:
+          name: checked-${{ matrix.module }}
+          path: checked-continuation
+          retention-days: 7

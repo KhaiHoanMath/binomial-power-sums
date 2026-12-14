@@ -1,3 +1,22 @@
+import BinomialPowerSums.FifthCompanionFullGalois
+import BinomialPowerSums.FifthCompanionTranslationActions
+import BinomialPowerSums.MixedNineSpaces
+import BinomialPowerSums.MixedTowerVariableIndices
+import BinomialPowerSums.MixedTowerVariableTails
+import BinomialPowerSums.QuarticDeterminantCharacter
+import BinomialPowerSums.QuarticGaloisFixedField
+import BinomialPowerSums.QuarticOriginTranslations
+import BinomialPowerSums.QuarticOrthogonalAutomorphisms
+import BinomialPowerSums.QuarticOrthogonalForm
+import BinomialPowerSums.QuarticOrthogonalSolutions
+import BinomialPowerSums.QuarticSolutionAutomorphisms
+import BinomialPowerSums.QuarticSolutionField
+import BinomialPowerSums.RationalTranslationAutomorphism
+import BinomialPowerSums.SeedBesselContinuation
+import BinomialPowerSums.SeedFactorialContinuation
+import BinomialPowerSums.SeedQuarticContinuation
+import BinomialPowerSums.SeedQuarticDeterminantContinuation
+import BinomialPowerSums.ThirdOrderConcomitant
 import BinomialPowerSums.AlgebraicUniformExtension
 import BinomialPowerSums.AlgebraicUniformFamilies
 import BinomialPowerSums.CompanionUniformDerivativeBase
@@ -300,6 +319,25 @@ run_cmd do
   let env := (← getEnv).setExporting false
   let opts ← getOptions
   let targets := #[
+    `BinomialPowerSums.FifthCompanionFullGalois,
+    `BinomialPowerSums.FifthCompanionTranslationActions,
+    `BinomialPowerSums.MixedNineSpaces,
+    `BinomialPowerSums.MixedTowerVariableIndices,
+    `BinomialPowerSums.MixedTowerVariableTails,
+    `BinomialPowerSums.QuarticDeterminantCharacter,
+    `BinomialPowerSums.QuarticGaloisFixedField,
+    `BinomialPowerSums.QuarticOriginTranslations,
+    `BinomialPowerSums.QuarticOrthogonalAutomorphisms,
+    `BinomialPowerSums.QuarticOrthogonalForm,
+    `BinomialPowerSums.QuarticOrthogonalSolutions,
+    `BinomialPowerSums.QuarticSolutionAutomorphisms,
+    `BinomialPowerSums.QuarticSolutionField,
+    `BinomialPowerSums.RationalTranslationAutomorphism,
+    `BinomialPowerSums.SeedBesselContinuation,
+    `BinomialPowerSums.SeedFactorialContinuation,
+    `BinomialPowerSums.SeedQuarticContinuation,
+    `BinomialPowerSums.SeedQuarticDeterminantContinuation,
+    `BinomialPowerSums.ThirdOrderConcomitant,
     `BinomialPowerSums.AlgebraicUniformExtension,
     `BinomialPowerSums.AlgebraicUniformFamilies,
     `BinomialPowerSums.CompanionUniformDerivativeBase,

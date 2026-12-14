@@ -54,6 +54,8 @@ local instance : _root_.Module ℂ S := @Algebra.toModule ℂ S _ _ FifthCompani
 local instance : _root_.Module B S := @Algebra.toModule B S _ _ homogeneousAlgebra
 local instance : Algebra B B := Algebra.id B
 
+private theorem derivative_inclusion (x : S) : ((x′ : S) : E) = (x : E)′ := rfl
+
 /-- All differential automorphisms of the actual augmented field over ℂ(z). -/
 def automorphisms : Subgroup (S ≃ₐ[K] S) where
   carrier := {τ | ∀ x : S, (τ x)′ = τ x′}
@@ -87,23 +89,25 @@ theorem homogeneous_preserved (τ : Automorphism) (b : B) :
         change ((τ.val (algebraMap B S (FifthSolutionField.basisFunctional i w)) : S) : E)′ =
           ((τ.val (algebraMap B S (FifthSolutionField.basisFunctional i
             (connection.deriv w))) : S) : E)
-        rw [← FifthCompanionField.derivative_coe,τ.property,deriv_algebraMap,
+        rw [← derivative_inclusion,τ.property,deriv_algebraMap,
           FifthSolutionField.basisFunctional_solution i]
       exact FifthSolutionField.every_solution_value f hf v
     | algebraMap a =>
       change ((τ.val (algebraMap K S a) : S) : E) ∈ FifthSolutionField.field
       rw [τ.val.commutes]
       exact FifthSolutionField.field.algebraMap_mem a
-    | add x y _ _ hx hy =>
-      change ((τ.val ((⟨x,_⟩ : S)+(⟨y,_⟩ : S)) : S) : E) ∈ FifthSolutionField.field
+    | add x y hx0 hy0 hx hy =>
+      change ((τ.val ((⟨x,homogeneous_le hx0⟩ : S)+
+        (⟨y,homogeneous_le hy0⟩ : S)) : S) : E) ∈ FifthSolutionField.field
       rw [map_add]
       exact FifthSolutionField.field.add_mem hx hy
-    | mul x y _ _ hx hy =>
-      change ((τ.val ((⟨x,_⟩ : S)*(⟨y,_⟩ : S)) : S) : E) ∈ FifthSolutionField.field
+    | mul x y hx0 hy0 hx hy =>
+      change ((τ.val ((⟨x,homogeneous_le hx0⟩ : S)*
+        (⟨y,homogeneous_le hy0⟩ : S)) : S) : E) ∈ FifthSolutionField.field
       rw [map_mul]
       exact FifthSolutionField.field.mul_mem hx hy
-    | inv x _ hx =>
-      change ((τ.val (⟨x,_⟩ : S)⁻¹ : S) : E) ∈ FifthSolutionField.field
+    | inv x hx0 hx =>
+      change ((τ.val ((⟨x,homogeneous_le hx0⟩ : S)⁻¹) : S) : E) ∈ FifthSolutionField.field
       rw [map_inv₀]
       exact FifthSolutionField.field.inv_mem hx
   exact h b b.property
@@ -127,7 +131,7 @@ def restriction (τ : Automorphism) : FifthSolutionField.Automorphism := by
   apply Subtype.ext
   change ((τ.val (algebraMap B S b) : S) : E)′ =
     ((τ.val (algebraMap B S b′) : S) : E)
-  rw [← FifthCompanionField.derivative_coe,τ.property,deriv_algebraMap]
+  rw [← derivative_inclusion,τ.property,deriv_algebraMap]
 
 @[simp] theorem restriction_apply (τ : Automorphism) (b : B) :
     algebraMap B S ((restriction τ).val b) = τ.val (algebraMap B S b) := rfl
@@ -140,8 +144,7 @@ def restrictionHom : Automorphism →* FifthSolutionField.Automorphism where
     apply AlgEquiv.ext
     intro b
     apply (algebraMap B S).injective
-    rw [restriction_apply]
-    rfl
+    exact restriction_apply 1 b
   map_mul' σ τ := by
     apply Subtype.ext
     apply AlgEquiv.ext
@@ -150,7 +153,6 @@ def restrictionHom : Automorphism →* FifthSolutionField.Automorphism where
     change algebraMap B S ((restriction (σ*τ)).val b) =
       algebraMap B S ((restriction σ).val ((restriction τ).val b))
     rw [restriction_apply,restriction_apply,restriction_apply]
-    rfl
 
 /-- The two constant translation vectors of an actual differential automorphism. -/
 def displacement (τ : Automorphism) : TranslationVector :=
@@ -269,7 +271,6 @@ def affineRepresentation : Automorphism →* AffineSymplecticGroup where
     apply SemidirectProduct.ext
     · change Multiplicative.ofAdd (displacement 1) = 1
       rw [displacement_one]
-      rfl
     · change FifthSolutionField.differentialGaloisEquiv (restrictionHom 1) = 1
       rw [map_one,map_one]
   map_mul' σ τ := by
@@ -298,7 +299,6 @@ theorem affineRepresentation_bijective : Function.Bijective affineRepresentation
     apply SemidirectProduct.ext
     · change Multiplicative.ofAdd (displacement τ) = g.left
       rw [hτ.2]
-      rfl
     · change FifthSolutionField.differentialGaloisEquiv (restriction τ) = g.right
       rw [hτ.1,FifthSolutionField.differentialGaloisEquiv.apply_symm_apply]
 

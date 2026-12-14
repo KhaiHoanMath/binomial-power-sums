@@ -23,7 +23,7 @@ namespace BinomialPowerSums.SeedFactorialContinuation
 open Polynomial Finset
 noncomputable section
 
-variable {K : Type*} [Field K] [CharZero K]
+variable {K : Type*} [Field K]
 
 /-- The shifted falling-factorial polynomial. -/
 def falling (a : K) (d : ℕ) : K[X] :=
@@ -109,13 +109,14 @@ theorem action_top_coefficient (q p : K[X]) :
   | monomial n a =>
     cases n with
     | zero =>
-      simp [action, aeval_monomial, Module.End.mul_apply, Module.algebraMap_end_apply,
-        Module.End.pow_apply, Polynomial.leadingCoeff]
+      simp only [monomial_zero_left, action_C, coeff_smul, coeff_C_zero,
+        coeff_natDegree, smul_eq_mul]
     | succ n =>
       have hz : p.coeff (p.natDegree + (n + 1)) = 0 :=
         coeff_eq_zero_of_natDegree_lt (by omega)
-      simp [action, aeval_monomial, Module.End.mul_apply, Module.algebraMap_end_apply,
-        Module.End.pow_apply, coeff_iterate_derivative, hz]
+      simp only [action, aeval_monomial, Module.End.mul_apply, Module.algebraMap_end_apply,
+        Module.End.pow_apply, coeff_smul, coeff_iterate_derivative, hz, smul_zero,
+        coeff_monomial_succ, zero_mul]
 
 /-- A constant-coefficient differential operator with nonzero constant
 term is injective on the polynomial ring in the logarithm. -/
@@ -170,8 +171,7 @@ theorem action_constant (q : K[X]) (a : K) :
   | monomial n b =>
     cases n with
     | zero =>
-      simp [action, aeval_monomial, Module.End.mul_apply,
-        Module.algebraMap_end_apply, Module.End.pow_apply, smul_eq_mul]
+      simp only [monomial_zero_left, action_C, coeff_C_zero, smul_C, smul_eq_mul]
     | succ n =>
       simp [action, aeval_monomial, Module.End.mul_apply,
         Module.algebraMap_end_apply, Module.End.pow_apply, iterate_derivative_C]
@@ -184,7 +184,8 @@ def restore (r : ℕ) (f : LogSeries K) : LogSeries K :=
   fun n => action (factorialPolynomial n ^ r) (f n)
 
 /-- Factorial restoration loses no formal logarithmic solutions. -/
-theorem restore_injective (r : ℕ) : Function.Injective (restore (K := K) r) := by
+theorem restore_injective [CharZero K] (r : ℕ) :
+    Function.Injective (restore (K := K) r) := by
   intro f g h
   funext n
   apply action_injective (factorialPolynomial n ^ r) ?_ (congrFun h n)
@@ -193,7 +194,8 @@ theorem restore_injective (r : ℕ) : Function.Injective (restore (K := K) r) :=
 
 /-- Factorial restoration is an invertible transformation on all formal
 series whose coefficients are polynomials in the logarithm. -/
-theorem restore_bijective (r : ℕ) : Function.Bijective (restore (K := K) r) := by
+theorem restore_bijective [CharZero K] (r : ℕ) :
+    Function.Bijective (restore (K := K) r) := by
   refine ⟨restore_injective r, ?_⟩
   intro f
   have h (n : ℕ) : ∃ p : K[X], action (factorialPolynomial n ^ r) p = f n := by
@@ -255,7 +257,7 @@ theorem operator_logDerivative {d : ℕ} (Q : Fin (d + 1) → K[X])
   apply Finset.sum_congr rfl
   intro i _
   by_cases hn : i.val ≤ n
-  · simp only [shift, if_pos hn, eulerAction]
+  · simp only [shift, if_pos hn, eulerAction, logDerivative]
     simpa only [action_X] using
       action_commute ((Q i).comp (X + C ((n - i.val : ℕ) : K))) X (f (n - i.val))
   · simp only [shift, if_neg hn, map_zero]
@@ -278,7 +280,7 @@ theorem restore_intertwining {d : ℕ} (r : ℕ)
   apply Finset.sum_congr rfl
   intro i _
   by_cases hn : i.val ≤ n
-  · simp only [shift, if_pos hn, mul_comp, pow_comp, ← action_mul]
+  · simp only [shift, if_pos hn, eulerAction, restore, mul_comp, pow_comp, ← action_mul]
     apply congrArg (fun q => action q (f (n - i.val)))
     change factorialPolynomial n ^ r *
         ((Q i).comp (X + C ((n - i.val : ℕ) : K)) *
@@ -297,7 +299,7 @@ theorem restore_intertwining {d : ℕ} (r : ℕ)
 
 /-- At an exceptional exponent `n < d`, precisely one Euler factor is
 the log derivative, and the remaining factor has nonzero constant term. -/
-theorem falling_small_factor (n d : ℕ) (hn : n < d) :
+theorem falling_small_factor [CharZero K] (n d : ℕ) (hn : n < d) :
     ∃ q : K[X], q.coeff 0 ≠ 0 ∧ falling (n : K) d = q * X := by
   let q : K[X] := factorialPolynomial n * falling (-1 : K) (d - (n + 1))
   refine ⟨q, ?_, ?_⟩
@@ -319,7 +321,7 @@ theorem falling_small_factor (n d : ℕ) (hn : n < d) :
     rw [h]
     ring
 
-theorem action_falling_large (r n d : ℕ) (hn : d ≤ n) (p : K[X]) :
+theorem action_falling_large [CharZero K] (r n d : ℕ) (hn : d ≤ n) (p : K[X]) :
     action (falling (n : K) d ^ r) p = 0 ↔ p = 0 := by
   apply map_eq_zero_iff _ (action_injective _ ?_)
   rw [coeff_zero_eq_eval_zero, eval_pow]
@@ -328,7 +330,7 @@ theorem action_falling_large (r n d : ℕ) (hn : d ≤ n) (p : K[X]) :
     descPochhammer_eval_eq_descFactorial]
   exact_mod_cast (Nat.ne_of_gt (Nat.descFactorial_pos.mpr hn))
 
-theorem action_falling_small (r n d : ℕ) (hn : n < d) (p : K[X]) :
+theorem action_falling_small [CharZero K] (r n d : ℕ) (hn : n < d) (p : K[X]) :
     action (falling (n : K) d ^ r) p = 0 ↔ derivative^[r] p = 0 := by
   obtain ⟨q, hq, he⟩ := falling_small_factor (K := K) n d hn
   rw [he, mul_pow, action_mul, action_X_pow]
@@ -339,7 +341,7 @@ theorem action_falling_small (r n d : ℕ) (hn : n < d) (p : K[X]) :
 /-- The complete kernel of a power of a falling Euler operator:
 only the first `d` coefficients can survive, and each is killed by
 the `r`th log derivative. -/
-theorem euler_falling_kernel (r d : ℕ) (f : LogSeries K) :
+theorem euler_falling_kernel [CharZero K] (r d : ℕ) (f : LogSeries K) :
     eulerAction (descPochhammer K d ^ r) f = 0 ↔
       (∀ n, d ≤ n → f n = 0) ∧ (∀ n, n < d → derivative^[r] (f n) = 0) := by
   constructor
@@ -360,7 +362,7 @@ theorem euler_falling_kernel (r d : ℕ) (f : LogSeries K) :
 /-- The falling Euler kernel consists precisely of finite series whose
 logarithmic coefficient degrees are strictly less than `r`. The explicit
 zero alternative handles `r = 0` without a degree convention. -/
-theorem iterate_derivative_zero_iff (r : ℕ) (p : K[X]) :
+theorem iterate_derivative_zero_iff [CharZero K] (r : ℕ) (p : K[X]) :
     derivative^[r] p = 0 ↔ p = 0 ∨ p.natDegree < r := by
   constructor
   · intro h
@@ -374,19 +376,19 @@ theorem iterate_derivative_zero_iff (r : ℕ) (p : K[X]) :
     have hf : (p.natDegree.descFactorial r : K) ≠ 0 := by
       exact_mod_cast (Nat.ne_of_gt (Nat.descFactorial_pos.mpr hr))
     have he : (p.natDegree.descFactorial r : K) * p.leadingCoeff = 0 := by
-      simpa only [nsmul_eq_mul] using hc
+      simpa only [nsmul_eq_mul, coeff_natDegree] using hc
     exact (mul_ne_zero hf (leadingCoeff_ne_zero.mpr hp)) he
   · rintro (rfl | hp)
     · exact iterate_derivative_zero
     · exact iterate_derivative_eq_zero hp
 
-theorem euler_falling_kernel_degree (r d : ℕ) (f : LogSeries K) :
+theorem euler_falling_kernel_degree [CharZero K] (r d : ℕ) (f : LogSeries K) :
     eulerAction (descPochhammer K d ^ r) f = 0 ↔
       (∀ n, d ≤ n → f n = 0) ∧
       (∀ n, n < d → f n = 0 ∨ (f n).natDegree < r) := by
   simp only [euler_falling_kernel, iterate_derivative_zero_iff]
 
-theorem falling_kernel_logDerivative (r d : ℕ) (f : LogSeries K)
+theorem falling_kernel_logDerivative [CharZero K] (r d : ℕ) (f : LogSeries K)
     (h : eulerAction (descPochhammer K d ^ r) f = 0) :
     logDerivative^[r] f = 0 := by
   obtain ⟨hl, hs⟩ := (euler_falling_kernel r d f).mp h
@@ -400,7 +402,7 @@ theorem falling_kernel_logDerivative (r d : ℕ) (f : LogSeries K)
 /-- The algebraic solution-space inclusion used after factorial
 restoration. It follows from the exact intertwining and kernel formulas;
 no Galois, convergence, or irreducibility assumption enters this lemma. -/
-theorem restored_derivatives_solution {d : ℕ} (r : ℕ)
+theorem restored_derivatives_solution [CharZero K] {d : ℕ} (r : ℕ)
     (Q : Fin (d + 1) → K[X]) (f : LogSeries K)
     (h : applyOperator (flatten r Q) f = 0) :
     applyOperator Q (restore r (logDerivative^[r] f)) = 0 := by

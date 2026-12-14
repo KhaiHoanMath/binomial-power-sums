@@ -66,7 +66,8 @@ def homogeneousFunctional (c : Vector) : FifthComplex.Module →ₗ[K] B where
   map_smul' a v := by
     change (∑ i : Fin 4, algebraMap ℂ B (c i)*FifthSolutionField.basisFunctional i (a • v)) =
       a • ∑ i : Fin 4, algebraMap ℂ B (c i)*FifthSolutionField.basisFunctional i v
-    simp only [map_smul,Algebra.smul_def,Finset.mul_sum]
+    simp only [map_smul]
+    simp only [Algebra.smul_def,Finset.mul_sum]
     apply Finset.sum_congr rfl
     intro i _
     ring

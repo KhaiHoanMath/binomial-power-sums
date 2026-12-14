@@ -109,9 +109,9 @@ theorem functional_zero_column (j : Fin 3) :
 
 private theorem penultimate_value :
     functional 1 (Pi.single 0 1) =
-      2 * QuarticJet.Frobenius.embed QuarticJet.Frobenius.f₀ *
+      2 * QuarticJet.Frobenius.embed QuarticJet.f₀ *
         QuarticJet.Frobenius.logarithm +
-      QuarticJet.Frobenius.embed QuarticJet.Frobenius.f₀ +
+      QuarticJet.Frobenius.embed QuarticJet.f₀ +
       QuarticJet.Frobenius.embed QuarticJet.Frobenius.logarithmicOne := by
   rw [functional_zero_column]
   simp only [show (1 : Fin 3).val = 1 from rfl,Function.iterate_one,
@@ -122,7 +122,7 @@ private theorem penultimate_value :
   ring
 
 private theorem last_value : functional 2 (Pi.single 0 1) =
-    2 * QuarticJet.Frobenius.embed QuarticJet.Frobenius.f₀ := by
+    2 * QuarticJet.Frobenius.embed QuarticJet.f₀ := by
   rw [functional_zero_column]
   exact QuarticJet.Frobenius.second_variation
 
