@@ -60,6 +60,8 @@ theorem family_field_le_full {ι : Type*} (U : ι → ℕ → ℚ)
 def withDixon {ι : Type*} (U : ι → ℕ → ℚ) : IntermediateField K L :=
   singleField dixon ⊔ field U
 
+set_option diagnostics true in
+set_option maxHeartbeats 1000000 in
 /-- A coordinate-level relative lemma, with an abstract coordinate count,
 for every rational subfield of the complete quartic derivative field. -/
 theorem dixon_coordinates_of_coordinates (E : IntermediateField K L) (n : ℕ)

@@ -77,6 +77,7 @@ theorem fraction_constants (x : Extension) (hx : x′ = 0) :
     rw [← fractionEmbedding_differential,hx,map_zero]
   obtain ⟨c,hc⟩ := constants (fractionEmbedding x) hd
   refine ⟨c,fractionEmbedding.injective ?_⟩
+  change fractionEmbedding x = fractionEmbedding (algebraMap ℂ Extension c)
   rw [IsScalarTower.algebraMap_apply ℂ K Extension,fractionEmbedding.commutes]
   exact hc.trans (IsScalarTower.algebraMap_apply ℂ K Ambient c)
 
@@ -87,8 +88,8 @@ theorem fraction_constant_derivative (c : ℂ) : (algebraMap ℂ Extension c)′
 def fractionUnit : (Matrix Index Index Extension)ˣ :=
   mapUnit (algebraMap Ring Extension) (ringMatrix (K := K) fundamentalUnit)
 
-theorem fractionUnit_equation : derivative (fractionUnit : Matrix Index Index Extension) =
-    systemMatrix.map (algebraMap K Extension)*fractionUnit :=
+theorem fractionUnit_equation : derivative fractionUnit.val =
+    systemMatrix.map (algebraMap K Extension)*fractionUnit.val :=
   fraction_system_equation systemMatrix (ringMatrix (K := K) fundamentalUnit)
     (ringMatrix_equation systemMatrix fundamentalUnit equation)
 

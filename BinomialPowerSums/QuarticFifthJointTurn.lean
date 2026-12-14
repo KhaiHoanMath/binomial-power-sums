@@ -22,6 +22,7 @@ attribute [local instance] FifthConifoldComplex.complexAlgebra
 attribute [local instance] FifthConifoldComplex.rationalTower
 attribute [local instance] FifthConifoldComplex.complexDifferentialAlgebra
 attribute [local instance] FifthConifoldComplex.constantTower
+attribute [local instance] FifthSolutionField.baseAlgebra
 set_option backward.isDefEq.respectTransparency false
 
 local instance : Differential ConifoldField.Field := ⟨ConifoldField.originalDerivative⟩
@@ -87,6 +88,7 @@ theorem turn_quarticFunctional (j : Fin 3) (v : QuarticComplex.Module) :
     change (ambientComparison (Origin.quarticFunctional j w))′ =
       ambientComparison (Origin.quarticFunctional j (QuarticComplex.connection.deriv w))
     rw [← ambientComparison_differential,Origin.quarticFunctional_solution j]
+  change ConifoldField.turn (f v) = f v
   exact QuarticAtFifthConifold.every_solution_fixed f hf v
 
 private abbrev FifthRing := FifthSolutionRingComparison.ConifoldRing
@@ -98,7 +100,7 @@ local instance : Algebra K (FractionRing FifthRing) :=
 private theorem fifth_ring_turn_moves :
     ∃ x : FifthRing, FifthConifoldTransport.ringTurn x ≠ x := by
   by_contra h
-  push_neg at h
+  push Not at h
   have hf : ∀ x : FractionRing FifthRing, FifthConifoldTransport.fractionTurn x = x := by
     intro x
     obtain ⟨a,b,_,rfl⟩ := IsFractionRing.div_surjective FifthRing x
@@ -116,7 +118,7 @@ private def fifthInclusion : FifthRing →ₐ[K] Conifold.Ring :=
   Subalgebra.inclusion (solutionRing_directSum_right
     QuarticAtFifthConifold.fundamentalUnit FifthConifoldComplex.fundamentalUnit)
 
-theorem localTurn_ne_one : localTurn ≠ AlgEquiv.refl K Conifold.Ring := by
+theorem localTurn_ne_one : localTurn ≠ 1 := by
   intro h
   obtain ⟨x,hx⟩ := fifth_ring_turn_moves
   apply hx
@@ -126,7 +128,7 @@ theorem localTurn_ne_one : localTurn ≠ AlgEquiv.refl K Conifold.Ring := by
   rw [localTurn_coe] at he
   exact he
 
-theorem turn_ne_one : turn ≠ AlgEquiv.refl K Origin.Ring := by
+theorem turn_ne_one : turn ≠ 1 := by
   intro h
   apply localTurn_ne_one
   apply AlgEquiv.ext
@@ -134,13 +136,13 @@ theorem turn_ne_one : turn ≠ AlgEquiv.refl K Origin.Ring := by
   have he := congrArg (fun e : Origin.Ring ≃ₐ[K] Origin.Ring =>
     comparison (e (comparison.symm x))) h
   simpa only [turn,AlgEquiv.trans_apply,comparison.apply_symm_apply,
-    AlgEquiv.refl_apply] using he
+    AlgEquiv.one_apply] using he
 
 /-- A genuine nonidentity differential automorphism of the actual joint
 origin ring fixes every horizontal quartic value. -/
 theorem exists_supported_automorphism :
     ∃ σ : Origin.Ring ≃ₐ[K] Origin.Ring,
-      (∀ x, σ x′ = (σ x)′) ∧ σ ≠ AlgEquiv.refl K Origin.Ring ∧
+      (∀ x, σ x′ = (σ x)′) ∧ σ ≠ 1 ∧
       ∀ j v, σ (Origin.quarticFunctional j v) = Origin.quarticFunctional j v :=
   ⟨turn,turn_differential,turn_ne_one,turn_quarticFunctional⟩
 
@@ -157,7 +159,7 @@ theorem fractionTurn_differential (x : FractionRing Origin.Ring) :
     fractionTurn x′ = (fractionTurn x)′ :=
   DifferentialFraction.equivalence_differential turn turn_differential x
 
-theorem fractionTurn_ne_one : fractionTurn ≠ AlgEquiv.refl K (FractionRing Origin.Ring) := by
+theorem fractionTurn_ne_one : fractionTurn ≠ 1 := by
   intro h
   apply turn_ne_one
   apply AlgEquiv.ext
@@ -166,7 +168,7 @@ theorem fractionTurn_ne_one : fractionTurn ≠ AlgEquiv.refl K (FractionRing Ori
   have he := congrArg (fun e : FractionRing Origin.Ring ≃ₐ[K] FractionRing Origin.Ring =>
     e (algebraMap Origin.Ring (FractionRing Origin.Ring) x)) h
   simpa only [fractionTurn,DifferentialFraction.equivalence_algebraMap,
-    AlgEquiv.refl_apply] using he
+    AlgEquiv.one_apply] using he
 
 theorem fractionTurn_quarticFunctional (j : Fin 3) (v : QuarticComplex.Module) :
     fractionTurn (algebraMap Origin.Ring (FractionRing Origin.Ring) (Origin.quarticFunctional j v)) =
@@ -177,7 +179,7 @@ theorem fractionTurn_quarticFunctional (j : Fin 3) (v : QuarticComplex.Module) :
 joint differential solution field. -/
 theorem exists_supported_field_automorphism :
     ∃ σ : FractionRing Origin.Ring ≃ₐ[K] FractionRing Origin.Ring,
-      (∀ x, σ x′ = (σ x)′) ∧ σ ≠ AlgEquiv.refl K (FractionRing Origin.Ring) ∧
+      (∀ x, σ x′ = (σ x)′) ∧ σ ≠ 1 ∧
       ∀ j v, σ (algebraMap Origin.Ring (FractionRing Origin.Ring) (Origin.quarticFunctional j v)) =
         algebraMap Origin.Ring (FractionRing Origin.Ring) (Origin.quarticFunctional j v) :=
   ⟨fractionTurn,fractionTurn_differential,fractionTurn_ne_one,fractionTurn_quarticFunctional⟩
