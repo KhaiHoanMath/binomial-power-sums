@@ -1,6 +1,7 @@
 import Mathlib.Combinatorics.Matroid.Rank.ENat
 import Mathlib.Combinatorics.Matroid.Map
 import Mathlib.RingTheory.AlgebraicIndependent.TranscendenceBasis
+import Mathlib.RingTheory.AlgebraicIndependent.AlgebraicClosure
 import Mathlib.FieldTheory.IntermediateField.Adjoin.Algebra
 import Mathlib.Data.Finset.Sort
 import Mathlib.Tactic.Push
@@ -359,10 +360,12 @@ theorem uniform_over_finite_adjoin (f : ℕ → E)
       (isAlgebraic_algebraMap x)⟩
   obtain ⟨N,hN⟩ := uniform_joint_finite f hf (fun i : b ↦ (i : E)) hb'.1 n
   refine ⟨N,fun t ht hT ↦ ?_⟩
-  have h := (AlgebraicIndependent.sumElim_iff.mp (hN t ht hT)).2
   have hrange : Set.range (fun i : b ↦ (i : E))=b := by simp
-  rw [hrange] at h
-  have h₁ : AlgebraicIndependent R₁ (fun i ↦ f (t i)) := h.extendScalars R₁
+  have h₀ : AlgebraicIndependent R₀ (fun i ↦ f (t i)) := by
+    change AlgebraicIndependent (Algebra.adjoin K b) (fun i ↦ f (t i))
+    rw [← hrange]
+    exact (AlgebraicIndependent.sumElim_iff.mp (hN t ht hT)).2
+  have h₁ : AlgebraicIndependent R₁ (fun i ↦ f (t i)) := h₀.extendScalars R₁
   exact IntermediateField.algebraicIndependent_adjoin_iff.mpr h₁
 
 end Algebraic

@@ -35,6 +35,18 @@ theorem uniform_actual_joint_finite_family {ι : Type*} [Finite ι]
     (fun r ↦ series (alternatingCompanion r j))
     (fun m ↦ uniform_actual_companions m j hj) g hg n
 
+/-- The coefficient field may contain any fixed finite set of Laurent
+series, without an independence assumption on that set.  One cutoff
+works for every prescribed tuple of the chosen cardinality. -/
+theorem uniform_actual_over_finite_field
+    (s : Set (LaurentSeries ℂ)) (hs : s.Finite) (n j : ℕ) (hj : 0 < j) :
+    ∃ N : ℕ,∀ r : Fin n → ℕ,Function.Injective r → (∀ i,N ≤ r i) →
+      AlgebraicIndependent (IntermediateField.adjoin (field seeds) s)
+        (fun i ↦ series (alternatingCompanion (r i) j)) := by
+  exact UniformFiniteExtension.uniform_over_finite_adjoin
+    (fun r ↦ series (alternatingCompanion r j))
+    (fun m ↦ uniform_actual_companions m j hj) s hs n
+
 /-- The same finite family and uniform signed tail coexist with all
 ordinary and alternating seed values over the rational-function field. -/
 theorem uniform_actual_joint_finite_family_with_seeds {ι : Type*} [Finite ι]

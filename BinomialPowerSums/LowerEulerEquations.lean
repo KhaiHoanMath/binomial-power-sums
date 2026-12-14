@@ -86,7 +86,8 @@ theorem signed_source_euler :
           3*(3*(n : ℂ)+1)*(3*(n : ℂ)+2)*(alternating 3 n : ℂ) := by
         exact_mod_cast alternating_three_step n
       simp only [map_sub,map_add,coeff_succ_X_mul,coeff_C_mul,theta_coeff,
-        map_zero,s,sourceSeries,coeff_mk,Nat.cast_succ,Int.cast_ratCast]
+        map_zero,s,sourceSeries,coeff_mk,Nat.cast_succ]
+      push_cast
       linear_combination h'
   change signedDen (X : ℂ⟦X⟧)*theta (theta s) = _
   simp only [signedDen,map_ofNat] at h ⊢
@@ -148,11 +149,8 @@ theorem ordinarySource_equation (i : Fin 2) :
       ordinaryBlock X (ordinaryDen X)⁻¹ *ᵥ ordinarySource i := by
   funext j
   fin_cases j
-  · simp [ordinarySource,ordinaryBlock,Matrix.mulVec,Fin.sum_univ_succ]
-  · simp only [ordinarySource,ordinaryBlock,Matrix.mulVec,Fin.sum_univ_succ,
-      Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.cons_val_two,Matrix.head_cons,
-      Matrix.cons_val_fin_one,Fin.val_zero,Fin.val_one,Fin.zero_eta,Fin.mk_one,
-      Fin.sum_univ_zero,add_zero]
+  · simp [ordinarySource,ordinaryBlock,Matrix.mulVec]
+  · norm_num [ordinarySource,ordinaryBlock,Matrix.mulVec,dotProduct,Fin.sum_univ_succ]
     have hd : constantCoeff (ordinaryDen (X : ℂ⟦X⟧)) ≠ 0 := by rw [ordinaryDen_constant]; exact one_ne_zero
     have h := congrArg ((ordinaryDen (X : ℂ⟦X⟧))⁻¹ * ·) (ordinary_source_euler i)
     rw [← mul_assoc,PowerSeries.inv_mul_cancel _ hd,one_mul] at h
@@ -161,9 +159,93 @@ theorem ordinarySource_equation (i : Fin 2) :
       rw [← map_ofNat (C : ℂ →+* ℂ⟦X⟧) 12,← map_mul]
       congr 1
       field_simp
+    rw [← hc] at h
     rw [h]
-    linear_combination (X*(ordinaryDen (X : ℂ⟦X⟧))⁻¹)*hc
-  · simp [ordinarySource,ordinaryBlock,theta,Matrix.mulVec,Fin.sum_univ_succ]
+    ring
+  · simp [ordinarySource,ordinaryBlock,theta,Matrix.mulVec]
+
+theorem signedSource_equation :
+    (fun j => theta (signedSource j)) = signedBlock X (signedDen X)⁻¹ *ᵥ signedSource := by
+  funext j
+  fin_cases j
+  · simp [signedSource,signedBlock,Matrix.mulVec]
+  · norm_num [signedSource,signedBlock,Matrix.mulVec,dotProduct,Fin.sum_univ_succ]
+    have hd : constantCoeff (signedDen (X : ℂ⟦X⟧)) ≠ 0 := by rw [signedDen_constant]; exact one_ne_zero
+    have h := congrArg ((signedDen (X : ℂ⟦X⟧))⁻¹ * ·) signed_source_euler
+    rw [← mul_assoc,PowerSeries.inv_mul_cancel _ hd,one_mul] at h
+    rw [h]
+    ring
+
+theorem quarticSource_equation (i : Fin 2) :
+    (fun j => theta (quarticSource i j)) =
+      quarticBlock X (quarticDen X)⁻¹ *ᵥ quarticSource i := by
+  funext j
+  fin_cases j
+  · simp [quarticSource,quarticBlock,Matrix.mulVec]
+  · simp [quarticSource,quarticBlock,Matrix.mulVec]
+  · norm_num [quarticSource,quarticBlock,Matrix.mulVec,dotProduct,Fin.sum_univ_succ]
+    have hd : constantCoeff (quarticDen (X : ℂ⟦X⟧)) ≠ 0 := by rw [quarticDen_constant]; exact one_ne_zero
+    have h := congrArg ((quarticDen (X : ℂ⟦X⟧))⁻¹ * ·) (quartic_source_euler i)
+    rw [← mul_assoc,PowerSeries.inv_mul_cancel _ hd,one_mul] at h
+    have hc : 20*C (discrepancy (ordinaryCompanion 4 i.val)/20) =
+        C (discrepancy (ordinaryCompanion 4 i.val)) := by
+      rw [← map_ofNat (C : ℂ →+* ℂ⟦X⟧) 20,← map_mul]
+      congr 1
+      field_simp
+    rw [← hc] at h
+    rw [h]
+    ring
+  · simp [quarticSource,quarticBlock,theta,Matrix.mulVec]
+
+/-- The actual ordinary cubic row placed in the joint nine-dimensional system. -/
+def ordinaryFullSource (i : Fin 2) : Index → ℂ⟦X⟧ := Sum.elim (ordinarySource i) 0
+
+/-- The actual normalized alternating cubic row in the joint system. -/
+def signedFullSource : Index → ℂ⟦X⟧ := Sum.elim 0 (Sum.elim signedSource 0)
+
+/-- The actual ordinary quartic row placed in the joint system. -/
+def quarticFullSource (i : Fin 2) : Index → ℂ⟦X⟧ := Sum.elim 0 (Sum.elim 0 (quarticSource i))
+
+theorem ordinaryFullSource_equation (i : Fin 2) :
+    (fun j => theta (ordinaryFullSource i j)) = originMatrix *ᵥ ordinaryFullSource i := by
+  funext j
+  rcases j with j | (j | j)
+  · simpa [ordinaryFullSource,originMatrix,rawMatrix,Matrix.fromBlocks_mulVec,
+      Function.comp_def] using congrFun (ordinarySource_equation i) j
+  · simp [ordinaryFullSource,originMatrix,rawMatrix,theta,Matrix.mulVec,dotProduct]
+  · simp [ordinaryFullSource,originMatrix,rawMatrix,theta,Matrix.mulVec,dotProduct]
+
+theorem signedFullSource_equation :
+    (fun j => theta (signedFullSource j)) = originMatrix *ᵥ signedFullSource := by
+  funext j
+  rcases j with j | (j | j)
+  · simp [signedFullSource,originMatrix,rawMatrix,theta,Matrix.mulVec,dotProduct]
+  · simpa [signedFullSource,originMatrix,rawMatrix,Matrix.fromBlocks_mulVec,
+      Function.comp_def] using congrFun signedSource_equation j
+  · simp [signedFullSource,originMatrix,rawMatrix,theta,Matrix.mulVec,dotProduct]
+
+theorem quarticFullSource_equation (i : Fin 2) :
+    (fun j => theta (quarticFullSource i j)) = originMatrix *ᵥ quarticFullSource i := by
+  funext j
+  rcases j with j | (j | j)
+  · simp [quarticFullSource,originMatrix,rawMatrix,theta,Matrix.mulVec,dotProduct]
+  · simp [quarticFullSource,originMatrix,rawMatrix,theta,Matrix.mulVec,dotProduct]
+  · simpa [quarticFullSource,originMatrix,rawMatrix,Matrix.fromBlocks_mulVec,
+      Function.comp_def] using congrFun (quarticSource_equation i) j
+
+/-- All five lower companion columns, including the three seeds. -/
+def sources : Fin 5 → Index → ℂ⟦X⟧ :=
+  ![ordinaryFullSource 0,ordinaryFullSource 1,signedFullSource,
+    quarticFullSource 0,quarticFullSource 1]
+
+theorem sources_equation (i : Fin 5) :
+    (fun j => theta (sources i j)) = originMatrix *ᵥ sources i := by
+  fin_cases i
+  · exact ordinaryFullSource_equation 0
+  · exact ordinaryFullSource_equation 1
+  · exact signedFullSource_equation
+  · exact quarticFullSource_equation 0
+  · exact quarticFullSource_equation 1
 
 end
 end BinomialPowerSums.LowerEulerSystems
