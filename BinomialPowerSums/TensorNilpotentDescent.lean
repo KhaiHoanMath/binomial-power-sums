@@ -1,5 +1,6 @@
 import Mathlib.RingTheory.TensorProduct.MvPolynomial
-import Mathlib.RingTheory.TensorProduct.IncludeLeftSubRight
+import Mathlib.RingTheory.Flat.Basic
+import Mathlib.LinearAlgebra.Dual.Lemmas
 import Mathlib.RingTheory.AlgebraicIndependent.Transcendental
 import Mathlib.RingTheory.Polynomial.Nilpotent
 import Mathlib.FieldTheory.Perfect
@@ -97,9 +98,14 @@ theorem mem_base_of_nilpotent_tensor_difference [CharZero K] (x : L)
       (minpoly.aeval K x)
     simpa only [map_zero,← Polynomial.aeval_algHom_apply] using hh
   have he := root_eq_of_nilpotent_sub p hp x hroot ((1 : L) ⊗ₜ[K] x) hy hn
-  apply (Algebra.IsEffective.of_faithfullyFlat K L x).mp
-  change x ⊗ₜ[K] (1 : L)-(1 : L) ⊗ₜ[K] x = 0
-  exact sub_eq_zero.mpr he.symm
+  obtain ⟨f,hf⟩ := Module.Projective.exists_dual_eq_one K (one_ne_zero : (1 : L) ≠ 0)
+  let t : L ⊗[K] L →ₗ[K] L :=
+    (TensorProduct.lid K L).toLinearMap.comp
+      (TensorProduct.map f (LinearMap.id : L →ₗ[K] L))
+  refine ⟨f x,?_⟩
+  have hh := congrArg t he
+  simpa only [t,LinearMap.comp_apply,TensorProduct.map_tmul,LinearMap.id_apply,
+    TensorProduct.lid_tmul,hf,one_smul,Algebra.smul_def,mul_one] using hh.symm
 
 end
 end BinomialPowerSums.TensorDescent

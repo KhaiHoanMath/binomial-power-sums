@@ -47,6 +47,13 @@ def actionHom : Automorphism →* (Vector ≃ₗ[ℂ] Vector) where
       (actionMatrix σ).mulVec ((actionMatrix τ).mulVec x)
     rw [actionMatrix_mul,Matrix.mulVec_mulVec]
 
+theorem actionHom_injective : Function.Injective actionHom := by
+  intro σ τ h
+  apply actionMatrix_injective
+  apply Matrix.ext_of_mulVec_single
+  intro j
+  exact congrArg (fun e : Vector ≃ₗ[ℂ] Vector => e (Pi.single j 1)) h
+
 /-- The actual differential automorphism image, with no closure enlargement. -/
 def image : Subgroup (Vector ≃ₗ[ℂ] Vector) := actionHom.range
 

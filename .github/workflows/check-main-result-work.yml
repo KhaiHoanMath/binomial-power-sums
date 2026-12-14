@@ -10,6 +10,10 @@ permissions:
   actions: read
 jobs:
   check:
+    strategy:
+      fail-fast: false
+      matrix:
+        lane: [foundations, symplectic, descent, signed]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
@@ -43,9 +47,15 @@ jobs:
         run: |
           mkdir -p development-check
           failed=0
-          for module in DifferentialIdealQuotient DifferentialSolutionRingSimple DifferentialConstantSeparation TensorNilpotentDescent DifferentialSolutionRingAutomorphism DifferentialGaloisFixedField FifthGaloisFixedField; do
+          case '${{ matrix.lane }}' in
+            foundations) modules='DifferentialIdealQuotient DifferentialSolutionRingSimple DifferentialConstantSeparation TensorNilpotentDescent DifferentialSolutionRingAutomorphism DifferentialGaloisFixedField FifthGaloisFixedField' ;;
+            symplectic) modules='SymplecticTransvectionClosure SymplecticPolynomialAxes SymplecticTransvectionGeneration UnipotentCubicAxes FifthConifoldTranslations FifthConifoldCoordinates FifthConifoldTransvection FifthTransvectionOrbit' ;;
+            descent) modules='AutomorphismConstantDescent ConstantCoordinateAnnihilator GaloisIrreducibilityDescent FifthGaloisIrreducibility NilpotentChainTop UnipotentChainPowers FifthOriginIndecomposable FrobeniusChainSimplicity QuarticComplexModule' ;;
+            signed) modules='ExponentialCertificate SignedPrescribedQuinticCertificate SignedPrescribedQuintic SignedPrescribedQuinticMixed' ;;
+          esac
+          for module in $modules; do
             echo "CHECK $module"
-            if timeout 180 lake env lean -DwarningAsError=true -o ".lake/build/lib/lean/BinomialPowerSums/$module.olean" "BinomialPowerSums/$module.lean" > "development-check/$module.log" 2>&1; then
+            if timeout 120 lake env lean -j1 -DwarningAsError=true -o ".lake/build/lib/lean/BinomialPowerSums/$module.olean" "BinomialPowerSums/$module.lean" > "development-check/$module.log" 2>&1; then
               echo "$module" >> development-check/successful.txt
             else
               failed=1
@@ -55,6 +65,6 @@ jobs:
           echo "$failed" > development-check/failures.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: main-result-development-check
+          name: main-result-development-check-${{ matrix.lane }}
           path: development-check
           retention-days: 2

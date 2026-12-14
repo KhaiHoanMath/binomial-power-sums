@@ -29,7 +29,7 @@ def eval (p : Table) (r : ℕ) : ℚ :=
     eval ((b,c)::p) r = (c : ℚ)*(b : ℚ)^r+eval p r := rfl
 
 /-- Merge one fixed leading term against the other sparse table. The
-recursive calls are structural; sorted tables are added in linear time. -/
+built-in list recursor keeps sorted-table addition linear in their lengths. -/
 private def mergeStep (b : ℕ) (c : ℤ) (p : Table) (next : Table → Table)
     (q : Table) : Table :=
   List.rec ((b,c)::p) (fun t q rest ↦
@@ -246,7 +246,7 @@ theorem negative_bound (p : Table) (k n B : ℕ)
     linarith
 
 /-- A leading term dominating at one exponent dominates at every larger
-exponent as long as every other base is smaller. -/
+exponent as long as no other base exceeds the leading base. -/
 theorem positive_of_dominance (p : Table) (B : ℕ) (c : ℤ) (k : ℕ)
     (hB : 0 < B) (hp : ∀ t ∈ p,t.1 ≤ B)
     (h : 0 < c*(B : ℤ)^k+negativeAt p k) :

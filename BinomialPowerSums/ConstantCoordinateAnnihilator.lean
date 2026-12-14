@@ -1,6 +1,5 @@
 import BinomialPowerSums.AutomorphismConstantDescent
 import Mathlib.LinearAlgebra.Dual.Lemmas
-import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 
 /-!
 # Annihilators of constant coordinate subspaces
@@ -22,6 +21,7 @@ variable {C E I : Type*} [Field C] [Field E] [Algebra C E]
 def pair (c : I → C) : (I → E) →ₗ[E] E :=
   ∑ i, algebraMap C E (c i) • LinearMap.proj i
 
+omit [DecidableEq I] in
 theorem pair_apply (c : I → C) (v : I → E) :
     pair c v = ∑ i, algebraMap C E (c i)*v i := by
   simp only [pair,LinearMap.sum_apply,LinearMap.smul_apply,LinearMap.proj_apply,
@@ -36,6 +36,7 @@ theorem pair_apply (c : I → C) (v : I → E) :
 def annihilator (S : Submodule C (I → C)) : Submodule E (I → E) :=
   ⨅ c : S, LinearMap.ker (pair (c : I → C))
 
+omit [DecidableEq I] in
 @[simp] theorem mem_annihilator (S : Submodule C (I → C)) (v : I → E) :
     v ∈ annihilator (E := E) S ↔ ∀ c ∈ S, pair c v = 0 := by
   simp only [annihilator,Submodule.mem_iInf,LinearMap.mem_ker,Subtype.forall]
@@ -84,8 +85,10 @@ theorem annihilator_ne_bot (S : Submodule C (I → C)) (hS : S ≠ ⊤) :
   have hvn : v ≠ 0 := by
     intro hz
     apply hfn
-    ext c
-    rw [← functional_coordinates]
+    apply LinearMap.ext
+    intro c
+    change f c = 0
+    rw [← functional_coordinates f c]
     apply Finset.sum_eq_zero
     intro i _
     have hi : f (Pi.single i 1) = 0 :=
