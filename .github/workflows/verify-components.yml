@@ -14,14 +14,14 @@ jobs:
       fail-fast: false
       matrix:
         module:
-          - MixedNineSpaces
-          - FifthCompanionFullGalois
-          - SeedQuarticContinuation
-          - SeedBesselContinuation
-          - QuarticGaloisFixedField
-          - QuarticFullGalois
-          - QuarticOriginTranslations
-          - QuarticDeterminantCharacter
+          - FormalNilpotentTaylor
+          - SeedAlternatingTaylorContinuation
+          - SeedBesselMomentContinuation
+          - QuarticDixonDerivativeTower
+          - QuarticRepresentativeBasisCoordinates
+          - QuarticFifthJointTurn
+          - QuarticFifthJointField
+          - ThreeFamilyDerivativeTower
     steps:
       - uses: actions/checkout@v6
       - name: Install pinned Lean
@@ -55,12 +55,55 @@ jobs:
       - name: Build the complete component
         run: lake --wfail build BinomialPowerSums.${{ matrix.module }}
       - name: Collect checked continuation modules
+        env:
+          CHECKED_COMPONENT: BinomialPowerSums.${{ matrix.module }}
         shell: bash
         run: |
           python3 - <<'PY'
           from pathlib import Path
-          import hashlib, json, shutil, subprocess
+          import hashlib, json, os, re, shutil, subprocess
           modules = [
+              "CubicQuarticDixonDerivativeBase",
+              "CubicRepresentativeDerivativeFields",
+              "ThreeFamilyDerivativeFields",
+              "ThreeFamilyDerivativeTower",
+              "SeedChainKernelContinuation",
+              "SeedRestoredTaylorContinuation",
+              "SeedAlternatingTaylorContinuation",
+              "QuarticFifthJointField",
+              "DifferentialDirectSum",
+              "DifferentialFractionGeneration",
+              "FormalNilpotentMonodromy",
+              "FormalNilpotentTaylor",
+              "OrdinaryPointFundamental",
+              "QuarticAtFifthConifold",
+              "QuarticAtFifthConifoldModule",
+              "QuarticDixonDerivativeFields",
+              "QuarticDixonDerivativeTower",
+              "QuarticFifthJointComparison",
+              "QuarticFifthJointTurn",
+              "QuarticRepresentativeBasisCoordinates",
+              "QuarticRepresentativeDerivativeTower",
+              "QuarticRepresentativeSpanClassification",
+              "SeedAlternatingPrimitiveContinuation",
+              "SeedAlternatingProductRankContinuation",
+              "SeedBesselCompanionContinuation",
+              "SeedBesselMomentContinuation",
+              "SeedBesselTensorContinuation",
+              "SeedLowerImageContinuation",
+              "SeedOddPrimitiveArithmeticContinuation",
+              "SeedOrdinaryProductRankContinuation",
+              "SeedSymmetricImageContinuation",
+              "FormalNilpotentGauge",
+              "FormalNilpotentLogarithm",
+              "FormalNilpotentFundamental",
+              "FormalNilpotentSolutions",
+              "NilpotentExponentialBlocks",
+              "SeedBesselBasisContinuation",
+              "SeedBesselParameterContinuation",
+              "SeedBesselProductContinuation",
+              "RationalGermDerivativeFields",
+              "QuarticRepresentativeDerivativeFields",
               "FifthCompanionFullGalois", "FifthCompanionTranslationActions",
               "MixedNineSpaces", "MixedTowerVariableIndices", "MixedTowerVariableTails",
               "QuarticDeterminantCharacter", "QuarticGaloisFixedField",
@@ -75,8 +118,21 @@ jobs:
           ]
           destination = Path("checked-continuation")
           destination.mkdir(exist_ok=True)
-          manifest = {"commit": subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(), "modules": {}}
+          component = os.environ["CHECKED_COMPONENT"]
+          checked = set()
+          pending = [component]
+          while pending:
+              module = pending.pop()
+              if module in checked:
+                  continue
+              checked.add(module)
+              source = Path(module.replace(".", "/") + ".lean")
+              for imported in re.findall(r"^(?:public )?import (BinomialPowerSums\.[A-Za-z0-9_.]+)", source.read_text(), re.M):
+                  pending.append(imported)
+          manifest = {"commit": subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(), "component": component, "modules": {}, "artifacts": {}}
           for name in modules:
+              if "BinomialPowerSums." + name not in checked:
+                  continue
               source = Path("BinomialPowerSums") / (name + ".lean")
               build = Path(".lake/build/lib/lean/BinomialPowerSums")
               if not source.exists() or not (build / (name + ".olean")).exists():
@@ -85,6 +141,7 @@ jobs:
               for artifact in build.glob(name + ".*"):
                   if artifact.is_file():
                       shutil.copy2(artifact, destination / artifact.name)
+                      manifest["artifacts"][artifact.name] = hashlib.sha256(artifact.read_bytes()).hexdigest()
           (destination / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
           PY
       - name: Save checked continuation modules

@@ -1,3 +1,44 @@
+import BinomialPowerSums.CubicQuarticDixonDerivativeBase
+import BinomialPowerSums.CubicRepresentativeDerivativeFields
+import BinomialPowerSums.ThreeFamilyDerivativeFields
+import BinomialPowerSums.ThreeFamilyDerivativeTower
+import BinomialPowerSums.SeedChainKernelContinuation
+import BinomialPowerSums.SeedRestoredTaylorContinuation
+import BinomialPowerSums.SeedAlternatingTaylorContinuation
+import BinomialPowerSums.QuarticFifthJointField
+import BinomialPowerSums.DifferentialDirectSum
+import BinomialPowerSums.DifferentialFractionGeneration
+import BinomialPowerSums.FormalNilpotentMonodromy
+import BinomialPowerSums.FormalNilpotentTaylor
+import BinomialPowerSums.OrdinaryPointFundamental
+import BinomialPowerSums.QuarticAtFifthConifold
+import BinomialPowerSums.QuarticAtFifthConifoldModule
+import BinomialPowerSums.QuarticDixonDerivativeFields
+import BinomialPowerSums.QuarticDixonDerivativeTower
+import BinomialPowerSums.QuarticFifthJointComparison
+import BinomialPowerSums.QuarticFifthJointTurn
+import BinomialPowerSums.QuarticRepresentativeBasisCoordinates
+import BinomialPowerSums.QuarticRepresentativeDerivativeTower
+import BinomialPowerSums.QuarticRepresentativeSpanClassification
+import BinomialPowerSums.SeedAlternatingPrimitiveContinuation
+import BinomialPowerSums.SeedAlternatingProductRankContinuation
+import BinomialPowerSums.SeedBesselCompanionContinuation
+import BinomialPowerSums.SeedBesselMomentContinuation
+import BinomialPowerSums.SeedBesselTensorContinuation
+import BinomialPowerSums.SeedLowerImageContinuation
+import BinomialPowerSums.SeedOddPrimitiveArithmeticContinuation
+import BinomialPowerSums.SeedOrdinaryProductRankContinuation
+import BinomialPowerSums.SeedSymmetricImageContinuation
+import BinomialPowerSums.FormalNilpotentGauge
+import BinomialPowerSums.FormalNilpotentLogarithm
+import BinomialPowerSums.FormalNilpotentFundamental
+import BinomialPowerSums.FormalNilpotentSolutions
+import BinomialPowerSums.NilpotentExponentialBlocks
+import BinomialPowerSums.SeedBesselBasisContinuation
+import BinomialPowerSums.SeedBesselParameterContinuation
+import BinomialPowerSums.SeedBesselProductContinuation
+import BinomialPowerSums.RationalGermDerivativeFields
+import BinomialPowerSums.QuarticRepresentativeDerivativeFields
 import BinomialPowerSums.OrthogonalThreeOppositeRoot
 import BinomialPowerSums.QuarticFullGalois
 import BinomialPowerSums.QuarticOriginTranslationMatrices
@@ -305,7 +346,7 @@ import BinomialPowerSums.SimpleConstituentSerre
 import Lean.Util.CollectAxioms
 import Lean.Elab.Command
 
-/-! # Kernel recheck of the 13–14 December continuations
+/-! # Kernel recheck of the 13–15 December continuations
 
 The target modules are the new `BinomialPowerSums/*.lean` files relative
 to baseline commit `2609b3b671f56207d83b35703551d579b5e12846`.
@@ -325,6 +366,47 @@ run_cmd do
   let env := (← getEnv).setExporting false
   let opts ← getOptions
   let targets := #[
+    `BinomialPowerSums.CubicQuarticDixonDerivativeBase,
+    `BinomialPowerSums.CubicRepresentativeDerivativeFields,
+    `BinomialPowerSums.ThreeFamilyDerivativeFields,
+    `BinomialPowerSums.ThreeFamilyDerivativeTower,
+    `BinomialPowerSums.SeedChainKernelContinuation,
+    `BinomialPowerSums.SeedRestoredTaylorContinuation,
+    `BinomialPowerSums.SeedAlternatingTaylorContinuation,
+    `BinomialPowerSums.QuarticFifthJointField,
+    `BinomialPowerSums.DifferentialDirectSum,
+    `BinomialPowerSums.DifferentialFractionGeneration,
+    `BinomialPowerSums.FormalNilpotentMonodromy,
+    `BinomialPowerSums.FormalNilpotentTaylor,
+    `BinomialPowerSums.OrdinaryPointFundamental,
+    `BinomialPowerSums.QuarticAtFifthConifold,
+    `BinomialPowerSums.QuarticAtFifthConifoldModule,
+    `BinomialPowerSums.QuarticDixonDerivativeFields,
+    `BinomialPowerSums.QuarticDixonDerivativeTower,
+    `BinomialPowerSums.QuarticFifthJointComparison,
+    `BinomialPowerSums.QuarticFifthJointTurn,
+    `BinomialPowerSums.QuarticRepresentativeBasisCoordinates,
+    `BinomialPowerSums.QuarticRepresentativeDerivativeTower,
+    `BinomialPowerSums.QuarticRepresentativeSpanClassification,
+    `BinomialPowerSums.SeedAlternatingPrimitiveContinuation,
+    `BinomialPowerSums.SeedAlternatingProductRankContinuation,
+    `BinomialPowerSums.SeedBesselCompanionContinuation,
+    `BinomialPowerSums.SeedBesselMomentContinuation,
+    `BinomialPowerSums.SeedBesselTensorContinuation,
+    `BinomialPowerSums.SeedLowerImageContinuation,
+    `BinomialPowerSums.SeedOddPrimitiveArithmeticContinuation,
+    `BinomialPowerSums.SeedOrdinaryProductRankContinuation,
+    `BinomialPowerSums.SeedSymmetricImageContinuation,
+    `BinomialPowerSums.FormalNilpotentGauge,
+    `BinomialPowerSums.FormalNilpotentLogarithm,
+    `BinomialPowerSums.FormalNilpotentFundamental,
+    `BinomialPowerSums.FormalNilpotentSolutions,
+    `BinomialPowerSums.NilpotentExponentialBlocks,
+    `BinomialPowerSums.SeedBesselBasisContinuation,
+    `BinomialPowerSums.SeedBesselParameterContinuation,
+    `BinomialPowerSums.SeedBesselProductContinuation,
+    `BinomialPowerSums.RationalGermDerivativeFields,
+    `BinomialPowerSums.QuarticRepresentativeDerivativeFields,
     `BinomialPowerSums.OrthogonalThreeOppositeRoot,
     `BinomialPowerSums.QuarticFullGalois,
     `BinomialPowerSums.QuarticOriginTranslationMatrices,

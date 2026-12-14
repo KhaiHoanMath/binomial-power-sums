@@ -45,12 +45,37 @@ to be established.
 | The constituent occurs on the actual ambient compactification or a lower-degree boundary intersection | `DivisorialLog.simple_log_constituent_nonnegative` in [DivisorialMiddleDegree.lean](../BinomialPowerSums/DivisorialMiddleDegree.lean) |
 | Projectivity and a finite projective-space embedding of the chosen compactification | `ClosureResolution.resolved_projective` and `resolved_projective_embedding` in [TorusProjectiveDegree.lean](../geometry/BoundaryStrata/TorusProjectiveDegree.lean) |
 
+## Update of 15 December: complete formal residue comparison
+
+The new
+[`FormalNilpotentGauge`](../BinomialPowerSums/FormalNilpotentGauge.lean)
+constructs the normalized gauge for every rational-algebra-valued power
+series system with nilpotent residue. The complete formal solution
+classification in $R[L][[x]]$ is proved in
+[`FormalNilpotentSolutions`](../BinomialPowerSums/FormalNilpotentSolutions.lean).
+For logarithm translation $\tau:L\mapsto L+1$, the endpoint
+`FormalNilpotentFundamental.iterate_variation_eq_zero_iff` in
+[`FormalNilpotentMonodromy`](../BinomialPowerSums/FormalNilpotentMonodromy.lean)
+identifies every kernel of $(\tau-1)^q$ with the kernel of the
+corresponding residue power on initial data. The invariant solutions
+are exactly the Taylor solutions, as proved in
+[`FormalNilpotentTaylor`](../BinomialPowerSums/FormalNilpotentTaylor.lean).
+
+Thus a full formal nilpotent-residue model and its exact variation bounds
+are available without assuming a spanning system. A geometric proof must
+still put the relevant Gauss–Manin connection in that setting, establish
+its cohomological nilpotence bound, and identify the formal translation
+with the compatible geometric local action. The new algebraic comparison
+does not supply those geometric statements by itself.
+
 For the quartic, degree zero is already excluded, so the first additional
 geometric obstruction needed is degree one. For the fifth-power seed,
-degrees one and two remain. At other exponents, the current general
-geometric endpoint additionally retains simplicity and nonscalar
-constituent hypotheses; the full local block must also be connected to
-the actual minimal seed module.
+degrees one and two remain. At every exponent the bounded finite
+projective-filtration statement is unconditional, by
+[`ProjectiveConnectionFiltration`](../BinomialPowerSums/ProjectiveConnectionFiltration.lean).
+The sharper constituent arguments still distinguish simple and nonscalar
+modules, and the full local block must be connected to the actual minimal
+seed module.
 
 ## Why the existing residue filtration does not discharge the input
 
