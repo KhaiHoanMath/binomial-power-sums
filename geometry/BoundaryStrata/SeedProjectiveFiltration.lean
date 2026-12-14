@@ -21,8 +21,10 @@ namespace BinomialPowerSums.TorusProjectiveDegree
 open PeriodSubquotient DifferentialBound HarmonicPeriods DifferentialEquation
 open RelativePeriodAlgebra ParameterCotangent Filter Companions
 open AlgebraicGeometry CategoryTheory ProjectiveEmbedding ProjectivePolynomialChart
+open scoped LaurentSeries RatFunc HahnSeries PowerSeries
 noncomputable section
 local notation "K" => RatFunc ℚ
+attribute [local instance 2000] Ring.toIntAlgebra
 attribute [local instance] rationalParameter HasDerivedCategory.standard
 set_option backward.isDefEq.respectTransparency false
 set_option maxRecDepth 6000
@@ -140,17 +142,17 @@ theorem seed_minimal_operator_projective_filtration {r : ℕ} (hr : 2 ≤ r)
     (hl : M (Fin.last μ) ≠ 0) :
     BoundedProjectiveConnection (r-2)
       (scalarOperatorConnection (differentialCoefficients M)) := by
-  obtain ⟨n,rfl⟩ := Nat.exists_eq_add_of_le hr
+  obtain ⟨n,rfl⟩ : ∃ n : ℕ, r = n+2 := ⟨r-2, by omega⟩
   have hseed : BoundedProjectiveConnection n
       (formalDerivativeConnection (PowerSeries.mk u)) := by
     rcases Set.mem_insert_iff.mp hu with rfl | h
-    · simpa only [Nat.add_comm 2 n] using ordinary_seed_projective_filtration n
+    · exact ordinary_seed_projective_filtration n
     · obtain rfl := Set.mem_singleton_iff.mp h
-      simpa only [Nat.add_comm 2 n] using alternating_seed_projective_filtration n
+      exact alternating_seed_projective_filtration n
   have hsub := scalar_module_subquotient hμ hM hl
   have hclosed := IteratedExtension.subquotientClosed
     (projectiveDegreeAtMost_subquotientClosed n)
-  simpa only [Nat.add_sub_cancel_left] using hclosed hseed hsub
+  exact hclosed hseed hsub
 
 end
 end BinomialPowerSums.TorusProjectiveDegree
