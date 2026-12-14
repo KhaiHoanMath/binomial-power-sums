@@ -14,14 +14,12 @@ jobs:
       fail-fast: false
       matrix:
         module:
-          - FormalNilpotentSolutions
-          - NilpotentExponentialBlocks
-          - SeedBesselProductContinuation
-          - QuarticRepresentativeDerivativeFields
-          - MixedNineSpaces
-          - FifthCompanionFullGalois
-          - QuarticFullGalois
-          - SeedQuarticContinuation
+          - SeedOrdinaryProductRankContinuation
+          - QuarticDixonDerivativeFields
+          - QuarticAtFifthConifoldModule
+          - DifferentialDirectSum
+          - FormalNilpotentMonodromy
+          - FormalNilpotentTaylor
     steps:
       - uses: actions/checkout@v6
       - name: Install pinned Lean
@@ -61,6 +59,20 @@ jobs:
           from pathlib import Path
           import hashlib, json, shutil, subprocess
           modules = [
+              "SeedBesselCompanionContinuation",
+              "SeedBesselTensorContinuation",
+              "SeedSymmetricImageContinuation",
+              "SeedOrdinaryProductRankContinuation",
+              "QuarticRepresentativeSpanClassification",
+              "QuarticRepresentativeDerivativeTower",
+              "QuarticDixonDerivativeFields",
+              "OrdinaryPointFundamental",
+              "QuarticAtFifthConifold",
+              "QuarticAtFifthConifoldModule",
+              "DifferentialDirectSum",
+              "FormalNilpotentMonodromy",
+              "FormalNilpotentTaylor",
+
               "FormalNilpotentGauge",
               "FormalNilpotentLogarithm",
               "FormalNilpotentFundamental",
