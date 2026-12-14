@@ -1,14 +1,30 @@
 import BinomialPowerSums.AffineFlowPolynomial
-import BinomialPowerSums.PartialPrimeAffine
-import BinomialPowerSums.OrdinaryWeightedFirst
-import BinomialPowerSums.OrdinaryVariableStage
 import BinomialPowerSums.DifferentialAffineMatrix
 import BinomialPowerSums.DifferentialGaloisExtension
 import BinomialPowerSums.FifthCompanionAffineSystem
 import BinomialPowerSums.FifthCompanionAugmentedSystem
+import BinomialPowerSums.FifthCompanionField
+import BinomialPowerSums.FifthCompanionFieldActions
 import BinomialPowerSums.FifthCompanionJetBounds
-import BinomialPowerSums.PolynomialTranslationSpace
+import BinomialPowerSums.FifthCompanionNonsplitting
+import BinomialPowerSums.FifthCompanionTranslationSpace
+import BinomialPowerSums.FifthOriginFixedSolution
+import BinomialPowerSums.FifthRationalCorrection
+import BinomialPowerSums.FifthTranslationBlock
+import BinomialPowerSums.OrdinaryFirstCorrected
+import BinomialPowerSums.OrdinaryFirstVariableStage
+import BinomialPowerSums.OrdinaryVariableAllIndices
+import BinomialPowerSums.OrdinaryVariableIndices
+import BinomialPowerSums.OrdinaryVariableStage
+import BinomialPowerSums.OrdinaryWeightedFirst
+import BinomialPowerSums.PartialPrimeAffine
 import BinomialPowerSums.PolynomialTranslationCovariance
+import BinomialPowerSums.PolynomialTranslationOrbit
+import BinomialPowerSums.PolynomialTranslationSpace
+import BinomialPowerSums.SignedPrescribedSextic
+import BinomialPowerSums.SignedPrescribedSexticCertificate
+import BinomialPowerSums.SignedPrescribedSexticExtension
+import BinomialPowerSums.SignedPrescribedSexticMixed
 import BinomialPowerSums.FifthDerivativeMixed
 import BinomialPowerSums.AutomorphismConstantDescent
 import BinomialPowerSums.ConstantCoordinateAnnihilator
@@ -257,16 +273,32 @@ run_cmd do
   let opts ← getOptions
   let targets := #[
     `BinomialPowerSums.AffineFlowPolynomial,
-    `BinomialPowerSums.PartialPrimeAffine,
-    `BinomialPowerSums.OrdinaryWeightedFirst,
-    `BinomialPowerSums.OrdinaryVariableStage,
     `BinomialPowerSums.DifferentialAffineMatrix,
     `BinomialPowerSums.DifferentialGaloisExtension,
     `BinomialPowerSums.FifthCompanionAffineSystem,
     `BinomialPowerSums.FifthCompanionAugmentedSystem,
+    `BinomialPowerSums.FifthCompanionField,
+    `BinomialPowerSums.FifthCompanionFieldActions,
     `BinomialPowerSums.FifthCompanionJetBounds,
-    `BinomialPowerSums.PolynomialTranslationSpace,
+    `BinomialPowerSums.FifthCompanionNonsplitting,
+    `BinomialPowerSums.FifthCompanionTranslationSpace,
+    `BinomialPowerSums.FifthOriginFixedSolution,
+    `BinomialPowerSums.FifthRationalCorrection,
+    `BinomialPowerSums.FifthTranslationBlock,
+    `BinomialPowerSums.OrdinaryFirstCorrected,
+    `BinomialPowerSums.OrdinaryFirstVariableStage,
+    `BinomialPowerSums.OrdinaryVariableAllIndices,
+    `BinomialPowerSums.OrdinaryVariableIndices,
+    `BinomialPowerSums.OrdinaryVariableStage,
+    `BinomialPowerSums.OrdinaryWeightedFirst,
+    `BinomialPowerSums.PartialPrimeAffine,
     `BinomialPowerSums.PolynomialTranslationCovariance,
+    `BinomialPowerSums.PolynomialTranslationOrbit,
+    `BinomialPowerSums.PolynomialTranslationSpace,
+    `BinomialPowerSums.SignedPrescribedSextic,
+    `BinomialPowerSums.SignedPrescribedSexticCertificate,
+    `BinomialPowerSums.SignedPrescribedSexticExtension,
+    `BinomialPowerSums.SignedPrescribedSexticMixed,
 
     `BinomialPowerSums.FifthDerivativeMixed,
     `BinomialPowerSums.AutomorphismConstantDescent,
