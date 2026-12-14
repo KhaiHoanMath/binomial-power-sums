@@ -47,7 +47,11 @@ theorem sextuple_coefficient_determinant (e : Fin 6 → ℕ) (he : StrictMono e)
       have h := congrFun (sexticMap_reduced (e i) (hge i)) j
       have hmap (q : ℚ⟦X⟧) (k : Fin 6) : sexticMap q k =
           (((α k)*coeff k.val q+(β k)*coeff 0 q : ℚ) : ℝ) := by
-        fin_cases k <;> rfl
+        refine Fin.lastCases ?_ (fun l ↦ ?_) k
+        · simp only [sexticMap,LinearMap.pi_apply,Fin.lastCases_last]
+          rfl
+        · simp only [sexticMap,LinearMap.pi_apply,Fin.lastCases_castSucc]
+          fin_cases l <;> rfl
       rw [hmap] at h
       push_cast at h
       change -(α j : ℝ)*-((coeff j.val (halfReduced (e i)) : ℚ) : ℝ)+

@@ -93,7 +93,7 @@ theorem derivative_mem (x : E) (hx : x ∈ field) : x′ ∈ field := by
     rw [deriv_algebraMap]
     exact field.algebraMap_mem _
   | add x y _ _ hx hy =>
-    rw [map_add]
+    rw [Derivation.map_add (Differential.deriv : Derivation ℤ E E) x y]
     exact field.add_mem hx hy
   | mul x y hx hy hdx hdy =>
     rw [Derivation.leibniz,smul_eq_mul,smul_eq_mul]
@@ -157,7 +157,7 @@ theorem fundamentalUnit_generates :
 
 /-- The actual field is the fraction field of its actual fundamental solution ring. -/
 theorem fractionRing : IsFractionRing (solutionRing (K := K) fundamentalUnit) Extension := by
-  letI : FaithfulSMul (solutionRing (K := K) fundamentalUnit) Extension :=
+  let : FaithfulSMul (solutionRing (K := K) fundamentalUnit) Extension :=
     (faithfulSMul_iff_algebraMap_injective _ _).mpr Subtype.val_injective
   apply IsFractionRing.of_field
   intro x

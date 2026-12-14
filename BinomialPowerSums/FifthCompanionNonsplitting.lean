@@ -58,15 +58,16 @@ theorem combination_defect_rational (a b : ℂ) (v : FifthComplex.Module) :
   obtain ⟨p,hp⟩ := companion_log_defect_rational 1 v
   obtain ⟨q,hq⟩ := companion_log_defect_rational 2 v
   refine ⟨algebraMap ℂ K a*p+algebraMap ℂ K b*q,?_⟩
-  simp only [combination_apply,map_add,Derivation.leibniz,smul_eq_mul,
-    ambient_constant_derivative,mul_zero,add_zero,map_mul,← complex_constant_tower]
+  simp only [combination_apply,map_add (Differential.deriv : Derivation ℤ E E),
+    Derivation.leibniz,smul_eq_mul,ambient_constant_derivative,mul_zero,add_zero,
+    RingHom.map_add,RingHom.map_mul,← complex_constant_tower]
   linear_combination (algebraMap ℂ E a)*hp+(algebraMap ℂ E b)*hq
 
 /-- Origin monodromy fixes every such actual linear combination. -/
 theorem combination_origin_fixed (a b : ℂ) (v : FifthComplex.Module) :
     FifthComplex.turn (combination a b v) = combination a b v := by
-  simp only [combination_apply,map_add,map_mul,complex_constant_tower,
-    AlgEquiv.commutes,companion_origin_fixed (1 : Fin 3),
+  simp only [combination_apply,map_add FifthComplex.turn,map_mul FifthComplex.turn,
+    complex_constant_tower,AlgEquiv.commutes,companion_origin_fixed (1 : Fin 3),
     companion_origin_fixed (2 : Fin 3)]
 
 /-- The three canonical companion values in the common origin field. -/
@@ -76,9 +77,10 @@ def companionValues (j : Fin 3) : E :=
 theorem companionValues_independent : AlgebraicIndependent K companionValues := by
   have h := (LucasRelations.companions_independent (Label.ordinary 2)).map'
     (f := IsScalarTower.toAlgHom K L E) (algebraMap L E).injective
-  simpa only [Function.comp_def,companionValues,functional_single,
-    CompanionJets.jet,CompanionJets.series,Function.iterate_zero_apply,
-    Fin.val_zero,Label.companion,Nat.reduceAdd] using h
+  convert h using 1
+  funext j
+  rw [companionValues,functional_single]
+  rfl
 
 /-- An affine relation among the actual three companion values has
 zero coefficients at both positive companions. -/
@@ -96,10 +98,14 @@ private theorem positive_coefficients_zero (a b s : ℂ) (q : K)
       map_ofNat,← complex_constant_tower]
     linear_combination h
   have hz : P = 0 := (algebraicIndependent_iff.mp companionValues_independent) P hp
-  have ha := congrArg (MvPolynomial.coeff (Finsupp.single (1 : Fin 3) 1)) hz
-  have hb := congrArg (MvPolynomial.coeff (Finsupp.single (2 : Fin 3) 1)) hz
-  norm_num [P,MvPolynomial.coeff_sub,MvPolynomial.coeff_add,MvPolynomial.coeff_C_mul,
-    MvPolynomial.coeff_C,MvPolynomial.coeff_X] at ha hb
+  have hq : q = 0 := by
+    simpa [P] using congrArg (MvPolynomial.eval (0 : Fin 3 → K)) hz
+  have ha : algebraMap ℂ K a = 0 := by
+    simpa [P,hq,Pi.single_apply] using
+      congrArg (MvPolynomial.eval (Pi.single (1 : Fin 3) (1 : K))) hz
+  have hb : algebraMap ℂ K b = 0 := by
+    simpa [P,hq,Pi.single_apply] using
+      congrArg (MvPolynomial.eval (Pi.single (2 : Fin 3) (1 : K))) hz
   exact ⟨(algebraMap ℂ K).injective (ha.trans (map_zero _).symm),
     (algebraMap ℂ K).injective (hb.trans (map_zero _).symm)⟩
 
@@ -118,7 +124,8 @@ theorem combination_nonsplitting (a b : ℂ)
       connection.IsSolution (σ.val.toLinearMap.comp f-f) := by
     intro v
     change (σ.val (f v)-f v)′ = σ.val (f (connection.deriv v))-f (connection.deriv v)
-    rw [map_sub,σ.property]
+    rw [map_sub (Differential.deriv : Derivation ℤ Extension Extension)
+      (σ.val (f v)) (f v),σ.property]
     obtain ⟨q,hq⟩ := hrat v
     rw [sub_eq_iff_eq_add.mp hq,map_add,σ.val.commutes]
     ring
@@ -133,7 +140,7 @@ theorem combination_nonsplitting (a b : ℂ)
     algebraMap K E q+algebraMap K E (algebraMap ℂ K s)*(fundamentalMatrix 0 3 : E) at he
   rw [← complex_constant_tower,seed_column_value] at he
   have hseed : complexJet 0 = jet (ordinaryCompanion 5 0) 0 := by
-    simpa only [complexJet_eq_seedJet,Label.companion,Label.seedIndex,Nat.reduceAdd,
+    simp only [complexJet_eq_seedJet,Label.companion,Label.seedIndex,Nat.reduceAdd,
       Fin.val_zero]
   rw [hseed] at he
   simpa only [combination_apply,companionValues,functional_single,Fin.val_zero,

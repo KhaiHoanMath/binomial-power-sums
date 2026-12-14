@@ -107,7 +107,8 @@ theorem sextic_consecutive_positive : InitialConsecutivePositive sexticFunctions
     exact_mod_cast SexticCertificate.certificate_positive (r:=r+3) (by omega)
 
 private def fifthCoordinateMap : ℚ⟦X⟧ →ₗ[ℚ] ℝ :=
-  (Algebra.linearMap ℚ ℝ).comp ((-13860) • coeff 5 + (9767/2) • coeff 0)
+  (Algebra.linearMap ℚ ℝ).comp
+    ((-13860 : ℚ) • coeff 5 + (9767/2 : ℚ) • coeff 0)
 
 /-- The linear coefficient map realizing all six coordinates. -/
 def sexticMap : ℚ⟦X⟧ →ₗ[ℚ] (Fin 6 → ℝ) :=
@@ -118,14 +119,16 @@ theorem sexticMap_reduced (s : ℕ) (hs : 2 ≤ s) :
     sexticMap (halfReduced s) = fun i ↦ sexticFunctions i (s-2) := by
   funext i
   refine Fin.lastCases ?_ (fun k ↦ ?_) i
-  · change (((-13860)*coeff 5 (halfReduced s)+(9767/2)*coeff 0 (halfReduced s) : ℚ) : ℝ) =
+  · simp only [sexticMap,LinearMap.pi_apply,Fin.lastCases_last]
+    change (((-13860)*coeff 5 (halfReduced s)+(9767/2)*coeff 0 (halfReduced s) : ℚ) : ℝ) =
       (ExponentialCertificate.eval SexticCertificate.coordinate5 (s-2+3) : ℝ)
     rw [reduced_five,reduced_constant,show s-2+3=s+1 by omega]
     change (((-13860)*(-(quinticCoordinate (s+1)+9767)/13860)+(9767/2)*(-2) : ℚ) : ℝ) =
       (quinticCoordinate (s+1) : ℝ)
     push_cast
     ring
-  · change quinticMap (halfReduced s) k = sexticFunctions k.castSucc (s-2)
+  · simp only [sexticMap,LinearMap.pi_apply,Fin.lastCases_castSucc]
+    change quinticMap (halfReduced s) k = sexticFunctions k.castSucc (s-2)
     rw [sextic_prefix,quinticMap_reduced s hs]
 
 /-- Every six ordered prescribed parameters have independent normalized

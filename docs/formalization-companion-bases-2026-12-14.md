@@ -1,0 +1,192 @@
+# Prescribed companion indices and the complete fifth-power basis
+
+This continuation concerns Theorems 1.5 and 12.1. The statements below
+describe the new source endpoints. The complete branch is undergoing the
+strict build and kernel audit; this paragraph will be replaced with the
+checked revision before publication on the default branch.
+
+Write $K=\mathbb C(z)$. Let $E_{\mathrm{seed}}$ be the subfield of
+$\mathbb C((z))$ generated over $K$ by every derivative of every ordinary
+and alternating seed in the repository's label family. Write
+$A_{r,j}(z)$ and $B_{r,j}(z)$ for the canonical ordinary and normalized
+alternating companion generating series, respectively. Companion index
+zero is the corresponding seed.
+
+## Ordinary companions with individual indices
+
+For any index type $I$, any injective map $r:I\to\mathbb N$ with
+$r(i)\ge5$, and any independently chosen positive indices $j(i)$, the
+family
+
+$$
+  \bigl(A_{r(i),j(i)}\bigr)_{i\in I}
+$$
+
+is algebraically independent over $E_{\mathrm{seed}}$. The result applies
+to finite and infinite families. The theorem on the deformation rows
+allows all positive indices; for canonical recurrence companions, restrict
+to $j(i)<\lfloor(r(i)+1)/2\rfloor$. There is one selected positive row
+per distinct exponent in this new assertion.
+
+The main entry points are
+`Coincident.OrdinaryVariable.variable_positive_indices` and
+`variable_positive_indices_and_all_seeds` in
+[OrdinaryVariableAllIndices.lean](../BinomialPowerSums/OrdinaryVariableAllIndices.lean).
+The second statement adjoins all ordinary and alternating seed values to
+the independent family over $K$.
+
+The proof retains the harmonic reference while processing the prescribed
+indices in increasing prime weight. At index one, a quadratic correction
+turns the first flow into an affine flow whose reference velocity is one.
+At a higher index, the corresponding odd flow recovers the new rows while
+fixing the previously recovered rows and the unused harmonic velocities.
+An even flow recovers the auxiliary cubic reference. A polynomial change
+of coordinates then returns the original companion series. Finite
+character passes from finite index sets to arbitrary index types.
+
+The reusable affine lemma is
+[AffineFlowPolynomial.lean](../BinomialPowerSums/AffineFlowPolynomial.lean):
+a nonzero distinguished velocity in the coefficient ring and independent
+remaining velocities prevent a nonzero highest homogeneous part from
+vanishing after the affine substitution. The arithmetic version is
+[PartialPrimeAffine.lean](../BinomialPowerSums/PartialPrimeAffine.lean).
+
+## Six prescribed alternating exponents
+
+Let $0\le n\le6$, let $r_1,\ldots,r_n$ be distinct exponents, and choose
+
+$$
+  1\le j_i<\lfloor r_i/2\rfloor
+$$
+
+independently. Then $B_{r_i,j_i}$, for $1\le i\le n$, are jointly
+algebraically independent over $E_{\mathrm{seed}}$. There is no asymptotic
+cutoff or condition on the gaps between the exponents. As before, one
+companion is prescribed at each distinct exponent.
+
+The exact endpoint is
+`Coincident.SignedPrescribed.actual_prescribed_at_most_six_variable_indices`
+in [SignedPrescribedSexticAllIndices.lean](../BinomialPowerSums/SignedPrescribedSexticAllIndices.lean).
+Its `with_seeds` variant gives the joint family with all seed values over
+$K$. The generic recovery theorem also upgrades the existing uniform
+result: for every finite (n), there is one exponent cutoff working for
+every distinct family of size (n) and every admissible individual index
+assignment. See `uniform_actual_variable_indices` in
+[SignedPrescribedAllIndices.lean](../BinomialPowerSums/SignedPrescribedAllIndices.lean).
+
+The exact six-exponent argument extends the previous coefficient system
+by its fifth nonconstant harmonic coordinate. The consecutive determinant
+has 1,653 distinct exponential terms. Its leading base is (61\,122\,600).
+Exact integer positivity at exponent three and a domination inequality
+from exponent four prove positivity for the complete range. The discrete
+Chebyshev theorem then handles arbitrary gaps, and an ordering argument
+handles arbitrary injective exponent maps.
+
+[SignedPrescribedSexticCertificate.lean](../BinomialPowerSums/SignedPrescribedSexticCertificate.lean)
+checks the complete symbolic identity in Lean. The determinant is
+organized into a directed collection of named smaller-minor identities;
+the certificate is checked by kernel reduction. The supplemental
+[Python verifier](../verification/check_signed_sextic_certificate.py)
+independently reconstructs the coefficients by column multilinearity and
+Vandermonde determinants, and checks the fifth coordinate against the
+original binomial and harmonic recurrence. This Python calculation is
+not a premise of any Lean theorem.
+
+The six prescribed exponents also admit the existing two kinds of
+extension: a prescribed finite tail above one uniform cutoff, and a
+mixed family retaining every ordinary exponent at a fixed base index
+together with a prescribed pair at every higher ordinary index. The
+mixed endpoint uses a common signed index; it does not assert arbitrary
+individual indices in both signs simultaneously.
+
+## The full ordinary fifth-power companion field
+
+Let (G_j=A_{5,j}), for (j=0,1,2). The new endpoint is
+
+$$
+  \operatorname{trdeg}_{K}
+     K\bigl(G_j^{(k)}:0\le j\le2,\ k\ge0\bigr)=12.
+$$
+
+More precisely, the twelve elements
+
+$$
+  \bigl(G_j^{(k)}:0\le j\le2,\ 0\le k\le3\bigr)
+$$
+
+are algebraically independent and rationally generate that entire field.
+There is an explicit (K)-algebra equivalence with the fraction field of
+the polynomial ring in these twelve coordinates. Each companion adds
+exactly four to the relative transcendence degree in every injective
+ordering of the three companions.
+
+All public endpoints are in
+[FifthCompanionTranscendenceBasis.lean](../BinomialPowerSums/FifthCompanionTranscendenceBasis.lean):
+
+| Assertion | Lean declaration in `FifthCompanionJets` |
+| --- | --- |
+| The actual twelve Laurent-series jets are independent | `twelve_laurent_jets_independent` |
+| They form a transcendence basis of the full companion field | `candidateTuple_transcendenceBasis` |
+| The exact transcendence degree is twelve | `trdeg_twelve` |
+| The companion field is rational in the twelve jets | `fieldRationalEquiv` |
+| Every companion contributes four, in any injective order | `relativeDepth_eq_four` |
+| The manuscript's successive-degree formulation | `prescribed_increments` |
+| The manuscript's prescribed initial-tuple formulation | `prescribed_transcendenceBasis` |
+
+The field in this statement is the field of actual canonical companion
+series and their derivatives. It is distinct from the homogeneous
+Picard–Vessiot field used as an intermediate field in the proof.
+
+### Proof structure
+
+1. Construct the actual augmented differential field by adjoining the
+   eight initial jets of the two positive companions to the homogeneous
+   fifth-power solution field. A block fundamental matrix realizes this
+   as an actual differential solution field with the same constants.
+2. Lift homogeneous differential automorphisms to the augmented field,
+   and apply the relative fixed-field theorem. The existing proof of the
+   full homogeneous symplectic image supplies all the required actions.
+3. Form the vector space of translations preserving every polynomial
+   relation of the eight companion jets. Expressing translations in the
+   fundamental solution basis makes this space invariant under the
+   symplectic action.
+4. Show that no nonzero constant combination of the two companion
+   columns can lie in the homogeneous field. The nonsplitting argument
+   combines the central symplectic element, the actual origin-fixed
+   solution, and the proved independence of the three companion values.
+5. The invariant translation block is therefore the whole
+   eight-dimensional space. Translation invariance of a polynomial
+   relation forces that relation to be zero. Thus the eight positive
+   companion jets are independent over the homogeneous field.
+6. Combine them with the independent four-jet seed block over $K$,
+   descend to the original Laurent-series field, and use the proved
+   differential equations to generate all higher derivatives rationally.
+   The general relative-depth bounds then give the exact four-degree
+   increments in every order.
+
+The intermediate eight-jet lower bound and twelve-jet upper bound remain
+available in [FifthCompanionJetBounds.lean](../BinomialPowerSums/FifthCompanionJetBounds.lean).
+The final theorem identifies the upper bound exactly.
+
+## Precise remaining scope
+
+| Main result | What remains beyond this continuation |
+| --- | --- |
+| Theorem 1.5 | Arbitrary prescribed simultaneous collections across both signs, every exponent, and every intermediate companion at each exponent. In particular, the exact signed theorem has size at most six; the uniform theorem for larger sizes retains its cutoff. The new individual-index results select one positive companion per distinct exponent. |
+| Theorem 12.1 | The complete prescribed derivative bases and exact relative increments for arbitrary collections of exponents. The new twelve-coordinate result covers the full ordinary fifth-power singleton; joint independence with every other complete higher-exponent field is a further assertion. |
+| Proposition 11.3 | The general simplicity and local-monodromy comparison needed to force sharp middle degree. The current projective bounds remain (1\le m\le2) for the ordinary quartic and (1\le m\le3) for the ordinary fifth power. |
+
+The [monodromy audit](middle-degree-monodromy-audit-2026-12-14.md) checks
+the relevant Katz theorem against its primary source and explains the
+precise formal comparison still needed. No additional geometric axiom
+is introduced.
+
+## Verification
+
+Every new proof module is included in the root import and continuation
+audit. The strict build treats warnings as errors. The manuscript index
+checks the public declarations above. The axiom audit permits only
+`propext`, `Classical.choice`, and `Quot.sound`; the continuation audit
+also replays serialized declaration types and bodies through Lean's
+kernel. A separate component workflow builds the ordinary, signed, and
+fifth-power endpoints independently to expose failures in each part.

@@ -33,12 +33,20 @@ attribute [local instance] baseAlgebra inclusionAlgebra baseInclusionTower diffe
 attribute [local instance] differentialAlgebra inclusionDifferentialAlgebra
 attribute [local instance] constantAlgebra constantTower constantInclusionTower
 set_option backward.isDefEq.respectTransparency false
+set_option maxHeartbeats 800000
 set_option synthInstance.maxHeartbeats 2000
 
 local instance : Differential E := ⟨QuarticJet.Frobenius.logDerivative⟩
 local instance : Differential L := ⟨CompanionJets.laurentD⟩
 local instance : CharZero FifthSolutionField.Extension :=
   charZero_of_injective_algebraMap (algebraMap ℂ FifthSolutionField.Extension).injective
+
+local instance : _root_.Module K FifthSolutionField.Extension :=
+  @Algebra.toModule K FifthSolutionField.Extension _ _ FifthSolutionField.baseAlgebra
+local instance : _root_.Module K Extension := @Algebra.toModule K Extension _ _ baseAlgebra
+local instance : _root_.Module ℂ FifthSolutionField.Extension :=
+  @Algebra.toModule ℂ FifthSolutionField.Extension _ _ FifthSolutionField.constantAlgebra
+local instance : _root_.Module ℂ Extension := @Algebra.toModule ℂ Extension _ _ constantAlgebra
 
 /-- The actual inclusion of the homogeneous solution field. -/
 def homogeneousEmbedding : FifthSolutionField.Extension →ₐ[K] Extension :=
@@ -70,6 +78,9 @@ theorem homogeneousDifferentialAlgebra : DifferentialAlgebra FifthSolutionField.
 attribute [local instance] homogeneousTower homogeneousConstantTower
 attribute [local instance] homogeneousInclusionTower homogeneousDifferentialAlgebra
 
+local instance : _root_.Module FifthSolutionField.Extension Extension :=
+  @Algebra.toModule FifthSolutionField.Extension Extension _ _ homogeneousAlgebra
+
 theorem companion_functional_mem (j : Fin 2) (v : FifthComplex.Module) :
     functional (Companions.ordinaryCompanion 5 j.succ.val) v ∈ field := by
   rw [functional_basis_expansion]
@@ -98,7 +109,7 @@ theorem companion_difference_solution (j : Fin 2) (τ : Extension ≃ₐ[K] Exte
     connection.IsSolution (τ.toLinearMap.comp (companionFunctional j)-companionFunctional j) := by
   intro v
   change (τ (companionFunctional j v)-companionFunctional j v)′ = _
-  rw [map_sub,hτ]
+  rw [Derivation.map_sub (Differential.deriv : Derivation ℤ Extension Extension),hτ]
   obtain ⟨b,hb⟩ := companionFunctional_defect j v
   rw [sub_eq_iff_eq_add.mp hb,map_add,τ.commutes]
   change algebraMap K Extension b+τ (companionFunctional j (connection.deriv v))-
@@ -166,7 +177,7 @@ theorem extends_homogeneous_automorphism
       ∀ x : FifthSolutionField.Extension,
         τ (algebraMap FifthSolutionField.Extension Extension x) =
           algebraMap FifthSolutionField.Extension Extension (σ x) := by
-  letI := fractionRing
+  let := fractionRing
   exact exists_differential_automorphism_extension (C := ℂ)
     (fun a ha ↦ (constants a).mp ha)
     (fun c ↦ (constants _).mpr ⟨c,rfl⟩)
@@ -183,7 +194,8 @@ theorem relative_fundamentalUnit_generates :
     IntermediateField.adjoin FifthSolutionField.Extension
       (Set.range (coordinates fundamentalUnit)) = ⊤ := by
   apply top_unique
-  intro x _
+  intro x hxTop
+  clear hxTop
   have hx : x ∈ IntermediateField.adjoin K (Set.range (coordinates fundamentalUnit)) := by
     rw [fundamentalUnit_generates]
     trivial
@@ -197,7 +209,7 @@ theorem relative_fundamentalUnit_generates :
 
 theorem relative_fractionRing :
     IsFractionRing (solutionRing (K := FifthSolutionField.Extension) fundamentalUnit) Extension := by
-  letI : FaithfulSMul (solutionRing (K := FifthSolutionField.Extension) fundamentalUnit) Extension :=
+  let : FaithfulSMul (solutionRing (K := FifthSolutionField.Extension) fundamentalUnit) Extension :=
     (faithfulSMul_iff_algebraMap_injective _ _).mpr Subtype.val_injective
   apply IsFractionRing.of_field
   intro x
@@ -215,7 +227,7 @@ theorem fixed_over_homogeneous (x : Extension)
       (∀ a : Extension, (σ a)′ = σ a′) → σ x = x) :
     ∃ a : FifthSolutionField.Extension,
       algebraMap FifthSolutionField.Extension Extension a = x := by
-  letI := relative_fractionRing
+  let := relative_fractionRing
   exact DifferentialMatrix.fixed_element_mem_base (C := ℂ)
     (fun a ha ↦ (constants a).mp ha)
     (fun c ↦ (constants _).mpr ⟨c,rfl⟩)

@@ -19,6 +19,12 @@ set_option backward.isDefEq.respectTransparency false
 
 local notation "L" => LaurentSeries ℂ
 
+local instance seedBaseAlgebra : Algebra (RatFunc ℂ) (field seeds) :=
+  (field seeds).toSubalgebra.algebra
+
+local instance seedBaseTower : IsScalarTower (RatFunc ℂ) (field seeds) L :=
+  .of_algebraMap_eq (R:=RatFunc ℂ) (S:=field seeds) (A:=L) fun _ ↦ rfl
+
 /-- Finite arbitrary distinct exponents at least five with independently
 chosen positive companion indices. Auxiliary deformation rows are allowed. -/
 theorem finite_variable_positive_indices {ι : Type*} [Finite ι]
@@ -102,7 +108,7 @@ theorem variable_positive_indices {ι : Type*}
     (hinj.comp Subtype.val_injective) (fun i ↦ hj i.val)
   convert h using 1
   funext i
-  simp only [Function.comp_apply,U,rationalLift_apply,lift_mk,
+  simp only [U,rationalLift_apply,lift_mk,
     Nat.sub_add_cancel (by have := hr i.val; omega : 1 ≤ r i.val)]
 
 /-- The same variable-index family coexists with every ordinary and

@@ -13,7 +13,7 @@ in the companion nonsplitting argument.
 
 namespace BinomialPowerSums.FifthOriginFixedSolution
 
-open FifthComplex FifthSolutionField FifthConifoldCoordinates
+open PeriodSubquotient FifthComplex FifthSolutionField FifthConifoldCoordinates
 open scoped Differential RatFunc
 noncomputable section
 attribute [local instance 2000] Ring.toIntAlgebra

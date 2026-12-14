@@ -12,6 +12,7 @@ import BinomialPowerSums.FifthCompanionTranslationSpace
 import BinomialPowerSums.FifthOriginFixedSolution
 import BinomialPowerSums.FifthRationalCorrection
 import BinomialPowerSums.FifthTranslationBlock
+import BinomialPowerSums.GradedPrimeFlow
 import BinomialPowerSums.OrdinaryFirstCorrected
 import BinomialPowerSums.OrdinaryFirstVariableStage
 import BinomialPowerSums.OrdinaryVariableAllIndices
@@ -22,7 +23,11 @@ import BinomialPowerSums.PartialPrimeAffine
 import BinomialPowerSums.PolynomialTranslationCovariance
 import BinomialPowerSums.PolynomialTranslationOrbit
 import BinomialPowerSums.PolynomialTranslationSpace
+import BinomialPowerSums.SignedPrescribedAllIndices
+import BinomialPowerSums.SignedPrescribedFirstStage
+import BinomialPowerSums.SignedPrescribedGraded
 import BinomialPowerSums.SignedPrescribedSextic
+import BinomialPowerSums.SignedPrescribedSexticAllIndices
 import BinomialPowerSums.SignedPrescribedSexticCertificate
 import BinomialPowerSums.SignedPrescribedSexticExtension
 import BinomialPowerSums.SignedPrescribedSexticMixed
@@ -287,6 +292,7 @@ run_cmd do
     `BinomialPowerSums.FifthOriginFixedSolution,
     `BinomialPowerSums.FifthRationalCorrection,
     `BinomialPowerSums.FifthTranslationBlock,
+    `BinomialPowerSums.GradedPrimeFlow,
     `BinomialPowerSums.OrdinaryFirstCorrected,
     `BinomialPowerSums.OrdinaryFirstVariableStage,
     `BinomialPowerSums.OrdinaryVariableAllIndices,
@@ -297,7 +303,11 @@ run_cmd do
     `BinomialPowerSums.PolynomialTranslationCovariance,
     `BinomialPowerSums.PolynomialTranslationOrbit,
     `BinomialPowerSums.PolynomialTranslationSpace,
+    `BinomialPowerSums.SignedPrescribedAllIndices,
+    `BinomialPowerSums.SignedPrescribedFirstStage,
+    `BinomialPowerSums.SignedPrescribedGraded,
     `BinomialPowerSums.SignedPrescribedSextic,
+    `BinomialPowerSums.SignedPrescribedSexticAllIndices,
     `BinomialPowerSums.SignedPrescribedSexticCertificate,
     `BinomialPowerSums.SignedPrescribedSexticExtension,
     `BinomialPowerSums.SignedPrescribedSexticMixed,

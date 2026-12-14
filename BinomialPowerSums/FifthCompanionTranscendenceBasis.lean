@@ -100,7 +100,7 @@ theorem allTuple_coe (p : Fin 3 × Fin 4) :
       (FifthSolutionField.fundamentalMatrix i 3 : E) = _
     rw [FifthSolutionField.seed_column_value]
     have hseed : complexJet i.val = jet (ordinaryCompanion 5 0) i.val := by
-      simpa only [complexJet_eq_seedJet,Label.companion,Label.seedIndex,Nat.reduceAdd,Fin.val_zero]
+      simp only [complexJet_eq_seedJet,Label.companion,Label.seedIndex,Nat.reduceAdd,Fin.val_zero]
     rw [hseed]
     norm_num [map_div₀,map_ofNat,← mul_assoc]
   | succ j =>
@@ -138,6 +138,13 @@ theorem candidateTuple_transcendenceBasis : IsTranscendenceBasis K candidateTupl
 /-- Exact transcendence degree of the complete fifth-power companion field. -/
 theorem trdeg_twelve : Algebra.trdeg K Field = 12 := by
   simpa using candidateTuple_transcendenceBasis.cardinalMk_eq_trdeg.symm
+
+/-- The twelve initial jets are rational coordinates on the complete
+fifth-power companion derivative field. -/
+def fieldRationalEquiv :
+    FractionRing (MvPolynomial (Fin 3 × Fin 4) K) ≃ₐ[K] Field :=
+  (candidateTuple_independent.aevalEquivField.trans
+    (IntermediateField.equivOfEq candidateTuple_generates)).trans IntermediateField.topEquiv
 
 /-- Each companion contributes exactly four degrees in every injective
 ordering, including increasing canonical companion order. -/

@@ -56,6 +56,14 @@ local instance : _root_.Module K S := @Algebra.toModule K S _ _ FifthCompanionFi
 local instance : _root_.Module ℂ B := @Algebra.toModule ℂ B _ _ FifthSolutionField.constantAlgebra
 local instance : _root_.Module ℂ S := @Algebra.toModule ℂ S _ _ FifthCompanionField.constantAlgebra
 local instance : _root_.Module B S := @Algebra.toModule B S _ _ homogeneousAlgebra
+local instance : _root_.Module B B := Semiring.toModule
+local instance : _root_.Module S S := Semiring.toModule
+local instance : _root_.Module B (Fin 2 × Fin 4 → B) :=
+  Pi.Function.module (Fin 2 × Fin 4) B B
+local instance : _root_.Module ℂ (Fin 2 × Fin 4 → B) :=
+  Pi.Function.module (Fin 2 × Fin 4) ℂ B
+local instance : _root_.Module S (Fin 2 × Fin 4 → S) :=
+  Pi.Function.module (Fin 2 × Fin 4) S S
 
 /-- The eight initial positive-companion jets in the actual augmented field. -/
 def tuple (p : Fin 2 × Fin 4) : S :=
@@ -133,15 +141,18 @@ theorem translationSpace_separates (c : Fin 2 → ℂ)
   have hfixed (σ : S ≃ₐ[B] S) (hσ : ∀ x : S, (σ x)′ = σ x′) : σ z = z := by
     obtain ⟨d,hd,htrans⟩ := relative_translation σ hσ
     have hzero : (∑ j : Fin 2, algebraMap ℂ B (c j)*originSystem (d j) v) = 0 := by
-      have h := congrArg (fun x : Vector => originSystem x v) (hc d hd)
-      simpa only [map_sum,LinearMap.map_smul,map_zero,
-        Finset.sum_apply,Pi.smul_apply,Algebra.smul_def] using h
+      have he (j : Fin 2) : originSystem (c j • d j) v =
+          algebraMap ℂ B (c j)*originSystem (d j) v :=
+        congrFun (originSystem.map_smul (c j) (d j)) v
+      have h := congrFun (congrArg originSystem (hc d hd)) v
+      rw [map_sum,map_zero] at h
+      simpa only [Finset.sum_apply,he,Pi.zero_apply] using h
     have hzeroS := congrArg (algebraMap B S) hzero
     simp only [map_sum,map_mul,map_zero,
       ← IsScalarTower.algebraMap_apply ℂ B S] at hzeroS
     dsimp only [z]
     simp only [map_sum,map_mul,relative_constant]
-    have hsum := Finset.sum_congr (s := Finset.univ) (t := Finset.univ) rfl
+    have hsum := Finset.sum_congr (s₁ := Finset.univ) (s₂ := Finset.univ) rfl
       (fun j _ => congrArg (fun x : S => algebraMap ℂ S (c j)*x) (htrans j v))
     simp only [mul_sub,Finset.sum_sub_distrib] at hsum
     exact sub_eq_zero.mp (hsum.trans hzeroS)

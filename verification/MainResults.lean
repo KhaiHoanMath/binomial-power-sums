@@ -8,6 +8,24 @@ and its behavior at a Laurent pole. The commands print the public statements.
 
 open BinomialPowerSums
 
+/-! ## Continuation: individual companion indices and the complete fifth-power basis -/
+#check Coincident.OrdinaryVariable.variable_positive_indices
+#check Coincident.OrdinaryVariable.variable_positive_indices_and_all_seeds
+#check Coincident.SignedPrescribed.actual_prescribed_at_most_six
+#check Coincident.SignedPrescribed.actual_prescribed_at_most_six_with_seeds
+#check Coincident.SignedPrescribed.actual_prescribed_at_most_six_variable_indices
+#check Coincident.SignedPrescribed.actual_prescribed_at_most_six_variable_indices_with_seeds
+#check Coincident.SignedPrescribed.uniform_actual_variable_indices
+#check Coincident.SignedPrescribed.actual_sextuple_with_uniform_tail
+#check Coincident.SignedPrescribed.actual_sextuple_with_ordinary_tower
+#check FifthCompanionJets.twelve_laurent_jets_independent
+#check FifthCompanionJets.candidateTuple_transcendenceBasis
+#check FifthCompanionJets.trdeg_twelve
+#check FifthCompanionJets.fieldRationalEquiv
+#check FifthCompanionJets.relativeDepth_eq_four
+#check FifthCompanionJets.prescribed_increments
+#check FifthCompanionJets.prescribed_transcendenceBasis
+
 /-! ## Theorem 1.1.1. Least orders and leading characteristic polynomials -/
 example (r : ℕ) (hr : 0 < r) :
     HasLeastRecurrenceOrder (fun n ↦ (ordinary r n : ℂ)) ((r + 1) / 2) :=

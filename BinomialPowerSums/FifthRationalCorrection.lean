@@ -14,16 +14,22 @@ homogeneous correction is a scalar seed.
 
 namespace BinomialPowerSums.FifthRationalCorrection
 
-open FifthComplex FifthSolutionField FifthConifoldCoordinates FifthTransvectionOrbit
+open PeriodSubquotient FifthComplex FifthSolutionField FifthConifoldCoordinates FifthTransvectionOrbit
 open scoped Differential RatFunc
 noncomputable section
 attribute [local instance 2000] Ring.toIntAlgebra
+attribute [local instance] FifthComplex.parameter
 attribute [local instance] FifthSolutionField.baseAlgebra FifthSolutionField.differential
 attribute [local instance] FifthSolutionField.differentialAlgebra
 attribute [local instance] FifthSolutionField.constantAlgebra FifthSolutionField.constantTower
 set_option backward.isDefEq.respectTransparency false
 set_option synthInstance.maxHeartbeats 2000
 set_option maxHeartbeats 600000
+
+local instance : _root_.Module K Extension :=
+  @Algebra.toModule K Extension _ _ FifthSolutionField.baseAlgebra
+local instance : _root_.Module ℂ Extension :=
+  @Algebra.toModule ℂ Extension _ _ FifthSolutionField.constantAlgebra
 
 private theorem exists_negation : ∃ a : Automorphism,
     actionEquiv a = LinearEquiv.neg ℂ := by

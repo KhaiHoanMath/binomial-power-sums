@@ -157,7 +157,7 @@ theorem variable_higher_indices {ι : Type*}
     (fun i ↦ hr i.val) (hinj.comp Subtype.val_injective) (fun i ↦ hj i.val)
   convert h using 1
   funext i
-  simp only [Function.comp_apply,U,rationalLift_apply,lift_mk,
+  simp only [U,rationalLift_apply,lift_mk,
     Nat.sub_add_cancel (by have := hr i.val; omega : 1 ≤ r i.val)]
 
 end
