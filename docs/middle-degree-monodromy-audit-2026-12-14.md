@@ -11,31 +11,24 @@ The primary source is Nicholas M. Katz, *Nilpotent connections and the
 monodromy theorem: applications of a result of Turrittin*, Publications
 Mathématiques de l'IHÉS **39** (1970), 175–232,
 [DOI 10.1007/BF02684688](https://doi.org/10.1007/BF02684688).
-The author's [scanned paper](https://web.math.princeton.edu/~nmk/old/nilpconn.pdf)
-contains Theorem 14.3 on printed pages 230–231, corresponding to PDF pages
-57–58 when counted from one.
+Theorem 14.3 appears on printed pages 230–231 of the
+[author's scan](https://web.math.princeton.edu/~nmk/old/nilpconn.pdf)
+(PDF pages 57–58, counted from one).
 
-Theorem 14.3 treats a smooth variety over a function field of a smooth
-complex curve. After a finite field extension, it uses a smooth proper
-compactification with normal-crossing boundary. Its bound is the number
-of nonzero groups
+For a smooth variety over a complex curve's function field, it bounds
+local-monodromy nilpotence in degree $q$ by the number of nonzero groups
 
-\[
-H^b\bigl(X,\Omega^a_{X/L}(\log D)\bigr),\qquad a+b=q.
-\]
+$$
+H^b\bigl(X,\Omega^a_{X/L}(\log D)\bigr),\qquad a+b=q,
+$$
 
-Consequently the nilpotence exponent is at most \(q+1\): there are only
-\(q+1\) possible nonnegative pairs \((a,b)\). This applies to open varieties;
-properness of the original variety is not required. Theorem 14.1 is the
-proper version. The source's proof passes through logarithmic global
-nilpotence (Theorem 10.0), the regular-singular and local-monodromy theorem
-for globally nilpotent connections (Theorem 13.0), logarithmic comparison,
-and finite-base-change invariance.
+on a smooth proper compactification after finite base change. There are
+at most $q+1$ such pairs. The theorem includes open varieties; Theorem
+14.1 treats the proper case.
 
-Thus the citation used in the manuscript is appropriate. The missing
-step is its formal proof and its connection to the repository's actual
-solution field, rather than a change from \(q+1\) to a larger numerical
-bound.
+The manuscript's numerical bound is therefore appropriate. Its formal
+proof and compatibility with the actual local solution field remain
+to be established.
 
 ## What the existing Lean statements already provide
 

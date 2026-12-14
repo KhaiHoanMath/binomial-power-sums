@@ -139,18 +139,18 @@ All public endpoints are in
 
 The result transfers to every rational basis of the solution-germ space
 of every least-order recurrence for the ordinary fifth-power seed.
-For any three rational representatives $U_0,U_1,U_2$ of that basis, the
-twelve initial derivatives $U_i^{(k)}$, $0\le i\le2$, $0\le k\le3$, are
+For any rational sequence representatives $u_0,u_1,u_2$ of that basis,
+write $U_i(z)=\sum_{n\ge0}u_i(n)z^n$. The twelve initial derivatives $U_i^{(k)}$, $0\le i\le2$, $0\le k\le3$, are
 independent and rationally generate their complete derivative field.
 Finite changes to the chosen representatives are allowed.
 
 [CompanionJetBasisChange.lean](../BinomialPowerSums/CompanionJetBasisChange.lean)
-proves a reusable transfer theorem: rational spanning of sequence germs
-gives algebraic containment for every bounded derivative block. A finite
-change of representative contributes a polynomial, and differentiation
-keeps its contribution in the rational base field. Spanning in the
-reverse direction then transfers independence of a finite rectangular
-jet family to any same-sized rational basis.
+packages the existing bounded-jet spanning lemma in
+[HalfLengths.lean](../BinomialPowerSums/HalfLengths.lean) into a transfer
+theorem for finite rectangular independent families. A finite change of
+representative contributes a polynomial, whose derivatives stay in the
+rational base field. Spanning in the reverse direction then transfers
+independence to any same-sized rational basis.
 
 The concrete endpoints in
 [FifthCompanionRepresentativeJets.lean](../BinomialPowerSums/FifthCompanionRepresentativeJets.lean)
