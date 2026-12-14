@@ -63,4 +63,15 @@ theorem exp_sub_one_pow_ne_zero_iff {N : R} (hN : IsNilpotent N) (q : ℕ) :
     (IsNilpotent.exp N - 1) ^ q ≠ 0 ↔ N ^ q ≠ 0 :=
   not_congr (exp_sub_one_pow_eq_zero_iff hN q)
 
+/-- Every individual vector represented by right multiplication has the
+same nilpotent length for the residue and for the unipotent variation. -/
+theorem exp_sub_one_pow_mul_eq_zero_iff {N : R} (hN : IsNilpotent N)
+    (q : ℕ) (c : R) :
+    (IsNilpotent.exp N - 1) ^ q * c = 0 ↔ N ^ q * c = 0 := by
+  obtain ⟨d, hd⟩ := hN
+  have hnext : N ^ (d + 1) = 0 := by rw [pow_succ, hd, zero_mul]
+  rw [exp_sub_one_eq hnext, (commute_factor N d).mul_pow,
+    ((commute_factor N d).pow_pow q q).eq, mul_assoc]
+  exact ((factor_isUnit ⟨d, hd⟩ d).pow q).mul_right_eq_zero
+
 end BinomialPowerSums.NilpotentExponentialBlocks

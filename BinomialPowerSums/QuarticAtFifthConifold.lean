@@ -31,6 +31,9 @@ local instance : Differential ConifoldField.Field := ⟨ConifoldField.originalDe
 
 abbrev LocalField := ConifoldField.Field
 
+local instance : CharZero LocalField :=
+  charZero_of_injective_algebraMap (algebraMap ℂ LocalField).injective
+
 def parameterSeries : ℂ⟦X⟧ := PowerSeries.C (1/32)*(PowerSeries.X+1)
 
 def coefficients : Fin 4 → ℂ⟦X⟧ :=
@@ -113,22 +116,26 @@ private theorem derivative_embed (f : ℂ⟦X⟧) :
 
 private theorem embed_C (c : ℂ) :
     ConifoldField.embed (PowerSeries.C c) = algebraMap ℂ LocalField c := by
-  change algebraMap ConifoldField.Laurent LocalField
-    (algebraMap ℂ⟦X⟧ ConifoldField.Laurent (algebraMap ℂ ℂ⟦X⟧ c)) = _
-  rw [← IsScalarTower.algebraMap_apply ℂ ℂ⟦X⟧ ConifoldField.Laurent,
-    ← IsScalarTower.algebraMap_apply ℂ ConifoldField.Laurent LocalField]
+  have he : PrimeJet.emb (PowerSeries.C c) = algebraMap ℂ ConifoldField.Laurent c := by
+    rw [LaurentSeries.algebraMap_apply]
+    exact PowerSeries.coe_C c
+  change algebraMap ConifoldField.Laurent LocalField (PrimeJet.emb (PowerSeries.C c)) = _
+  rw [he]
+  exact (IsScalarTower.algebraMap_apply ℂ ConifoldField.Laurent LocalField c).symm
 
 theorem derivative_zero (j : Fin 3) :
     (fundamentalMatrix 0 j)′ = fundamentalMatrix 1 j := by
   change (ConifoldField.embed (formalMatrix 0 j))′ = ConifoldField.embed (formalMatrix 1 j)
   rw [derivative_embed,formalMatrix_derivative_zero,map_mul,embed_C]
-  norm_num [map_ofNat] <;> ring
+  simp only [map_div₀,map_one,map_ofNat]
+  field_simp
 
 theorem derivative_one (j : Fin 3) :
     (fundamentalMatrix 1 j)′ = fundamentalMatrix 2 j := by
   change (ConifoldField.embed (formalMatrix 1 j))′ = ConifoldField.embed (formalMatrix 2 j)
   rw [derivative_embed,formalMatrix_derivative_one,map_mul,embed_C]
-  norm_num [map_ofNat] <;> ring
+  simp only [map_div₀,map_one,map_ofNat]
+  field_simp
 
 theorem derivative_two (j : Fin 3) :
     (fundamentalMatrix 2 j)′ = -ConifoldField.embed ((coefficients 3)⁻¹)*
@@ -139,7 +146,7 @@ theorem derivative_two (j : Fin 3) :
   rw [derivative_embed,formalMatrix_derivative_two]
   simp only [map_mul,map_neg,map_add,embed_C,map_div₀,map_one,map_ofNat]
   dsimp only [fundamentalMatrix,Matrix.map_apply]
-  ring
+  field_simp <;> ring
 
 theorem scalar_equation (j : Fin 3) :
     ConifoldField.embed (coefficients 0)*fundamentalMatrix 0 j+

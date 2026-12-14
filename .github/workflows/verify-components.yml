@@ -15,11 +15,13 @@ jobs:
       matrix:
         module:
           - FormalNilpotentTaylor
-          - FormalNilpotentMonodromy
           - SeedOrdinaryProductRankContinuation
           - SeedBesselMomentContinuation
+          - SeedAlternatingProductRankContinuation
           - QuarticDixonDerivativeTower
+          - QuarticRepresentativeBasisCoordinates
           - QuarticFifthJointTurn
+          - DifferentialFractionGeneration
     steps:
       - uses: actions/checkout@v6
       - name: Install pinned Lean
@@ -60,6 +62,7 @@ jobs:
           import hashlib, json, shutil, subprocess
           modules = [
               "DifferentialDirectSum",
+              "DifferentialFractionGeneration",
               "FormalNilpotentMonodromy",
               "FormalNilpotentTaylor",
               "OrdinaryPointFundamental",
@@ -72,9 +75,13 @@ jobs:
               "QuarticRepresentativeBasisCoordinates",
               "QuarticRepresentativeDerivativeTower",
               "QuarticRepresentativeSpanClassification",
+              "SeedAlternatingPrimitiveContinuation",
+              "SeedAlternatingProductRankContinuation",
               "SeedBesselCompanionContinuation",
               "SeedBesselMomentContinuation",
               "SeedBesselTensorContinuation",
+              "SeedLowerImageContinuation",
+              "SeedOddPrimitiveArithmeticContinuation",
               "SeedOrdinaryProductRankContinuation",
               "SeedSymmetricImageContinuation",
               "FormalNilpotentGauge",

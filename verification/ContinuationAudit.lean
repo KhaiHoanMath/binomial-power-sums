@@ -1,4 +1,5 @@
 import BinomialPowerSums.DifferentialDirectSum
+import BinomialPowerSums.DifferentialFractionGeneration
 import BinomialPowerSums.FormalNilpotentMonodromy
 import BinomialPowerSums.FormalNilpotentTaylor
 import BinomialPowerSums.OrdinaryPointFundamental
@@ -11,9 +12,13 @@ import BinomialPowerSums.QuarticFifthJointTurn
 import BinomialPowerSums.QuarticRepresentativeBasisCoordinates
 import BinomialPowerSums.QuarticRepresentativeDerivativeTower
 import BinomialPowerSums.QuarticRepresentativeSpanClassification
+import BinomialPowerSums.SeedAlternatingPrimitiveContinuation
+import BinomialPowerSums.SeedAlternatingProductRankContinuation
 import BinomialPowerSums.SeedBesselCompanionContinuation
 import BinomialPowerSums.SeedBesselMomentContinuation
 import BinomialPowerSums.SeedBesselTensorContinuation
+import BinomialPowerSums.SeedLowerImageContinuation
+import BinomialPowerSums.SeedOddPrimitiveArithmeticContinuation
 import BinomialPowerSums.SeedOrdinaryProductRankContinuation
 import BinomialPowerSums.SeedSymmetricImageContinuation
 import BinomialPowerSums.FormalNilpotentGauge
@@ -333,7 +338,7 @@ import BinomialPowerSums.SimpleConstituentSerre
 import Lean.Util.CollectAxioms
 import Lean.Elab.Command
 
-/-! # Kernel recheck of the 13–14 December continuations
+/-! # Kernel recheck of the 13–15 December continuations
 
 The target modules are the new `BinomialPowerSums/*.lean` files relative
 to baseline commit `2609b3b671f56207d83b35703551d579b5e12846`.
@@ -354,6 +359,7 @@ run_cmd do
   let opts ← getOptions
   let targets := #[
     `BinomialPowerSums.DifferentialDirectSum,
+    `BinomialPowerSums.DifferentialFractionGeneration,
     `BinomialPowerSums.FormalNilpotentMonodromy,
     `BinomialPowerSums.FormalNilpotentTaylor,
     `BinomialPowerSums.OrdinaryPointFundamental,
@@ -366,9 +372,13 @@ run_cmd do
     `BinomialPowerSums.QuarticRepresentativeBasisCoordinates,
     `BinomialPowerSums.QuarticRepresentativeDerivativeTower,
     `BinomialPowerSums.QuarticRepresentativeSpanClassification,
+    `BinomialPowerSums.SeedAlternatingPrimitiveContinuation,
+    `BinomialPowerSums.SeedAlternatingProductRankContinuation,
     `BinomialPowerSums.SeedBesselCompanionContinuation,
     `BinomialPowerSums.SeedBesselMomentContinuation,
     `BinomialPowerSums.SeedBesselTensorContinuation,
+    `BinomialPowerSums.SeedLowerImageContinuation,
+    `BinomialPowerSums.SeedOddPrimitiveArithmeticContinuation,
     `BinomialPowerSums.SeedOrdinaryProductRankContinuation,
     `BinomialPowerSums.SeedSymmetricImageContinuation,
     `BinomialPowerSums.FormalNilpotentGauge,

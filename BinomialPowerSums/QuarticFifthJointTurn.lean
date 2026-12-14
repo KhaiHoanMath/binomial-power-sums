@@ -15,7 +15,7 @@ open scoped Differential RatFunc
 noncomputable section
 attribute [local instance 2000] Ring.toIntAlgebra
 attribute [local instance] rationalParameter rationalAlgebra parameter rationalDifferentialAlgebra
-attribute [local instance] Origin.algebra Origin.differential Origin.differentialAlgebra
+attribute [local instance] Origin.algebra Origin.constantAlgebra Origin.differential Origin.differentialAlgebra
 attribute [local instance] Origin.constantTower Origin.ringDifferential Conifold.ringDifferential
 attribute [local instance] ConifoldModule.baseAlgebra ConifoldModule.logBaseAlgebra
 attribute [local instance] FifthConifoldComplex.complexAlgebra

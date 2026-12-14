@@ -127,7 +127,7 @@ theorem field_eq_bot_of_span_eq_bot {ι : Type*} [Fintype ι]
   have hZ : germSpan Z = ⊥ := by simp [germSpan,Z]
   have he := field_eq_of_germSpan_eq U Z (hb.trans hZ.symm)
   have hr : range (fun p : Fin 0 × ℕ => jet (Z p.1) p.2) = ∅ := by
-    apply Set.eq_empty_iff_forall_not_mem.mpr
+    apply Set.eq_empty_iff_forall_notMem.mpr
     rintro _ ⟨⟨i,_⟩,_⟩
     exact Fin.elim0 i
   have hz : field Z = ⊥ := by
@@ -190,11 +190,9 @@ theorem spanDegree_eq_rank_formula {ι : Type*} [Fintype ι]
   · have hm : (seed : SequenceGerm) ∈ seedLine :=
       Submodule.subset_span (Set.mem_singleton _)
     rw [spanDegree,if_neg hb,if_pos hs,germRank,hs,seedLine_finrank,if_pos hm]
-    rfl
   by_cases hf : germSpan U = V
   · rw [spanDegree,if_neg hb,if_neg hs,if_pos hf,germRank,hf,solutions_finrank,
       if_pos seed_mem_solutions]
-    rfl
   · obtain ⟨u,_,hn,he⟩ := proper_nonzero_span_is_line U hU hb hf
     have hd : germRank U = 1 := by
       rw [germRank,he,singleton_span]
@@ -204,7 +202,6 @@ theorem spanDegree_eq_rank_formula {ι : Type*} [Fintype ι]
       apply hs
       exact eq_span_singleton_of_mem_of_finrank_eq_one hd h seed_ne_zero
     rw [spanDegree,if_neg hb,if_neg hs,if_neg hf,hd,if_neg hm]
-    rfl
 
 theorem family_trdeg_rank_formula {ι : Type*} [Fintype ι]
     (U : ι → ℕ → ℚ) (hU : ∀ i, (U i : SequenceGerm) ∈ V) :

@@ -133,6 +133,29 @@ theorem iterate_variation_solution (A : R⟦X⟧) (hA : IsNilpotent (coeff 0 A))
   conv_lhs => rw [solution_eq_fundamental A hA Y hY]
   exact iterate_variation_fundamental A hA (initial Y) q
 
+/-- The entire filtration by kernels of powers of variation is computed
+by the corresponding residue kernels on initial values. -/
+theorem iterate_variation_eq_zero_iff (A : R⟦X⟧) (hA : IsNilpotent (coeff 0 A))
+    (Y : LogSeries R) (hY : derivative Y = lift A * Y) (q : ℕ) :
+    (variation^[q]) Y = 0 ↔ (coeff 0 A) ^ q * initial Y = 0 := by
+  rw [iterate_variation_solution A hA Y hY,
+    (fundamental_isUnit A hA).mul_right_eq_zero]
+  have hc (c : R) : constant c = 0 ↔ c = 0 := by
+    constructor
+    · intro h
+      simpa only [initial_constant, map_zero] using congrArg initial h
+    · intro h
+      rw [h, map_zero]
+  rw [hc, NilpotentExponentialBlocks.exp_sub_one_pow_mul_eq_zero_iff hA q]
+
+/-- A solution is fixed by formal monodromy precisely when its initial
+value is in the residue kernel. -/
+theorem translation_fixed_iff (A : R⟦X⟧) (hA : IsNilpotent (coeff 0 A))
+    (Y : LogSeries R) (hY : derivative Y = lift A * Y) :
+    translation Y = Y ↔ coeff 0 A * initial Y = 0 := by
+  simpa only [Function.iterate_one, variation, sub_eq_zero, pow_one] using
+    iterate_variation_eq_zero_iff A hA Y hY 1
+
 /-- The formal monodromy bound on the whole solution space is exactly the residue bound. -/
 theorem monodromy_bound_iff (A : R⟦X⟧) (hA : IsNilpotent (coeff 0 A)) (q : ℕ) :
     (∀ Y : LogSeries R, derivative Y = lift A * Y → (variation^[q]) Y = 0) ↔

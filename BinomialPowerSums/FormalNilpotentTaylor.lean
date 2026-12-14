@@ -1,6 +1,6 @@
 module
 
-public import BinomialPowerSums.FormalNilpotentSolutions
+public import BinomialPowerSums.FormalNilpotentMonodromy
 
 /-! # Holomorphic solutions of a nilpotent-residue system
 
@@ -93,3 +93,33 @@ theorem existsUnique_taylor_solution (A : R⟦X⟧) (hA : IsNilpotent (coeff 0 A
     rw [((taylor_solution_iff A hA Y).mp hY.1).2, hY.2]
 
 end BinomialPowerSums.FormalNilpotentGauge
+
+namespace BinomialPowerSums.FormalNilpotentFundamental
+
+open PowerSeries
+
+variable {R : Type*} [Ring R] [Algebra ℚ R]
+
+/-- In the complete formal solution space, the monodromy-invariant
+solutions are exactly the log-free Taylor solutions. -/
+theorem translation_fixed_iff_taylor (A : R⟦X⟧) (hA : IsNilpotent (coeff 0 A))
+    (Y : LogSeries R) (hY : derivative Y = lift A * Y) :
+    translation Y = Y ↔ ∃ Z : R⟦X⟧, lift Z = Y := by
+  constructor
+  · intro hfixed
+    have hc := (translation_fixed_iff A hA Y hY).mp hfixed
+    refine ⟨FormalNilpotentGauge.gauge (K := ℚ) A hA * C (initial Y), ?_⟩
+    symm
+    calc
+      Y = fundamental A hA * constant (initial Y) := solution_eq_fundamental A hA Y hY
+      _ = lift (FormalNilpotentGauge.gauge (K := ℚ) A hA) *
+          C (Polynomial.C (initial Y)) := by
+        rw [fundamental, constant_apply, mul_assoc, ← map_mul,
+          FormalNilpotentLogarithm.exponential_mul_constant hA hc]
+      _ = lift (FormalNilpotentGauge.gauge (K := ℚ) A hA * C (initial Y)) := by
+        rw [map_mul]
+        simp only [lift, PowerSeries.map_C]
+  · rintro ⟨Z, rfl⟩
+    exact translation_lift Z
+
+end BinomialPowerSums.FormalNilpotentFundamental

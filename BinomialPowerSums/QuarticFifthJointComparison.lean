@@ -43,7 +43,10 @@ abbrev Ambient := ULift E
 @[instance_reducible] def algebra : Algebra K Ambient :=
   (ULift.ringEquiv.symm.toRingHom.comp (algebraMap K E)).toAlgebra
 
-attribute [local instance] algebra
+@[instance_reducible] def constantAlgebra : Algebra ℂ Ambient :=
+  (ULift.ringEquiv.symm.toRingHom.comp (algebraMap ℂ E)).toAlgebra
+
+attribute [local instance] algebra constantAlgebra
 
 def copy : E →ₐ[K] Ambient :=
   { ULift.ringEquiv.symm.toRingHom with commutes' := fun _ => rfl }
@@ -81,7 +84,7 @@ theorem constants (x : Ambient) (hx : x′ = 0) :
     ∃ c : ℂ, x = algebraMap ℂ Ambient c := by
   have hd : QuarticJet.Frobenius.logDerivative x.down = 0 := congrArg ULift.down hx
   obtain ⟨c,hc⟩ := FormalLog.Constants.logarithm_constants x.down hd
-  exact ⟨c,ULift.ext _ _ hc⟩
+  exact ⟨c,ULift.down_injective hc⟩
 
 theorem constant_derivative (c : ℂ) : (algebraMap ℂ Ambient c)′ = 0 := by
   rw [IsScalarTower.algebraMap_apply ℂ K Ambient,deriv_algebraMap,
@@ -202,7 +205,7 @@ abbrev Ring := solutionRing (K := K) fundamentalUnit
 
 end Conifold
 
-attribute [local instance] Origin.algebra Origin.differential Origin.differentialAlgebra
+attribute [local instance] Origin.algebra Origin.constantAlgebra Origin.differential Origin.differentialAlgebra
 attribute [local instance] Origin.constantTower Origin.ringDifferential Conifold.ringDifferential
 attribute [local instance] ConifoldModule.baseAlgebra ConifoldModule.logBaseAlgebra
 attribute [local instance] FifthConifoldComplex.complexAlgebra

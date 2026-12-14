@@ -1501,3 +1501,37 @@ example : AlgebraicIndependent (PrimeJet.field PrimeJet.seeds)
 #check QuarticRepresentativeDerivativeFields.seedLineField_trdeg
 #check QuarticRepresentativeDerivativeFields.seedLine_two_generated
 #check QuarticRepresentativeDerivativeFields.seedLine_two_independent
+
+/-! ## Full formal variation kernels and the Taylor criterion -/
+#check FormalNilpotentFundamental.translation_differential
+#check FormalNilpotentFundamental.iterate_variation_eq_zero_iff
+#check FormalNilpotentFundamental.monodromy_bound_iff
+#check FormalNilpotentFundamental.translation_fixed_iff_taylor
+#check FormalNilpotentGauge.existsUnique_taylor_solution
+
+/-! ## Actual products and both all-exponent restored ranks -/
+#check SeedBesselCompanionContinuation.restore_ordinary_primitive
+#check SeedBesselCompanionContinuation.restore_alternating_primitive
+#check SeedBesselMomentContinuation.moments_eq_restored_products
+#check SeedOrdinaryProductRankContinuation.ordinary_product_injective
+#check SeedOrdinaryProductRankContinuation.restoredProductSpace_finrank
+#check SeedOddPrimitiveArithmeticContinuation.oddSignedCompanion_linearIndependent
+#check SeedAlternatingProductRankContinuation.alternating_product_image_injective
+#check SeedAlternatingProductRankContinuation.restoredAlternatingProductSpace_finrank
+
+/-! ## Finite quartic families and arbitrary interleaved Dixon towers -/
+#check QuarticRepresentativeDerivativeFields.family_trdeg_rank_formula
+#check QuarticRepresentativeDerivativeFields.family_rational
+#check QuarticRepresentativeDerivativeFields.relative_trdeg
+#check QuarticRepresentativeDerivativeFields.pairRationalEquiv
+#check QuarticRepresentativeDerivativeFields.successive_transcendenceBasis
+#check QuarticRepresentativeDerivativeFields.mixed_family_rational
+#check QuarticRepresentativeDerivativeFields.mixed_relative_trdeg
+#check QuarticRepresentativeDerivativeFields.mixed_exact_increments
+#check QuarticRepresentativeDerivativeFields.mixed_successive_transcendenceBasis
+#check QuarticRepresentativeDerivativeFields.mixed_sum_lengths
+
+/-! ## Actual joint homogeneous origin/conifold comparison -/
+#check OrdinaryPoint.existsUnique_fundamental
+#check DifferentialMatrix.isFractionRing_generated_system
+#check QuarticFifthJoint.exists_supported_field_automorphism
