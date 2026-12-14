@@ -1,0 +1,58 @@
+name: Development relative-field checks
+on:
+  push:
+    branches: [work/relative-pv-2026-12-14]
+permissions:
+  contents: read
+concurrency:
+  group: relative-development-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: leanprover/lean-action@v1
+        with:
+          auto-config: false
+          build: false
+          test: false
+          lint: false
+          use-mathlib-cache: false
+      - name: Fetch compiled dependencies
+        shell: bash
+        run: |
+          lake env true
+          mapfile -t imports < <(grep -Erh --include='*.lean' '^(public )?import Mathlib' BinomialPowerSums StacksCore StacksFrontier .lake/packages/laguerre/PrimeNumberTheoremAnd | sed -nE 's/^(public )?import (Mathlib([.][A-Za-z0-9_]+)*).*$/\2/p' | sort -u)
+          lake exe cache get "${imports[@]}"
+      - name: Restore checked project modules
+        uses: actions/cache/restore@v4
+        with:
+          path: .lake/build
+          key: period-lean-v1-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-${{ github.sha }}
+          restore-keys: period-lean-v1-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-
+      - name: Check the new modules
+        shell: bash
+        run: |
+          mkdir -p development-logs/objects/BinomialPowerSums
+          failures=0
+          while read -r module; do
+            [ -z "$module" ] && continue
+            source="BinomialPowerSums/$module.lean"
+            output=".lake/build/lib/lean/BinomialPowerSums/$module.olean"
+            if lake env lean -DwarningAsError=true -o "$output" "$source" > "development-logs/$module.log" 2>&1; then
+              sha256sum "$source" >> development-logs/successful-source-sha256.txt
+              cp "$output" development-logs/objects/BinomialPowerSums/
+            else
+              cat "development-logs/$module.log"
+              failures=$((failures + 1))
+            fi
+          done < verification/DevelopmentModules.txt
+          echo "$failures" > development-logs/failures.txt
+          test "$failures" -eq 0
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: relative-development-logs
+          path: development-logs
+          include-hidden-files: true
