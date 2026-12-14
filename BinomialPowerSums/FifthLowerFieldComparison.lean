@@ -40,6 +40,17 @@ local instance lowerComparisonLaurentCharZero : CharZero L :=
 def ambientInclusion : Joint →ₐ[K] E :=
   FifthJointSolutionField.field.val.restrictScalars K
 
+local instance lowerComparisonLowerBaseAlgebra : Algebra K lowerField :=
+  lowerField.toSubalgebra.algebra
+local instance lowerComparisonLowerBaseModule : _root_.Module K lowerField :=
+  @Algebra.toModule K lowerField _ _ lowerComparisonLowerBaseAlgebra
+local instance lowerComparisonLowerInclusionAlgebra : Algebra lowerField Joint :=
+  lowerField.toAlgebra
+
+theorem ambientInclusion_fifth (x : F) :
+    ambientInclusion (algebraMap F Joint x) = algebraMap F E x :=
+  FifthJointSolutionField.field.val.commutes x
+
 /-- The lower factor in the joint field has exactly the already
 constructed lower origin field as its image. -/
 theorem lowerField_map : lowerField.map ambientInclusion = LowerOriginFundamental.field := by
@@ -95,6 +106,9 @@ theorem independent_of_scaled_seed_column
       lowerAmbientInclusion (algebraMap F Joint
         (algebraMap K F (1/6 : K) * FifthSolutionField.fundamentalMatrix i 3)) =
       QuarticJet.Frobenius.coefficient (FifthComplex.complexJet i.val) := by
+    change ambientInclusion (algebraMap F Joint
+      (algebraMap K F (1/6 : K) * FifthSolutionField.fundamentalMatrix i 3)) = _
+    rw [ambientInclusion_fifth,map_mul,← IsScalarTower.algebraMap_apply K F E]
     change (algebraMap K E (1/6 : K)) *
       (FifthSolutionField.fundamentalMatrix i 3 : E) = _
     rw [FifthSolutionField.seed_column_value]

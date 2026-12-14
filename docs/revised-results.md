@@ -30,6 +30,8 @@ compactifications, and simplicity of the ordinary quartic connection.
 
 The [Galois-descent continuation](formalization-galois-descent-2026-12-14.md) proves the full actual fifth-power symplectic image, every shifted four-derivative transcendence basis for its seed field, prescribed alternating quintuples and their uniform finite-tail extensions, and quartic simplicity over $\mathbb C(z)$.
 
+The [relative-field continuation](formalization-relative-fields-2026-12-14.md) proves the fifth seed’s relative degree four over the complete lower derivative field, its joint fifteen-element bases, independently chosen positive signed companion indices, uniform extension over arbitrary finite coefficient sets, and formal nilpotent-residue variation bounds.
+
 The numbering here follows the accompanying *Binomial power sums, monodromy and arithmetic*.
 The [construction notes](proof-comparison.md) explain the different formal
 proof routes. All names below are relative to `BinomialPowerSums`.
@@ -43,9 +45,9 @@ in `Label.ordinary s` or `Label.alternating s` is $s=r-3$.
 
 | Revised result | What Lean proves without additional mathematical hypotheses |
 | --- | --- |
-| Theorem 1.5 | Complete prescribed eight-space bases and every last companion of both signs. At a fixed positive signed index, every admissible prescribed quintuple is independent over all seed derivatives and can retain an arbitrary prescribed finite tail above one uniform cutoff. Mixed versions retain the quintuple with all ordinary exponents at a fixed index and a prescribed ordinary pair at every higher index. Arbitrary prescribed collections across all signs and indices remain unformalized. |
-| Proposition 11.3 | Sharp smooth projective realizations at exponents two and three. Actual resolved torus compactifications are projective over their original field and admit finite projective-space embeddings. Every nonscalar simple seed constituent occurs in $H^m$ of a smooth projective scheme of relative dimension $m\le r-2$. Actual $F_5$ has $1\le m\le3$; simplicity of $F_4$ gives $1\le m\le2$ and is now proved over $\mathbb C(z)$ as well as $\mathbb Q(z)$. General simplicity and sharp minimality remain unformalized. |
-| Theorem 12.1 | The exact eleven-element basis for the two cubics and ordinary quartic, higher derivative-pair independence, and the full actual fifth-power symplectic Galois image. Every four consecutive fifth-power derivatives form a transcendence basis of its complete seed derivative field over $\mathbb C(z)$, with exact transcendence degree four and a rational-function field presentation. Complete bases and exact successive relative transcendence degrees for all exponents remain unformalized. |
+| Theorem 1.5 | Complete prescribed eight-space bases and every last companion of both signs. Any five distinct prescribed alternating exponents admit independently chosen positive indices. For each fixed finite size, one cutoff works for all distinct exponent tuples and all admissible positive indices, including after adjoining any fixed finite set of ambient Laurent series. Any finite family already known to be independent can be retained. Arbitrary prescribed simultaneous collections across both signs and all intermediate indices remain unformalized. |
+| Proposition 11.3 | Sharp smooth projective realizations at exponents two and three. Actual resolved torus compactifications are projective over their original field. Every nonscalar simple seed constituent occurs in $H^m$ of a smooth projective scheme of relative dimension $m\le r-2$. Actual $F_5$ has $1\le m\le3$ and actual $F_4$ has $1\le m\le2$. Formal nilpotent-residue bounds now imply variation bounds for all horizontal solutions. General simplicity and the actual geometric bound excluding lower smooth degrees remain unformalized. |
+| Theorem 12.1 | The exact eleven-element lower basis, higher derivative-pair independence, and full actual fifth-power symplectic image. Every shifted fifth-power quartet is now a basis over the complete lower derivative field, giving relative degree four and total degree fifteen. The symplectic action has actual lifts fixing the whole lower solution factor. Complete bases and exact successive relative degrees for positive fifth-power companions and all higher exponents remain unformalized. |
 | Theorem A.3 | The four degree bounds, existence at degree $D_*$ with all required row factors, and the upper bound for the primitive degree. |
 | Proposition A.4 | The prescribed coefficient and certificate divisibilities at all negative rows and the support of the pure row factors. |
 
@@ -192,6 +194,17 @@ proves simplicity of the actual rank-three quartic connection;
 [QuarticProjectiveDegree](../geometry/BoundaryStrata/QuarticProjectiveDegree.lean)
 gives its realization with $1\le m\le2$. Exclusion of the remaining lower
 degrees is still open.
+
+The new [formal regular-singular construction](../BinomialPowerSums/NilpotentResidueGauge.lean)
+constructs a normalized gauge and logarithmic fundamental matrix for a
+system with nilpotent residue. If the residue has $q$-th power zero,
+[RegularSingularMonodromy](../BinomialPowerSums/RegularSingularMonodromy.lean)
+proves that $q$ iterations of logarithm variation annihilate the matrix.
+[RegularSingularSolutionMonodromy](../BinomialPowerSums/RegularSingularSolutionMonodromy.lean)
+proves the same bound for every horizontal solution under the explicit
+no-new-constants hypothesis. The actual geometric residue bound for an
+arbitrary smooth Gauss–Manin connection still has to be established
+before these lemmas give the required lower-degree exclusions.
 
 The new [degree-sensitive comparison](formalization-continuation-2026-12-13.md#degree-sensitive-geometry)
 retains the residue degree on the actual resolved compactification.
@@ -386,6 +399,26 @@ exponent, and intermediate index remains open. Arbitrary prescribed
 small-exponent families of cardinality at least six are not settled by
 these theorems.
 
+### Independently chosen signed indices and finite coefficient sets
+
+[SignedPrescribedAllIndices](../BinomialPowerSums/SignedPrescribedAllIndices.lean)
+removes the common-index restriction. Any five prescribed distinct
+alternating exponents $4\le r_0<\cdots<r_4$ admit independently chosen
+indices $0<j_i<\lfloor r_i/2\rfloor$. For each finite cardinality there
+is one cutoff working for every injective exponent tuple and every
+admissible positive index assignment. First and higher indices may mix.
+
+[SignedPrescribedVariableExtension](../BinomialPowerSums/SignedPrescribedVariableExtension.lean)
+proves the uniform assertion over the field obtained by adjoining any
+fixed finite set of Laurent series to the field of all seed derivatives.
+No independence assumption is made on that finite set. Its joint-family
+version retains any finite family already proved independent, and its
+quintuple version retains five arbitrary initial exponents with their
+own indices and adjoins a prescribed finite uniform tail. The cutoff is
+existential and independent of all tail index choices and gaps. These
+endpoints choose one companion per distinct exponent; simultaneous
+multiple intermediate indices at the same exponent remain open.
+
 ### Three ordinary first companions and the larger mixed family
 
 [`Coincident.OrdinaryBlocks.ordinary_triple`](../BinomialPowerSums/CoincidentOrdinaryTriple.lean)
@@ -472,11 +505,35 @@ derivative field.
 now proves that every such quartet is algebraically independent, hence
 a transcendence basis. The exact transcendence degree of this single-seed
 field over $\mathbb C(z)$ is four. Each quartet gives a rational-function
-field presentation. This does not yet compute successive relative degrees
-over fields generated by all derivatives of other seeds.
+field presentation. The new relative theorem below computes the degree over
+the complete lower cubic and quartic companion derivative field.
 [FifthDerivativeMixed](../BinomialPowerSums/FifthDerivativeMixed.lean)
 retains any one shifted quartet jointly with one arbitrary derivative of
 every other seed and every last positive companion of both signs.
+
+### The fifth seed over the complete lower derivative field
+
+Let $E_0$ be `CompanionJets.jetField QuarticJet.triple`, containing every
+derivative of the ordinary cubic companions at indices zero and one,
+the alternating cubic seed, and the ordinary quartic companions at
+indices zero and one. Its exact transcendence degree over $K=\mathbb C(z)$
+is eleven. [FifthRelativeGalois](../BinomialPowerSums/FifthRelativeGalois.lean)
+proves independence of the first four fifth-power seed derivatives over
+this actual coefficient field.
+
+[FifthRelativeDerivativeBasis](../BinomialPowerSums/FifthRelativeDerivativeBasis.lean)
+then proves that every four consecutive derivatives generate the complete
+relative field and form a relative transcendence basis. The relative
+transcendence degree is four, the total degree is fifteen, and any shifted
+quartet together with the lower eleven jets is a joint transcendence basis.
+[FifthRelativeFullImage](../BinomialPowerSums/FifthRelativeFullImage.lean)
+records every symplectic isometry with a differential joint-field lift
+fixing the complete lower solution factor. The proof constructs augmented
+lower systems, compares them at the fifth conifold over the already fixed
+fifth solution field, and uses the normal subgroup generated by its
+conifold transvection flow. No relative independence hypothesis remains
+in the actual endpoints. The positive fifth-power companions and the
+unrestricted higher enumeration remain outside this computation.
 
 ### Comparing the actual fifth-power fundamental fields
 

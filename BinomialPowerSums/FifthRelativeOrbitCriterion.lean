@@ -34,18 +34,16 @@ local instance ambientFifthSMul : SMul F S := aF.toSMul
 local instance ambientBaseModule : Module K S := @Algebra.toModule K S _ _ aK
 local instance ambientFifthModule : Module F S := @Algebra.toModule F S _ _ aF
 
-variable [IsScalarTower K F S] [Differential S]
+variable [Differential S]
 
 /-- A differential lift of an actual fifth-power automorphism. -/
 structure IsLift (σ : Automorphism) (τ : S ≃ₐ[K] S) : Prop where
   differential : ∀ x : S, τ x′ = (τ x)′
   compatible : ∀ x : F, τ (algebraMap F S x) = algebraMap F S (σ.val x)
 
-omit [IsScalarTower K F S] in
 theorem lift_one : IsLift (1 : Automorphism) (1 : S ≃ₐ[K] S) :=
   ⟨fun _ => rfl,fun _ => rfl⟩
 
-omit [IsScalarTower K F S] in
 theorem IsLift.mul {σ ρ : Automorphism} {τ ν : S ≃ₐ[K] S}
     (hτ : IsLift σ τ) (hν : IsLift ρ ν) : IsLift (σ*ρ) (τ*ν) := by
   constructor
@@ -56,7 +54,6 @@ theorem IsLift.mul {σ ρ : Automorphism} {τ ν : S ≃ₐ[K] S}
     change τ (ν (algebraMap F S x)) = algebraMap F S (σ.val (ρ.val x))
     rw [hν.compatible,hτ.compatible]
 
-omit [IsScalarTower K F S] in
 theorem IsLift.inv {σ : Automorphism} {τ : S ≃ₐ[K] S}
     (hτ : IsLift σ τ) : IsLift σ⁻¹ τ⁻¹ := by
   constructor
@@ -141,10 +138,9 @@ theorem relative_column_orbit (j : Fin 4) (c : Fin 4 → ℂ) (hc : c ≠ 0) :
   change (actionMatrix σ).mulVec (Pi.single j 1) = c at hej
   simpa only [Matrix.mulVec_single_one,Matrix.col_apply] using congrFun hej i
 
-variable [Algebra ℂ S] [IsScalarTower ℂ K S] [IsScalarTower ℂ F S]
+variable [IsScalarTower K F S] [Algebra ℂ S] [IsScalarTower ℂ F S]
 
 include hstable hlift hflow in
-omit [IsScalarTower ℂ K S] in
 /-- Full relative column independence, with any nonzero rational scaling. -/
 theorem scaled_column_independent (j : Fin 4) (a : K) (ha : a ≠ 0) :
     AlgebraicIndependent B

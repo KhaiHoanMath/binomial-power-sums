@@ -1,3 +1,5 @@
+import BinomialPowerSums.FifthRelativeFieldDisjoint
+import BinomialPowerSums.FixedFieldLinearDisjoint
 import BinomialPowerSums.FifthLowerFieldComparison
 import BinomialPowerSums.RegularSingularSolutionMonodromy
 import BinomialPowerSums.SignedPrescribedVariableExtension
@@ -281,6 +283,8 @@ run_cmd do
   let env := (← getEnv).setExporting false
   let opts ← getOptions
   let targets := #[
+    `BinomialPowerSums.FifthRelativeFieldDisjoint,
+    `BinomialPowerSums.FixedFieldLinearDisjoint,
     `BinomialPowerSums.FifthLowerFieldComparison,
     `BinomialPowerSums.RegularSingularSolutionMonodromy,
     `BinomialPowerSums.DifferentialGaloisExtension,

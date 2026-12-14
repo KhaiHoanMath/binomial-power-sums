@@ -5,7 +5,7 @@ import BinomialPowerSums.FifthDerivativeTranscendenceBasis
 
 Once the initial quartet is independent over an intermediate field, the
 proved differential equation gives the complete relative field, every
-shifted quartet, and a rational-function presentation. The input is
+shifted quartet, and the exact relative transcendence degree. The input is
 explicitly relative independence; concrete applications must prove it.
 -/
 

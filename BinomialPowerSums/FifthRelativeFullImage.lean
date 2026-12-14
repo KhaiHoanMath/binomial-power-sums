@@ -67,5 +67,28 @@ theorem full_symplectic_lifts (e : Vector ≃ₗ[ℂ] Vector)
   obtain ⟨σ,⟨τ,hτ,hfix⟩,hσ⟩ := hem
   exact ⟨σ,τ,hτ,hfix,hσ⟩
 
+/-- Every prescribed fifth-field automorphism extends while fixing the
+whole lower fundamental field pointwise. -/
+theorem lift_fifth_fixing_lower (σ : Automorphism) :
+    ∃ τ : Joint ≃ₐ[FifthComplex.K] Joint, IsLift σ τ ∧
+      ∀ x ∈ FifthJointSolutionField.lowerField, τ x = x := by
+  obtain ⟨ρ,τ,hτ,hfix,hρ⟩ := full_symplectic_lifts (actionEquiv σ)
+    (actionMatrix_preserves σ)
+  have hρσ : ρ = σ := actionHom_injective hρ
+  subst ρ
+  exact ⟨τ,hτ,hfix⟩
+
+/-- The actual fifth and lower Picard--Vessiot factors intersect only
+in the original rational-function field. -/
+theorem fifth_lower_intersection (a : FifthSolutionField.Extension)
+    (ha : algebraMap FifthSolutionField.Extension Joint a ∈
+      FifthJointSolutionField.lowerField) :
+    ∃ b : FifthComplex.K, algebraMap FifthComplex.K FifthSolutionField.Extension b = a := by
+  apply fixed_element_mem_base
+  intro σ
+  obtain ⟨τ,hτ,hfix⟩ := lift_fifth_fixing_lower σ
+  apply (algebraMap FifthSolutionField.Extension Joint).injective
+  exact (hτ.compatible a).symm.trans (hfix _ ha)
+
 end
 end BinomialPowerSums.FifthRelativeFullImage

@@ -22,6 +22,8 @@ FifthRelativeOrbitCriterion
 FifthRelativeGalois
 FifthRelativeDerivativeBasis
 FifthRelativeFullImage
+FixedFieldLinearDisjoint
+FifthRelativeFieldDisjoint
 GradedPrimeFlow
 UniformFiniteExtension
 GradedUniformFiniteExtension

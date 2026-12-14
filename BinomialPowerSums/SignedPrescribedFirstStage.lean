@@ -90,6 +90,7 @@ theorem first_coordinates_of_reduced {ι : Type*} [Finite ι]
       (hx a) (reduced_first_two (s a)) first_one_zero
       (fun i ↦ (hx i.val).sub (hx a))
       (fun i ↦ by
+        change First 1 (halfReduced (s i.val)-halfReduced (s a)) 0
         simpa only [sub_self] using
           ((reduced_first_two (s i.val)).sub (reduced_first_two (s a)))) hbP
     have hpL := hp.map' (f:=IsScalarTower.toAlgHom seedCoefficientRing ℂ⟦X⟧ L)
@@ -206,11 +207,14 @@ theorem first_replace_mixed {ι κ : Type*} [Finite ι] [Finite κ] [Nonempty κ
   classical
   let a : κ := Classical.choice inferInstance
   let τ := {i : κ // i≠a}
+  let e₀ : Option ι ≃ ι ⊕ PUnit.{1} := Equiv.optionEquivSumPUnit ι
+  let e₁ : τ ⊕ PUnit.{1} ≃ κ :=
+    (Equiv.optionEquivSumPUnit τ).symm.trans (Equiv.optionSubtypeNe a)
   let e : Option ι ⊕ τ ≃ ι ⊕ κ :=
-    (Equiv.sumCongr (Equiv.optionEquivSumPUnit ι) (Equiv.refl τ)).trans
-      ((Equiv.sumAssoc ι PUnit τ).trans
+    (Equiv.sumCongr e₀ (Equiv.refl τ)).trans
+      ((Equiv.sumAssoc ι PUnit.{1} τ).trans
         (Equiv.sumCongr (Equiv.refl ι)
-          ((Equiv.sumComm PUnit τ).trans (Equiv.subtypeNeSumPUnit a))))
+          ((Equiv.sumComm PUnit.{1} τ).trans e₁)))
   have ho : AlgebraicIndependent E
       (Sum.elim (fun o : Option ι ↦ o.elim (rationalLift (v a))
         (fun i ↦ rationalLift (y i))) (fun i : τ ↦ rationalLift (v i.val))) := by
