@@ -1,3 +1,14 @@
+import BinomialPowerSums.AffineFlowPolynomial
+import BinomialPowerSums.PartialPrimeAffine
+import BinomialPowerSums.OrdinaryWeightedFirst
+import BinomialPowerSums.OrdinaryVariableStage
+import BinomialPowerSums.DifferentialAffineMatrix
+import BinomialPowerSums.DifferentialGaloisExtension
+import BinomialPowerSums.FifthCompanionAffineSystem
+import BinomialPowerSums.FifthCompanionAugmentedSystem
+import BinomialPowerSums.FifthCompanionJetBounds
+import BinomialPowerSums.PolynomialTranslationSpace
+import BinomialPowerSums.PolynomialTranslationCovariance
 import BinomialPowerSums.FifthDerivativeMixed
 import BinomialPowerSums.AutomorphismConstantDescent
 import BinomialPowerSums.ConstantCoordinateAnnihilator
@@ -245,6 +256,18 @@ run_cmd do
   let env := (← getEnv).setExporting false
   let opts ← getOptions
   let targets := #[
+    `BinomialPowerSums.AffineFlowPolynomial,
+    `BinomialPowerSums.PartialPrimeAffine,
+    `BinomialPowerSums.OrdinaryWeightedFirst,
+    `BinomialPowerSums.OrdinaryVariableStage,
+    `BinomialPowerSums.DifferentialAffineMatrix,
+    `BinomialPowerSums.DifferentialGaloisExtension,
+    `BinomialPowerSums.FifthCompanionAffineSystem,
+    `BinomialPowerSums.FifthCompanionAugmentedSystem,
+    `BinomialPowerSums.FifthCompanionJetBounds,
+    `BinomialPowerSums.PolynomialTranslationSpace,
+    `BinomialPowerSums.PolynomialTranslationCovariance,
+
     `BinomialPowerSums.FifthDerivativeMixed,
     `BinomialPowerSums.AutomorphismConstantDescent,
     `BinomialPowerSums.ConstantCoordinateAnnihilator,
