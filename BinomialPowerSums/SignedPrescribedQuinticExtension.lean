@@ -68,7 +68,7 @@ private theorem coefficient_limit (k : ℕ) :
   convert h using 1
   funext s
   rw [halfReduced_eq,pow_succ]
-  field_simp
+  field_simp [hp] <;> ring
 
 /-- A fixed prescribed quintuple remains independent after adjoining any
 prescribed increasing finite tail above one common threshold. -/
@@ -134,6 +134,7 @@ theorem actual_quintuple_with_uniform_tail (e : Fin 5 → ℕ) (he : StrictMono 
     have h := he hik
     have hi := hge i
     have hk := hge k
+    change e i-1 < e k-1
     omega
   obtain ⟨N,hN⟩ := quintuple_with_uniform_tail (fun i ↦ e i-1) hm
     (by omega) n j hj (by simpa only [Nat.sub_add_cancel (by omega : 1 ≤ e 0)] using hje)
@@ -143,6 +144,7 @@ theorem actual_quintuple_with_uniform_tail (e : Fin 5 → ℕ) (he : StrictMono 
     have h := ht hik
     have hi := hT i
     have hk := hT k
+    change t i-1 < t k-1
     omega
   have h := hN (fun i ↦ t i-1) htm (by intro i; have := hT i; omega)
   convert h using 1

@@ -53,6 +53,7 @@ theorem actual_quintuple_with_ordinary_tower
     have h := he hij
     have hi := hge i
     have hj := hge j
+    change e i-1 < e j-1
     omega
   have h := quintuple_with_ordinary_tower b hb P Q hpq (fun i ↦ e i-1) hm
     (by omega) k hk (by simpa only [Nat.sub_add_cancel (by omega : 1 ≤ e 0)] using hke)

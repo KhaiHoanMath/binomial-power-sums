@@ -49,7 +49,7 @@ jobs:
           mkdir -p development-check/objects/BinomialPowerSums
           failed=0
           case '${{ matrix.lane }}' in
-            foundations) modules='DifferentialIdealQuotient DifferentialSolutionRingSimple DifferentialConstantSeparation TensorNilpotentDescent DifferentialSolutionRingAutomorphism DifferentialGaloisFixedField FifthGaloisFixedField' ;;
+            foundations) modules='DifferentialIdealQuotient DifferentialSolutionRingSimple DifferentialConstantSeparation TensorNilpotentDescent DifferentialSolutionRingAutomorphism DifferentialGaloisFixedField FifthGaloisFixedField AutomorphismConstantDescent ConstantCoordinateAnnihilator GaloisIrreducibilityDescent FifthGaloisIrreducibility SymplecticTransvectionClosure SymplecticPolynomialAxes SymplecticTransvectionGeneration UnipotentCubicAxes FifthConifoldTranslations FifthConifoldCoordinates FifthConifoldTransvection FifthTransvectionOrbit FifthFullGalois FifthDerivativeTranscendenceBasis' ;;
             symplectic) modules='SymplecticTransvectionClosure SymplecticPolynomialAxes SymplecticTransvectionGeneration UnipotentCubicAxes FifthConifoldTranslations FifthConifoldCoordinates FifthConifoldTransvection FifthTransvectionOrbit' ;;
             descent) modules='AutomorphismConstantDescent ConstantCoordinateAnnihilator GaloisIrreducibilityDescent FifthGaloisIrreducibility NilpotentChainTop UnipotentChainPowers FifthOriginIndecomposable FrobeniusChainSimplicity QuarticComplexModule' ;;
             signed) modules='ExponentialCertificate SignedPrescribedQuinticCertificate SignedPrescribedQuintic SignedPrescribedQuinticMixed DiscreteChebyshevExtension SignedPrescribedQuinticExtension' ;;

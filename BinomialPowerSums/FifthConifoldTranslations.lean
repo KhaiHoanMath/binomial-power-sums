@@ -45,6 +45,14 @@ def ambientTranslation (t : ℂ) : ConifoldField.Field ≃ₐ[K] ConifoldField.F
     commutes' := fun a => FormalLog.translation_coefficient ConifoldField.Laurent _
       (FifthConifoldComplex.baseMap a) }
 
+private theorem ambientTranslation_map_add (t : ℂ) (a b : ConifoldField.Field) :
+    ambientTranslation t (a+b) = ambientTranslation t a + ambientTranslation t b :=
+  (ambientTranslation t).toRingEquiv.map_add a b
+
+private theorem ambientTranslation_map_mul (t : ℂ) (a b : ConifoldField.Field) :
+    ambientTranslation t (a*b) = ambientTranslation t a * ambientTranslation t b :=
+  (ambientTranslation t).toRingEquiv.map_mul a b
+
 theorem ambientTranslation_coefficient (t : ℂ) (a : ConifoldField.Laurent) :
     ambientTranslation t (ConifoldField.coefficient a) = ConifoldField.coefficient a :=
   FormalLog.translation_coefficient ConifoldField.Laurent _ a
@@ -84,7 +92,7 @@ theorem ambientTranslation_add (t u : ℂ) (x : ConifoldField.Field) :
   change FormalLog.translation _ (algebraMap ℂ ConifoldField.Laurent (t+u)) x =
     FormalLog.translation _ (algebraMap ℂ ConifoldField.Laurent t)
       (FormalLog.translation _ (algebraMap ℂ ConifoldField.Laurent u) x)
-  rw [map_add,FormalLog.translation_add]
+  rw [(algebraMap ℂ ConifoldField.Laurent).map_add t u,FormalLog.translation_add]
 
 @[simp] theorem ambientTranslation_one : ambientTranslation 1 = ambientTurn := by
   apply AlgEquiv.ext
@@ -135,8 +143,8 @@ def ringTranslation (t : ℂ) : ConifoldRing ≃ₐ[K] ConifoldRing where
   right_inv x := Subtype.ext (by
     change ambientTranslation t (ambientTranslation (-t) x) = (x : ConifoldField.Field)
     rw [← ambientTranslation_add,add_neg_cancel,ambientTranslation_zero])
-  map_mul' x y := Subtype.ext (map_mul (ambientTranslation t) (x : ConifoldField.Field) y)
-  map_add' x y := Subtype.ext (map_add (ambientTranslation t) (x : ConifoldField.Field) y)
+  map_mul' x y := Subtype.ext (ambientTranslation_map_mul t x y)
+  map_add' x y := Subtype.ext (ambientTranslation_map_add t x y)
   commutes' a := Subtype.ext ((ambientTranslation t).commutes a)
 
 theorem ringTranslation_differential (t : ℂ) (x : ConifoldRing) :
@@ -272,7 +280,9 @@ theorem realization_translation (t : ℂ) (p : ConifoldModule.Parameters) :
         (ConifoldField.turn (ConifoldField.pairMap (FormalLog.ofCoefficients p.val)) -
           ConifoldField.pairMap (FormalLog.ofCoefficients p.val))
   simp only [ConifoldField.pairMap,LinearMap.coe_mk,AddHom.coe_mk,
-    FormalLog.ofCoefficients,map_add,map_mul,ambientTranslation_embed,
+    FormalLog.ofCoefficients,ambientTranslation_map_add,ambientTranslation_map_mul,
+    ConifoldField.turn.toRingEquiv.map_add,ConifoldField.turn.toRingEquiv.map_mul,
+    ambientTranslation_embed,
     ambientTranslation_logarithm,ConifoldField.turn_embed,ConifoldField.turn_logarithm]
   ring
 
@@ -293,12 +303,19 @@ theorem scalarFunctional_translation (t : ℂ) (p : ConifoldModule.Parameters)
     rw [ambientTranslation_differential,ConifoldModule.scalarFunctional_solution]
   have hg : ConifoldModule.connection.IsSolution g := by
     intro v
-    change (ConifoldModule.scalarFunctional p v + algebraMap ℂ ConifoldField.Field t *
-      ConifoldModule.scalarFunctional (ConifoldModule.parameterVariation p) v)′ = _
-    rw [map_add,Derivation.leibniz,FifthConifoldComplex.constant_derivative]
-    simp only [smul_eq_mul,mul_zero,add_zero,
-      ConifoldModule.scalarFunctional_solution]
-    rfl
+    change ConifoldField.originalDerivative
+      (ConifoldModule.scalarFunctional p v + algebraMap ℂ ConifoldField.Field t *
+        ConifoldModule.scalarFunctional (ConifoldModule.parameterVariation p) v) =
+      ConifoldModule.scalarFunctional p (ConifoldModule.connection.deriv v) +
+        algebraMap ℂ ConifoldField.Field t *
+          ConifoldModule.scalarFunctional (ConifoldModule.parameterVariation p)
+            (ConifoldModule.connection.deriv v)
+    rw [Derivation.map_add,Derivation.leibniz,FifthConifoldComplex.constant_derivative]
+    simp only [smul_eq_mul,mul_zero,add_zero]
+    exact congrArg₂ (fun a b : ConifoldField.Field => a +
+      algebraMap ℂ ConifoldField.Field t * b)
+      (ConifoldModule.scalarFunctional_solution p v)
+      (ConifoldModule.scalarFunctional_solution (ConifoldModule.parameterVariation p) v)
   have he : f = g := scalar_solution_ext hf hg (by
     change ambientTranslation t (ConifoldModule.scalarFunctional p ConifoldModule.identityClass) =
       ConifoldModule.scalarFunctional p ConifoldModule.identityClass +
@@ -336,27 +353,32 @@ theorem transported_system_translation (t : ℂ) (p : ConifoldModule.Parameters)
   change (conifoldTranslation t).val (pointMap _) = pointMap _ +
     algebraMap ℂ FifthSolutionField.Extension t * pointMap _
   rw [translation_pointMap]
-  have hc := (pointMap.restrictScalars ℂ).commutes t
-  change pointMap (algebraMap ℂ ConifoldRing t) =
-    algebraMap ℂ FifthSolutionField.Extension t at hc
+  have hc : pointMap (algebraMap K ConifoldRing (algebraMap ℂ K t)) =
+      algebraMap ℂ FifthSolutionField.Extension t := by
+    rw [pointMap.commutes,← IsScalarTower.algebraMap_apply ℂ K FifthSolutionField.Extension]
   rw [← hc,← map_mul,← map_add]
   apply congrArg pointMap
   apply Subtype.ext
+  change ambientTranslation t (complexFunctional p v) = complexFunctional p v +
+    algebraMap K ConifoldField.Field (algebraMap ℂ K t) *
+      complexFunctional (ConifoldModule.parameterVariation p) v
+  rw [← IsScalarTower.algebraMap_apply ℂ K ConifoldField.Field]
   exact complexFunctional_translation t p v
 
 /-- Distinct complex parameters induce distinct automorphisms. -/
 theorem conifoldTranslation_injective : Function.Injective conifoldTranslation := by
+  classical
   intro t u he
-  have hzero : (t-u) • transportedVariation ConifoldModule.logarithmicPoint = 0 := by
+  obtain ⟨v,hv⟩ : ∃ v, transportedVariation ConifoldModule.logarithmicPoint v ≠ 0 := by
+    by_contra! h
+    apply transported_variation_ne_zero
     funext v
-    have hv := congrArg (fun σ : FifthSolutionField.Automorphism =>
-      σ.val (transportedSystem ConifoldModule.logarithmicPoint v)) he
-    rw [transported_system_translation,transported_system_translation] at hv
-    have hm := add_left_cancel hv
-    change algebraMap ℂ FifthSolutionField.Extension (t-u) *
-      transportedVariation ConifoldModule.logarithmicPoint v = 0
-    rw [map_sub,sub_mul,hm,sub_self]
-  exact sub_eq_zero.mp ((smul_eq_zero.mp hzero).resolve_right transported_variation_ne_zero)
+    exact h v
+  have h := congrArg (fun σ : FifthSolutionField.Automorphism =>
+    σ.val (transportedSystem ConifoldModule.logarithmicPoint v)) he
+  rw [transported_system_translation,transported_system_translation] at h
+  exact (algebraMap ℂ FifthSolutionField.Extension).injective
+    (mul_right_cancel₀ hv (add_left_cancel h))
 
 theorem conifoldTranslationHom_injective : Function.Injective conifoldTranslationHom := by
   intro t u h

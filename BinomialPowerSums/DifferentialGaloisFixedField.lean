@@ -22,6 +22,23 @@ attribute [local instance] DifferentialTensorProduct.left_differentialAlgebra
 set_option backward.isDefEq.respectTransparency false
 set_option synthInstance.maxHeartbeats 2000
 
+private theorem mapped_system {K R T n : Type*} [Field K]
+    [CommRing R] [CommRing T] [Algebra K R] [Algebra K T]
+    [Differential R] [Differential T] [Fintype n] [DecidableEq n]
+    (f : R →ₐ[K] T) (hf : ∀ a : R, (f a)′ = f a′)
+    (A : Matrix n n K) (Y : Matrix n n R)
+    (hY : derivative Y = A.map (algebraMap K R)*Y) :
+    derivative (Y.map f) = A.map (algebraMap K T)*Y.map f := by
+  have hd : derivative (Y.map f) = (derivative Y).map f := by
+    ext i j
+    exact hf (Y i j)
+  rw [hd,hY]
+  change f.toRingHom.mapMatrix ((algebraMap K R).mapMatrix A*Y) = _
+  rw [map_mul]
+  congr 1
+  ext i j
+  exact f.commutes (A i j)
+
 variable {C K S n : Type*} [Field C] [IsAlgClosed C] [Field K] [CharZero K] [Field S]
   [Algebra C K] [Algebra K S] [Algebra C S] [IsScalarTower C K S]
   [Differential K] [Differential S] [DifferentialAlgebra K S]
@@ -51,15 +68,11 @@ theorem fixed_element_mem_base
   have hl (s : S) : (l s)′ = l s′ := deriv_algebraMap s
   have hr (a : R) : (r a)′ = r a′ := DifferentialTensorProduct.derivative_includeRight a
   have hYl : derivative (Yl : Matrix n n (S ⊗[K] R)) =
-      A.map (algebraMap K (S ⊗[K] R))*Yl := by
-    rw [mapUnit_val,derivative_map l.toRingHom hl,hY]
-    ext i j
-    simp only [Yl,mapUnit_val,Matrix.map_apply,Matrix.mul_apply,map_sum,map_mul,l.commutes]
+      A.map (algebraMap K (S ⊗[K] R))*Yl :=
+    mapped_system l hl A _ hY
   have hYr : derivative (Yr : Matrix n n (S ⊗[K] R)) =
-      A.map (algebraMap K (S ⊗[K] R))*Yr := by
-    rw [mapUnit_val,derivative_map r.toRingHom hr,ringMatrix_equation A Y hY]
-    ext i j
-    simp only [Yr,mapUnit_val,Matrix.map_apply,Matrix.mul_apply,map_sum,map_mul,r.commutes]
+      A.map (algebraMap K (S ⊗[K] R))*Yr :=
+    mapped_system r hr A _ (ringMatrix_equation A Y hY)
   have hZ : derivative (Z : Matrix n n (S ⊗[K] R)) = 0 :=
     transition_horizontal Yl Yr _ hYl hYr
   have hgen : Function.Surjective (MvPolynomial.aeval (R := S) (coordinates Z)) := by

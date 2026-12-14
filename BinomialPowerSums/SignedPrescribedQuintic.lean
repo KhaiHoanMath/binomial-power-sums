@@ -120,6 +120,7 @@ theorem quintic_consecutive_positive : InitialConsecutivePositive quinticFunctio
       change _ = (ExponentialCertificate.eval (QuinticCertificate.deltaMatrix i j) (r+3) : ℝ)
       rw [QuinticCertificate.deltaMatrix,ExponentialCertificate.eval_shift]
       congr 2
+      change r+i.val+3=r+3+i.val
       omega
     rw [he]
     exact_mod_cast QuinticCertificate.certificate_positive (r:=r+3) (by omega)
@@ -246,6 +247,7 @@ theorem actual_quintuple_companions (e : Fin 5 → ℕ) (he : StrictMono e)
     have h := he hik
     have hi := hge i
     have hk := hge k
+    change e i-1 < e k-1
     omega
   have h := quintuple_companions (fun i ↦ e i-1) hmono (by omega) j hj
     (by simpa only [Nat.sub_add_cancel (by omega : 1 ≤ e 0)] using hje)

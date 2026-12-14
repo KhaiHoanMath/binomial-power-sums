@@ -35,11 +35,13 @@ def constantVariation (σ : L ≃ₐ[K] L)
       AlgEquiv.toLinearMap_apply,Algebra.smul_def,map_mul,hfix,RingHom.id_apply]
     ring
 
+omit [Differential K] [Differential L] in
 @[simp] theorem constantVariation_apply (σ : L ≃ₐ[K] L)
     (hfix : ∀ c : C, σ (algebraMap C L c) = algebraMap C L c)
     (f : V →ₗ[K] L) (x : V) :
     constantVariation σ hfix f x = variation σ (f x) := rfl
 
+omit [Differential K] [Differential L] in
 theorem constantVariation_pow_apply (σ : L ≃ₐ[K] L)
     (hfix : ∀ c : C, σ (algebraMap C L c) = algebraMap C L c)
     (n : ℕ) (f : V →ₗ[K] L) (x : V) :
@@ -104,7 +106,8 @@ theorem simple_of_full_variation_chain [Nontrivial V] (D : Connection K V)
     obtain ⟨v,hv⟩ := exists_ne (0 : V)
     apply hv
     apply hinj
-    simp only [show (T^q) u = 0 from he,LinearMap.zero_apply]
+    change ((T^q) u) v = ((T^q) u) 0
+    simp only [he,LinearMap.zero_apply]
   apply hfull.simple_of_top_variation σ ((T^q) u) hinj
   intro f hf hne
   have hmem := solution_mem_constant_span D hconstants

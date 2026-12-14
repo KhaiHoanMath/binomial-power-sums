@@ -136,11 +136,11 @@ theorem finite_permutation_subsingleton [CharZero C] [FiniteDimensional C V]
     induction n with
     | zero => exact hv
     | succ n ih =>
-      rw [pow_succ',Module.End.mul_apply,pow_succ']
+      rw [pow_succ' T n,Module.End.mul_apply,pow_succ' p n]
       exact hT ((p^n) i) ((T^n) v) ih
   let m := Fintype.card (Equiv.Perm ι)
   have hm : 0 < m := Fintype.card_pos_iff.mpr ⟨1⟩
-  have hp : p^m = 1 := pow_card_eq_one p
+  have hp : p^m = 1 := pow_card_eq_one
   have hstab (i : ι) (v : V) (hv : v ∈ S i) : (T^m) v ∈ S i := by
     have h := hiter m i v hv
     simpa only [hp,Equiv.Perm.one_apply] using h

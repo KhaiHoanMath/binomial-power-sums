@@ -43,7 +43,9 @@ private def descentData : GaloisIrreducibilityDescent.Data K ℂ Extension (Fin 
   horizontal := fun i v => basisFunctional_solution i v
   constants := fun c => (constants _).mpr ⟨c,rfl⟩
   det_ne_zero := by
-    simpa only [fundamentalMatrix] using fundamentalMatrix_determinant_ne_zero
+    have h := fundamentalMatrix_determinant_ne_zero
+    unfold fundamentalMatrix at h
+    exact h
   automorphism := fun σ => σ.val
   fixes_constants := automorphism_constant
   actionMatrix := actionMatrix

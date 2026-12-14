@@ -42,7 +42,7 @@ def symplecticGroup : Subgroup (Vector ≃ₗ[ℂ] Vector) where
   inv_mem' := by
     intro e he x y
     have h := he (e⁻¹ x) (e⁻¹ y)
-    simpa only [LinearEquiv.apply_symm_apply] using h.symm
+    simpa only [LinearEquiv.coe_inv,LinearEquiv.apply_symm_apply] using h.symm
 
 /-- The actual differential Galois representation with its precise symplectic codomain. -/
 def symplecticRepresentation : Automorphism →* symplecticGroup where
@@ -61,6 +61,7 @@ theorem symplecticRepresentation_bijective : Function.Bijective symplecticRepres
     apply LinearEquiv.toLinearMap_injective
     apply (Pi.basisFun ℂ (Fin 4)).ext
     intro j
+    simp only [Pi.basisFun_apply]
     ext i
     change (actionMatrix σ).mulVec (Pi.single j 1) i = e.val (Pi.single j 1) i
     simpa only [Matrix.mulVec_single_one,Matrix.col_apply] using hσ i j
