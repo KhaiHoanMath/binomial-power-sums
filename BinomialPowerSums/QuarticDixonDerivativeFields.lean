@@ -60,27 +60,35 @@ theorem family_field_le_full {ι : Type*} (U : ι → ℕ → ℚ)
 def withDixon {ι : Type*} (U : ι → ℕ → ℚ) : IntermediateField K L :=
   singleField dixon ⊔ field U
 
-/-- Two signed cubic coordinates remain independent jointly with every
-coordinate of a finite rational quartic derivative field. -/
-theorem withDixon_coordinates {ι : Type*} [Fintype ι]
-    (U : ι → ℕ → ℚ) (hU : ∀ i, (U i : SequenceGerm) ∈ V) :
-    HasCoordinates (withDixon U) (spanDegree U+2) := by
-  obtain ⟨x,hx,hgen⟩ := family_coordinates U hU
-  have hm (i : Fin (spanDegree U)) : x i ∈ jetField QuarticJet.labels := by
-    apply family_field_le_full U hU
+/-- A coordinate-level relative lemma, with an abstract coordinate count,
+for every rational subfield of the complete quartic derivative field. -/
+theorem dixon_coordinates_of_coordinates (E : IntermediateField K L) (n : ℕ)
+    (hE : E ≤ jetField QuarticJet.labels) (hcoords : HasCoordinates E n) :
+    HasCoordinates (singleField dixon ⊔ E) (n+2) := by
+  obtain ⟨x,hx,hgen⟩ := hcoords
+  have hm (i : Fin n) : x i ∈ jetField QuarticJet.labels := by
+    apply hE
     rw [← hgen]
     exact IntermediateField.subset_adjoin K _ (mem_range_self i)
   have hi : AlgebraicIndependent K
       (Sum.elim (fun i : Fin 2 => jet dixon i.val) x) :=
-    hx.sumElim_of_tower (S := jetField QuarticJet.labels)
+    AlgebraicIndependent.sumElim_of_tower (R := K) (S := jetField QuarticJet.labels)
+      (A := L) (x := x) (y := fun i : Fin 2 => jet dixon i.val) hx
       (by rintro _ ⟨i,rfl⟩; exact ⟨⟨_,hm i⟩,rfl⟩) QuarticJet.dixon_over_quartic
   have hg : IntermediateField.adjoin K
-      (range (Sum.elim (fun i : Fin 2 => jet dixon i.val) x)) = withDixon U := by
+      (range (Sum.elim (fun i : Fin 2 => jet dixon i.val) x)) = singleField dixon ⊔ E := by
     rw [Set.Sum.elim_range,IntermediateField.adjoin_union,dixon_initial_generated,hgen]
-    rfl
   have h := coordinates_of_tuple _ hi
   rw [hg] at h
   simpa only [Fintype.card_sum,Fintype.card_fin,Nat.add_comm] using h
+
+/-- Two signed cubic coordinates remain independent jointly with every
+coordinate of a finite rational quartic derivative field. -/
+theorem withDixon_coordinates {ι : Type*} [Fintype ι]
+    (U : ι → ℕ → ℚ) (hU : ∀ i, (U i : SequenceGerm) ∈ V) :
+    HasCoordinates (withDixon U) (spanDegree U+2) :=
+  dixon_coordinates_of_coordinates (field U) (spanDegree U)
+    (family_field_le_full U hU) (family_coordinates U hU)
 
 theorem withDixon_trdeg {ι : Type*} [Fintype ι]
     (U : ι → ℕ → ℚ) (hU : ∀ i, (U i : SequenceGerm) ∈ V) :
@@ -155,8 +163,10 @@ theorem field_sum {ι κ : Type*} (U : ι → ℕ → ℚ) (W : κ → ℕ → �
   apply le_antisymm
   · apply IntermediateField.adjoin_le_iff.mpr
     rintro _ ⟨⟨i|j,k⟩,rfl⟩
-    · exact le_sup_left (IntermediateField.subset_adjoin K _ ⟨(i,k),rfl⟩)
-    · exact le_sup_right (IntermediateField.subset_adjoin K _ ⟨(j,k),rfl⟩)
+    · exact (show field U ≤ field U ⊔ field W from le_sup_left)
+        (IntermediateField.subset_adjoin K _ ⟨(i,k),rfl⟩)
+    · exact (show field W ≤ field U ⊔ field W from le_sup_right)
+        (IntermediateField.subset_adjoin K _ ⟨(j,k),rfl⟩)
   · apply sup_le
     · apply IntermediateField.adjoin_le_iff.mpr
       rintro _ ⟨⟨i,k⟩,rfl⟩
@@ -178,7 +188,7 @@ theorem mixed_family_coordinates {ι κ : Type*} [Fintype ι] [Fintype κ]
   classical
   rw [field_sum]
   by_cases hz : germSpan W = ⊥
-  · rw [if_pos hz,field_eq_bot_of_span_eq_bot W hz,sup_bot,Nat.add_zero]
+  · rw [if_pos hz,field_eq_bot_of_span_eq_bot W hz,sup_bot_eq,Nat.add_zero]
     exact family_coordinates U hU
   · rw [if_neg hz,signed_field_eq_dixon W hW hz,sup_comm]
     exact withDixon_coordinates U hU

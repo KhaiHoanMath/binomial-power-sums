@@ -66,12 +66,12 @@ theorem differentialAlgebra : DifferentialAlgebra K Ambient where
 
 attribute [local instance] differentialAlgebra
 
-theorem constantTower : IsScalarTower ℂ K Ambient where
-  smul_assoc c a x := by
-    apply ULift.ext
-    change (c • a) • x.down = c • (a • x.down)
-    simp only [Algebra.smul_def,map_mul]
-    rw [← FifthSolutionField.complex_constant_tower,mul_assoc]
+theorem constantTower :
+    @IsScalarTower ℂ K Ambient (inferInstance : Algebra ℂ K).toSMul
+      algebra.toSMul constantAlgebra.toSMul := by
+  apply IsScalarTower.of_algebraMap_eq
+  intro c
+  exact congrArg ULift.up (FifthSolutionField.complex_constant_tower c)
 
 attribute [local instance] constantTower
 

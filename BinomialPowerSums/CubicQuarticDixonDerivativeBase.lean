@@ -82,17 +82,32 @@ theorem joint_field : field canonical ⊔ quarticDixon = jetField QuarticJet.tri
       · apply IntermediateField.adjoin.mono
         rintro _ ⟨⟨r,i⟩,_,k,rfl⟩
         exact ⟨⟨⟨r.val,Or.inr (Or.inl r.property)⟩,i⟩,Set.mem_univ _,k,rfl⟩
-  · apply IntermediateField.adjoin_le_iff.mpr
+  · have hc : field canonical ≤ field canonical ⊔
+        (QuarticRepresentativeDerivativeFields.singleField QuarticRepresentativeDerivativeFields.dixon ⊔
+          jetField QuarticJet.labels) := le_sup_left
+    have hd : QuarticRepresentativeDerivativeFields.singleField QuarticRepresentativeDerivativeFields.dixon ≤
+        field canonical ⊔
+          (QuarticRepresentativeDerivativeFields.singleField QuarticRepresentativeDerivativeFields.dixon ⊔
+            jetField QuarticJet.labels) :=
+      (show QuarticRepresentativeDerivativeFields.singleField QuarticRepresentativeDerivativeFields.dixon ≤
+        QuarticRepresentativeDerivativeFields.singleField QuarticRepresentativeDerivativeFields.dixon ⊔
+          jetField QuarticJet.labels from le_sup_left).trans le_sup_right
+    have hq : jetField QuarticJet.labels ≤ field canonical ⊔
+        (QuarticRepresentativeDerivativeFields.singleField QuarticRepresentativeDerivativeFields.dixon ⊔
+          jetField QuarticJet.labels) :=
+      (show jetField QuarticJet.labels ≤
+        QuarticRepresentativeDerivativeFields.singleField QuarticRepresentativeDerivativeFields.dixon ⊔
+          jetField QuarticJet.labels from le_sup_right).trans le_sup_right
+    apply IntermediateField.adjoin_le_iff.mpr
     rintro _ ⟨⟨⟨l,hl⟩,i⟩,_,k,rfl⟩
     rcases show l = .ordinary 0 ∨ l = .ordinary 1 ∨ l = .alternating 0 from hl with
       rfl|rfl|rfl
-    · exact le_sup_left (IntermediateField.subset_adjoin K _ ⟨(i,k),rfl⟩)
-    · exact le_sup_right (le_sup_right (IntermediateField.subset_adjoin K _
-        ⟨⟨⟨Label.ordinary 1,rfl⟩,i⟩,Set.mem_univ _,k,rfl⟩))
+    · exact hc (IntermediateField.subset_adjoin K _ ⟨(i,k),rfl⟩)
+    · exact hq (IntermediateField.subset_adjoin K _
+        ⟨⟨⟨Label.ordinary 1,rfl⟩,i⟩,Set.mem_univ _,k,rfl⟩)
     · change Fin 1 at i
       fin_cases i
-      apply le_sup_right
-      apply le_sup_left
+      apply hd
       rw [← QuarticRepresentativeDerivativeFields.dixon_eq_companion]
       exact IntermediateField.subset_adjoin K _ ⟨((0 : Fin 1),k),rfl⟩
 

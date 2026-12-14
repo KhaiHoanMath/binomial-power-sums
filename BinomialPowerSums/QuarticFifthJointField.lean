@@ -30,7 +30,9 @@ abbrev Extension := FractionRing Ring
 
 attribute [local instance] fractionRingAlgebra fractionBaseAlgebra
 
-theorem fractionRingTower : IsScalarTower K Ring Extension :=
+theorem fractionRingTower :
+    @IsScalarTower K Ring Extension (inferInstance : Algebra K Ring).toSMul
+      fractionRingAlgebra.toSMul fractionBaseAlgebra.toSMul :=
   IsScalarTower.of_algebraMap_eq fun _ => rfl
 
 attribute [local instance] fractionRingTower
@@ -54,7 +56,9 @@ attribute [local instance] fractionBaseDifferentialAlgebra
 
 attribute [local instance] fractionConstantAlgebra
 
-theorem fractionConstantTower : IsScalarTower ℂ K Extension :=
+theorem fractionConstantTower :
+    @IsScalarTower ℂ K Extension (inferInstance : Algebra ℂ K).toSMul
+      fractionBaseAlgebra.toSMul fractionConstantAlgebra.toSMul :=
   IsScalarTower.of_algebraMap_eq fun _ => rfl
 
 attribute [local instance] fractionConstantTower
@@ -167,7 +171,9 @@ theorem fifthEmbedding_differential (x : FifthSolutionField.Extension) :
 
 attribute [local instance] fifthAlgebra
 
-theorem fifthTower : IsScalarTower K FifthSolutionField.Extension Extension :=
+theorem fifthTower :
+    @IsScalarTower K FifthSolutionField.Extension Extension
+      FifthSolutionField.baseAlgebra.toSMul fifthAlgebra.toSMul fractionBaseAlgebra.toSMul :=
   IsScalarTower.of_algebraMap_eq fun a => (fifthEmbedding.commutes a).symm
 
 theorem fifthDifferentialAlgebra : DifferentialAlgebra FifthSolutionField.Extension Extension :=
