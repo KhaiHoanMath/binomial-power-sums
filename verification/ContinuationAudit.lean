@@ -1,3 +1,4 @@
+import BinomialPowerSums.FifthDerivativeMixed
 import BinomialPowerSums.AutomorphismConstantDescent
 import BinomialPowerSums.ConstantCoordinateAnnihilator
 import BinomialPowerSums.DifferentialConstantSeparation
@@ -244,6 +245,7 @@ run_cmd do
   let env := (← getEnv).setExporting false
   let opts ← getOptions
   let targets := #[
+    `BinomialPowerSums.FifthDerivativeMixed,
     `BinomialPowerSums.AutomorphismConstantDescent,
     `BinomialPowerSums.ConstantCoordinateAnnihilator,
     `BinomialPowerSums.DifferentialConstantSeparation,

@@ -24,6 +24,12 @@ set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 600000
 set_option synthInstance.maxHeartbeats 2000
 
+local instance : _root_.Module K FifthSolutionField.Extension :=
+  @Algebra.toModule K FifthSolutionField.Extension _ _ FifthSolutionField.baseAlgebra
+
+local instance : _root_.Module ℂ FifthSolutionField.Extension :=
+  @Algebra.toModule ℂ FifthSolutionField.Extension _ _ FifthSolutionField.constantAlgebra
+
 local instance : SMulCommClass K FifthSolutionField.Extension FifthSolutionField.Extension where
   smul_comm a b x := by
     simp only [Algebra.smul_def]
@@ -33,7 +39,7 @@ local instance : _root_.Module FifthSolutionField.Extension
     (FifthComplex.Module →ₗ[K] FifthSolutionField.Extension) := LinearMap.module
 
 local instance : _root_.Module ℂ (FifthComplex.Module → FifthSolutionField.Extension) :=
-  Pi.module _ _ _
+  Pi.Function.module FifthComplex.Module ℂ FifthSolutionField.Extension
 
 abbrev Vector := Fin 4 → ℂ
 
@@ -46,8 +52,12 @@ def originSystem : Vector →ₗ[ℂ] (FifthComplex.Module → FifthSolutionFiel
     simp only [Pi.add_apply,RingHom.map_add,add_mul,Finset.sum_add_distrib]
   map_smul' c a := by
     funext v
-    simp only [Pi.smul_apply,smul_eq_mul,RingHom.id_apply,RingHom.map_mul,Algebra.smul_def,
-      Finset.mul_sum,mul_assoc]
+    change (∑ i, algebraMap ℂ FifthSolutionField.Extension (c*a i) *
+      FifthSolutionField.basisFunctional i v) =
+        algebraMap ℂ FifthSolutionField.Extension c *
+          ∑ i, algebraMap ℂ FifthSolutionField.Extension (a i) *
+            FifthSolutionField.basisFunctional i v
+    simp only [RingHom.map_mul,Finset.mul_sum,mul_assoc]
 
 theorem originSystem_injective : Function.Injective originSystem := by
   intro a b he
@@ -121,8 +131,8 @@ theorem inverse_coordinate_formula (c : Vector) :
 /-- The conifold logarithmic coefficient, expressed in the origin coordinates. -/
 def logarithmicCoefficient : Vector →ₗ[ℂ] ℂ where
   toFun c := (coordinateEquiv.symm c).val.2 1
-  map_add' c d := by simpa only [coordinateEquiv.symm.map_add]
-  map_smul' c d := by simpa only [coordinateEquiv.symm.map_smul]
+  map_add' c d := by rw [coordinateEquiv.symm.map_add]; rfl
+  map_smul' c d := by rw [coordinateEquiv.symm.map_smul]; rfl
 
 /-- The nonzero conifold vanishing direction in the origin horizontal basis. -/
 def vanishingVector : Vector :=
@@ -151,7 +161,7 @@ theorem vanishingVector_ne_zero : vanishingVector ≠ 0 := by
   have hp : ConifoldModule.parameterVariation ConifoldModule.logarithmicPoint = 0 :=
     coordinateEquiv.injective (hz.trans coordinateEquiv.map_zero.symm)
   apply ConifoldModule.moduleVariation_top_ne_zero
-  rw [ConifoldModule.functionals_parameterVariation,hp,map_zero]
+  rw [ConifoldModule.functionals_parameterVariation,hp,ConifoldModule.functionals.map_zero]
 
 theorem logarithmicCoefficient_at_logarithmicPoint :
     logarithmicCoefficient (coordinateEquiv ConifoldModule.logarithmicPoint) = 1 := by

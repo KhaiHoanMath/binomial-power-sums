@@ -1327,7 +1327,7 @@ example (n j : ℕ) (hj : 0 < j) :
 /-! ## Prescribed signed quintuples, mixed towers, and uniform extensions -/
 #check Coincident.SignedPrescribed.actual_quintuple_companions
 #check Coincident.SignedPrescribed.actual_quintuple_with_seeds
-#check Coincident.SignedPrescribed.quintuple_with_ordinary_tower
+#check Coincident.SignedPrescribed.actual_quintuple_with_ordinary_tower
 #check Coincident.SignedPrescribed.quintuple_coefficient_determinant
 #check Coincident.SignedPrescribed.uniform_extension_of_quintuple
 #check Coincident.SignedPrescribed.actual_quintuple_with_uniform_tail
@@ -1379,3 +1379,8 @@ example : AlgebraicIndependent (PrimeJet.field PrimeJet.seeds)
 #check FifthSolutionField.origin_power_full_chain
 #check FifthSolutionField.origin_no_finite_permutation
 #check FifthSolutionField.no_finite_block_system
+
+/-! ## Shifted fifth-power quartets with every other seed and last companions -/
+#check FifthComplex.four_consecutive_with_all_other_jets
+#check FifthComplex.relative_family_with_four_consecutive_derivatives
+#check Coincident.LastCompanions.with_fifth_quartet_and_all_other_jets

@@ -517,6 +517,7 @@ import BinomialPowerSums.FifthConifoldSeed
 import BinomialPowerSums.FifthConifoldTranslations
 import BinomialPowerSums.FifthConifoldTransport
 import BinomialPowerSums.FifthConifoldTransvection
+import BinomialPowerSums.FifthDerivativeMixed
 import BinomialPowerSums.FifthDerivativePairs
 import BinomialPowerSums.FifthDerivativeTranscendenceBasis
 import BinomialPowerSums.FifthExplicitRecurrence
