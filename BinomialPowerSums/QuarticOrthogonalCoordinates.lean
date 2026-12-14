@@ -33,8 +33,8 @@ theorem gram_normal_form : QuarticOrthogonal.Solutions.complexGram =
   have h12 := congrArg (fun M : QuarticMatrix => M 1 2) h
   have hs (i j : Fin 3) : B i j = B j i :=
     QuarticOrthogonal.Solutions.complexGram_symmetric i j
-  norm_num [originMatrix,Matrix.mul_apply,Matrix.transpose_apply,Fin.sum_univ_three,
-    Matrix.cons_val_two]
+  norm_num [originMatrix,Matrix.mul_apply,Matrix.transpose_apply,Fin.sum_univ_succ,
+    Matrix.cons_val_two,Matrix.vecHead,Matrix.vecTail,Matrix.of_apply]
     at h00 h01 h02 h12
   change B 0 0 + B 1 0 + (B 0 1 + B 1 1) = B 0 0 at h00
   have b12 : B 1 2 = 0 := by linear_combination h02
@@ -69,13 +69,13 @@ def coordinateFrameInverse : QuarticMatrix :=
 theorem coordinateFrame_mul_inverse : coordinateFrame*coordinateFrameInverse = 1 := by
   ext i j
   fin_cases i <;> fin_cases j <;>
-    norm_num [coordinateFrame,coordinateFrameInverse,Matrix.mul_apply,Fin.sum_univ_three]
+    norm_num [coordinateFrame,coordinateFrameInverse,Matrix.mul_apply,Fin.sum_univ_succ]
   all_goals ring
 
 theorem coordinateFrame_inverse_mul : coordinateFrameInverse*coordinateFrame = 1 := by
   ext i j
   fin_cases i <;> fin_cases j <;>
-    norm_num [coordinateFrame,coordinateFrameInverse,Matrix.mul_apply,Fin.sum_univ_three]
+    norm_num [coordinateFrame,coordinateFrameInverse,Matrix.mul_apply,Fin.sum_univ_succ]
   all_goals ring
 
 def coordinateFrameUnit : QuarticMatrixˣ :=
@@ -88,7 +88,7 @@ theorem coordinateFrame_gram :
   rw [gram_normal_form]
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [coordinateFrame,splitGram,Matrix.mul_apply,Matrix.transpose_apply,Fin.sum_univ_three]
+    simp [coordinateFrame,splitGram,Matrix.mul_apply,Matrix.transpose_apply,Fin.sum_univ_succ]
   all_goals field_simp [gramCross_ne_zero]
   all_goals ring
 

@@ -62,8 +62,8 @@ theorem ordinaryFamily_mem_below (b : ℕ) (hb : 0 < b) (P Q : ℕ → ℕ)
     have hi := hw i
     have hp := hpq i
     fin_cases q
-    · exact ordinary_mem_below (by omega) hi
-    · exact ordinary_mem_below (by omega) (by omega)
+    · exact ordinary_mem_below (r:=P i+3) (by omega) hi
+    · exact ordinary_mem_below (r:=Q i+3) (by omega) (by omega)
   · change rationalLift (ordinaryRational b P Q (.inr n)) ∈ _
     rw [ordinary_base_value]
     exact ordinary_mem_below (by omega) (by omega)

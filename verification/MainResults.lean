@@ -1474,3 +1474,9 @@ example : AlgebraicIndependent (PrimeJet.field PrimeJet.seeds)
 #check QuarticSolutionField.normalizedRepresentation_irreducible
 #check SeedOrthogonalThreeContinuation.units_mem_of_upper_lower
 #check SeedOrthogonalThreeContinuation.units_mem_of_upper_lower_and_negative
+
+/-! ## Full actual ordinary quartic differential Galois group -/
+#check OrthogonalThreeOppositeRoot.lower_mem_of_irreducible
+#check QuarticSolutionField.fullOrthogonalImage
+#check QuarticSolutionField.orthogonalRepresentation_bijective
+#check QuarticSolutionField.differentialGaloisEquiv

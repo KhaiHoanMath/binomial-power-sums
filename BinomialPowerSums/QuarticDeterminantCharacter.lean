@@ -37,7 +37,8 @@ private theorem parameter_factor :
   have h : QuarticOrthogonal.h (RatFunc.X : QK) =
       algebraMap ℚ[X] QK (Polynomial.X^2 *
         (1-12*Polynomial.X-64*Polynomial.X^2)) := by
-    simp [QuarticOrthogonal.h,map_mul,map_pow,map_sub,RatFunc.algebraMap_X]
+    simp only [QuarticOrthogonal.h,map_mul,map_pow,map_sub,map_one,map_ofNat,
+      RatFunc.algebraMap_X]
   change PrincipalAnnihilator.ofRational (QuarticOrthogonal.h RatFunc.X) = _
   rw [h,PrincipalAnnihilator.ofRational_poly]
   simp [SeedQuarticDeterminantContinuation.determinantFactor]

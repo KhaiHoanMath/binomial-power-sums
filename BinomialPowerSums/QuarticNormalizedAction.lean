@@ -22,7 +22,7 @@ theorem normalizedMatrix_originTranslation (t : ℂ) :
   ext i j
   fin_cases i <;> fin_cases j <;>
     norm_num [coordinateFrame,coordinateFrameInverse,originTranslationMatrix,
-      SeedOrthogonalThreeContinuation.upper,Matrix.mul_apply,Fin.sum_univ_three]
+      SeedOrthogonalThreeContinuation.upper,Matrix.mul_apply,Fin.sum_univ_succ]
   all_goals ring
 
 theorem normalizedMatrix_determinant (σ : Automorphism) :
@@ -50,7 +50,7 @@ theorem normalizedRepresentation_irreducible (S : Submodule ℂ QuarticVector)
     have he := congrArg (fun v => coordinateFrameInverse.mulVec v) h
     change coordinateFrameInverse.mulVec (coordinateFrame.mulVec x) =
       coordinateFrameInverse.mulVec (coordinateFrame.mulVec y) at he
-    simpa only [← Matrix.mulVec_mulVec,coordinateFrame_inverse_mul,Matrix.one_mulVec] using he
+    simpa only [Matrix.mulVec_mulVec,coordinateFrame_inverse_mul,Matrix.one_mulVec] using he
   let W := S.map T
   have hW : ∀ σ : Automorphism, ∀ c ∈ W, (actionMatrix σ).mulVec c ∈ W := by
     intro σ c hc
@@ -59,11 +59,12 @@ theorem normalizedRepresentation_irreducible (S : Submodule ℂ QuarticVector)
     refine ⟨(normalizedMatrix σ).mulVec d,hS σ d hd,?_⟩
     change coordinateFrame.mulVec ((normalizedMatrix σ).mulVec d) =
       (actionMatrix σ).mulVec (coordinateFrame.mulVec d)
-    rw [← Matrix.mulVec_mulVec,← Matrix.mulVec_mulVec,coordinateFrame_intertwines]
+    rw [Matrix.mulVec_mulVec,Matrix.mulVec_mulVec,coordinateFrame_intertwines]
   rcases representation_irreducible W hW with hb | ht
   · left
-    apply Submodule.eq_bot_iff.mpr
+    apply le_bot_iff.mp
     intro c hc
+    rw [Submodule.mem_bot]
     apply hT
     have hm : T c ∈ W := Submodule.mem_map.mpr ⟨c,hc,rfl⟩
     rw [hb,Submodule.mem_bot] at hm

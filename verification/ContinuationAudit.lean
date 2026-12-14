@@ -1,3 +1,5 @@
+import BinomialPowerSums.OrthogonalThreeOppositeRoot
+import BinomialPowerSums.QuarticFullGalois
 import BinomialPowerSums.QuarticOriginTranslationMatrices
 import BinomialPowerSums.QuarticNormalizedAction
 import BinomialPowerSums.SeedOrthogonalThreeContinuation
@@ -323,6 +325,8 @@ run_cmd do
   let env := (← getEnv).setExporting false
   let opts ← getOptions
   let targets := #[
+    `BinomialPowerSums.OrthogonalThreeOppositeRoot,
+    `BinomialPowerSums.QuarticFullGalois,
     `BinomialPowerSums.QuarticOriginTranslationMatrices,
     `BinomialPowerSums.QuarticNormalizedAction,
     `BinomialPowerSums.SeedOrthogonalThreeContinuation,

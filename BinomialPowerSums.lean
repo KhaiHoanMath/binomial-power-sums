@@ -1,3 +1,5 @@
+import BinomialPowerSums.OrthogonalThreeOppositeRoot
+import BinomialPowerSums.QuarticFullGalois
 import BinomialPowerSums.QuarticOriginTranslationMatrices
 import BinomialPowerSums.QuarticNormalizedAction
 import BinomialPowerSums.SeedOrthogonalThreeContinuation
