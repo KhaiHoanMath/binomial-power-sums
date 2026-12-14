@@ -178,9 +178,13 @@ theorem reduced_quintuple_independent (e : Fin 5 → ℕ) (he : StrictMono e)
     quintic_consecutive_positive r hr (fun _ ↦ Nat.zero_le _)
   have hli := (Matrix.linearIndependent_rows_of_det_ne_zero hd.ne').restrict_scalars' ℚ
   apply LinearIndependent.of_comp quinticMap
-  convert hli using 1
-  funext i
-  exact quinticMap_reduced (e i) (hge i)
+  have hfamily : (fun i ↦ quinticMap (halfReduced (e i))) =
+      (fun i ↦ fun j ↦ quinticFunctions j (r i)) := by
+    funext i
+    exact quinticMap_reduced (e i) (hge i)
+  change LinearIndependent ℚ (fun i ↦ quinticMap (halfReduced (e i)))
+  rw [hfamily]
+  exact hli
 
 /-- Subtracting one member of a finite independent family preserves
 independence of the remaining differences. -/

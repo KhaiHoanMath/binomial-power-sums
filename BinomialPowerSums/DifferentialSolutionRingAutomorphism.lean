@@ -17,7 +17,7 @@ open scoped Differential
 noncomputable section
 attribute [local instance 2000] Ring.toIntAlgebra
 
-variable {C K S n : Type*} [Field C] [IsAlgClosed C] [Field K] [Field S]
+variable {C K S n : Type*} [Field C] [Field K] [Field S]
   [Algebra C K] [Algebra K S] [Algebra C S] [IsScalarTower C K S]
   [Differential K] [Differential S] [DifferentialAlgebra K S]
   [Fintype n] [DecidableEq n]
@@ -36,7 +36,6 @@ theorem differential_map_solutionRing_automorphism
       (∀ a, (e a : S) = ψ a) ∧ (∀ a, e a′ = (e a)′) := by
   let := ringDifferential A Y hY
   have := solutionRing_noetherian (K := K) Y
-  dsimp only
   intro hdψ
   let Z := mapUnit ψ.toRingHom (ringMatrix (K := K) Y)
   have hZ : derivative (Z : Matrix n n S) = A.map (algebraMap K S)*Z := by
@@ -45,6 +44,8 @@ theorem differential_map_solutionRing_automorphism
     change ψ.toRingHom.mapMatrix (_ * _) = _
     rw [map_mul]
     congr 1
+    ext i j
+    exact ψ.commutes (A i j)
   let M := Y⁻¹*Z
   have hM : derivative (M : Matrix n n S) = 0 :=
     transition_horizontal Y Z _ hY hZ
@@ -64,10 +65,10 @@ theorem differential_map_solutionRing_automorphism
       _ = solutionRing (K := K) Z := image_solutionRing ψ (ringMatrix (K := K) Y)
       _ = solutionRing (K := K) Y := by rw [hZM,solutionRing_mul_eq Y M hm]
   let f := ψ.codRestrict (solutionRing (K := K) Y)
-    (fun a => hrange ▸ ψ.mem_range_self a)
+    (fun a => hrange.le (ψ.mem_range_self a))
   have hf : Function.Surjective f := by
     intro y
-    have hy : (y : S) ∈ ψ.range := hrange.symm ▸ y.property
+    have hy : (y : S) ∈ ψ.range := hrange.ge y.property
     obtain ⟨a,ha⟩ := hy
     exact ⟨a,Subtype.ext ha⟩
   have hi := NoetherianRing.injective_of_surjective f.toRingHom hf
@@ -75,7 +76,7 @@ theorem differential_map_solutionRing_automorphism
   intro a
   exact Subtype.ext (hdψ a)
 
-omit [IsAlgClosed C] in
+omit [Differential K] in
 /-- Fraction-field extension of a differential automorphism of a domain
 is differential for every compatible fraction-field model. -/
 theorem fraction_automorphism_differential

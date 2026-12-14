@@ -40,9 +40,10 @@ local instance : CharZero L :=
 private def descentData : GaloisIrreducibilityDescent.Data K ℂ Extension (Fin 4) Automorphism where
   connection := FifthComplex.connection
   u := basisFunctional
-  horizontal := basisFunctional_solution
+  horizontal := fun i v => basisFunctional_solution i v
   constants := fun c => (constants _).mpr ⟨c,rfl⟩
-  det_ne_zero := fundamentalMatrix_determinant_ne_zero
+  det_ne_zero := by
+    simpa only [fundamentalMatrix] using fundamentalMatrix_determinant_ne_zero
   automorphism := fun σ => σ.val
   fixes_constants := automorphism_constant
   actionMatrix := actionMatrix

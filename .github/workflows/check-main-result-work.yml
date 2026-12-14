@@ -42,21 +42,24 @@ jobs:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           path: /tmp/pnt-cache
       - run: tar -xzf /tmp/pnt-cache/checked-pnt-cache.tar.gz
+      - run: lake build +Batteries.Tactic.Lemma
       - name: Check foundations in order
         shell: bash
         run: |
-          mkdir -p development-check
+          mkdir -p development-check/objects
           failed=0
           case '${{ matrix.lane }}' in
             foundations) modules='DifferentialIdealQuotient DifferentialSolutionRingSimple DifferentialConstantSeparation TensorNilpotentDescent DifferentialSolutionRingAutomorphism DifferentialGaloisFixedField FifthGaloisFixedField' ;;
             symplectic) modules='SymplecticTransvectionClosure SymplecticPolynomialAxes SymplecticTransvectionGeneration UnipotentCubicAxes FifthConifoldTranslations FifthConifoldCoordinates FifthConifoldTransvection FifthTransvectionOrbit' ;;
             descent) modules='AutomorphismConstantDescent ConstantCoordinateAnnihilator GaloisIrreducibilityDescent FifthGaloisIrreducibility NilpotentChainTop UnipotentChainPowers FifthOriginIndecomposable FrobeniusChainSimplicity QuarticComplexModule' ;;
-            signed) modules='ExponentialCertificate SignedPrescribedQuinticCertificate SignedPrescribedQuintic SignedPrescribedQuinticMixed' ;;
+            signed) modules='ExponentialCertificate SignedPrescribedQuinticCertificate SignedPrescribedQuintic SignedPrescribedQuinticMixed DiscreteChebyshevExtension SignedPrescribedQuinticExtension' ;;
           esac
           for module in $modules; do
             echo "CHECK $module"
             if timeout 120 lake env lean -j1 -DwarningAsError=true -o ".lake/build/lib/lean/BinomialPowerSums/$module.olean" "BinomialPowerSums/$module.lean" > "development-check/$module.log" 2>&1; then
               echo "$module" >> development-check/successful.txt
+              sha256sum "BinomialPowerSums/$module.lean" >> development-check/successful-source-sha256.txt
+              cp --parents .lake/build/lib/lean/BinomialPowerSums/"$module".olean* development-check/objects/
             else
               failed=1
             fi

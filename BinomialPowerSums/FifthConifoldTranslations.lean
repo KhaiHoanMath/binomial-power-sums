@@ -212,7 +212,8 @@ theorem conifoldTranslation_add (t u : ℂ) :
     apply AlgEquiv.ext
     intro a
     apply Subtype.ext
-    exact DFunLike.congr_fun (congrArg AlgEquiv.toAlgHom ambientTranslation_one) a
+    change ambientTranslation 1 (a : ConifoldField.Field) = ambientTurn a
+    rw [ambientTranslation_one]
   apply Subtype.ext
   apply AlgEquiv.ext
   intro x

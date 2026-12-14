@@ -29,7 +29,7 @@ structure Data where
   u : I → (I → K) →ₗ[K] E
   horizontal : ∀ i v, (u i v)′ = u i (connection.deriv v)
   constants : ∀ c : C, (algebraMap C E c)′ = 0
-  det_ne_zero : (fun i j => u j (Pi.single i 1) : Matrix I I E).det ≠ 0
+  det_ne_zero : Matrix.det (fun i j => u j (Pi.single i 1)) ≠ 0
   automorphism : Γ → E ≃ₐ[K] E
   fixes_constants : ∀ σ c, automorphism σ (algebraMap C E c) = algebraMap C E c
   actionMatrix : Γ → Matrix I I C
@@ -51,7 +51,7 @@ private def extendedFunctional (i : I) : (I → E) →ₗ[E] E :=
 
 private theorem extendedFunctional_apply (i : I) (v : I → E) :
     B.extendedFunctional i v = ∑ j, B.u i (Pi.single j 1)*v j := by
-  simp only [B.extendedFunctional,LinearMap.sum_apply,LinearMap.smul_apply,
+  simp only [extendedFunctional,LinearMap.sum_apply,LinearMap.smul_apply,
     LinearMap.proj_apply,smul_eq_mul]
 
 private def extendedVector : (I → E) →ₗ[E] (I → E) :=
@@ -67,7 +67,9 @@ private theorem extendedVector_matrix (v : I → E) :
 
 private theorem extendedVector_bijective : Function.Bijective B.extendedVector := by
   have hd : B.fundamentalMatrix.transpose.det ≠ 0 := by
-    simpa only [Matrix.det_transpose] using B.det_ne_zero
+    rw [Matrix.det_transpose]
+    unfold fundamentalMatrix
+    exact B.det_ne_zero
   have hu : IsUnit B.fundamentalMatrix.transpose :=
     (Matrix.isUnit_iff_isUnit_det _).mpr (isUnit_iff_ne_zero.mpr hd)
   constructor

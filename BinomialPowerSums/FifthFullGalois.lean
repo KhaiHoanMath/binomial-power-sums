@@ -10,7 +10,8 @@ Descent and the proved simplicity of the actual differential module
 therefore give irreducibility of its constant representation. The full
 conifold transvection group, the regular origin unipotent, and elementary
 symplectic generation then identify the entire actual symplectic image.
-The polynomial orbit criterion gives all four seed jets independently.
+The polynomial orbit criterion then proves joint algebraic independence
+of all four seed jets.
 
 Every input in this chain is a proved theorem about the actual solution
 field. No full-image or representation-irreducibility premise remains.
