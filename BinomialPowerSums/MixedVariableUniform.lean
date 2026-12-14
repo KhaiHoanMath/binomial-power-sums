@@ -102,10 +102,10 @@ theorem uniform (n : ℕ) :
   funext z
   cases z with
   | inl i =>
-    simp only [HalfBlocks.row,rationalLift_apply,lift_mk,
+    simp only [Sum.elim_inl,HalfBlocks.row,rationalLift_apply,lift_mk,
       Nat.sub_add_cancel (by have := hmin i; omega : 1 ≤ e i)]
   | inr i =>
-    simp only [U,rationalLift_apply,lift_mk,
+    simp only [Sum.elim_inr,U,rationalLift_apply,lift_mk,
       Nat.sub_add_cancel (by have := hr i; omega : 1 ≤ r i)]
 
 end

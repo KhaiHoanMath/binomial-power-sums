@@ -132,10 +132,10 @@ theorem finite_at_most_six {ι : Type*} [Finite ι] {n : ℕ} (hn : n ≤ 6)
   funext z
   cases z with
   | inl i =>
-    simp only [HalfBlocks.row,rationalLift_apply,lift_mk,
+    simp only [Sum.elim_inl,HalfBlocks.row,rationalLift_apply,lift_mk,
       Nat.sub_add_cancel (by have := hmin i; omega : 1 ≤ e i)]
   | inr i =>
-    simp only [U,rationalLift_apply,lift_mk,
+    simp only [Sum.elim_inr,U,rationalLift_apply,lift_mk,
       Nat.sub_add_cancel (by have := hr i; omega : 1 ≤ r i)]
 
 /-- The ordinary family may be infinite.  Both signs have separately

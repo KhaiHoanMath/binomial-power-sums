@@ -118,9 +118,9 @@ starting orders.
 
 The proof evaluates the actual simple rank-four fifth-power connection
 on each representative, retaining the rational correction from its
-inhomogeneous equation. Any four consecutive connection iterates span
-the module, so they recover every derivative. An independent family is
-extended to a rational basis. A dependent family is replaced by a basis
+inhomogeneous equation. Any four consecutive connection iterates of the
+cyclic seed vector span the rank-four module, so they recover every derivative.
+An independent family is extended to a rational basis. A dependent family is replaced by a basis
 of its rational germ span. Equality of germ spans gives equality of the
 complete derivative fields, including finite-prefix polynomial corrections.
 
@@ -144,19 +144,19 @@ connection is a finite extension of horizontal subquotients of
 
 $$
 H^m_{\mathrm{dR}}(X/\mathbb Q(z)),\qquad
-X\text{ smooth projective},\quad\dim X=m\le r-2.
+X\text{ smooth projective of relative dimension }m\le r-2.
 $$
 
 The conclusion also holds for every finite-dimensional horizontal
-subquotient and for the actual least scalar differential module.
-The projective realizations include finite closed embeddings into projective
-space over the original parameter field.
+subquotient and for the seed's actual least scalar differential module.
+The projective realizations include closed immersions into finite-dimensional
+projective space over the original parameter field.
 
 The algebraic argument is induction on dimension. A nonsimple connection
 has a proper nonzero stable submodule; both it and its quotient have smaller
 dimension. All simple constituents remain actual subquotients of the original
 connection. The existing projective middle-dimension bound applies to
-these constituents; scalar constituents have degree zero.
+these constituents; subquotients of the scalar connection have degree zero.
 
 See [`FiniteConnectionFiltration`](../BinomialPowerSums/FiniteConnectionFiltration.lean),
 [`ProjectiveConnectionFiltration`](../BinomialPowerSums/ProjectiveConnectionFiltration.lean),
@@ -170,6 +170,7 @@ have sharp degree $r-2$.
 
 | Main result | Remaining general assertion |
 | --- | --- |
+| Theorem 1.4 | The general sharp differential orders, seed simplicity, full symplectic/orthogonal Galois images, and canonical homogeneous-solution criterion. The ordinary fifth-power seed case is checked; the all-exponent `SeedSolutionSpan` input remains. Exact grades, geometric origin, and arithmetic order bounds are already formalized. |
 | Theorem 1.5 | Arbitrary prescribed simultaneous collections containing all intermediate companions across both signs and all exponents. The mixed theorem has one ordinary companion per exponent; exact signed families have size at most six, while arbitrary fixed signed sizes use a cutoff. |
 | Theorem 12.1 | Complete derivative bases and exact successive relative transcendence degrees for arbitrary higher-exponent collections. The fifth-power calculation and relative-independence extensions do not supply these general derivative lengths. |
 | Proposition 11.3 | Sharp realization in degree $r-2$ in general, including the geometric local-monodromy comparison and exclusion of lower degrees. The finite projective filtration removes simplicity from the bounded statement. |
