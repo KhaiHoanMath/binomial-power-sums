@@ -357,6 +357,12 @@ theorem complexFunctional_translation (t : ℂ) (p : ConifoldModule.Parameters)
   rw [map_mul,(ambientTranslation t).commutes,scalarFunctional_translation]
   ring
 
+private theorem pointMap_map_mul (a b : ConifoldRing) :
+    pointMap (a*b) = pointMap a * pointMap b := pointMap.toRingHom.map_mul a b
+
+private theorem pointMap_map_add (a b : ConifoldRing) :
+    pointMap (a+b) = pointMap a + pointMap b := pointMap.toRingHom.map_add a b
+
 /-- The action on the complete transported horizontal system is exactly
 `1 + t N`, with the same nonzero square-zero rank-one variation as at `t=1`. -/
 theorem transported_system_translation (t : ℂ) (p : ConifoldModule.Parameters)
@@ -370,7 +376,7 @@ theorem transported_system_translation (t : ℂ) (p : ConifoldModule.Parameters)
   have hc : pointMap (algebraMap K ConifoldRing (algebraMap ℂ K t)) =
       algebraMap ℂ FifthSolutionField.Extension t := by
     rw [pointMap.commutes,← IsScalarTower.algebraMap_apply ℂ K FifthSolutionField.Extension]
-  rw [← hc,← pointMap.toRingHom.map_mul,← pointMap.toRingHom.map_add]
+  rw [← hc,← pointMap_map_mul,← pointMap_map_add]
   apply congrArg pointMap
   apply Subtype.ext
   change ambientTranslation t (complexFunctional p v) = complexFunctional p v +
