@@ -118,7 +118,6 @@ theorem fundamental_equation (A : Matrix n n K⟦X⟧) :
   rw [residue_zero,map_zero,mul_zero,sub_zero,map_mul] at h
   funext i j
   apply mul_left_cancel₀ (PowerSeries.X_ne_zero (R := K))
-  change X*derivative K (fundamental A i j) = X*(A*fundamental A) i j
   have hij := congrFun (congrFun h i) j
   rw [entries_euler] at hij
   change X*derivative K (fundamental A i j) =

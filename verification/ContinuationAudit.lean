@@ -1,3 +1,21 @@
+import BinomialPowerSums.DifferentialDirectSum
+import BinomialPowerSums.FormalNilpotentMonodromy
+import BinomialPowerSums.FormalNilpotentTaylor
+import BinomialPowerSums.OrdinaryPointFundamental
+import BinomialPowerSums.QuarticAtFifthConifold
+import BinomialPowerSums.QuarticAtFifthConifoldModule
+import BinomialPowerSums.QuarticDixonDerivativeFields
+import BinomialPowerSums.QuarticDixonDerivativeTower
+import BinomialPowerSums.QuarticFifthJointComparison
+import BinomialPowerSums.QuarticFifthJointTurn
+import BinomialPowerSums.QuarticRepresentativeBasisCoordinates
+import BinomialPowerSums.QuarticRepresentativeDerivativeTower
+import BinomialPowerSums.QuarticRepresentativeSpanClassification
+import BinomialPowerSums.SeedBesselCompanionContinuation
+import BinomialPowerSums.SeedBesselMomentContinuation
+import BinomialPowerSums.SeedBesselTensorContinuation
+import BinomialPowerSums.SeedOrdinaryProductRankContinuation
+import BinomialPowerSums.SeedSymmetricImageContinuation
 import BinomialPowerSums.FormalNilpotentGauge
 import BinomialPowerSums.FormalNilpotentLogarithm
 import BinomialPowerSums.FormalNilpotentFundamental
@@ -335,6 +353,24 @@ run_cmd do
   let env := (← getEnv).setExporting false
   let opts ← getOptions
   let targets := #[
+    `BinomialPowerSums.DifferentialDirectSum,
+    `BinomialPowerSums.FormalNilpotentMonodromy,
+    `BinomialPowerSums.FormalNilpotentTaylor,
+    `BinomialPowerSums.OrdinaryPointFundamental,
+    `BinomialPowerSums.QuarticAtFifthConifold,
+    `BinomialPowerSums.QuarticAtFifthConifoldModule,
+    `BinomialPowerSums.QuarticDixonDerivativeFields,
+    `BinomialPowerSums.QuarticDixonDerivativeTower,
+    `BinomialPowerSums.QuarticFifthJointComparison,
+    `BinomialPowerSums.QuarticFifthJointTurn,
+    `BinomialPowerSums.QuarticRepresentativeBasisCoordinates,
+    `BinomialPowerSums.QuarticRepresentativeDerivativeTower,
+    `BinomialPowerSums.QuarticRepresentativeSpanClassification,
+    `BinomialPowerSums.SeedBesselCompanionContinuation,
+    `BinomialPowerSums.SeedBesselMomentContinuation,
+    `BinomialPowerSums.SeedBesselTensorContinuation,
+    `BinomialPowerSums.SeedOrdinaryProductRankContinuation,
+    `BinomialPowerSums.SeedSymmetricImageContinuation,
     `BinomialPowerSums.FormalNilpotentGauge,
     `BinomialPowerSums.FormalNilpotentLogarithm,
     `BinomialPowerSums.FormalNilpotentFundamental,

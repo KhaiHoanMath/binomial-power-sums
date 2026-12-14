@@ -1,5 +1,6 @@
 import BinomialPowerSums.QuarticAtFifthConifold
 import BinomialPowerSums.QuarticOrthogonalForm
+import BinomialPowerSums.QuarticGaloisFixedField
 
 /-!
 # The quartic ordinary-point system solves the actual minimal module
@@ -173,6 +174,35 @@ theorem every_solution_fixed (f : QuarticComplex.Module →ₗ[K] LocalField)
   have hc : ConifoldField.turn (algebraMap ℂ LocalField (a i)) =
       algebraMap ℂ LocalField (a i) := (ConifoldField.turn.restrictScalars ℂ).commutes (a i)
   rw [hc]
+
+/-- The full quartic system is fixed by every automorphism that fixes
+the Laurent coefficient field, including all complex logarithm translations. -/
+theorem every_solution_fixed_of_coefficients (σ : LocalField ≃ₐ[K] LocalField)
+    (hσ : ∀ a : ConifoldField.Laurent,
+      σ (ConifoldField.coefficient a) = ConifoldField.coefficient a)
+    (f : QuarticComplex.Module →ₗ[K] LocalField)
+    (hf : QuarticComplex.connection.IsSolution f) (v : QuarticComplex.Module) :
+    σ (f v) = f v := by
+  have hb (j : Fin 3) (w : QuarticComplex.Module) : σ (functional j w) = functional j w := by
+    rw [← (Pi.basisFun K (Fin 3)).sum_repr w,map_sum,map_sum]
+    apply Finset.sum_congr rfl
+    intro i _
+    rw [(functional j).map_smul]
+    simp only [Pi.basisFun_apply,Pi.basisFun_repr,Algebra.smul_def,functional_single,map_mul,
+      σ.commutes]
+    exact congrArg (algebraMap K LocalField (w i)*·) (hσ (PrimeJet.emb (formalMatrix i j)))
+  have hs : Submodule.span LocalField (Set.range functional) = ⊤ := by
+    apply functional_independent.span_eq_top_of_card_eq_finrank
+    rw [_root_.Module.finrank_linearMap_self,QuarticComplex.rank_three]
+    rfl
+  obtain ⟨a,ha⟩ := Connection.constant_coordinates QuarticComplex.connection functional
+    functional_solution functional_independent hs FifthConifoldComplex.constants f hf
+  rw [ha,map_sum]
+  apply Finset.sum_congr rfl
+  intro i _
+  rw [map_mul,hb]
+  congr 1
+  exact (σ.restrictScalars ℂ).commutes (a i)
 
 end
 end BinomialPowerSums.QuarticAtFifthConifold

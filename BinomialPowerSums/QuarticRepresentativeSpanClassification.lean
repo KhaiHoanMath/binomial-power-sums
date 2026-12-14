@@ -126,7 +126,13 @@ theorem field_eq_bot_of_span_eq_bot {ι : Type*} [Fintype ι]
   let Z : Fin 0 → ℕ → ℚ := Fin.elim0
   have hZ : germSpan Z = ⊥ := by simp [germSpan,Z]
   have he := field_eq_of_germSpan_eq U Z (hb.trans hZ.symm)
-  simpa [field,Z] using he
+  have hr : range (fun p : Fin 0 × ℕ => jet (Z p.1) p.2) = ∅ := by
+    apply Set.eq_empty_iff_forall_not_mem.mpr
+    rintro _ ⟨⟨i,_⟩,_⟩
+    exact Fin.elim0 i
+  have hz : field Z = ⊥ := by
+    rw [field,hr,IntermediateField.adjoin_empty]
+  exact he.trans hz
 
 /-- Every finite rational quartic family has a rational complete derivative
 field, with the exact number of coordinates dictated by its germ span. -/
@@ -178,13 +184,17 @@ theorem spanDegree_eq_rank_formula {ι : Type*} [Fintype ι]
     spanDegree U = 3*germRank U - if (seed : SequenceGerm) ∈ germSpan U then 1 else 0 := by
   classical
   by_cases hb : germSpan U = ⊥
-  · simp [spanDegree,hb,germRank,seed_ne_zero]
+  · rw [spanDegree,if_pos hb,germRank,hb]
+    simp [seed_ne_zero]
   by_cases hs : germSpan U = seedLine
   · have hm : (seed : SequenceGerm) ∈ seedLine :=
       Submodule.subset_span (Set.mem_singleton _)
-    simp [spanDegree,hb,hs,germRank,seedLine_finrank,hm]
+    rw [spanDegree,if_neg hb,if_pos hs,germRank,hs,seedLine_finrank,if_pos hm]
+    rfl
   by_cases hf : germSpan U = V
-  · simp [spanDegree,hb,hs,hf,germRank,solutions_finrank,seed_mem_solutions]
+  · rw [spanDegree,if_neg hb,if_neg hs,if_pos hf,germRank,hf,solutions_finrank,
+      if_pos seed_mem_solutions]
+    rfl
   · obtain ⟨u,_,hn,he⟩ := proper_nonzero_span_is_line U hU hb hf
     have hd : germRank U = 1 := by
       rw [germRank,he,singleton_span]
@@ -193,7 +203,8 @@ theorem spanDegree_eq_rank_formula {ι : Type*} [Fintype ι]
       intro h
       apply hs
       exact eq_span_singleton_of_mem_of_finrank_eq_one hd h seed_ne_zero
-    simp [spanDegree,hb,hs,hf,hd,hm]
+    rw [spanDegree,if_neg hb,if_neg hs,if_neg hf,hd,if_neg hm]
+    rfl
 
 theorem family_trdeg_rank_formula {ι : Type*} [Fintype ι]
     (U : ι → ℕ → ℚ) (hU : ∀ i, (U i : SequenceGerm) ∈ V) :
@@ -215,13 +226,25 @@ theorem finite_tower_trdeg {R A B : Type} [Field R] [Field A] [Field B]
     rw [ht]
     exact Cardinal.natCast_lt_aleph0
   have hfin : Algebra.trdeg A B < Cardinal.aleph0 :=
-    (le_add_of_nonneg_left (zero_le (m : Cardinal))).trans_lt hsum
+    (le_add_of_nonneg_left (show (0 : Cardinal) ≤ m from zero_le)).trans_lt hsum
   have he := Cardinal.cast_toNat_of_lt_aleph0 hfin
   have hn : m + (Algebra.trdeg A B).toNat = n := by
     exact_mod_cast (show (m : Cardinal) + ↑(Algebra.trdeg A B).toNat = n by rw [he]; exact ht)
   rw [← he]
   congr 1
   omega
+
+/-- A scalar-explicit form of the finite tower formula for an actual
+intermediate field. The absolute degree is taken after restricting scalars. -/
+theorem relative_trdeg_of_restrictScalars {R A : Type} [Field R] [Field A] [Algebra R A]
+    (E : IntermediateField R A) (T : IntermediateField E A) {m n : ℕ}
+    (hE : Algebra.trdeg R E = m) (hT : Algebra.trdeg R (T.restrictScalars R) = n) :
+    Algebra.trdeg E T = ↑(n-m) := by
+  let : Algebra E T := T.toSubalgebra.algebra
+  let : Algebra R T := (T.restrictScalars R).toSubalgebra.algebra
+  let : IsScalarTower R E T :=
+    .of_algebraMap_eq (R := R) (S := E) (A := T) (fun _ => rfl)
+  exact finite_tower_trdeg (R := R) (A := E) (B := T) hE hT
 
 /-- Relative transcendence degree between any two nested finite quartic
 germ spans. This includes dependent adjunctions and both kinds of lines. -/
@@ -232,9 +255,9 @@ theorem relative_trdeg {ι κ : Type*} [Fintype ι] [Fintype κ]
     Algebra.trdeg (field U)
       (IntermediateField.extendScalars (field_le_of_germSpan_le U W h)) =
       ↑(spanDegree W-spanDegree U) := by
-  let T := IntermediateField.extendScalars (field_le_of_germSpan_le U W h)
-  have hT : Algebra.trdeg K T = spanDegree W := family_trdeg W hW
-  exact finite_tower_trdeg (family_trdeg U hU) hT
+  exact relative_trdeg_of_restrictScalars (R := K) (A := L) (field U)
+    (IntermediateField.extendScalars (field_le_of_germSpan_le U W h))
+    (family_trdeg U hU) (family_trdeg W hW)
 
 end
 end BinomialPowerSums.QuarticRepresentativeDerivativeFields

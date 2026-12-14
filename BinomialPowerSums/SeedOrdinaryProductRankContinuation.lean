@@ -39,7 +39,7 @@ private def restoredScalarGerm (r : ℕ) : LogSeries ℚ →ₗ[ℚ]
     apply Filter.Germ.coe_eq.mpr
     exact Filter.Eventually.of_forall fun n => by
       simp only [restore, Pi.smul_apply, map_smul, coeff_smul, smul_eq_mul,
-        Rat.cast_mul, Algebra.smul_def, algebraMap_rat_eq_ratCast]
+        Rat.cast_mul, Rat.smul_def, RingHom.id_apply]
 
 private theorem restoredScalarGerm_primitive (r j : ℕ) :
     restoredScalarGerm r (primitive r (1 : ℚ) (2*j)) =
@@ -47,6 +47,8 @@ private theorem restoredScalarGerm_primitive (r j : ℕ) :
         Filter.Germ (Filter.atTop : Filter ℕ) ℂ) := by
   apply Filter.Germ.coe_eq.mpr
   exact Filter.Eventually.of_forall fun n => by
+    change ((restore r (primitive r (1 : ℚ) (2*j)) n).coeff 0 : ℂ) =
+      (ordinaryCompanion r j n : ℂ)
     rw [restore_ordinary_primitive, coeff_C_zero]
 
 /-- All finite families of even primitive Bessel products are
@@ -144,7 +146,7 @@ theorem restoredProductSpace_finrank (s : ℕ) :
     have h₂ : (⟨v.val, lower_power_symmetric r r v.prop⟩ : symmetric ℚ r) =
         ⟨w.val, lower_power_symmetric r r w.prop⟩ :=
       ordinary_product_injective s h₁
-    exact Subtype.ext (congrArg Subtype.val h₂)
+    exact Subtype.ext (congrArg (fun x : symmetric ℚ r => x.val) h₂)
   have hrange : LinearMap.range F = restoredProductSpace r := by
     rw [LinearMap.range_comp, Submodule.range_subtype]
     rfl

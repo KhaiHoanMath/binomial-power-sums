@@ -51,8 +51,8 @@ theorem residue_kills_initial (A Y : R⟦X⟧)
 theorem taylor_solution (A : R⟦X⟧) (hA : IsNilpotent (coeff 0 A))
     (c : R) (hc : coeff 0 A * c = 0) :
     euler (K := ℚ) (gauge (K := ℚ) A hA * C c) = A * (gauge (K := ℚ) A hA * C c) := by
-  rw [euler_mul, gauge_equation, euler_C, mul_zero, add_zero, sub_mul, mul_assoc,
-    ← map_mul, hc, map_zero, mul_zero, sub_zero, mul_assoc]
+  rw [euler_mul, gauge_equation, euler_C, mul_zero, add_zero, sub_mul, mul_assoc, mul_assoc,
+    ← map_mul, hc, map_zero, mul_zero, sub_zero]
 
 /-- Exact classification of every Taylor solution, with its canonical initial value. -/
 theorem taylor_solution_iff (A : R⟦X⟧) (hA : IsNilpotent (coeff 0 A)) (Y : R⟦X⟧) :

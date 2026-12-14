@@ -14,12 +14,12 @@ jobs:
       fail-fast: false
       matrix:
         module:
-          - SeedOrdinaryProductRankContinuation
-          - QuarticDixonDerivativeFields
-          - QuarticAtFifthConifoldModule
-          - DifferentialDirectSum
-          - FormalNilpotentMonodromy
           - FormalNilpotentTaylor
+          - FormalNilpotentMonodromy
+          - SeedOrdinaryProductRankContinuation
+          - SeedBesselMomentContinuation
+          - QuarticDixonDerivativeTower
+          - QuarticFifthJointTurn
     steps:
       - uses: actions/checkout@v6
       - name: Install pinned Lean
@@ -59,20 +59,24 @@ jobs:
           from pathlib import Path
           import hashlib, json, shutil, subprocess
           modules = [
-              "SeedBesselCompanionContinuation",
-              "SeedBesselTensorContinuation",
-              "SeedSymmetricImageContinuation",
-              "SeedOrdinaryProductRankContinuation",
-              "QuarticRepresentativeSpanClassification",
-              "QuarticRepresentativeDerivativeTower",
-              "QuarticDixonDerivativeFields",
-              "OrdinaryPointFundamental",
-              "QuarticAtFifthConifold",
-              "QuarticAtFifthConifoldModule",
               "DifferentialDirectSum",
               "FormalNilpotentMonodromy",
               "FormalNilpotentTaylor",
-
+              "OrdinaryPointFundamental",
+              "QuarticAtFifthConifold",
+              "QuarticAtFifthConifoldModule",
+              "QuarticDixonDerivativeFields",
+              "QuarticDixonDerivativeTower",
+              "QuarticFifthJointComparison",
+              "QuarticFifthJointTurn",
+              "QuarticRepresentativeBasisCoordinates",
+              "QuarticRepresentativeDerivativeTower",
+              "QuarticRepresentativeSpanClassification",
+              "SeedBesselCompanionContinuation",
+              "SeedBesselMomentContinuation",
+              "SeedBesselTensorContinuation",
+              "SeedOrdinaryProductRankContinuation",
+              "SeedSymmetricImageContinuation",
               "FormalNilpotentGauge",
               "FormalNilpotentLogarithm",
               "FormalNilpotentFundamental",

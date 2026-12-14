@@ -50,7 +50,9 @@ theorem symmetric_eq_chain_span (r : ℕ) :
       Fintype.card_sigma]
     simp only [Fintype.card_fin]
     have h := rank_symmetric_power K r 0
-    simpa only [pow_zero, Submodule.map_id, Nat.sub_zero, symmetricHeights] using h.symm
+    have hz : lower K r ^ 0 = (LinearMap.id : End K (Space K r)) := rfl
+    rw [hz, Submodule.map_id] at h
+    simpa only [Nat.sub_zero, symmetricHeights] using h.symm
 
 variable {K} {V : Type*} [AddCommGroup V] [Module K V]
 
@@ -91,7 +93,7 @@ theorem even_chain_images_linearIndependent
   rw [sum_eq_single x] at he
   · obtain ⟨d, hd, hd'⟩ := lower_chain_top K x.1 x.2.val
       (x.2.isLt.trans_le (height_le _))
-    rw [vectors, hd', map_smul, map_smul, hc, if_pos rfl] at he
+    rw [vectors, hd', map_smul, map_smul, hc xj xj, if_pos rfl] at he
     exact mul_ne_zero hx' hd (by simpa only [smul_eq_mul, mul_one] using he)
   · intro y _ hy
     by_cases hy' : c y = 0
@@ -111,7 +113,7 @@ theorem even_chain_images_linearIndependent
       obtain ⟨d, _, hd⟩ := lower_chain_top K y.1 y.2.val hyl
       rw [vectors, ← heq, hd, map_smul, map_smul]
       change c y • (d • coordinate xj (F (bottom K yj.val))) = 0
-      rw [hc, if_neg hne, smul_zero, smul_zero]
+      rw [hc xj yj, if_neg hne, smul_zero, smul_zero]
     · rw [vectors, lower_chain_zero K y.1 y.2.val x.2.val hyl hlt,
         map_zero, map_zero, smul_zero]
   · simp

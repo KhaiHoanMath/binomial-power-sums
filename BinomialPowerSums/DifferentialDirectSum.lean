@@ -50,6 +50,10 @@ theorem solutionRing_directSum_right (Y : (Matrix n n R)ˣ) (Z : (Matrix m m R)�
 theorem solutionRing_directSum (Y : (Matrix n n R)ˣ) (Z : (Matrix m m R)ˣ) :
     solutionRing (K := K) (directSumUnit Y Z) =
       solutionRing (K := K) Y ⊔ solutionRing (K := K) Z := by
+  have hl : solutionRing (K := K) Y ≤
+      solutionRing (K := K) Y ⊔ solutionRing (K := K) Z := le_sup_left
+  have hr : solutionRing (K := K) Z ≤
+      solutionRing (K := K) Y ⊔ solutionRing (K := K) Z := le_sup_right
   apply le_antisymm
   · apply Algebra.adjoin_le_iff.mpr
     rintro _ ⟨p,rfl⟩
@@ -57,25 +61,26 @@ theorem solutionRing_directSum (Y : (Matrix n n R)ˣ) (Z : (Matrix m m R)ˣ) :
     · cases i with
       | inl i =>
         cases j with
-        | inl j => exact le_sup_left (coordinate_mem_solutionRing Y (.inl (i,j)))
+        | inl j => exact hl (coordinate_mem_solutionRing Y (.inl (i,j)))
         | inr j => exact Subalgebra.zero_mem _
       | inr i =>
         cases j with
         | inl j => exact Subalgebra.zero_mem _
-        | inr j => exact le_sup_right (coordinate_mem_solutionRing Z (.inl (i,j)))
+        | inr j => exact hr (coordinate_mem_solutionRing Z (.inl (i,j)))
     · cases i with
       | inl i =>
         cases j with
-        | inl j => exact le_sup_left (coordinate_mem_solutionRing Y (.inr (i,j)))
+        | inl j => exact hl (coordinate_mem_solutionRing Y (.inr (i,j)))
         | inr j => exact Subalgebra.zero_mem _
       | inr i =>
         cases j with
         | inl j => exact Subalgebra.zero_mem _
-        | inr j => exact le_sup_right (coordinate_mem_solutionRing Z (.inr (i,j)))
+        | inr j => exact hr (coordinate_mem_solutionRing Z (.inr (i,j)))
   · exact sup_le (solutionRing_directSum_left Y Z) (solutionRing_directSum_right Y Z)
 
-variable [Differential K] [Differential R] [DifferentialAlgebra K R]
+variable [Differential R]
 
+omit [Fintype n] [DecidableEq n] [Fintype m] [DecidableEq m] in
 theorem derivative_fromBlocks (Y : Matrix n n R) (Z : Matrix m m R) :
     derivative (Matrix.fromBlocks Y 0 0 Z) =
       Matrix.fromBlocks (derivative Y) 0 0 (derivative Z) := by

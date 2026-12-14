@@ -1,6 +1,5 @@
 import BinomialPowerSums.SeedBesselProductContinuation
 import BinomialPowerSums.TensorChainsRank
-import Mathlib.Data.Matrix.Basis
 
 /-!
 # The actual Bessel multiplication map and the tensor lowering operator
@@ -17,6 +16,7 @@ namespace BinomialPowerSums.SeedBesselTensorContinuation
 open Polynomial Finset SeedFactorialContinuation SeedBesselBasisContinuation
   SeedBesselProductContinuation TensorChains
 noncomputable section
+set_option backward.isDefEq.respectTransparency false
 
 variable {K : Type*} [Field K] [CharZero K]
 
@@ -26,46 +26,56 @@ def logLinear : Module.End K (LogSeries K) where
   map_add' f g := by funext n; exact derivative.map_add _ _
   map_smul' c f := by funext n; exact derivative.map_smul c _
 
+/-- One standard tensor, expressed directly in the array type. -/
+def tensorSingle {r : ℕ} (a b : Fin r) (c : K) : Space K r :=
+  fun i j => if a = i ∧ b = j then c else 0
+
+omit [CharZero K] in
+theorem tensor_sum_single {r : ℕ} (v : Space K r) :
+    (∑ a, ∑ b, tensorSingle a b (v a b)) = v := by
+  ext i j
+  simp [tensorSingle, ite_and]
+
 /-- The multiplication map from tensor coefficient arrays to the
 actual Cauchy products of canonical Bessel solutions. -/
-def productMap (r : ℕ) (ε : K) : Space K r →ₗ[K] LogSeries K :=
-  Matrix.liftLinear K (fun a b : Fin r =>
-    LinearMap.toSpanSingleton K (LogSeries K)
-      (convolution (basisSeries r 1 a.val) (basisSeries r ε b.val)))
+def productMap (r : ℕ) (ε : K) : Space K r →ₗ[K] LogSeries K where
+  toFun v := ∑ a, ∑ b, v a b •
+    convolution (basisSeries r 1 a.val) (basisSeries r ε b.val)
+  map_add' v w := by
+    simp only [Pi.add_apply, add_smul, Finset.sum_add_distrib]
+  map_smul' c v := by
+    simp only [Pi.smul_apply, smul_eq_mul, mul_smul, Finset.smul_sum, RingHom.id_apply]
 
 theorem productMap_apply (r : ℕ) (ε : K) (v : Space K r) :
     productMap r ε v = ∑ a, ∑ b, v a b •
-      convolution (basisSeries r 1 a.val) (basisSeries r ε b.val) := by
-  rw [productMap, Matrix.liftLinear_apply]
-  rfl
+      convolution (basisSeries r 1 a.val) (basisSeries r ε b.val) := rfl
 
 @[simp] theorem productMap_single (r : ℕ) (ε : K) (a b : Fin r) (c : K) :
-    productMap r ε (Matrix.single a b c) =
+    productMap r ε (tensorSingle a b c) =
       c • convolution (basisSeries r 1 a.val) (basisSeries r ε b.val) := by
-  rw [productMap, Matrix.liftLinear_single]
-  rfl
+  simp [productMap_apply, tensorSingle, ite_and, ite_smul]
 
 omit [CharZero K] in
 private theorem lower_single_left {r : ℕ} (a b i j : Fin r) (c : K) :
-    (if h : i.val + 1 < r then Matrix.single a b c ⟨i.val + 1, h⟩ j else 0) =
-      (if h : 0 < a.val then Matrix.single ⟨a.val - 1, by omega⟩ b c i j else 0) := by
-  simp only [Matrix.single_apply, Fin.ext_iff]
+    (if h : i.val + 1 < r then tensorSingle a b c ⟨i.val + 1, h⟩ j else 0) =
+      (if h : 0 < a.val then tensorSingle ⟨a.val - 1, by omega⟩ b c i j else 0) := by
+  simp only [tensorSingle, Fin.ext_iff]
   split_ifs <;> first | rfl | exfalso; omega
 
 omit [CharZero K] in
 private theorem lower_single_right {r : ℕ} (a b i j : Fin r) (c : K) :
-    (if h : j.val + 1 < r then Matrix.single a b c i ⟨j.val + 1, h⟩ else 0) =
-      (if h : 0 < b.val then Matrix.single a ⟨b.val - 1, by omega⟩ c i j else 0) := by
-  simp only [Matrix.single_apply, Fin.ext_iff]
+    (if h : j.val + 1 < r then tensorSingle a b c i ⟨j.val + 1, h⟩ else 0) =
+      (if h : 0 < b.val then tensorSingle a ⟨b.val - 1, by omega⟩ c i j else 0) := by
+  simp only [tensorSingle, Fin.ext_iff]
   split_ifs <;> first | rfl | exfalso; omega
 
+omit [CharZero K] in
 /-- The lowering map on one tensor basis vector, with the exact edge
 conventions of the array implementation. -/
-omit [CharZero K] in
 theorem lower_single {r : ℕ} (a b : Fin r) (c : K) :
-    lower K r (Matrix.single a b c) =
-      (if h : 0 < a.val then Matrix.single ⟨a.val - 1, by omega⟩ b c else 0) +
-      (if h : 0 < b.val then Matrix.single a ⟨b.val - 1, by omega⟩ c else 0) := by
+    lower K r (tensorSingle a b c) =
+      (if h : 0 < a.val then tensorSingle ⟨a.val - 1, by omega⟩ b c else 0) +
+      (if h : 0 < b.val then tensorSingle a ⟨b.val - 1, by omega⟩ c else 0) := by
   ext i j
   rw [lower_apply, lower_single_left, lower_single_right]
   split_ifs <;> rfl
@@ -92,12 +102,18 @@ private theorem convolution_zero_right (f : LogSeries K) : convolution f 0 = 0 :
 lowering operator with differentiation in the logarithm. -/
 theorem productMap_intertwines (r : ℕ) (ε : K) :
     logLinear.comp (productMap r ε) = (productMap r ε).comp (lower K r) := by
-  apply Matrix.ext_linearMap
-  intro a b
   apply LinearMap.ext
-  intro c
-  simp only [LinearMap.comp_apply, Matrix.singleLinearMap_apply, productMap_single,
-    map_smul, logLinear, LinearMap.coe_mk, AddHom.coe_mk]
+  intro v
+  conv_lhs => rw [← tensor_sum_single v]
+  conv_rhs => rw [← tensor_sum_single v]
+  simp only [map_sum]
+  apply Finset.sum_congr rfl
+  intro a _
+  apply Finset.sum_congr rfl
+  intro b _
+  simp only [LinearMap.comp_apply, productMap_single, map_smul]
+  change v a b • logDerivative
+    (convolution (basisSeries r 1 a.val) (basisSeries r ε b.val)) = _
   rw [logDerivative_convolution, logDerivative_basisSeries_pred,
     logDerivative_basisSeries_pred, lower_single]
   split_ifs <;> simp only [map_add, productMap_single, map_zero,
@@ -125,12 +141,12 @@ theorem productMap_bottom (r : ℕ) (ε : K) (j : Fin r) :
   classical
   rw [productMap_apply]
   simp only [bottom, ite_smul, zero_smul]
-  rw [← Fintype.sum_prod_type, ← Finset.sum_filter]
+  rw [← Fintype.sum_prod_type', ← Finset.sum_filter]
   unfold primitive
-  apply Finset.sum_bij' (fun ab _ => (ab.1.val, ab.2.val))
-    (fun ab hab =>
+  refine Finset.sum_bij' (fun (ab : Fin r × Fin r) _ => (ab.1.val, ab.2.val))
+    (fun (ab : ℕ × ℕ) hab =>
       (⟨ab.1, by have := Finset.mem_antidiagonal.mp hab; omega⟩,
-        ⟨ab.2, by have := Finset.mem_antidiagonal.mp hab; omega⟩))
+        ⟨ab.2, by have := Finset.mem_antidiagonal.mp hab; omega⟩)) ?_ ?_ ?_ ?_ ?_
   · intro ab hab
     exact Finset.mem_antidiagonal.mpr (Finset.mem_filter.mp hab).2
   · intro ab hab

@@ -78,20 +78,28 @@ def coefficientEquiv {N : R} (hN : IsNilpotent N) {n : ℕ} (hn : n ≠ 0) : R �
 
 /-- Recursive coefficients of the normalized gauge. -/
 def gaugeCoeff (A : ℕ → R) (hA : IsNilpotent (A 0)) (n : ℕ) : R :=
-  if hn : n = 0 then 1 else
-    (coefficientEquiv (K := K) hA hn).symm
-      (∑ k : Fin n, A (n - k.val) * gaugeCoeff A hA k.val)
-termination_by n
+  Nat.strongRecOn n fun n prev =>
+    if hn : n = 0 then 1 else
+      (coefficientEquiv (K := K) hA hn).symm
+        (∑ k : Fin n, A (n - k.val) * prev k.val k.isLt)
+
+/-- The recursive coefficient identity, derived from the existing strong recursor. -/
+theorem gaugeCoeff_rec (A : ℕ → R) (hA : IsNilpotent (A 0)) (n : ℕ) :
+    gaugeCoeff (K := K) A hA n =
+      if hn : n = 0 then 1 else
+        (coefficientEquiv (K := K) hA hn).symm
+          (∑ k : Fin n, A (n - k.val) * gaugeCoeff (K := K) A hA k.val) :=
+  Nat.strongRecOn_eq _ n
 
 @[simp] theorem gaugeCoeff_zero (A : ℕ → R) (hA : IsNilpotent (A 0)) :
     gaugeCoeff (K := K) A hA 0 = 1 := by
-  rw [gaugeCoeff, dif_pos rfl]
+  rw [gaugeCoeff_rec, dif_pos rfl]
 
 theorem gaugeCoeff_equation (A : ℕ → R) (hA : IsNilpotent (A 0))
     (n : ℕ) (hn : n ≠ 0) :
     coefficientOperator (K := K) (A 0) n (gaugeCoeff (K := K) A hA n) =
       ∑ k : Fin n, A (n - k.val) * gaugeCoeff (K := K) A hA k.val := by
-  rw [← coefficientEquiv_apply hA hn, gaugeCoeff, dif_neg hn]
+  rw [← coefficientEquiv_apply hA hn, gaugeCoeff_rec, dif_neg hn]
   exact (coefficientEquiv (K := K) hA hn).apply_symm_apply _
 
 /-- The normalized gauge as an actual noncommutative formal power series. -/

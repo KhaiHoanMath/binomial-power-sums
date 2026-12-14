@@ -93,9 +93,9 @@ theorem dixon_relative_trdeg {ι : Type*} [Fintype ι]
     (U : ι → ℕ → ℚ) (hU : ∀ i, (U i : SequenceGerm) ∈ V) :
     Algebra.trdeg (field U)
       (IntermediateField.extendScalars (show field U ≤ withDixon U from le_sup_right)) = 2 := by
-  let T := IntermediateField.extendScalars (show field U ≤ withDixon U from le_sup_right)
-  have hT : Algebra.trdeg K T = ↑(spanDegree U+2) := withDixon_trdeg U hU
-  simpa using finite_tower_trdeg (family_trdeg U hU) hT
+  simpa using relative_trdeg_of_restrictScalars (R := K) (A := L) (field U)
+    (IntermediateField.extendScalars (show field U ≤ withDixon U from le_sup_right))
+    (family_trdeg U hU) (withDixon_trdeg U hU)
 
 theorem withDixon_relative_trdeg {ι κ : Type*} [Fintype ι] [Fintype κ]
     (U : ι → ℕ → ℚ) (W : κ → ℕ → ℚ)
@@ -106,11 +106,10 @@ theorem withDixon_relative_trdeg {ι κ : Type*} [Fintype ι] [Fintype κ]
         (show withDixon U ≤ withDixon W from
           sup_le_sup le_rfl (field_le_of_germSpan_le U W h))) =
       ↑(spanDegree W-spanDegree U) := by
-  let T := IntermediateField.extendScalars
-    (show withDixon U ≤ withDixon W from
-      sup_le_sup le_rfl (field_le_of_germSpan_le U W h))
-  have hT : Algebra.trdeg K T = ↑(spanDegree W+2) := withDixon_trdeg W hW
-  have ht := finite_tower_trdeg (withDixon_trdeg U hU) hT
+  have ht := relative_trdeg_of_restrictScalars (R := K) (A := L) (withDixon U)
+    (IntermediateField.extendScalars (show withDixon U ≤ withDixon W from
+      sup_le_sup le_rfl (field_le_of_germSpan_le U W h)))
+    (withDixon_trdeg U hU) (withDixon_trdeg W hW)
   simpa only [Nat.add_sub_add_right] using ht
 
 theorem dixon_ne_zero : (dixon : SequenceGerm) ≠ 0 := by
@@ -217,9 +216,9 @@ theorem mixed_relative_trdeg {ι κ μ ν : Type*}
     Algebra.trdeg (field (Sum.elim U W))
       (IntermediateField.extendScalars (mixed_field_mono U W U' W' hUU hWW)) =
       ↑(mixedSpanDegree U' W'-mixedSpanDegree U W) := by
-  let T := IntermediateField.extendScalars (mixed_field_mono U W U' W' hUU hWW)
-  have hT : Algebra.trdeg K T = mixedSpanDegree U' W' := mixed_family_trdeg U' W' hU' hW'
-  exact finite_tower_trdeg (mixed_family_trdeg U W hU hW) hT
+  exact relative_trdeg_of_restrictScalars (R := K) (A := L) (field (Sum.elim U W))
+    (IntermediateField.extendScalars (mixed_field_mono U W U' W' hUU hWW))
+    (mixed_family_trdeg U W hU hW) (mixed_family_trdeg U' W' hU' hW')
 
 end
 end BinomialPowerSums.QuarticRepresentativeDerivativeFields

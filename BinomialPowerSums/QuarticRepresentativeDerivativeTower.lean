@@ -77,11 +77,11 @@ theorem exact_increments {ι : Type} [Fintype ι]
   have he : T.restrictScalars K = field (subfamily U {j | ord j ≤ ord i}) := by
     rw [subfamily_field,through_rows U ord hinj i,← IntermediateField.adjoin_adjoin_left]
     rfl
-  have hT : Algebra.trdeg K T = spanDegree (subfamily U {j | ord j ≤ ord i}) := by
-    change Algebra.trdeg K (T.restrictScalars K) = _
+  have hT : Algebra.trdeg K (T.restrictScalars K) =
+      spanDegree (subfamily U {j | ord j ≤ ord i}) := by
     rw [he]
     exact family_trdeg _ (fun j => hU j.val)
-  exact finite_tower_trdeg hE hT
+  exact relative_trdeg_of_restrictScalars (R := K) (A := L) E T hE hT
 
 /-- The prescribed initial blocks are jointly algebraically independent,
 even when some representatives contribute no new derivative coordinate. -/

@@ -1,6 +1,5 @@
 import BinomialPowerSums.OrdinaryPointFundamental
 import BinomialPowerSums.FifthConifoldComplex
-import BinomialPowerSums.QuarticGaloisFixedField
 
 /-!
 # A complete log-free quartic system at the fifth-power conifold
@@ -41,7 +40,7 @@ def coefficients : Fin 4 → ℂ⟦X⟧ :=
     parameterSeries^3*(1-12*parameterSeries-64*parameterSeries^2)]
 
 theorem leading_constant : PowerSeries.constantCoeff (coefficients 3) = 9/524288 := by
-  norm_num [coefficients,parameterSeries]
+  norm_num [coefficients,parameterSeries,map_ofNat]
 
 theorem leading_constant_ne_zero : PowerSeries.constantCoeff (coefficients 3) ≠ 0 := by
   rw [leading_constant]
@@ -85,8 +84,7 @@ theorem formalMatrix_derivative_two (j : Fin 3) :
         (coefficients 0*formalMatrix 0 j+coefficients 1*formalMatrix 1 j+
           coefficients 2*formalMatrix 2 j) := by
   have h := congrFun (congrFun formalMatrix_equation 2) j
-  simp only [Matrix.mul_apply,Fin.sum_univ_succ,localMatrix,Matrix.cons_val_zero,
-    Matrix.cons_val_succ,Fin.sum_univ_zero,add_zero] at h
+  simp [Matrix.mul_apply,Fin.sum_univ_succ,localMatrix] at h
   rw [h]
   ring
 
@@ -116,21 +114,21 @@ private theorem derivative_embed (f : ℂ⟦X⟧) :
 private theorem embed_C (c : ℂ) :
     ConifoldField.embed (PowerSeries.C c) = algebraMap ℂ LocalField c := by
   change algebraMap ConifoldField.Laurent LocalField
-    (PrimeJet.emb (PowerSeries.C c)) = _
-  rw [PrimeJet.emb,PowerSeries.coe_C]
-  exact (IsScalarTower.algebraMap_apply ℂ ConifoldField.Laurent LocalField c).symm
+    (algebraMap ℂ⟦X⟧ ConifoldField.Laurent (algebraMap ℂ ℂ⟦X⟧ c)) = _
+  rw [← IsScalarTower.algebraMap_apply ℂ ℂ⟦X⟧ ConifoldField.Laurent,
+    ← IsScalarTower.algebraMap_apply ℂ ConifoldField.Laurent LocalField]
 
 theorem derivative_zero (j : Fin 3) :
     (fundamentalMatrix 0 j)′ = fundamentalMatrix 1 j := by
   change (ConifoldField.embed (formalMatrix 0 j))′ = ConifoldField.embed (formalMatrix 1 j)
   rw [derivative_embed,formalMatrix_derivative_zero,map_mul,embed_C]
-  norm_num
+  norm_num [map_ofNat] <;> ring
 
 theorem derivative_one (j : Fin 3) :
     (fundamentalMatrix 1 j)′ = fundamentalMatrix 2 j := by
   change (ConifoldField.embed (formalMatrix 1 j))′ = ConifoldField.embed (formalMatrix 2 j)
   rw [derivative_embed,formalMatrix_derivative_one,map_mul,embed_C]
-  norm_num
+  norm_num [map_ofNat] <;> ring
 
 theorem derivative_two (j : Fin 3) :
     (fundamentalMatrix 2 j)′ = -ConifoldField.embed ((coefficients 3)⁻¹)*
@@ -139,12 +137,8 @@ theorem derivative_two (j : Fin 3) :
         ConifoldField.embed (coefficients 2)*fundamentalMatrix 2 j) := by
   change (ConifoldField.embed (formalMatrix 2 j))′ = _
   rw [derivative_embed,formalMatrix_derivative_two]
-  simp only [map_mul,map_neg,map_add,embed_C]
-  norm_num
-  change 32*(-(1/32)*ConifoldField.embed ((coefficients 3)⁻¹)*
-    (ConifoldField.embed (coefficients 0)*fundamentalMatrix 0 j+
-      ConifoldField.embed (coefficients 1)*fundamentalMatrix 1 j+
-      ConifoldField.embed (coefficients 2)*fundamentalMatrix 2 j)) = _
+  simp only [map_mul,map_neg,map_add,embed_C,map_div₀,map_one,map_ofNat]
+  dsimp only [fundamentalMatrix,Matrix.map_apply]
   ring
 
 theorem scalar_equation (j : Fin 3) :
