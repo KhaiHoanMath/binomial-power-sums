@@ -13,6 +13,12 @@ jobs:
       fail-fast: false
       matrix:
         module:
+          - MixedVariableFamilies
+          - FifthCompanionShiftedBasis
+          - FifthCompanionGaloisTranslations
+          - LocalMonodromyClosure
+          - LogarithmicMonodromyBound
+          - SignedPrescribedSepticAllIndices
           - OrdinaryVariableAllIndices
           - FifthCompanionRepresentativeJets
           - SignedPrescribedSexticMixed

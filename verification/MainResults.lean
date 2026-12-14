@@ -8,6 +8,11 @@ and its behavior at a Laurent pole. The commands print the public statements.
 
 open BinomialPowerSums
 
+/-! ## Seven prescribed signed exponents -/
+#check Coincident.SignedPrescribed.actual_prescribed_at_most_seven_variable_indices
+#check Coincident.SignedPrescribed.actual_prescribed_at_most_seven_variable_indices_with_seeds
+#check Coincident.SignedPrescribed.reduced_at_most_seven
+
 /-! ## Continuation: individual companion indices and the complete fifth-power basis -/
 #check Coincident.OrdinaryVariable.variable_positive_indices
 #check Coincident.OrdinaryVariable.variable_positive_indices_and_all_seeds
