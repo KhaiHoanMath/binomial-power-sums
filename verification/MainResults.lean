@@ -8,6 +8,30 @@ and its behavior at a Laurent pole. The commands print the public statements.
 
 open BinomialPowerSums
 
+/-! ## Mixed fields, shifted fifth-power bases, and projective filtrations -/
+#check Coincident.MixedVariable.at_most_six
+#check Coincident.MixedVariable.at_most_six_with_seeds
+#check Coincident.MixedVariable.uniform
+#check Coincident.MixedVariable.at_most_six_representatives
+#check Coincident.MixedVariable.with_signed_tail
+#check MatroidUniform.UniformIndependent.contractFinite
+#check AlgebraicSelection.uniform_families_over_finite_field
+#check CompanionUniformFiniteExtension.ordinary_over_finite_field
+#check CompanionUniformFiniteExtension.alternating_over_finite_field
+#check CompanionUniformFiniteExtension.ordinary_over_derivative_extension
+#check CompanionUniformFiniteExtension.alternating_over_derivative_extension
+#check FifthCompanionRepresentatives.twelve_shifted_jets_independent
+#check FifthCompanionRepresentatives.shiftedTuple_transcendenceBasis
+#check FifthCompanionRepresentatives.shiftedRationalEquiv
+#check FifthPartialRepresentatives.shifted_jets_independent
+#check FifthPartialRepresentatives.trdeg_eq_four_mul_card
+#check FifthPartialRepresentatives.trdeg_eq_four_mul_germRank
+#check FifthPartialRepresentatives.rational_field_of_germRank
+#check FifthCompanionMixed.twelve_jets_with_mixed_towers
+#check FifthCompanionMixed.mixed_towers_over_fifth_field
+#check PeriodSubquotient.Connection.simple_constituent_filtration
+#check PeriodSubquotient.boundedProjectiveConnection_iff_simple_constituents
+
 /-! ## Continuation: individual companion indices and the complete fifth-power basis -/
 #check Coincident.OrdinaryVariable.variable_positive_indices
 #check Coincident.OrdinaryVariable.variable_positive_indices_and_all_seeds

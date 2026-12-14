@@ -1,0 +1,277 @@
+import BinomialPowerSums.FifthCompanionRepresentativeJets
+
+/-!
+# Shifted derivative coordinates for the full fifth-power companion field
+
+The four derivatives used for each rational basis representative may start
+at any prescribed order, independently for the three representatives.
+The resulting twelve derivatives remain algebraically independent and
+rationally generate the same complete differential field.
+
+The proof uses the actual simple rank-four seed connection. Evaluation
+on any fifth-power representative is horizontal modulo rational functions.
+Every four consecutive connection iterates span the seed module; applying
+the evaluation functional therefore recovers every derivative from any
+shifted block, up to rational corrections.
+-/
+
+namespace BinomialPowerSums.FifthCompanionShifted
+
+open PeriodSubquotient RelativePeriodAlgebra FifthComplex FifthCompanionAffine
+open CompanionJets PrimeJet Companions Filter Set
+open scoped Differential PowerSeries LaurentSeries RatFunc
+noncomputable section
+attribute [local instance 2000] Ring.toIntAlgebra
+attribute [local instance] rationalParameter rationalAlgebra FifthComplex.parameter
+attribute [local instance] rationalDifferentialAlgebra
+set_option backward.isDefEq.respectTransparency false
+set_option maxHeartbeats 800000
+set_option synthInstance.maxHeartbeats 10000
+
+local instance : Differential L := ⟨laurentD⟩
+
+/-- The actual connection vector evaluating to the `n`th seed derivative. -/
+def derivativeVector (n : ℕ) : FifthComplex.Module :=
+  (connection.deriv^[n]) (Pi.single 0 1)
+
+theorem seedMap_derivativeVector (n : ℕ) :
+    seedMap (derivativeVector n) = complexJet n := by
+  induction n with
+  | zero => exact seedMap_single 0
+  | succ n ih =>
+    rw [derivativeVector,Function.iterate_succ_apply',← seedMap_horizontal]
+    change laurentD (seedMap (derivativeVector n)) = complexJet (n+1)
+    rw [ih,complexJet_succ]
+
+/-- Any four consecutive derivative vectors span the whole connection. -/
+theorem derivativeVectors_span (k : ℕ) :
+    Submodule.span K (range fun i : Fin 4 => derivativeVector (k+i.val)) = ⊤ := by
+  apply Submodule.map_injective_of_injective seedMap_injective
+  rw [Submodule.map_span,← range_comp,Submodule.map_top]
+  have he : seedMap ∘ (fun i : Fin 4 => derivativeVector (k+i.val)) =
+      (fun i : Fin 4 => complexJet (k+i.val)) := by
+    funext i
+    exact seedMap_derivativeVector _
+  rw [he,shifted_derivatives_span,seedMap_range]
+
+@[simp] theorem jetFunctional_single (u : ℕ → ℚ) (i : Fin 4) :
+    jetFunctional u (Pi.single i 1) = jet u i.val := by
+  simp [jetFunctional,Pi.single_apply]
+
+section Representative
+
+variable (u : ℕ → ℚ)
+    (hu : (u : SequenceGerm) ∈ (Label.ordinary 2).solutions)
+    (hn : ¬∀ᶠ n in atTop, u n = 0)
+include hu hn
+
+/-- All ordinary derivatives agree with the connection iterates modulo
+the original rational function field. -/
+theorem derivativeVector_correction (n : ℕ) :
+    ∃ b : K, jet u n = jetFunctional u (derivativeVector n)+algebraMap K L b := by
+  induction n with
+  | zero =>
+    refine ⟨0,?_⟩
+    simp [derivativeVector]
+  | succ n ih =>
+    obtain ⟨a,ha⟩ := ih
+    obtain ⟨b,hb⟩ := representative_defect_rational u hu hn (derivativeVector n)
+    have hd := congrArg laurentD ha
+    rw [laurentD_jet,Derivation.map_add] at hd
+    have hda : laurentD (algebraMap K L a) = algebraMap K L a′ := by
+      exact parameter_laurent a
+    rw [hda,sub_eq_iff_eq_add.mp hb] at hd
+    refine ⟨b+a′,?_⟩
+    rw [hd,map_add]
+    change _ = jetFunctional u ((connection.deriv^[n+1]) (Pi.single 0 1))+_
+    rw [Function.iterate_succ_apply']
+    change _ = jetFunctional u (connection.deriv (derivativeVector n))+_
+    ring
+
+/-- The field of any shifted four-jet block already contains every
+derivative of this representative. -/
+theorem jet_mem_shifted_algebra (k n : ℕ) :
+    jet u n ∈ Algebra.adjoin K
+      (range fun i : Fin 4 => jet u (k+i.val)) := by
+  let T := Algebra.adjoin K (range fun i : Fin 4 => jet u (k+i.val))
+  have hm (v : FifthComplex.Module) : jetFunctional u v ∈ T := by
+    have hv : v ∈ Submodule.span K
+        (range fun i : Fin 4 => derivativeVector (k+i.val)) := by
+      rw [derivativeVectors_span]
+      trivial
+    induction hv using Submodule.span_induction with
+    | mem v hv =>
+      obtain ⟨i,rfl⟩ := hv
+      obtain ⟨b,hb⟩ := derivativeVector_correction u hu hn (k+i.val)
+      have he : jetFunctional u (derivativeVector (k+i.val)) =
+          jet u (k+i.val)-algebraMap K L b := by rw [hb]; ring
+      rw [he]
+      exact T.sub_mem (Algebra.subset_adjoin ⟨i,rfl⟩) (T.algebraMap_mem b)
+    | zero => rw [map_zero]; exact T.zero_mem
+    | add x y _ _ hx hy => rw [map_add]; exact T.add_mem hx hy
+    | smul a v _ hv => rw [map_smul,Algebra.smul_def]; exact T.mul_mem (T.algebraMap_mem a) hv
+  obtain ⟨b,hb⟩ := derivativeVector_correction u hu hn n
+  rw [hb]
+  exact T.add_mem (hm _) (T.algebraMap_mem b)
+
+/-- The same recovery in the field generated by the shifted block. -/
+theorem jet_mem_shifted (k n : ℕ) :
+    jet u n ∈ IntermediateField.adjoin K
+      (range fun i : Fin 4 => jet u (k+i.val)) :=
+  IntermediateField.algebra_adjoin_le_adjoin K _ (jet_mem_shifted_algebra u hu hn k n)
+
+/-- Every shifted four-jet block rationally generates the complete
+derivative field of the representative. -/
+theorem shifted_generates (k : ℕ) :
+    IntermediateField.adjoin K (range fun i : Fin 4 => jet u (k+i.val)) =
+      IntermediateField.adjoin K (range (jet u)) := by
+  apply le_antisymm
+  · exact IntermediateField.adjoin.mono _ _ _ (by
+      rintro _ ⟨i,rfl⟩
+      exact ⟨k+i.val,rfl⟩)
+  · exact IntermediateField.adjoin_le_iff.mpr (by
+      rintro _ ⟨n,rfl⟩
+      exact jet_mem_shifted u hu hn k n)
+
+end Representative
+
+/-- Independently shift the four-jet block of each member of a finite
+independent family of fifth-power representatives. -/
+theorem shifted_blocks_independent {ι : Type*} [Fintype ι]
+    (U : ι → ℕ → ℚ)
+    (hu : ∀ i, (U i : SequenceGerm) ∈ (Label.ordinary 2).solutions)
+    (hn : ∀ i, ¬∀ᶠ n in atTop, U i n = 0)
+    (hi : AlgebraicIndependent K (fun p : ι × Fin 4 => jet (U p.1) p.2.val))
+    (k : ι → ℕ) :
+    AlgebraicIndependent K (fun p : ι × Fin 4 => jet (U p.1) (k p.1+p.2.val)) := by
+  apply independent_of_mem_adjoin hi
+  rintro ⟨i,n⟩
+  apply Algebra.adjoin_mono (show
+    range (fun j : Fin 4 => jet (U i) (k i+j.val)) ⊆
+    range (fun p : ι × Fin 4 => jet (U p.1) (k p.1+p.2.val)) from ?_)
+    (jet_mem_shifted_algebra (U i) (hu i) (hn i) (k i) n.val)
+  rintro _ ⟨j,rfl⟩
+  exact ⟨(i,j),rfl⟩
+
+/-- The twelve canonical fifth-power jets may use an independently
+chosen starting derivative order in each of the three companions. -/
+theorem twelve_canonical_shifted_independent (k : Fin 3 → ℕ) :
+    AlgebraicIndependent K (fun p : Fin 3 × Fin 4 =>
+      jet (ordinaryCompanion 5 p.1.val) (k p.1+p.2.val)) :=
+  shifted_blocks_independent (fun j : Fin 3 => ordinaryCompanion 5 j.val)
+    (fun j => (Label.ordinary 2).companion_mem j)
+    (fun j => companion_not_eventually_zero (Label.ordinary 2) j)
+    FifthCompanionJets.twelve_laurent_jets_independent k
+
+end
+end BinomialPowerSums.FifthCompanionShifted
+
+namespace BinomialPowerSums.FifthCompanionRepresentatives
+
+open CompanionJets FifthCompanionShifted Filter Set
+open scoped LaurentSeries RatFunc
+noncomputable section
+attribute [local instance 2000] Ring.toIntAlgebra
+set_option backward.isDefEq.respectTransparency false
+set_option maxHeartbeats 800000
+set_option synthInstance.maxHeartbeats 10000
+
+local notation "K" => RatFunc ℂ
+local notation "L" => LaurentSeries ℂ
+local notation "S" => Label.solutions (Label.ordinary 2)
+
+local instance : Algebra K (FractionRing (MvPolynomial (Fin 3 × Fin 4) K)) :=
+  OreLocalization.instAlgebra (R₀ := K) (R := MvPolynomial (Fin 3 × Fin 4) K)
+
+local instance (U : Fin 3 → ℕ → ℚ) : Algebra K (field U) :=
+  (field U).toSubalgebra.algebra
+
+/-- Four consecutive jets per representative, with independently
+chosen starting orders, inside the complete derivative field. -/
+def shiftedTuple (U : Fin 3 → ℕ → ℚ) (k : Fin 3 → ℕ)
+    (p : Fin 3 × Fin 4) : field U :=
+  ⟨jet (U p.1) (k p.1+p.2.val),
+    IntermediateField.subset_adjoin K _ ⟨(p.1,k p.1+p.2.val),rfl⟩⟩
+
+section Basis
+
+variable (B : _root_.Module.Basis (Fin 3) ℚ S) (U : Fin 3 → ℕ → ℚ)
+    (hU : ∀ i, (U i : SequenceGerm) = (B i).val)
+include B hU
+
+private theorem shifted_representative_mem (i : Fin 3) :
+    (U i : SequenceGerm) ∈ S := by
+  rw [hU]
+  exact (B i).property
+
+private theorem shifted_representative_nonzero (i : Fin 3) :
+    ¬∀ᶠ n in atTop, U i n = 0 := by
+  intro h
+  have hz : (U i : SequenceGerm) = 0 := Germ.coe_eq.mpr h
+  exact B.ne_zero i (Subtype.ext ((hU i).symm.trans hz))
+
+/-- The complete twelve-coordinate independence result holds at any
+three independently chosen starting derivative orders. -/
+theorem twelve_shifted_jets_independent (k : Fin 3 → ℕ) :
+    AlgebraicIndependent K (fun p : Fin 3 × Fin 4 =>
+      jet (U p.1) (k p.1+p.2.val)) :=
+  shifted_blocks_independent U (shifted_representative_mem B U hU)
+    (shifted_representative_nonzero B U hU) (twelve_jets_independent B U hU) k
+
+/-- All derivatives of all representatives are rational in any chosen
+shifted twelve-coordinate family. -/
+theorem twelve_shifted_jets_generate (k : Fin 3 → ℕ) :
+    IntermediateField.adjoin K (range fun p : Fin 3 × Fin 4 =>
+      jet (U p.1) (k p.1+p.2.val)) = field U := by
+  apply le_antisymm
+  · apply IntermediateField.adjoin_le_iff.mpr
+    rintro _ ⟨p,rfl⟩
+    exact (shiftedTuple U k p).property
+  · apply IntermediateField.adjoin_le_iff.mpr
+    rintro _ ⟨⟨i,n⟩,rfl⟩
+    apply IntermediateField.adjoin.mono K _ _ (show
+      range (fun j : Fin 4 => jet (U i) (k i+j.val)) ⊆
+      range (fun p : Fin 3 × Fin 4 => jet (U p.1) (k p.1+p.2.val)) from ?_)
+      (jet_mem_shifted (U i) (shifted_representative_mem B U hU i)
+        (shifted_representative_nonzero B U hU i) (k i) n)
+    rintro _ ⟨j,rfl⟩
+    exact ⟨(i,j),rfl⟩
+
+theorem shiftedTuple_generates (k : Fin 3 → ℕ) :
+    IntermediateField.adjoin K (range (shiftedTuple U k)) = ⊤ := by
+  apply (field U).lift_injective
+  rw [IntermediateField.lift_adjoin,IntermediateField.lift_top,← range_comp]
+  exact twelve_shifted_jets_generate B U hU k
+
+/-- Every independently shifted twelve-jet family is a transcendence
+basis of the same complete companion derivative field. -/
+theorem shiftedTuple_transcendenceBasis (k : Fin 3 → ℕ) :
+    IsTranscendenceBasis K (shiftedTuple U k) := by
+  have hi : AlgebraicIndependent K (shiftedTuple U k) :=
+    AlgebraicIndependent.of_comp (field U).val (twelve_shifted_jets_independent B U hU k)
+  apply hi.isTranscendenceBasis_iff_isAlgebraic.mpr
+  apply IntermediateField.isAlgebraic_adjoin_iff_top.mp
+  constructor
+  intro x
+  have hx : x ∈ IntermediateField.adjoin K (range (shiftedTuple U k)) := by
+    rw [shiftedTuple_generates B U hU]
+    trivial
+  exact isAlgebraic_algebraMap (A := field U)
+    (⟨x,hx⟩ : IntermediateField.adjoin K (range (shiftedTuple U k)))
+
+/-- A rational-function presentation in any independently shifted
+twelve-jet family. Finite changes to representatives are permitted. -/
+def shiftedRationalEquiv (k : Fin 3 → ℕ) :
+    FractionRing (MvPolynomial (Fin 3 × Fin 4) K) ≃ₐ[K] field U := by
+  let T := IntermediateField.adjoin K (range fun p : Fin 3 × Fin 4 =>
+    jet (U p.1) (k p.1+p.2.val))
+  let : Algebra K T := T.toSubalgebra.algebra
+  let : Algebra K (field U) := (field U).toSubalgebra.algebra
+  let e : FractionRing (MvPolynomial (Fin 3 × Fin 4) K) ≃ₐ[K] T :=
+    (twelve_shifted_jets_independent B U hU k).aevalEquivField
+  exact e.trans (IntermediateField.equivOfEq (twelve_shifted_jets_generate B U hU k))
+
+end Basis
+
+end
+end BinomialPowerSums.FifthCompanionRepresentatives

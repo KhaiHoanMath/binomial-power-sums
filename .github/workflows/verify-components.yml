@@ -13,10 +13,12 @@ jobs:
       fail-fast: false
       matrix:
         module:
-          - OrdinaryVariableAllIndices
-          - FifthCompanionRepresentativeJets
-          - SignedPrescribedSexticMixed
-          - SignedPrescribedVariableExtension
+          - MixedVariableRepresentatives
+          - MixedVariableUniform
+          - MixedVariableTails
+          - FifthCompanionSpanFields
+          - FifthCompanionMixedFamilies
+          - CompanionUniformDerivativeBase
     steps:
       - uses: actions/checkout@v6
       - name: Install pinned Lean

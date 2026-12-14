@@ -150,9 +150,8 @@ theorem seed_minimal_operator_projective_filtration {r : ℕ} (hr : 2 ≤ r)
     · obtain rfl := Set.mem_singleton_iff.mp h
       exact alternating_seed_projective_filtration n
   have hsub := scalar_module_subquotient hμ hM hl
-  have hclosed := IteratedExtension.subquotientClosed
-    (projectiveDegreeAtMost_subquotientClosed n)
-  exact hclosed hseed hsub
+  exact IteratedExtension.subquotientClosed
+    (projectiveDegreeAtMost_subquotientClosed n) hseed hsub
 
 end
 end BinomialPowerSums.TorusProjectiveDegree

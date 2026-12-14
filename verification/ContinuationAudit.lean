@@ -1,3 +1,21 @@
+import BinomialPowerSums.AlgebraicUniformExtension
+import BinomialPowerSums.AlgebraicUniformFamilies
+import BinomialPowerSums.CompanionUniformDerivativeBase
+import BinomialPowerSums.CompanionUniformFiniteExtension
+import BinomialPowerSums.FifthCompanionMixedFamilies
+import BinomialPowerSums.FifthCompanionShiftedJets
+import BinomialPowerSums.FifthCompanionSpanFields
+import BinomialPowerSums.FifthPartialRepresentativeJets
+import BinomialPowerSums.FiniteConnectionFiltration
+import BinomialPowerSums.MatroidUniformIndependence
+import BinomialPowerSums.MixedVariableCompanions
+import BinomialPowerSums.MixedVariableRepresentatives
+import BinomialPowerSums.MixedVariableTails
+import BinomialPowerSums.MixedVariableUniform
+import BinomialPowerSums.OrdinaryVariableOddInvariants
+import BinomialPowerSums.ProjectiveConnectionFiltration
+import BinomialPowerSums.SignedVariableInvariantFirst
+import BinomialPowerSums.SignedVariableInvariantRecovery
 import BinomialPowerSums.AffineFlowPolynomial
 import BinomialPowerSums.CompanionJetBasisChange
 import BinomialPowerSums.DifferentialAffineMatrix
@@ -282,6 +300,24 @@ run_cmd do
   let env := (← getEnv).setExporting false
   let opts ← getOptions
   let targets := #[
+    `BinomialPowerSums.AlgebraicUniformExtension,
+    `BinomialPowerSums.AlgebraicUniformFamilies,
+    `BinomialPowerSums.CompanionUniformDerivativeBase,
+    `BinomialPowerSums.CompanionUniformFiniteExtension,
+    `BinomialPowerSums.FifthCompanionMixedFamilies,
+    `BinomialPowerSums.FifthCompanionShiftedJets,
+    `BinomialPowerSums.FifthCompanionSpanFields,
+    `BinomialPowerSums.FifthPartialRepresentativeJets,
+    `BinomialPowerSums.FiniteConnectionFiltration,
+    `BinomialPowerSums.MatroidUniformIndependence,
+    `BinomialPowerSums.MixedVariableCompanions,
+    `BinomialPowerSums.MixedVariableRepresentatives,
+    `BinomialPowerSums.MixedVariableTails,
+    `BinomialPowerSums.MixedVariableUniform,
+    `BinomialPowerSums.OrdinaryVariableOddInvariants,
+    `BinomialPowerSums.ProjectiveConnectionFiltration,
+    `BinomialPowerSums.SignedVariableInvariantFirst,
+    `BinomialPowerSums.SignedVariableInvariantRecovery,
     `BinomialPowerSums.AffineFlowPolynomial,
     `BinomialPowerSums.CompanionJetBasisChange,
     `BinomialPowerSums.DifferentialAffineMatrix,
