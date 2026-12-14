@@ -68,7 +68,7 @@ private theorem coefficient_limit (k : ℕ) :
   convert h using 1
   funext s
   rw [halfReduced_eq,pow_succ]
-  field_simp [hp] <;> ring
+  field_simp [hp]
 
 /-- A fixed prescribed quintuple remains independent after adjoining any
 prescribed increasing finite tail above one common threshold. -/
@@ -81,9 +81,12 @@ theorem uniform_extension_of_quintuple (e : Fin 5 → ℕ) (he : StrictMono e)
   let a : ℕ → ℝ := fun k ↦ -(OddHarmonicRank.leading k*ρ k)
   have hρ : StrictMono ρ := by
     intro i j hij
+    change (peak (2*i+1) : ℝ) < peak (2*j+1)
     exact_mod_cast peak_strictMonoOn (by change 1 ≤ 2*i+1; omega)
       (by change 1 ≤ 2*j+1; omega) (by omega : 2*i+1 < 2*j+1)
-  have hρpos (k : ℕ) : 0 < ρ k := by exact_mod_cast peak_pos (2*k+1)
+  have hρpos (k : ℕ) : 0 < ρ k := by
+    change (0 : ℝ) < peak (2*k+1)
+    exact_mod_cast peak_pos (2*k+1)
   have hapos (k : ℕ) : 0 < a k :=
     neg_pos.mpr (mul_neg_of_neg_of_pos (OddHarmonicRank.leading_neg k) (hρpos k))
   obtain ⟨N,hN⟩ := uniform_extension f ρ a hρ hρpos hapos coefficient_limit 5 n e

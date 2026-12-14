@@ -14,6 +14,8 @@ representation, and does not assume its full Galois image.
 namespace BinomialPowerSums.FifthSolutionField
 
 noncomputable section
+open scoped Matrix
+set_option backward.isDefEq.respectTransparency false
 
 /-- The actual origin action on the constant coordinate space. -/
 def originLinear : (Fin 4 → ℂ) →ₗ[ℂ] (Fin 4 → ℂ) :=
@@ -48,19 +50,19 @@ theorem originLinear_power_apply (m : ℕ) (v : Fin 4 → ℂ) :
 unipotent vector on its four-dimensional constant representation. -/
 theorem origin_power_full_chain (m : ℕ) (hm : 0 < m) :
     ∃ v : Fin 4 → ℂ,
-      (((originLinear^m)-1)^4) v = 0 ∧
-      (((originLinear^m)-1)^3) v ≠ 0 ∧
+      (((originLinear^m)-1)^(4 : ℕ)) v = 0 ∧
+      (((originLinear^m)-1)^(3 : ℕ)) v ≠ 0 ∧
       Submodule.span ℂ (Set.range
         (fun i : Fin 4 => (((originLinear^m)-1)^i.val) v)) = ⊤ := by
-  have hex : ∃ v : Fin 4 → ℂ, ((originLinear-1)^3) v ≠ 0 := by
+  have hex : ∃ v : Fin 4 → ℂ, ((originLinear-1)^(3 : ℕ)) v ≠ 0 := by
     by_contra h
     apply originLinear_nilpotency.2
     apply LinearMap.ext
     intro v
-    change ((originLinear-1)^3) v = 0
+    change ((originLinear-1)^(3 : ℕ)) v = 0
     exact not_ne_iff.mp ((not_exists.mp h) v)
   obtain ⟨v,hv⟩ := hex
-  have hz : ((originLinear-1)^4) v = 0 := by rw [originLinear_nilpotency.1]; rfl
+  have hz : ((originLinear-1)^(4 : ℕ)) v = 0 := by rw [originLinear_nilpotency.1]; rfl
   exact ⟨v,NilpotentChain.power_zero hz m,
     NilpotentChain.power_top_ne_zero hz hv hm,
     NilpotentChain.power_chain_span originLinear 3 v (by simp) hz hv m hm⟩

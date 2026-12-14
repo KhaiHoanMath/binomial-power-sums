@@ -1323,3 +1323,59 @@ example (n j : ℕ) (hj : 0 < j) :
 #check FifthConifoldTransport.transported_variation_ne_zero
 #check FifthConifoldTransport.transported_variation_rank
 #check FifthConifoldTransport.transported_variation_square_zero
+
+/-! ## Prescribed signed quintuples, mixed towers, and uniform extensions -/
+#check Coincident.SignedPrescribed.actual_quintuple_companions
+#check Coincident.SignedPrescribed.actual_quintuple_with_seeds
+#check Coincident.SignedPrescribed.quintuple_with_ordinary_tower
+#check Coincident.SignedPrescribed.quintuple_coefficient_determinant
+#check Coincident.SignedPrescribed.uniform_extension_of_quintuple
+#check Coincident.SignedPrescribed.actual_quintuple_with_uniform_tail
+
+example : AlgebraicIndependent (PrimeJet.field PrimeJet.seeds)
+    (fun i : Fin 5 => CompanionJets.series
+      (Companions.alternatingCompanion (![8,19,104,1001,10001] i) 3)) :=
+  Coincident.SignedPrescribed.actual_quintuple_companions
+    ![8,19,104,1001,10001] (by decide) (by decide) 3 (by decide) (by decide)
+
+/-! ## Fixed fields and irreducibility of actual differential Galois actions -/
+#check DifferentialMatrix.solutionRing_differential_simple
+#check DifferentialConstants.exists_constant_specialization_ne_zero
+#check TensorDescent.mem_base_of_nilpotent_tensor_difference
+#check DifferentialMatrix.fixed_element_mem_base
+#check FifthSolutionField.originFractionRing
+#check FifthSolutionField.fixed_element_mem_base
+#check FifthSolutionField.fixed_iff_mem_base
+#check FifthSolutionField.origin_solutionRing_simple
+#check FifthSolutionField.irreducible_of_fixed_field
+
+/-! ## Complete fifth-power symplectic image and derivative transcendence bases -/
+#check SymplecticTransvectionGeneration.isometry_mem
+#check UnipotentCubicAxes.full_group_of_cyclic_axis
+#check FifthConifoldTranslations.conifoldTranslationHom
+#check FifthConifoldTranslations.conifoldTranslationHom_injective
+#check FifthConifoldCoordinates.actionMatrix_eq
+#check FifthConifoldCoordinates.full_transvection_subgroup
+#check FifthSolutionField.representation_irreducible
+#check FifthSolutionField.fullSymplecticImage
+#check FifthSolutionField.symplecticRepresentation_bijective
+#check FifthSolutionField.differentialGaloisEquiv
+#check FifthSolutionField.fullColumnOrbit
+#check FifthSolutionField.four_seed_jets
+#check FifthComplex.derivativeField_closed
+#check FifthComplex.initialJets_transcendenceBasis
+#check FifthComplex.derivativeField_trdeg
+#check FifthComplex.shiftedJets_transcendenceBasis
+#check FifthComplex.four_consecutive_algebraicIndependent
+#check FifthComplex.derivativeFieldRationalEquiv
+
+/-! ## Complex quartic simplicity and positive-power origin obstructions -/
+#check PeriodSubquotient.Connection.simple_of_full_variation_chain
+#check QuarticComplex.simple
+#check QuarticComplex.rank_three
+#check QuarticComplex.seedMap_horizontal
+#check QuarticComplex.derivativeSpan_simple
+#check QuarticComplex.nonzero_generates_derivativeSpan
+#check FifthSolutionField.origin_power_full_chain
+#check FifthSolutionField.origin_no_finite_permutation
+#check FifthSolutionField.no_finite_block_system

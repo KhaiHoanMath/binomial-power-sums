@@ -38,7 +38,7 @@ private theorem coefficient_pairing (y : Vector) :
     (coordinateEquiv FifthLocal.ConifoldModule.logarithmicPoint) y
   rw [actionMatrix_mulVec,actionMatrix_mulVec,nilpotentMap_at_logarithmicPoint,
     nilpotentMap_formula] at hs
-  simp only [one_smul,map_add,map_smul,LinearMap.add_apply,LinearMap.smul_apply,
+  simp only [one_smul,LinearMap.map_add,LinearMap.map_smul,LinearMap.add_apply,LinearMap.smul_apply,
     smul_eq_mul,FifthSymplectic.Solutions.complexGram_alternating vanishingVector,
     mul_zero,add_zero] at hs
   have hn := FifthSymplectic.Solutions.complexGram_alternating.neg_eq

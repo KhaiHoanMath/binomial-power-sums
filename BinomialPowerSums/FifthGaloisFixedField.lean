@@ -30,7 +30,7 @@ local instance : Algebra K (FractionRing OriginRing) :=
 
 /-- The actual origin extension is the fraction field of its fundamental
 solution ring. -/
-@[instance_reducible] def originFractionRing : IsFractionRing OriginRing Extension := by
+theorem originFractionRing : IsFractionRing OriginRing Extension := by
   let e : FractionRing OriginRing ≃ₐ[OriginRing] Extension :=
     { originFractionEquiv.toRingEquiv with
       commutes' := fun a => originFractionMap_algebraMap a }

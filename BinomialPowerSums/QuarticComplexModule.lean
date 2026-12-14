@@ -22,7 +22,8 @@ open DifferentialEquation CompanionJets PrimeJet FifthComplex
 open scoped Differential PowerSeries LaurentSeries RatFunc
 noncomputable section
 attribute [local instance 2000] Ring.toIntAlgebra
-attribute [local instance] rationalParameter rationalAlgebra parameter rationalDifferentialAlgebra
+attribute [local instance] rationalParameter rationalAlgebra FifthComplex.parameter
+  rationalDifferentialAlgebra
 attribute [local instance] logarithmAlgebra rationalLogarithmTower laurentLogarithmTower
 attribute [local instance] logarithmDifferentialAlgebra
 attribute [local instance] QuarticJet.Frobenius.baseAlgebra QuarticJet.Frobenius.logBaseAlgebra
@@ -158,7 +159,8 @@ private theorem variation_extended (f : RationalModule →ₗ[QK] E) :
     variationMap (Connection.extendFunctional rationalBasis f) =
       Connection.extendFunctional rationalBasis (variationFunctional f) := by
   apply Connection.restriction_injective rationalBasis
-  ext v
+  apply LinearMap.ext
+  intro v
   change turn (Connection.extendFunctional rationalBasis f
       (Connection.inclusion rationalBasis v)) -
       Connection.extendFunctional rationalBasis f (Connection.inclusion rationalBasis v) =
@@ -181,12 +183,18 @@ theorem basisFunctionals_chain (i : Fin 3) :
     (variationMap^i.val) (basisFunctionals 0) = basisFunctionals i := by
   fin_cases i
   · rfl
-  · simpa only [pow_one] using variation_next (0 : Fin 2)
-  · rw [show (2 : ℕ) = 1+1 from rfl,pow_succ',Module.End.mul_apply,pow_one]
-    rw [variation_next (0 : Fin 2),variation_next (1 : Fin 2)]
+  · change (variationMap^1) (basisFunctionals 0) = basisFunctionals 1
+    simpa using variation_next (0 : Fin 2)
+  · change (variationMap^2) (basisFunctionals 0) = basisFunctionals 2
+    rw [pow_succ' variationMap 1,Module.End.mul_apply,pow_one]
+    have h0 : variationMap (basisFunctionals 0) = basisFunctionals 1 := by
+      simpa using variation_next (0 : Fin 2)
+    have h1 : variationMap (basisFunctionals 1) = basisFunctionals 2 := by
+      simpa using variation_next (1 : Fin 2)
+    rw [h0,h1]
 
 theorem variation_cube_zero : (variationMap^3) (basisFunctionals 0) = 0 := by
-  rw [show (3 : ℕ) = 2+1 from rfl,pow_succ',Module.End.mul_apply,
+  rw [pow_succ' variationMap 2,Module.End.mul_apply,
     show (variationMap^2) (basisFunctionals 0) = basisFunctionals 2 from
       basisFunctionals_chain 2,variation_last]
 
@@ -209,8 +217,6 @@ private theorem expand_seed :
   change QuarticJet.Frobenius.embed
       (PowerSeries.map (Rat.castHom ℂ) (PowerSeries.mk QuarticJet.primary)) = _
   congr 1
-  ext n
-  simp [QuarticJet.primary,QuarticJet.f₀]
 
 private theorem embedQ_jet (n : ℕ) :
     FifthFrobenius.embedQ
@@ -388,14 +394,14 @@ theorem nonzero_generates_derivativeSpan {f : L} (hf : f ∈ derivativeSpan) (hn
     induction hg using Submodule.span_induction with
     | mem y hy =>
       obtain ⟨n,rfl⟩ := hy
-      rw [← Function.iterate_succ_apply']
+      rw [← Function.iterate_succ_apply' laurentD n f]
       exact Submodule.subset_span ⟨n+1,rfl⟩
     | zero => simp only [map_zero]; exact S.zero_mem
     | add y z hy hz ihy ihz =>
       rw [map_add]
       exact S.add_mem ihy ihz
     | smul a y hy ih =>
-      have he : laurentD (a • y) = parameter.deriv a • y + a • laurentD y := by
+      have he : laurentD (a • y) = FifthComplex.parameter.deriv a • y + a • laurentD y := by
         change laurentD (algebraMap K L a*y) = _
         rw [Derivation.leibniz,parameter_laurent]
         simp only [Algebra.smul_def,smul_eq_mul]

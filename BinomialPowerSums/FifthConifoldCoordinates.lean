@@ -24,6 +24,17 @@ set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 600000
 set_option synthInstance.maxHeartbeats 2000
 
+local instance : SMulCommClass K FifthSolutionField.Extension FifthSolutionField.Extension where
+  smul_comm a b x := by
+    simp only [Algebra.smul_def]
+    ring
+
+local instance : _root_.Module FifthSolutionField.Extension
+    (FifthComplex.Module →ₗ[K] FifthSolutionField.Extension) := LinearMap.module
+
+local instance : _root_.Module ℂ (FifthComplex.Module → FifthSolutionField.Extension) :=
+  Pi.module _ _ _
+
 abbrev Vector := Fin 4 → ℂ
 
 /-- The actual origin horizontal system with its complex coefficient vector. -/
@@ -32,10 +43,10 @@ def originSystem : Vector →ₗ[ℂ] (FifthComplex.Module → FifthSolutionFiel
     FifthSolutionField.basisFunctional i v
   map_add' c d := by
     funext v
-    simp only [Pi.add_apply,map_add,add_mul,Finset.sum_add_distrib]
+    simp only [Pi.add_apply,RingHom.map_add,add_mul,Finset.sum_add_distrib]
   map_smul' c a := by
     funext v
-    simp only [Pi.smul_apply,smul_eq_mul,RingHom.id_apply,map_mul,Algebra.smul_def,
+    simp only [Pi.smul_apply,smul_eq_mul,RingHom.id_apply,RingHom.map_mul,Algebra.smul_def,
       Finset.mul_sum,mul_assoc]
 
 theorem originSystem_injective : Function.Injective originSystem := by
@@ -74,10 +85,11 @@ def coordinateMap : ConifoldModule.Parameters →ₗ[ℂ] Vector where
   toFun := coordinate
   map_add' p q := by
     apply originSystem_injective
-    rw [map_add,coordinate_formula,coordinate_formula,coordinate_formula,map_add]
+    rw [originSystem.map_add,coordinate_formula,coordinate_formula,coordinate_formula,
+      transportedSystem.map_add]
   map_smul' c p := by
     apply originSystem_injective
-    rw [map_smul,coordinate_formula,coordinate_formula,map_smul]
+    rw [originSystem.map_smul,coordinate_formula,coordinate_formula,transportedSystem.map_smul]
 
 theorem coordinateMap_injective : Function.Injective coordinateMap := by
   intro p q he
@@ -109,8 +121,8 @@ theorem inverse_coordinate_formula (c : Vector) :
 /-- The conifold logarithmic coefficient, expressed in the origin coordinates. -/
 def logarithmicCoefficient : Vector →ₗ[ℂ] ℂ where
   toFun c := (coordinateEquiv.symm c).val.2 1
-  map_add' c d := by simp only [map_add]; rfl
-  map_smul' c d := by simp only [map_smul]; rfl
+  map_add' c d := by simpa only [coordinateEquiv.symm.map_add]
+  map_smul' c d := by simpa only [coordinateEquiv.symm.map_smul]
 
 /-- The nonzero conifold vanishing direction in the origin horizontal basis. -/
 def vanishingVector : Vector :=
@@ -131,7 +143,7 @@ private theorem parameterVariation_formula (p : ConifoldModule.Parameters) :
 theorem nilpotentMap_formula (c : Vector) :
     nilpotentMap c = logarithmicCoefficient c • vanishingVector := by
   change coordinateEquiv (ConifoldModule.parameterVariation (coordinateEquiv.symm c)) = _
-  rw [parameterVariation_formula,map_smul]
+  rw [parameterVariation_formula,coordinateEquiv.map_smul]
   rfl
 
 theorem vanishingVector_ne_zero : vanishingVector ≠ 0 := by
@@ -166,7 +178,7 @@ theorem nilpotentMap_range : LinearMap.range nilpotentMap =
   · intro hv
     obtain ⟨t,rfl⟩ := Submodule.mem_span_singleton.mp hv
     exact ⟨t • coordinateEquiv ConifoldModule.logarithmicPoint,
-      by rw [map_smul,nilpotentMap_at_logarithmicPoint]⟩
+      by rw [nilpotentMap.map_smul,nilpotentMap_at_logarithmicPoint]⟩
 
 theorem nilpotentMap_rank : _root_.Module.finrank ℂ (LinearMap.range nilpotentMap) = 1 := by
   rw [nilpotentMap_range]
@@ -180,7 +192,7 @@ theorem nilpotentMap_square_zero (c : Vector) : nilpotentMap (nilpotentMap c) = 
       (ConifoldModule.parameterVariation (coordinateEquiv.symm c)) = 0 := by
     apply Subtype.ext
     exact FifthLocal.variation_square_zero _
-  rw [hp,map_zero]
+  rw [hp,coordinateEquiv.map_zero]
 
 theorem originSystem_action (σ : FifthSolutionField.Automorphism) (c : Vector)
     (v : FifthComplex.Module) :
@@ -207,7 +219,7 @@ theorem actionMatrix_mulVec (t : ℂ) (c : Vector) :
       c + t • nilpotentMap c := by
   apply originSystem_injective
   funext v
-  rw [← originSystem_action,map_add,map_smul]
+  rw [← originSystem_action,originSystem.map_add,originSystem.map_smul]
   have h := transported_system_translation t (coordinateEquiv.symm c) v
   rw [inverse_coordinate_formula] at h
   change (conifoldTranslation t).val (originSystem c v) =
