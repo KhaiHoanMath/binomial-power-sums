@@ -1,0 +1,25 @@
+name: Export checked development cache
+on:
+  push:
+    branches: ['work/main-results-2026-12-14']
+    paths: ['.github/workflows/export-proof-cache.yml']
+permissions:
+  contents: read
+jobs:
+  cache:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Restore previously checked project objects
+        uses: actions/cache/restore@v4
+        with:
+          path: .lake/build
+          key: period-lean-v1-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-${{ github.sha }}
+          restore-keys: period-lean-v1-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-
+      - name: Package local development objects
+        run: tar -czf checked-core-cache.tar.gz .lake/build/lib/lean
+      - uses: actions/upload-artifact@v4
+        with:
+          name: checked-core-cache
+          path: checked-core-cache.tar.gz
+          retention-days: 2
