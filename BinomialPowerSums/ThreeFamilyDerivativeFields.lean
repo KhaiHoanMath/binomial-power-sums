@@ -66,7 +66,11 @@ theorem family_coordinates {ι κ μ : Type*} [Fintype ι] [Fintype κ] [Fintype
     CubicRepresentativeDerivativeFields.quarticDixon (field (Sum.elim W Z)) (field U)
     y x hy hx hm hygen hxgen
   rw [collection,field_sum]
-  simpa only [HasCoordinates,degree,mixedSpanDegree,Nat.add_comm] using hc
+  change ∃ z : Fin (2*germRank U + mixedSpanDegree W Z) → L,
+    AlgebraicIndependent K z ∧
+      IntermediateField.adjoin K (range z) = field U ⊔ field (Sum.elim W Z)
+  rw [Nat.add_comm (2*germRank U) (mixedSpanDegree W Z)]
+  exact hc
 
 theorem family_trdeg {ι κ μ : Type*} [Fintype ι] [Fintype κ] [Fintype μ]
     (U : ι → ℕ → ℚ) (W : κ → ℕ → ℚ) (Z : μ → ℕ → ℚ)

@@ -60,7 +60,6 @@ theorem family_field_le_full {ι : Type*} (U : ι → ℕ → ℚ)
 def withDixon {ι : Type*} (U : ι → ℕ → ℚ) : IntermediateField K L :=
   singleField dixon ⊔ field U
 
-set_option diagnostics true in
 /-- The imported Dixon independence premise in the exact tuple notation
 used by the coordinate specialization below. -/
 theorem dixon_independent_over_full :
@@ -90,7 +89,6 @@ theorem coordinates_union_of_relative {R A : Type} [Field R] [Field A] [Algebra 
   rw [range_comp,e.surjective.range_eq,image_univ,Set.Sum.elim_range,
     IntermediateField.adjoin_union,hFy,hEx]
 
-set_option diagnostics true in
 set_option maxHeartbeats 1000000 in
 /-- A coordinate-level relative lemma, with an abstract coordinate count,
 for every rational subfield of the complete quartic derivative field. -/
