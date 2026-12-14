@@ -49,7 +49,7 @@ in `Label.ordinary s` or `Label.alternating s` is $s=r-3$.
 
 | Revised result | What Lean proves without additional mathematical hypotheses |
 | --- | --- |
-| Theorem 1.4 | Exact grades, geometric origin, seed differential-order upper bounds, arithmetic lower bounds, and the stated low-exponent exact cases. The actual ordinary quartic group is the full $O_3(\mathbb C)$; its homogeneous formal solutions are exactly the scalar seeds, giving exact representative orders three or four. General factorial-restoration and formal Bessel classifications are proved. The sharp orders, simplicity, classical Galois images, and homogeneous criterion for all exponents remain unformalized; `SeedSolutionSpan` is still needed in general. |
+| Theorem 1.4 | Exact grades, geometric origin, seed differential-order upper bounds, arithmetic lower bounds, and the stated low-exponent exact cases. The actual ordinary quartic group is the full $O_3(\mathbb C)$; its homogeneous formal Taylor solutions are exactly the scalar seeds, giving exact representative orders three or four for nonzero quartic recurrence germs. General factorial-restoration and formal Bessel classifications are proved. The sharp orders, simplicity, classical Galois images, and homogeneous criterion for all exponents remain unformalized; `SeedSolutionSpan` is still needed in general. |
 | Theorem 1.5 | Complete prescribed nine-space bases for $F_3,F_4,F_p,F_q,T_3,T_4,T_5,T_u,T_v$ with $5\le p<q$ and $6\le u<v$, including the explicit twenty-one-generator case. Every last companion of both signs is also covered. The ordinary tower can retain all exponents at one positive index and two admissible rows at every higher index, together with individually prescribed signed rows. The mixed variable-index theorem combines arbitrary ordinary families (one positive companion per distinct exponent at least five) with up to six signed companions at distinct signed exponents and independently chosen admissible indices. Arbitrary finite signed sizes have one cutoff uniform over the ordinary family and both index choices. Finite-prefix changes are covered; repeated signed tails have a signed base of at most six distinct exponents, two distinct admissible signed rows at each tail index, and ordinary indices in their recurrence-basis ranges. Any fixed finite adjunction, including the entire derivative fields of finitely many labeled recurrence families, preserves uniform independence of sufficiently large ordinary or signed tuples at distinct exponents. The unrestricted assertion involving all intermediate companions remains unformalized. |
 | Proposition 11.3 | Sharp smooth projective realizations at exponents two and three. For every exponent at least two, the entire seed connection and its actual least scalar module have a finite filtration by projective cohomological subquotients with degree equal to relative dimension and at most $r-2$, without assuming seed simplicity. Finite projective embeddings are retained over the original parameter field. The simple actual quartic and fifth-power cases have degrees in $[1,2]$ and $[1,3]$. General sharp minimality remains unformalized. |
 | Theorem 12.1 | The exact cubic/quartic basis, higher derivative-pair independence, and full symplectic Galois image of the actual fifth-power seed equation. Any finite family of rational fifth-power solutions has a rational complete derivative field over $\mathbb C(z)$ of transcendence degree four times its rational germ-span dimension. Independent solution germs admit four consecutive derivative coordinates per representative, with arbitrary individual starts. The whole fifth-power field also coexists with specified infinite mixed companion towers. The actual augmented homogeneous-plus-two-companion system has full affine differential Galois group $(\mathbb C^4\times\mathbb C^4)\rtimes\operatorname{Sp}_4(\mathbb C)$. Complete bases and exact successive relative degrees for arbitrary higher-exponent collections remain unformalized. |
@@ -166,6 +166,17 @@ proves `InhomogeneousFormula.franel_cases` and
 two for a representative equal to an exact multiple of the seed and
 three otherwise. Both proofs use uniqueness of a formal solution with
 prescribed constant term for the self-adjoint equation.
+
+For the ordinary quartic, [SeedQuarticContinuation](../BinomialPowerSums/SeedQuarticContinuation.lean)
+now discharges `SeedSolutionSpan`: every formal Taylor solution of the actual
+quartic seed equation is a scalar seed. A rational representative of a nonzero
+quartic recurrence germ has exact order three precisely when
+$u_n=u_0F_4(n)$ for every $n$, and exact order four otherwise, over both
+$\mathbb Q(z)$ and $\mathbb C(z)$. Finite-prefix changes are included.
+The [orthogonal-affine continuation](formalization-orthogonal-affine-2026-12-14.md)
+also proves bijective factorial restoration and the complete formal local
+Bessel classification for every exponent; the general product/Galois
+comparison needed to discharge `SeedSolutionSpan` remains separate.
 
 ## Proposition 11.3. Middle cohomology
 
@@ -583,6 +594,24 @@ proves unconditional joint independence of the first four actual seed
 derivatives. The [Galois-descent report](formalization-galois-descent-2026-12-14.md)
 gives the proof route and distinguishes this single-seed result from the
 remaining all-exponent relative transcendence degree problem.
+
+### Full quartic and augmented fifth-power Galois groups
+
+[QuarticFullGalois](../BinomialPowerSums/QuarticFullGalois.lean) constructs
+`QuarticSolutionField.differentialGaloisEquiv`, an isomorphism from the actual
+quartic differential automorphism group to the full complex orthogonal group
+in dimension three. The fixed-field theorem, irreducibility, the complete
+origin-translation family, elementary root-group generation, and the
+nontrivial determinant character are all proved for the actual solution field.
+
+[FifthCompanionFullGalois](../BinomialPowerSums/FifthCompanionFullGalois.lean)
+constructs `FifthCompanionGalois.differentialGaloisEquiv` for the actual
+augmented field containing the complete homogeneous system and both
+particular companion columns. Its group is
+$(\mathbb C^4\times\mathbb C^4)\rtimes\operatorname{Sp}_4(\mathbb C)$,
+with every prescribed pair of translation vectors and every homogeneous
+symplectic action realized. The augmented field and the twelve-coordinate
+analytic derivative field above are distinct constructions.
 
 ### Fifth-power differential orders
 

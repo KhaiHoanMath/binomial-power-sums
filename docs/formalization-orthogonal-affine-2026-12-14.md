@@ -62,7 +62,7 @@ The proof has the following steps.
    these two families generate every determinant-one isometry. The
    diagonal step uses
    $W(t)=U(t)V(-2/t)U(t)$ and
-   $W(t)W(1)=\operatorname{diag}(t^2,1,t^{-2})$.
+   $W(t)W(1)=\operatorname{diag}(t^2,1,t^{-2})$ for $t\ne0$.
 6. **The second component.** The Wronskian satisfies
    $W^2h^3=\det G\ne0$. If every actual automorphism had determinant one,
    the fixed-field theorem would put $W$ in $K$. The simple root of
@@ -115,8 +115,8 @@ translation column. The symplectic form is the certified nondegenerate
 form of the homogeneous fifth-power system.
 
 The augmented field contains the complete homogeneous fundamental system
-and the two actual particular companion columns. Every one of the eight
-constant translations is realized by a differential automorphism. Every
+and the two actual particular companion columns. Every prescribed pair of four-component constant translation vectors
+is realized by a differential automorphism. Every
 homogeneous symplectic automorphism lifts. Conversely, every augmented
 automorphism restricts to the homogeneous field and is uniquely determined
 by that restriction and the two translation columns. The proof checks the
@@ -211,6 +211,43 @@ manuscript entry points, audits serialized axiom dependencies, and
 rechecks the continuation's declaration types and bodies in Lean's kernel.
 The accepted axiom dependencies are `propext`, `Classical.choice`, and
 `Quot.sound`. The geometry workflow remains a separate required check.
+
+The pinned proof revision is
+[`faefc48fa1cccdf57b57584f4f24604a794691ff`](https://github.com/KhaiHoanMath/binomial-power-sums/tree/faefc48fa1cccdf57b57584f4f24604a794691ff).
+It adds 25 Lean modules, all included in the combined source build and
+serialized continuation audit. The publication metadata and wording
+clarifications made after that revision do not change any Lean source,
+verification script, toolchain, or dependency pin.
+
+| Check on the pinned proof revision | Result |
+| --- | --- |
+| Complete core source build and manuscript entry points | Passed with warnings treated as errors; 1,268 core proof modules plus the root library |
+| Core serialized declaration audit | 29,212 entries in 1,269 modules; 29,148 distinct declaration names |
+| Continuation kernel replay | 7,448 declaration types and 7,430 bodies in 304 modules; 7,442 distinct names |
+| Main-result component workflow | All eight component jobs passed |
+| Geometry declaration audit | 785 entries in 36 modules |
+| Geometry continuation kernel replay | 509 types and 503 bodies in 21 modules |
+
+The recorded runs are [core build and audits](https://github.com/KhaiHoanMath/binomial-power-sums/actions/runs/49323452926),
+[main-result components](https://github.com/KhaiHoanMath/binomial-power-sums/actions/runs/49323452853), and
+[geometry verification](https://github.com/KhaiHoanMath/binomial-power-sums/actions/runs/49323452815).
+The toolchain remains Lean `v4.33.1`, Mathlib
+`0df444a360eaa60ab8c11dca51a86af692955474`, and the pinned Laguerre dependency
+`c363daf4b1200772b7f1cc3b0663be3fdde23c89`.
+
+The core checks can be reproduced with:
+
+```sh
+lake --wfail build
+lake env lean -DwarningAsError=true verification/MainResults.lean
+lake env lean -DwarningAsError=true verification/Audit.lean
+lake env lean -DwarningAsError=true verification/ContinuationAudit.lean
+```
+
+The [Lean reference manual](https://lean-lang.org/doc/reference/latest/ValidatingProofs/)
+explains the standard axiom dependencies and the distinction between
+checking a proof and checking that its statement expresses the intended theorem.
+The explicit scope review above addresses the latter as well.
 
 | Result | General assertion still outside this continuation |
 | --- | --- |
