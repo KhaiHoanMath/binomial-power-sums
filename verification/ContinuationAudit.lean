@@ -1,3 +1,12 @@
+import BinomialPowerSums.DifferentialGaloisExtension
+import BinomialPowerSums.DifferentialMatrixField
+import BinomialPowerSums.NilpotentMatrixExponential
+import BinomialPowerSums.NilpotentResidueGauge
+import BinomialPowerSums.UniformFiniteExtension
+import BinomialPowerSums.FormalMatrixFundamental
+import BinomialPowerSums.SignedPrescribedFiniteExtension
+import BinomialPowerSums.LowerEulerMatrices
+import BinomialPowerSums.LowerEulerEquations
 import BinomialPowerSums.FifthDerivativeMixed
 import BinomialPowerSums.AutomorphismConstantDescent
 import BinomialPowerSums.ConstantCoordinateAnnihilator
@@ -245,6 +254,15 @@ run_cmd do
   let env := (← getEnv).setExporting false
   let opts ← getOptions
   let targets := #[
+    `BinomialPowerSums.DifferentialGaloisExtension,
+    `BinomialPowerSums.DifferentialMatrixField,
+    `BinomialPowerSums.NilpotentMatrixExponential,
+    `BinomialPowerSums.NilpotentResidueGauge,
+    `BinomialPowerSums.UniformFiniteExtension,
+    `BinomialPowerSums.FormalMatrixFundamental,
+    `BinomialPowerSums.SignedPrescribedFiniteExtension,
+    `BinomialPowerSums.LowerEulerMatrices,
+    `BinomialPowerSums.LowerEulerEquations,
     `BinomialPowerSums.FifthDerivativeMixed,
     `BinomialPowerSums.AutomorphismConstantDescent,
     `BinomialPowerSums.ConstantCoordinateAnnihilator,

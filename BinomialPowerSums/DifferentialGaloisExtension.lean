@@ -18,12 +18,14 @@ open scoped Differential
 noncomputable section
 attribute [local instance 2000] Ring.toIntAlgebra
 set_option backward.isDefEq.respectTransparency false
+set_option maxHeartbeats 800000
+set_option synthInstance.maxHeartbeats 2000
 
 variable {C K E S n : Type*} [Field C] [IsAlgClosed C] [Field K] [Field E] [Field S]
   [Algebra C K] [Algebra K E] [Algebra K S] [Algebra E S]
   [Algebra C S] [IsScalarTower C K S] [IsScalarTower K E S]
   [Differential K] [Differential E] [Differential S]
-  [DifferentialAlgebra K E] [DifferentialAlgebra K S] [DifferentialAlgebra E S]
+  [DifferentialAlgebra K S] [DifferentialAlgebra E S]
   [Fintype n] [DecidableEq n]
 
 /-- An intermediate differential-field automorphism extends to the
@@ -44,14 +46,14 @@ theorem exists_differential_automorphism_extension
     rw [hY]
     congr 1
     ext a b
-    exact (IsScalarTower.algebraMap_apply K E S (A a b)).symm
+    exact IsScalarTower.algebraMap_apply K E S (A a b)
   let R := solutionRing (K := E) Y
   let R₀ := solutionRing (K := K) Y
-  letI := ringDifferential A' Y hY'
-  letI := ringDifferential A Y hY
-  haveI := ringDifferentialAlgebra A' Y hY'
-  haveI := ringDifferentialAlgebra A Y hY
-  haveI : DifferentialAlgebra R₀ S := ⟨fun _ => rfl⟩
+  let := ringDifferential A' Y hY'
+  let := ringDifferential A Y hY
+  have := ringDifferentialAlgebra A' Y hY'
+  have := ringDifferentialAlgebra A Y hY
+  have : DifferentialAlgebra R₀ S := ⟨fun _ => rfl⟩
   have hle : R₀ ≤ R.restrictScalars K := by
     apply Algebra.adjoin_le_iff.mpr
     rintro _ ⟨a,rfl⟩
@@ -76,9 +78,9 @@ theorem exists_differential_automorphism_extension
     exact (hgK (A a b)).symm
   have hψ : ∃ ψ : R →ₐ[K] S, (∀ a : R, ψ a′ = (ψ a)′) ∧
       ∀ x : E, ψ (algebraMap E R x) = i (σ x) := by
-    letI : Algebra E S := g.toAlgebra
-    haveI : DifferentialAlgebra E S := ⟨hgd⟩
-    haveI : IsScalarTower K E S :=
+    let : Algebra E S := g.toAlgebra
+    have : DifferentialAlgebra E S := ⟨hgd⟩
+    have : IsScalarTower K E S :=
       IsScalarTower.of_algebraMap_eq (fun a => (hgK a).symm)
     obtain ⟨ψ,hdψ,_⟩ := exists_differential_comparison hc hc0 A' Y Z hYg hZ hgen
     refine ⟨ψ.restrictScalars K,hdψ,?_⟩
@@ -103,10 +105,13 @@ theorem exists_differential_automorphism_extension
       exact div_mul_cancel₀ _ hb0
     have heq := congrArg ψ hx
     rw [map_mul,← hτ,← hτ] at heq
-    apply mul_right_cancel₀ (show τ (b : S) ≠ 0 from τ.injective.ne (by simpa using hb0))
-    rw [← map_mul,← heq]
-    congr 1
-    exact congrArg (fun z : S => z) (congrArg Subtype.val hx)
+    have hbτ : τ (b : S) ≠ 0 := by
+      intro h
+      apply hb0
+      exact τ.injective (h.trans (map_zero τ).symm)
+    apply mul_right_cancel₀ hbτ
+    rw [← map_mul,heq]
+    exact congrArg τ (congrArg Subtype.val hx)
   refine ⟨τ,fun x => fraction_automorphism_differential e hde x,?_⟩
   intro x
   exact (hτR (algebraMap E R x)).trans (hψE x)

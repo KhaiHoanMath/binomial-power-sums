@@ -1,1 +1,9 @@
 DifferentialGaloisExtension
+DifferentialMatrixField
+NilpotentMatrixExponential
+NilpotentResidueGauge
+UniformFiniteExtension
+FormalMatrixFundamental
+SignedPrescribedFiniteExtension
+LowerEulerMatrices
+LowerEulerEquations
