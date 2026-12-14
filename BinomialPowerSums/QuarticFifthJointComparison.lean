@@ -39,7 +39,7 @@ attribute [local instance] FifthSolutionField.differentialAlgebra
 local instance : Differential L := ⟨CompanionJets.laurentD⟩
 local instance : Differential E := ⟨QuarticJet.Frobenius.logDerivative⟩
 
-abbrev Ambient := ULift E
+abbrev Ambient := ULift.{0} E
 
 @[instance_reducible] def algebra : Algebra K Ambient :=
   (ULift.ringEquiv.symm.toRingHom.comp (algebraMap K E)).toAlgebra

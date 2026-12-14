@@ -177,6 +177,9 @@ theorem fifthEmbedding_differential (x : FifthSolutionField.Extension) :
 
 attribute [local instance] fifthAlgebra
 
+private theorem fifth_algebraMap (x : FifthSolutionField.Extension) :
+    algebraMap FifthSolutionField.Extension Extension x = fifthEmbedding x := rfl
+
 theorem fifthTower :
     @IsScalarTower K FifthSolutionField.Extension Extension
       FifthSolutionField.baseAlgebra.toSMul fifthAlgebra.toSMul fractionBaseAlgebra.toSMul :=
@@ -192,8 +195,13 @@ actual joint field. This proves the required projection surjectivity. -/
 theorem exists_fifth_automorphism_extension (σ : FifthSolutionField.Automorphism) :
     ∃ τ : Extension ≃ₐ[K] Extension, (∀ x, τ x′ = (τ x)′) ∧
       ∀ x : FifthSolutionField.Extension, τ (fifthEmbedding x) = fifthEmbedding (σ.val x) := by
-  exact exists_differential_automorphism_extension fraction_constants fraction_constant_derivative
-    systemMatrix fractionUnit fractionUnit_equation σ.val (fun x => (σ.property x).symm)
+  obtain ⟨τ,hτ,hσ⟩ := exists_differential_automorphism_extension
+    (C := ℂ) (K := K) (E := FifthSolutionField.Extension) (S := Extension)
+    fraction_constants fraction_constant_derivative systemMatrix fractionUnit
+    fractionUnit_equation σ.val (fun x => (σ.property x).symm)
+  refine ⟨τ,hτ,?_⟩
+  intro x
+  simpa only [fifth_algebraMap] using hσ x
 
 end
 end BinomialPowerSums.QuarticFifthJoint.Origin

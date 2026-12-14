@@ -175,7 +175,8 @@ theorem family_coordinates_over {ι : Type*} [Fintype ι]
     ∃ x : Fin (2*germRank U) → L, AlgebraicIndependent quarticDixon x ∧
       IntermediateField.adjoin K (range x) = field U := by
   obtain ⟨V,hV,hi,hs⟩ := exists_independent_spanning_family U hU
-  let e := (Fintype.equivFin (Fin (germRank U) × Fin 2)).symm
+  let e : Fin (2*germRank U) ≃ Fin (germRank U) × Fin 2 :=
+    (finCongr (Nat.mul_comm 2 (germRank U))).trans finProdFinEquiv.symm
   let x := (fun p : Fin (germRank U) × Fin 2 => jet (V p.1) p.2.val) ∘ e
   have hx : AlgebraicIndependent quarticDixon x :=
     (initial_jets_independent_over V hV hi).comp e e.injective
@@ -183,10 +184,7 @@ theorem family_coordinates_over {ι : Type*} [Fintype ι]
     rw [show range x = range (fun p : Fin (germRank U) × Fin 2 =>
       jet (V p.1) p.2.val) from by rw [x,range_comp,e.surjective.range_eq,image_univ],
       initial_jets_generate V hV hi,field_eq_of_germSpan_eq V U hs]
-  have h : ∃ x : Fin (Fintype.card (Fin (germRank U) × Fin 2)) → L,
-      AlgebraicIndependent quarticDixon x ∧
-        IntermediateField.adjoin K (range x) = field U := ⟨x,hx,hg⟩
-  simpa only [Fintype.card_prod,Fintype.card_fin,Nat.mul_comm] using h
+  exact ⟨x,hx,hg⟩
 
 theorem family_coordinates {ι : Type*} [Fintype ι]
     (U : ι → ℕ → ℚ) (hU : ∀ i, (U i : SequenceGerm) ∈ C) :

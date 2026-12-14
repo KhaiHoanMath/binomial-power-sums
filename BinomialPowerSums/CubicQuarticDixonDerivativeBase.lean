@@ -108,6 +108,8 @@ theorem joint_field : field canonical ⊔ quarticDixon = jetField QuarticJet.tri
     · change Fin 1 at i
       fin_cases i
       apply hd
+      change jet (alternatingCompanion 3 0) k ∈
+        QuarticRepresentativeDerivativeFields.singleField QuarticRepresentativeDerivativeFields.dixon
       rw [← QuarticRepresentativeDerivativeFields.dixon_eq_companion]
       exact IntermediateField.subset_adjoin K _ ⟨((0 : Fin 1),k),rfl⟩
 
@@ -136,12 +138,16 @@ theorem jets_independent_over_of_germ_span (E : IntermediateField K L)
   let : Algebra K E := E.toSubalgebra.algebra
   let : IsScalarTower K E L :=
     .of_algebraMap_eq (R := K) (S := E) (A := L) (fun _ => rfl)
-  apply independent_of_mem_adjoin hi
+  apply independent_of_mem_adjoin ( «K» := E) ( «L» := L) (ι := ι × Fin n)
+    (x := fun p : ι × Fin n => jet (u p.1) p.2.val)
+    (y := fun p : ι × Fin n => jet (v p.1) p.2.val) hi
   rintro ⟨i,k⟩
-  apply jet_mem_of_germ_mem_span (hspan i) k.val
+  apply jet_mem_of_germ_mem_span (u := u i) (v := v) (hspan i) k.val
     ((Algebra.adjoin E (range fun p : ι × Fin n => jet (v p.1) p.2.val)).restrictScalars K)
   intro j l hl
-  exact Algebra.subset_adjoin ⟨(j,⟨l,hl.trans_lt k.isLt⟩),rfl⟩
+  exact Algebra.subset_adjoin (R := E) (A := L)
+    (s := range fun p : ι × Fin n => jet (v p.1) p.2.val)
+    ⟨(j,⟨l,hl.trans_lt k.isLt⟩),rfl⟩
 
 end
 end BinomialPowerSums.CubicRepresentativeDerivativeFields

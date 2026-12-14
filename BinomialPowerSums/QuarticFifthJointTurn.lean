@@ -98,7 +98,7 @@ theorem turn_quarticFunctional (j : Fin 3) (v : QuarticComplex.Module) :
     change ambientComparison (Origin.quarticFunctional j v) = _
     exact ambientComparison_apply _
   rw [ambientTurn_apply,← he]
-  exact QuarticAtFifthConifold.every_solution_fixed f hf v
+  exact (QuarticAtFifthConifold.every_solution_fixed f hf v).trans he
 
 private abbrev FifthRing := FifthSolutionRingComparison.ConifoldRing
 
