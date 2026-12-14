@@ -1,4 +1,5 @@
 import BinomialPowerSums.AffineFlowPolynomial
+import BinomialPowerSums.CompanionJetBasisChange
 import BinomialPowerSums.DifferentialAffineMatrix
 import BinomialPowerSums.DifferentialGaloisExtension
 import BinomialPowerSums.FifthCompanionAffineSystem
@@ -7,6 +8,7 @@ import BinomialPowerSums.FifthCompanionField
 import BinomialPowerSums.FifthCompanionFieldActions
 import BinomialPowerSums.FifthCompanionJetBounds
 import BinomialPowerSums.FifthCompanionNonsplitting
+import BinomialPowerSums.FifthCompanionRepresentativeJets
 import BinomialPowerSums.FifthCompanionTranscendenceBasis
 import BinomialPowerSums.FifthCompanionTranslationSpace
 import BinomialPowerSums.FifthOriginFixedSolution
@@ -31,6 +33,7 @@ import BinomialPowerSums.SignedPrescribedSexticAllIndices
 import BinomialPowerSums.SignedPrescribedSexticCertificate
 import BinomialPowerSums.SignedPrescribedSexticExtension
 import BinomialPowerSums.SignedPrescribedSexticMixed
+import BinomialPowerSums.SignedPrescribedVariableExtension
 import BinomialPowerSums.AffineAcyclicResolution
 import BinomialPowerSums.AffineBasicOpenForms
 import BinomialPowerSums.AffineBasisCech

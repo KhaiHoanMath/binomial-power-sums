@@ -123,7 +123,9 @@ theorem translationSpace_invariant (d : Fin 2 → Vector) (hd : d ∈ translatio
       direction (fun j => (FifthSolutionField.actionMatrix σ).mulVec (d j)) := by
     funext p
     exact originSystem_action σ (d p.1) (Pi.single p.2 1)
-  simpa only [he] using hpres
+  change Preserves tuple (fun p => σ.val (direction d p)) at hpres
+  change Preserves tuple (direction (fun j => (FifthSolutionField.actionMatrix σ).mulVec (d j)))
+  rwa [he] at hpres
 
 private theorem relative_constant (σ : S ≃ₐ[B] S) (c : ℂ) :
     σ (algebraMap ℂ S c) = algebraMap ℂ S c :=

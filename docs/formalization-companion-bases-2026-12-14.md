@@ -69,16 +69,16 @@ The exact endpoint is
 in [SignedPrescribedSexticAllIndices.lean](../BinomialPowerSums/SignedPrescribedSexticAllIndices.lean).
 Its `with_seeds` variant gives the joint family with all seed values over
 $K$. The generic recovery theorem also upgrades the existing uniform
-result: for every finite (n), there is one exponent cutoff working for
-every distinct family of size (n) and every admissible individual index
+result: for every finite $n$, there is one exponent cutoff working for
+every distinct family of size $n$ and every admissible individual index
 assignment. See `uniform_actual_variable_indices` in
 [SignedPrescribedAllIndices.lean](../BinomialPowerSums/SignedPrescribedAllIndices.lean).
 
 The exact six-exponent argument extends the previous coefficient system
 by its fifth nonconstant harmonic coordinate. The consecutive determinant
-has 1,653 distinct exponential terms. Its leading base is (61\,122\,600).
-Exact integer positivity at exponent three and a domination inequality
-from exponent four prove positivity for the complete range. The discrete
+has 1,653 distinct exponential terms. Its leading base is $61\,122\,600$.
+Exact integer positivity at table argument three and a domination inequality
+from argument four prove positivity for the complete range. The discrete
 Chebyshev theorem then handles arbitrary gaps, and an ordering argument
 handles arbitrary injective exponent maps.
 
@@ -92,16 +92,18 @@ Vandermonde determinants, and checks the fifth coordinate against the
 original binomial and harmonic recurrence. This Python calculation is
 not a premise of any Lean theorem.
 
-The six prescribed exponents also admit the existing two kinds of
-extension: a prescribed finite tail above one uniform cutoff, and a
-mixed family retaining every ordinary exponent at a fixed base index
-together with a prescribed pair at every higher ordinary index. The
-mixed endpoint uses a common signed index; it does not assert arbitrary
-individual indices in both signs simultaneously.
+The six prescribed exponents also admit a prescribed finite tail above
+one uniform cutoff. In
+[SignedPrescribedVariableExtension.lean](../BinomialPowerSums/SignedPrescribedVariableExtension.lean),
+the cutoff is independent of the positive index assignment in both the
+fixed sextuple and the tail. The initial six exponents need not be above
+the cutoff. A separate mixed endpoint retains every ordinary exponent at
+a fixed base index and a prescribed pair at every higher ordinary index;
+that mixed endpoint uses a common signed index.
 
 ## The full ordinary fifth-power companion field
 
-Let (G_j=A_{5,j}), for (j=0,1,2). The new endpoint is
+Let $G_j=A_{5,j}$, for $j=0,1,2$. The new endpoint is
 
 $$
   \operatorname{trdeg}_{K}
@@ -115,7 +117,7 @@ $$
 $$
 
 are algebraically independent and rationally generate that entire field.
-There is an explicit (K)-algebra equivalence with the fraction field of
+There is an explicit $K$-algebra equivalence with the fraction field of
 the polynomial ring in these twelve coordinates. Each companion adds
 exactly four to the relative transcendence degree in every injective
 ordering of the three companions.
@@ -174,7 +176,7 @@ The final theorem identifies the upper bound exactly.
 | --- | --- |
 | Theorem 1.5 | Arbitrary prescribed simultaneous collections across both signs, every exponent, and every intermediate companion at each exponent. In particular, the exact signed theorem has size at most six; the uniform theorem for larger sizes retains its cutoff. The new individual-index results select one positive companion per distinct exponent. |
 | Theorem 12.1 | The complete prescribed derivative bases and exact relative increments for arbitrary collections of exponents. The new twelve-coordinate result covers the full ordinary fifth-power singleton; joint independence with every other complete higher-exponent field is a further assertion. |
-| Proposition 11.3 | The general simplicity and local-monodromy comparison needed to force sharp middle degree. The current projective bounds remain (1\le m\le2) for the ordinary quartic and (1\le m\le3) for the ordinary fifth power. |
+| Proposition 11.3 | The general simplicity and local-monodromy comparison needed to force sharp middle degree. The current projective bounds remain $1\le m\le2$ for the ordinary quartic and $1\le m\le3$ for the ordinary fifth power. |
 
 The [monodromy audit](middle-degree-monodromy-audit-2026-12-14.md) checks
 the relevant Katz theorem against its primary source and explains the

@@ -1,4 +1,5 @@
 import BinomialPowerSums.AffineFlowPolynomial
+import BinomialPowerSums.CompanionJetBasisChange
 import BinomialPowerSums.DifferentialAffineMatrix
 import BinomialPowerSums.DifferentialGaloisExtension
 import BinomialPowerSums.FifthCompanionAffineSystem
@@ -7,6 +8,7 @@ import BinomialPowerSums.FifthCompanionField
 import BinomialPowerSums.FifthCompanionFieldActions
 import BinomialPowerSums.FifthCompanionJetBounds
 import BinomialPowerSums.FifthCompanionNonsplitting
+import BinomialPowerSums.FifthCompanionRepresentativeJets
 import BinomialPowerSums.FifthCompanionTranscendenceBasis
 import BinomialPowerSums.FifthCompanionTranslationSpace
 import BinomialPowerSums.FifthOriginFixedSolution
@@ -31,6 +33,7 @@ import BinomialPowerSums.SignedPrescribedSexticAllIndices
 import BinomialPowerSums.SignedPrescribedSexticCertificate
 import BinomialPowerSums.SignedPrescribedSexticExtension
 import BinomialPowerSums.SignedPrescribedSexticMixed
+import BinomialPowerSums.SignedPrescribedVariableExtension
 import BinomialPowerSums.FifthDerivativeMixed
 import BinomialPowerSums.AutomorphismConstantDescent
 import BinomialPowerSums.ConstantCoordinateAnnihilator
@@ -279,6 +282,7 @@ run_cmd do
   let opts ← getOptions
   let targets := #[
     `BinomialPowerSums.AffineFlowPolynomial,
+    `BinomialPowerSums.CompanionJetBasisChange,
     `BinomialPowerSums.DifferentialAffineMatrix,
     `BinomialPowerSums.DifferentialGaloisExtension,
     `BinomialPowerSums.FifthCompanionAffineSystem,
@@ -287,6 +291,7 @@ run_cmd do
     `BinomialPowerSums.FifthCompanionFieldActions,
     `BinomialPowerSums.FifthCompanionJetBounds,
     `BinomialPowerSums.FifthCompanionNonsplitting,
+    `BinomialPowerSums.FifthCompanionRepresentativeJets,
     `BinomialPowerSums.FifthCompanionTranscendenceBasis,
     `BinomialPowerSums.FifthCompanionTranslationSpace,
     `BinomialPowerSums.FifthOriginFixedSolution,
@@ -311,6 +316,7 @@ run_cmd do
     `BinomialPowerSums.SignedPrescribedSexticCertificate,
     `BinomialPowerSums.SignedPrescribedSexticExtension,
     `BinomialPowerSums.SignedPrescribedSexticMixed,
+    `BinomialPowerSums.SignedPrescribedVariableExtension,
 
     `BinomialPowerSums.FifthDerivativeMixed,
     `BinomialPowerSums.AutomorphismConstantDescent,

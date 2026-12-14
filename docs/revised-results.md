@@ -33,6 +33,8 @@ The [Galois-descent continuation](formalization-galois-descent-2026-12-14.md) pr
 The numbering here follows the accompanying *Binomial power sums, monodromy and arithmetic*.
 The [construction notes](proof-comparison.md) explain the different formal
 proof routes. All names below are relative to `BinomialPowerSums`.
+The [individual-index and companion-basis continuation](formalization-companion-bases-2026-12-14.md) adds arbitrary individual ordinary indices at distinct exponents at least five, at most six prescribed signed exponents with individual admissible indices, and the complete twelve-coordinate ordinary fifth-power companion field. The [monodromy audit](middle-degree-monodromy-audit-2026-12-14.md) records the remaining sharp-degree comparison.
+
 The [entry points](../verification/MainResults.lean) print the Lean statements,
 including any remaining hypotheses.
 
@@ -43,9 +45,9 @@ in `Label.ordinary s` or `Label.alternating s` is $s=r-3$.
 
 | Revised result | What Lean proves without additional mathematical hypotheses |
 | --- | --- |
-| Theorem 1.5 | Complete prescribed eight-space bases and every last companion of both signs. At a fixed positive signed index, every admissible prescribed quintuple is independent over all seed derivatives and can retain an arbitrary prescribed finite tail above one uniform cutoff. Mixed versions retain the quintuple with all ordinary exponents at a fixed index and a prescribed ordinary pair at every higher index. Arbitrary prescribed collections across all signs and indices remain unformalized. |
+| Theorem 1.5 | Complete prescribed eight-space bases and every last companion of both signs. Arbitrary distinct ordinary exponents at least five may each have an independently chosen positive index, even in an infinite family. At most six distinct signed exponents may each have an admissible positive index, without a cutoff. For each finite cardinality the uniform signed theorem also allows individual indices above one common exponent cutoff. The sextuple has a uniform-tail extension with individual indices, and a common-index mixed ordinary-tower extension. The unrestricted simultaneous assertion across all signs, exponents, and intermediate companions remains unformalized. |
 | Proposition 11.3 | Sharp smooth projective realizations at exponents two and three. Actual resolved torus compactifications are projective over their original field and admit finite projective-space embeddings. Every nonscalar simple seed constituent occurs in $H^m$ of a smooth projective scheme of relative dimension $m\le r-2$. Actual $F_5$ has $1\le m\le3$; simplicity of $F_4$ gives $1\le m\le2$ and is now proved over $\mathbb C(z)$ as well as $\mathbb Q(z)$. General simplicity and sharp minimality remain unformalized. |
-| Theorem 12.1 | The exact eleven-element basis for the two cubics and ordinary quartic, higher derivative-pair independence, and the full actual fifth-power symplectic Galois image. Every four consecutive fifth-power derivatives form a transcendence basis of its complete seed derivative field over $\mathbb C(z)$, with exact transcendence degree four and a rational-function field presentation. Complete bases and exact successive relative transcendence degrees for all exponents remain unformalized. |
+| Theorem 12.1 | The exact eleven-element basis for the two cubics and ordinary quartic, higher derivative-pair independence, and the full actual fifth-power symplectic Galois image. The complete derivative field of all three canonical ordinary fifth-power companions is rational in their twelve initial four-jet coordinates; each companion contributes exactly four in any injective ordering. Every shifted seed quartet and the preceding mixed seed-quartet theorem remain available. Complete bases and exact successive relative degrees for arbitrary higher-exponent collections remain unformalized. |
 | Theorem A.3 | The four degree bounds, existence at degree $D_*$ with all required row factors, and the upper bound for the primitive degree. |
 | Proposition A.4 | The prescribed coefficient and certificate divisibilities at all negative rows and the support of the pure row factors. |
 
@@ -362,7 +364,37 @@ the [mixed-space continuation](formalization-mixed-spaces-2026-12-13.md)
 gives the proof and exact scope. The earlier constructions described
 below remain available as separate entry points.
 
-### Arbitrary signed quintuples and uniform finite extensions
+### Individual ordinary indices and six prescribed signed exponents
+
+[OrdinaryVariableAllIndices](../BinomialPowerSums/OrdinaryVariableAllIndices.lean)
+proves that any injective family of ordinary exponents $r_i\ge5$ admits
+independently chosen positive companion indices $j_i$, jointly over all
+seed derivatives. The result includes infinite index types by finite
+character. Its deformation-row statement permits every $j_i>0$; the
+canonical recurrence range is $j_i<\lfloor(r_i+1)/2\rfloor$.
+
+[SignedPrescribedSexticAllIndices](../BinomialPowerSums/SignedPrescribedSexticAllIndices.lean)
+proves the signed counterpart for every family of at most six distinct
+exponents, with $0<j_i<\lfloor r_i/2\rfloor$. Its exact coefficient
+certificate imposes neither an exponent cutoff nor a gap restriction.
+Both signs have an endpoint adjoining all seed values over $\mathbb C(z)$.
+Each new individual-index family selects one positive row at each
+exponent; it does not include every intermediate row at every exponent.
+
+[SignedPrescribedAllIndices](../BinomialPowerSums/SignedPrescribedAllIndices.lean)
+also proves a uniform individual-index theorem for every finite
+cardinality. One cutoff works for every injective exponent family above
+it and every admissible index assignment. The signed sextuple may be
+extended by a prescribed finite tail, with individual indices and one
+cutoff independent of the full index assignment, in
+[SignedPrescribedVariableExtension](../BinomialPowerSums/SignedPrescribedVariableExtension.lean),
+or at a common index with the full existing ordinary tower in
+[SignedPrescribedSexticMixed](../BinomialPowerSums/SignedPrescribedSexticMixed.lean).
+The [continuation report](formalization-companion-bases-2026-12-14.md)
+explains the affine and graded recovery arguments and the independent
+1,653-term certificate verification.
+
+### Earlier signed quintuple and uniform finite extensions
 
 [SignedPrescribedQuintic](../BinomialPowerSums/SignedPrescribedQuintic.lean)
 proves independence of any five alternating companions with prescribed
@@ -383,8 +415,8 @@ retains the quintuple with every admissible ordinary exponent at one
 positive index and a prescribed pair of ordinary companions at every
 higher index. The complete assertion across every prescribed sign,
 exponent, and intermediate index remains open. Arbitrary prescribed
-small-exponent families of cardinality at least six are not settled by
-these theorems.
+small-exponent families of cardinality at least seven remain outside
+the new exact theorem; the uniform theorem still retains its cutoff.
 
 ### Three ordinary first companions and the larger mixed family
 
@@ -477,6 +509,34 @@ over fields generated by all derivatives of other seeds.
 [FifthDerivativeMixed](../BinomialPowerSums/FifthDerivativeMixed.lean)
 retains any one shifted quartet jointly with one arbitrary derivative of
 every other seed and every last positive companion of both signs.
+
+### Complete ordinary fifth-power companion basis
+
+[FifthCompanionTranscendenceBasis](../BinomialPowerSums/FifthCompanionTranscendenceBasis.lean)
+proves the full singleton case of Theorem 12.1 for all three canonical
+ordinary fifth-power companions $G_j=A_{5,j}$, $0\le j\le2$:
+
+$$
+K\bigl(G_j^{(k)}:0\le j\le2,\ k\ge0\bigr)
+ =K\bigl(G_j^{(k)}:0\le j\le2,\ 0\le k\le3\bigr),
+\qquad K=\mathbb C(z).
+$$
+
+The twelve displayed generators are algebraically independent. The file
+constructs a rational-function field equivalence, proves exact
+transcendence degree twelve, and proves that each companion contributes
+four to the successive relative degree for every injective companion
+ordering. It also gives the manuscript's prescribed initial-tuple and
+`Increments` statements directly.
+
+The proof constructs the actual augmented differential field, lifts
+homogeneous automorphisms, and proves independence of all eight positive
+companion jets over the homogeneous solution field. The existing seed
+quartet supplies four further coordinates over $K$. The
+[continuation report](formalization-companion-bases-2026-12-14.md#the-full-ordinary-fifth-power-companion-field)
+gives the translation-space and nonsplitting argument. Independence of
+these complete fields across arbitrary other exponents remains a separate
+unfinished assertion.
 
 ### Comparing the actual fifth-power fundamental fields
 

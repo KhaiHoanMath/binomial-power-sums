@@ -57,8 +57,14 @@ theorem combination_defect_rational (a b : ℂ) (v : FifthComplex.Module) :
       algebraMap K E q := by
   obtain ⟨p,hp⟩ := companion_log_defect_rational 1 v
   obtain ⟨q,hq⟩ := companion_log_defect_rational 2 v
+  change (functional (ordinaryCompanion 5 1) v)′-
+    functional (ordinaryCompanion 5 1) (connection.deriv v) = algebraMap K E p at hp
+  change (functional (ordinaryCompanion 5 2) v)′-
+    functional (ordinaryCompanion 5 2) (connection.deriv v) = algebraMap K E q at hq
   refine ⟨algebraMap ℂ K a*p+algebraMap ℂ K b*q,?_⟩
-  simp only [combination_apply,map_add (Differential.deriv : Derivation ℤ E E),
+  have hadd (x y : E) : (x+y)′ = x′+y′ :=
+    Derivation.map_add (Differential.deriv : Derivation ℤ E E) x y
+  simp only [combination_apply,hadd,
     Derivation.leibniz,smul_eq_mul,ambient_constant_derivative,mul_zero,add_zero,
     RingHom.map_add,RingHom.map_mul,← complex_constant_tower]
   linear_combination (algebraMap ℂ E a)*hp+(algebraMap ℂ E b)*hq
@@ -66,9 +72,17 @@ theorem combination_defect_rational (a b : ℂ) (v : FifthComplex.Module) :
 /-- Origin monodromy fixes every such actual linear combination. -/
 theorem combination_origin_fixed (a b : ℂ) (v : FifthComplex.Module) :
     FifthComplex.turn (combination a b v) = combination a b v := by
-  simp only [combination_apply,map_add FifthComplex.turn,map_mul FifthComplex.turn,
-    complex_constant_tower,AlgEquiv.commutes,companion_origin_fixed (1 : Fin 3),
-    companion_origin_fixed (2 : Fin 3)]
+  have hadd (x y : E) : FifthComplex.turn (x+y) = FifthComplex.turn x+FifthComplex.turn y :=
+    RingEquiv.map_add FifthComplex.turn.toRingEquiv x y
+  have hmul (x y : E) : FifthComplex.turn (x*y) = FifthComplex.turn x*FifthComplex.turn y :=
+    RingEquiv.map_mul FifthComplex.turn.toRingEquiv x y
+  have h1 := companion_origin_fixed (1 : Fin 3) v
+  have h2 := companion_origin_fixed (2 : Fin 3) v
+  change FifthComplex.turn (functional (ordinaryCompanion 5 1) v) =
+    functional (ordinaryCompanion 5 1) v at h1
+  change FifthComplex.turn (functional (ordinaryCompanion 5 2) v) =
+    functional (ordinaryCompanion 5 2) v at h2
+  simp only [combination_apply,hadd,hmul,complex_constant_tower,AlgEquiv.commutes,h1,h2]
 
 /-- The three canonical companion values in the common origin field. -/
 def companionValues (j : Fin 3) : E :=
@@ -77,10 +91,14 @@ def companionValues (j : Fin 3) : E :=
 theorem companionValues_independent : AlgebraicIndependent K companionValues := by
   have h := (LucasRelations.companions_independent (Label.ordinary 2)).map'
     (f := IsScalarTower.toAlgHom K L E) (algebraMap L E).injective
-  convert h using 1
-  funext j
-  rw [companionValues,functional_single]
-  rfl
+  change AlgebraicIndependent K (fun j : Fin 3 =>
+    (IsScalarTower.toAlgHom K L E) (series (ordinaryCompanion 5 j.val))) at h
+  have he : (fun j : Fin 3 =>
+      (IsScalarTower.toAlgHom K L E) (series (ordinaryCompanion 5 j.val))) = companionValues := by
+    funext j
+    rw [companionValues,functional_single]
+    rfl
+  rwa [he] at h
 
 /-- An affine relation among the actual three companion values has
 zero coefficients at both positive companions. -/
@@ -124,7 +142,7 @@ theorem combination_nonsplitting (a b : ℂ)
       connection.IsSolution (σ.val.toLinearMap.comp f-f) := by
     intro v
     change (σ.val (f v)-f v)′ = σ.val (f (connection.deriv v))-f (connection.deriv v)
-    rw [map_sub (Differential.deriv : Derivation ℤ Extension Extension)
+    rw [Derivation.map_sub (Differential.deriv : Derivation ℤ Extension Extension)
       (σ.val (f v)) (f v),σ.property]
     obtain ⟨q,hq⟩ := hrat v
     rw [sub_eq_iff_eq_add.mp hq,map_add,σ.val.commutes]
@@ -140,9 +158,8 @@ theorem combination_nonsplitting (a b : ℂ)
     algebraMap K E q+algebraMap K E (algebraMap ℂ K s)*(fundamentalMatrix 0 3 : E) at he
   rw [← complex_constant_tower,seed_column_value] at he
   have hseed : complexJet 0 = jet (ordinaryCompanion 5 0) 0 := by
-    simp only [complexJet_eq_seedJet,Label.companion,Label.seedIndex,Nat.reduceAdd,
-      Fin.val_zero]
-  rw [hseed] at he
+    simp only [complexJet_eq_seedJet,Label.companion,Label.seedIndex,Nat.reduceAdd]
+  rw [Fin.val_zero,hseed] at he
   simpa only [combination_apply,companionValues,functional_single,Fin.val_zero,
     Fin.val_one,show ((2 : Fin 3).val) = 2 from rfl] using he
 

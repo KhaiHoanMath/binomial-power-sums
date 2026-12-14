@@ -49,6 +49,10 @@ local instance : _root_.Module K Field := @Algebra.toModule K Field _ _ inferIns
 local instance : _root_.Module K B := @Algebra.toModule K B _ _ FifthSolutionField.baseAlgebra
 local instance : _root_.Module K S := @Algebra.toModule K S _ _ FifthCompanionField.baseAlgebra
 local instance : _root_.Module B S := @Algebra.toModule B S _ _ homogeneousAlgebra
+local instance : CharZero L := charZero_of_injective_algebraMap (algebraMap ℂ L).injective
+local instance : CharZero E := charZero_of_injective_algebraMap (algebraMap ℂ E).injective
+local instance : FaithfulSMul K Field :=
+  (faithfulSMul_iff_algebraMap_injective K Field).mpr (algebraMap K Field).injective
 
 /-- The actual seed quartet in the homogeneous field; the chosen
 fundamental seed column is normalized by its certified factor six. -/
@@ -69,20 +73,7 @@ private def splitIndex (p : Fin 3 × Fin 4) : (Fin 2 × Fin 4) ⊕ Fin 4 :=
   Fin.cases (Sum.inr p.2) (fun j => Sum.inl (j,p.2)) p.1
 
 private theorem splitIndex_injective : Function.Injective splitIndex := by
-  rintro ⟨j,i⟩ ⟨k,l⟩ h
-  cases j using Fin.cases with
-  | zero =>
-    cases k using Fin.cases with
-    | zero =>
-      have hi : i = l := Sum.inr.inj h
-      exact Prod.ext rfl hi
-    | succ k => exact False.elim (Sum.noConfusion h)
-  | succ j =>
-    cases k using Fin.cases with
-    | zero => exact False.elim (Sum.noConfusion h)
-    | succ k =>
-      have hi : (j,i) = (k,l) := Sum.inl.inj h
-      exact Prod.ext (congrArg Fin.succ (congrArg Prod.fst hi)) (congrArg Prod.snd hi)
+  decide
 
 /-- The three actual initial four-jet blocks in the augmented field. -/
 def allTuple (p : Fin 3 × Fin 4) : S := combinedTuple (splitIndex p)
@@ -100,7 +91,7 @@ theorem allTuple_coe (p : Fin 3 × Fin 4) :
       (FifthSolutionField.fundamentalMatrix i 3 : E) = _
     rw [FifthSolutionField.seed_column_value]
     have hseed : complexJet i.val = jet (ordinaryCompanion 5 0) i.val := by
-      simp only [complexJet_eq_seedJet,Label.companion,Label.seedIndex,Nat.reduceAdd,Fin.val_zero]
+      simp only [complexJet_eq_seedJet,Label.companion,Label.seedIndex,Nat.reduceAdd]
     rw [hseed]
     norm_num [map_div₀,map_ofNat,← mul_assoc]
   | succ j =>
@@ -114,7 +105,9 @@ theorem twelve_laurent_jets_independent :
       jet (ordinaryCompanion 5 p.1.val) p.2.val) := by
   apply AlgebraicIndependent.of_comp (IsScalarTower.toAlgHom K L E)
   have h := allTuple_independent.map' (f := FifthCompanionField.field.val) Subtype.val_injective
-  simpa only [Function.comp_def,allTuple_coe] using h
+  convert h using 1
+  funext p
+  exact (allTuple_coe p).symm
 
 /-- All twelve rational generating jets of the complete companion field
 are jointly algebraically independent. -/
@@ -139,12 +132,31 @@ theorem candidateTuple_transcendenceBasis : IsTranscendenceBasis K candidateTupl
 theorem trdeg_twelve : Algebra.trdeg K Field = 12 := by
   simpa using candidateTuple_transcendenceBasis.cardinalMk_eq_trdeg.symm
 
+local instance candidateFractionAlgebra :
+    Algebra K (FractionRing (MvPolynomial (Fin 3 × Fin 4) K)) :=
+  OreLocalization.instAlgebra (R₀ := K) (R := MvPolynomial (Fin 3 × Fin 4) K)
+
+/-- The twelve initial Laurent-series jets generate the actual complete
+companion differential field. -/
+theorem twelve_laurent_jets_generate :
+    IntermediateField.adjoin K (Set.range (fun p : Fin 3 × Fin 4 =>
+      jet (ordinaryCompanion 5 p.1.val) p.2.val)) = Field := by
+  have h := congrArg IntermediateField.lift candidateTuple_generates
+  rw [IntermediateField.lift_adjoin,← Set.range_comp,IntermediateField.lift_top] at h
+  exact h
+
 /-- The twelve initial jets are rational coordinates on the complete
 fifth-power companion derivative field. -/
 def fieldRationalEquiv :
-    FractionRing (MvPolynomial (Fin 3 × Fin 4) K) ≃ₐ[K] Field :=
-  (candidateTuple_independent.aevalEquivField.trans
-    (IntermediateField.equivOfEq candidateTuple_generates)).trans IntermediateField.topEquiv
+    FractionRing (MvPolynomial (Fin 3 × Fin 4) K) ≃ₐ[K] Field := by
+  let e : FractionRing (MvPolynomial (Fin 3 × Fin 4) K) ≃ₐ[K]
+      IntermediateField.adjoin K (Set.range (fun p : Fin 3 × Fin 4 =>
+        jet (ordinaryCompanion 5 p.1.val) p.2.val)) :=
+    twelve_laurent_jets_independent.aevalEquivField
+  let f : IntermediateField.adjoin K (Set.range (fun p : Fin 3 × Fin 4 =>
+      jet (ordinaryCompanion 5 p.1.val) p.2.val)) ≃ₐ[K] Field :=
+    IntermediateField.equivOfEq twelve_laurent_jets_generate
+  exact e.trans f
 
 /-- Each companion contributes exactly four degrees in every injective
 ordering, including increasing canonical companion order. -/
@@ -181,7 +193,7 @@ theorem prescribed_transcendenceBasis : IsTranscendenceBasis K
     (initialTuple K (derivatives (t := labels)) jetLength) :=
   (prescribed_increments singletonOrder (singletonOrder_injective (Label.ordinary 2))).basis
     laurentD (singletonOrder_injective (Label.ordinary 2)) stable_ratfunc
-    (fun i k => laurentD_jet _ k)
+    (fun _i k => laurentD_jet _ k)
 
 end
 end BinomialPowerSums.FifthCompanionJets

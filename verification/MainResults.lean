@@ -17,6 +17,8 @@ open BinomialPowerSums
 #check Coincident.SignedPrescribed.actual_prescribed_at_most_six_variable_indices_with_seeds
 #check Coincident.SignedPrescribed.uniform_actual_variable_indices
 #check Coincident.SignedPrescribed.actual_sextuple_with_uniform_tail
+#check Coincident.SignedPrescribed.actual_sextuple_uniform_tail_variable_indices
+#check Coincident.SignedPrescribed.actual_sextuple_uniform_tail_variable_indices_with_seeds
 #check Coincident.SignedPrescribed.actual_sextuple_with_ordinary_tower
 #check FifthCompanionJets.twelve_laurent_jets_independent
 #check FifthCompanionJets.candidateTuple_transcendenceBasis
@@ -25,6 +27,12 @@ open BinomialPowerSums
 #check FifthCompanionJets.relativeDepth_eq_four
 #check FifthCompanionJets.prescribed_increments
 #check FifthCompanionJets.prescribed_transcendenceBasis
+#check FifthCompanionRepresentatives.twelve_jets_independent
+#check FifthCompanionRepresentatives.initialTuple_transcendenceBasis
+#check FifthCompanionRepresentatives.trdeg_twelve
+#check FifthCompanionRepresentatives.rationalEquiv
+#check FifthCompanionRepresentatives.minimal_recurrence_basis
+#check FifthCompanionRepresentatives.minimal_recurrence_trdeg
 
 /-! ## Theorem 1.1.1. Least orders and leading characteristic polynomials -/
 example (r : ℕ) (hr : 0 < r) :

@@ -14,9 +14,9 @@ jobs:
       matrix:
         module:
           - OrdinaryVariableAllIndices
-          - FifthCompanionTranscendenceBasis
+          - FifthCompanionRepresentativeJets
           - SignedPrescribedSexticMixed
-          - SignedPrescribedSexticAllIndices
+          - SignedPrescribedVariableExtension
     steps:
       - uses: actions/checkout@v6
       - name: Install pinned Lean
