@@ -1,3 +1,36 @@
+import BinomialPowerSums.FifthDerivativeMixed
+import BinomialPowerSums.AutomorphismConstantDescent
+import BinomialPowerSums.ConstantCoordinateAnnihilator
+import BinomialPowerSums.DifferentialConstantSeparation
+import BinomialPowerSums.DifferentialGaloisFixedField
+import BinomialPowerSums.DifferentialIdealQuotient
+import BinomialPowerSums.DifferentialSolutionRingAutomorphism
+import BinomialPowerSums.DifferentialSolutionRingSimple
+import BinomialPowerSums.DiscreteChebyshevExtension
+import BinomialPowerSums.ExponentialCertificate
+import BinomialPowerSums.FifthConifoldCoordinates
+import BinomialPowerSums.FifthConifoldTranslations
+import BinomialPowerSums.FifthConifoldTransvection
+import BinomialPowerSums.FifthDerivativeTranscendenceBasis
+import BinomialPowerSums.FifthFullGalois
+import BinomialPowerSums.FifthGaloisFixedField
+import BinomialPowerSums.FifthGaloisIrreducibility
+import BinomialPowerSums.FifthOriginIndecomposable
+import BinomialPowerSums.FifthTransvectionOrbit
+import BinomialPowerSums.FrobeniusChainSimplicity
+import BinomialPowerSums.GaloisIrreducibilityDescent
+import BinomialPowerSums.NilpotentChainTop
+import BinomialPowerSums.QuarticComplexModule
+import BinomialPowerSums.SignedPrescribedQuintic
+import BinomialPowerSums.SignedPrescribedQuinticCertificate
+import BinomialPowerSums.SignedPrescribedQuinticExtension
+import BinomialPowerSums.SignedPrescribedQuinticMixed
+import BinomialPowerSums.SymplecticPolynomialAxes
+import BinomialPowerSums.SymplecticTransvectionClosure
+import BinomialPowerSums.SymplecticTransvectionGeneration
+import BinomialPowerSums.TensorNilpotentDescent
+import BinomialPowerSums.UnipotentChainPowers
+import BinomialPowerSums.UnipotentCubicAxes
 import BinomialPowerSums.FifthConifoldTransport
 import BinomialPowerSums.SymplecticVectorOrbit
 import BinomialPowerSums.SignedPrescribedUniform
@@ -212,6 +245,39 @@ run_cmd do
   let env := (← getEnv).setExporting false
   let opts ← getOptions
   let targets := #[
+    `BinomialPowerSums.FifthDerivativeMixed,
+    `BinomialPowerSums.AutomorphismConstantDescent,
+    `BinomialPowerSums.ConstantCoordinateAnnihilator,
+    `BinomialPowerSums.DifferentialConstantSeparation,
+    `BinomialPowerSums.DifferentialGaloisFixedField,
+    `BinomialPowerSums.DifferentialIdealQuotient,
+    `BinomialPowerSums.DifferentialSolutionRingAutomorphism,
+    `BinomialPowerSums.DifferentialSolutionRingSimple,
+    `BinomialPowerSums.DiscreteChebyshevExtension,
+    `BinomialPowerSums.ExponentialCertificate,
+    `BinomialPowerSums.FifthConifoldCoordinates,
+    `BinomialPowerSums.FifthConifoldTranslations,
+    `BinomialPowerSums.FifthConifoldTransvection,
+    `BinomialPowerSums.FifthDerivativeTranscendenceBasis,
+    `BinomialPowerSums.FifthFullGalois,
+    `BinomialPowerSums.FifthGaloisFixedField,
+    `BinomialPowerSums.FifthGaloisIrreducibility,
+    `BinomialPowerSums.FifthOriginIndecomposable,
+    `BinomialPowerSums.FifthTransvectionOrbit,
+    `BinomialPowerSums.FrobeniusChainSimplicity,
+    `BinomialPowerSums.GaloisIrreducibilityDescent,
+    `BinomialPowerSums.NilpotentChainTop,
+    `BinomialPowerSums.QuarticComplexModule,
+    `BinomialPowerSums.SignedPrescribedQuintic,
+    `BinomialPowerSums.SignedPrescribedQuinticCertificate,
+    `BinomialPowerSums.SignedPrescribedQuinticExtension,
+    `BinomialPowerSums.SignedPrescribedQuinticMixed,
+    `BinomialPowerSums.SymplecticPolynomialAxes,
+    `BinomialPowerSums.SymplecticTransvectionClosure,
+    `BinomialPowerSums.SymplecticTransvectionGeneration,
+    `BinomialPowerSums.TensorNilpotentDescent,
+    `BinomialPowerSums.UnipotentChainPowers,
+    `BinomialPowerSums.UnipotentCubicAxes,
     `BinomialPowerSums.CoincidentMixedInvariants,
     `BinomialPowerSums.CoincidentOddInvariantTower,
     `BinomialPowerSums.DifferentialConstantIndependence,

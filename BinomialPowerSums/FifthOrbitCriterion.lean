@@ -10,8 +10,8 @@ solution field. A full nonzero orbit of its seed column suffices. The
 symplectic-fullness formulation is also proved, using explicit symplectic
 transvections and the nondegenerate Gram matrix already constructed.
 
-The fullness hypotheses are not asserted here. Establishing them remains
-the global differential Galois-group problem.
+The fullness hypotheses are kept explicit in this reduction module.
+They are discharged for the actual field in `FifthFullGalois`.
 -/
 
 namespace BinomialPowerSums.FifthSolutionField

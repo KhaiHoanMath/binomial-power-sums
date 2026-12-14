@@ -28,6 +28,15 @@ already formalized in
 the general higher-exponent derivative-length assertion remains a
 separate problem.
 
+The current formalization also proves simplicity over $\mathbb C(z)$ in
+[`FifthComplexModule`](../BinomialPowerSums/FifthComplexModule.lean). The
+[new Galois-descent proof](formalization-galois-descent-2026-12-14.md)
+identifies the full actual symplectic differential Galois image and proves
+unconditional independence of every four consecutive seed derivatives.
+Those proofs use formal solutions, differential constant descent, and
+symplectic generation; they do not rely on the unformalized general
+Fuchs-theory steps in this alternative argument.
+
 ## The actual operator and its local data
 
 Write

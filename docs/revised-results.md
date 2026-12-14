@@ -28,6 +28,8 @@ above one cutoff, differential comparison of the actual fifth-power origin
 and conifold solution fields, absolute projectivity of the resolved
 compactifications, and simplicity of the ordinary quartic connection.
 
+The [Galois-descent continuation](formalization-galois-descent-2026-12-14.md) proves the full actual fifth-power symplectic image, every shifted four-derivative transcendence basis for its seed field, prescribed alternating quintuples and their uniform finite-tail extensions, and quartic simplicity over $\mathbb C(z)$.
+
 The numbering here follows the accompanying *Binomial power sums, monodromy and arithmetic*.
 The [construction notes](proof-comparison.md) explain the different formal
 proof routes. All names below are relative to `BinomialPowerSums`.
@@ -41,9 +43,9 @@ in `Label.ordinary s` or `Label.alternating s` is $s=r-3$.
 
 | Revised result | What Lean proves without additional mathematical hypotheses |
 | --- | --- |
-| Theorem 1.5 | Complete prescribed eight-space bases and every last companion of both signs. At a fixed positive signed index, every admissible prescribed quadruple is independent over all seed derivatives. For each fixed finite size, every distinct signed family above one common cutoff is independent. Mixed versions retain all prescribed ordinary exponents at a fixed index and a prescribed ordinary pair at every higher index. Arbitrary prescribed collections across all signs and indices remain unformalized. |
-| Proposition 11.3 | Sharp smooth projective realizations at exponents two and three. Actual resolved torus compactifications are projective over their original field and admit finite projective-space embeddings. Every nonscalar simple seed constituent occurs in $H^m$ of a smooth projective scheme of relative dimension $m\le r-2$. Actual $F_5$ has $1\le m\le3$; the newly proved simplicity of $F_4$ gives $1\le m\le2$. General simplicity and sharp minimality remain unformalized. |
-| Theorem 12.1 | The exact eleven-element basis for the two cubics and ordinary quartic, and higher derivative-pair independence. The actual fifth-power origin and conifold fundamental fields are differentially isomorphic over $\mathbb C(z)$. The generated origin field has constants exactly $\mathbb C$, a faithful symplectic action, and all constant logarithm translations. Full symplectic image implies four-jet independence, with the full-image premise still open. Complete higher-jet bases and exact relative transcendence degrees remain unformalized. |
+| Theorem 1.5 | Complete prescribed eight-space bases and every last companion of both signs. At a fixed positive signed index, every admissible prescribed quintuple is independent over all seed derivatives and can retain an arbitrary prescribed finite tail above one uniform cutoff. Mixed versions retain the quintuple with all ordinary exponents at a fixed index and a prescribed ordinary pair at every higher index. Arbitrary prescribed collections across all signs and indices remain unformalized. |
+| Proposition 11.3 | Sharp smooth projective realizations at exponents two and three. Actual resolved torus compactifications are projective over their original field and admit finite projective-space embeddings. Every nonscalar simple seed constituent occurs in $H^m$ of a smooth projective scheme of relative dimension $m\le r-2$. Actual $F_5$ has $1\le m\le3$; simplicity of $F_4$ gives $1\le m\le2$ and is now proved over $\mathbb C(z)$ as well as $\mathbb Q(z)$. General simplicity and sharp minimality remain unformalized. |
+| Theorem 12.1 | The exact eleven-element basis for the two cubics and ordinary quartic, higher derivative-pair independence, and the full actual fifth-power symplectic Galois image. Every four consecutive fifth-power derivatives form a transcendence basis of its complete seed derivative field over $\mathbb C(z)$, with exact transcendence degree four and a rational-function field presentation. Complete bases and exact successive relative transcendence degrees for all exponents remain unformalized. |
 | Theorem A.3 | The four degree bounds, existence at degree $D_*$ with all required row factors, and the upper bound for the primitive degree. |
 | Proposition A.4 | The prescribed coefficient and certificate divisibilities at all negative rows and the support of the pure row factors. |
 
@@ -360,32 +362,29 @@ the [mixed-space continuation](formalization-mixed-spaces-2026-12-13.md)
 gives the proof and exact scope. The earlier constructions described
 below remain available as separate entry points.
 
-### Arbitrary signed quadruples and uniform finite families
+### Arbitrary signed quintuples and uniform finite extensions
 
-[SignedPrescribedQuartic](../BinomialPowerSums/SignedPrescribedQuartic.lean)
-proves independence of any four alternating companions with prescribed
-exponents $4\le r_1<r_2<r_3<r_4$ at a common index
+[SignedPrescribedQuintic](../BinomialPowerSums/SignedPrescribedQuintic.lean)
+proves independence of any five alternating companions with prescribed
+exponents $4\le r_1<r_2<r_3<r_4<r_5$ at a common index
 $0<j<\lfloor r_1/2\rfloor$, over the field generated by all seed
-derivatives. Its discrete determinant proof has no asymptotic cutoff.
+derivatives. Its exact discrete determinant proof has no asymptotic cutoff.
 
 [SignedPrescribedUniform](../BinomialPowerSums/SignedPrescribedUniform.lean)
-proves that, for each positive index $j$ and finite cardinality $n$, one
-cutoff works for every tuple of $n$ distinct prescribed exponents above
-it. There is no bound on the gaps between those exponents. A stronger
-version retains a fixed admissible reference exponent.
-[DiscreteChebyshev](../BinomialPowerSums/DiscreteChebyshev.lean) supplies
-the uniform determinant theorem from distinct exponential asymptotics;
-[DiscreteConsecutive](../BinomialPowerSums/DiscreteConsecutive.lean)
-propagates positivity from consecutive initial minors to arbitrary gaps.
+proves that, for each positive index and fixed finite cardinality, one
+cutoff works for every distinct prescribed tuple above it, with no bound
+on its gaps. [SignedPrescribedQuinticExtension](../BinomialPowerSums/SignedPrescribedQuinticExtension.lean)
+now retains any fixed admissible quintuple while adjoining any prescribed
+finite tail above one cutoff, uniformly in all tail choices and gaps.
+The five fixed initial exponents need not lie above the cutoff.
 
-[SignedPrescribedMixed](../BinomialPowerSums/SignedPrescribedMixed.lean)
-retains these signed families with every admissible ordinary exponent at
-one positive index and a prescribed pair of ordinary companions at every
+[SignedPrescribedQuinticMixed](../BinomialPowerSums/SignedPrescribedQuinticMixed.lean)
+retains the quintuple with every admissible ordinary exponent at one
+positive index and a prescribed pair of ordinary companions at every
 higher index. The complete assertion across every prescribed sign,
-exponent, and intermediate index remains open. In particular, the
-uniform theorem does not settle every prescribed small-exponent family
-of cardinality greater than four.
-
+exponent, and intermediate index remains open. Arbitrary prescribed
+small-exponent families of cardinality at least six are not settled by
+these theorems.
 
 ### Three ordinary first companions and the larger mixed family
 
@@ -468,8 +467,16 @@ ordinary fifth-power seed, including arbitrarily high orders. Its first
 logarithmic solution excludes a rational ratio by comparing leading poles.
 Every four consecutive derivatives, at any starting order, also form a
 linear basis of the actual derivative module and generate its full
-derivative field. These are linear and field-generation statements; the
-complete four-jet transcendence basis remains open.
+derivative field.
+[FifthDerivativeTranscendenceBasis](../BinomialPowerSums/FifthDerivativeTranscendenceBasis.lean)
+now proves that every such quartet is algebraically independent, hence
+a transcendence basis. The exact transcendence degree of this single-seed
+field over $\mathbb C(z)$ is four. Each quartet gives a rational-function
+field presentation. This does not yet compute successive relative degrees
+over fields generated by all derivatives of other seeds.
+[FifthDerivativeMixed](../BinomialPowerSums/FifthDerivativeMixed.lean)
+retains any one shifted quartet jointly with one arbitrary derivative of
+every other seed and every last positive companion of both signs.
 
 ### Comparing the actual fifth-power fundamental fields
 
@@ -489,12 +496,21 @@ translations on the actual origin field.
 transports the conifold turn to the same field and retains its nonzero
 rank-one, square-zero variation on a complete horizontal system. The
 chosen comparison is not an explicit computed connection matrix.
-[FifthOrbitCriterion](../BinomialPowerSums/FifthOrbitCriterion.lean)
-proves that `FullSymplecticImage` implies independence of the four actual
-seed jets. Its orbit and polynomial-density deductions are proved, but
-the full-image hypothesis is still a hypothesis. Consequently neither
-the full differential Galois group nor unconditional four-jet
-independence is claimed here.
+[FifthGaloisFixedField](../BinomialPowerSums/FifthGaloisFixedField.lean)
+now proves that the common fixed field of the actual differential
+automorphisms is exactly $\mathbb C(z)$ and that the generated solution
+ring is differentially simple. Fixed-field descent gives irreducibility
+of the constant representation.
+[FifthConifoldTranslations](../BinomialPowerSums/FifthConifoldTranslations.lean)
+transports every conifold logarithm translation to an actual automorphism.
+[FifthFullGalois](../BinomialPowerSums/FifthFullGalois.lean) then proves
+`fullSymplecticImage` without an additional mathematical hypothesis and
+constructs a group isomorphism with the full isometry group of the
+certified nondegenerate alternating form. Its theorem `four_seed_jets`
+proves unconditional joint independence of the first four actual seed
+derivatives. The [Galois-descent report](formalization-galois-descent-2026-12-14.md)
+gives the proof route and distinguishes this single-seed result from the
+remaining all-exponent relative transcendence degree problem.
 
 ### Fifth-power differential orders
 
