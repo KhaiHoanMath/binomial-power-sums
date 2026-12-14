@@ -96,8 +96,9 @@ theorem fixedLiftGroup_conjugate (σ ρ : Automorphism) (hρ : ρ ∈ fixedLiftG
   obtain ⟨ν,hν,hfix⟩ := hρ
   refine ⟨τ*ν*τ⁻¹,(hτ.mul hν).mul hτ.inv,fun x hx => ?_⟩
   have hx' : τ⁻¹ x ∈ B := hstable τ⁻¹ hτ.inv.differential x hx
+  change τ.symm x ∈ B at hx'
   change τ (ν (τ.symm x)) = x
-  rw [hfix _ hx',τ.apply_symm_apply]
+  rw [hfix (τ.symm x) hx',τ.apply_symm_apply]
 
 include hstable hlift hflow in
 /-- The relative subgroup has every nonzero constant-vector orbit. -/
@@ -121,8 +122,9 @@ theorem relative_column_orbit (j : Fin 4) (c : Fin 4 → ℂ) (hc : c ≠ 0) :
     refine ⟨σ,⟨τ,hτ,hfix⟩,?_⟩
     apply LinearEquiv.ext
     intro x
-    change (actionMatrix σ).mulVec x = _
-    rw [σ,actionMatrix_transvection,div_mul_cancel₀ t transvectionScale_ne_zero]
+    change (actionMatrix (FifthConifoldTranslations.conifoldTranslation
+      (t/transvectionScale))).mulVec x = _
+    rw [actionMatrix_transvection,div_mul_cancel₀ t transvectionScale_ne_zero]
   have hj : (Pi.single j (1 : ℂ) : Vector) ≠ 0 := by
     intro h
     have hh := congrFun h j
@@ -133,8 +135,8 @@ theorem relative_column_orbit (j : Fin 4) (c : Fin 4 → ℂ) (hc : c ≠ 0) :
     vanishingVector_ne_zero haxis (Pi.single j 1) c hj hc
   obtain ⟨σ,hσ,rfl⟩ := he
   refine ⟨σ,hσ,fun i => ?_⟩
-  simpa only [actionHom,actionEquiv_apply,Matrix.mulVec_single_one,Matrix.col_apply] using
-    congrFun hej i
+  change (actionMatrix σ).mulVec (Pi.single j 1) = c at hej
+  simpa only [Matrix.mulVec_single_one,Matrix.col_apply] using congrFun hej i
 
 variable [Algebra ℂ S] [IsScalarTower ℂ K S] [IsScalarTower ℂ F S]
 
@@ -146,7 +148,8 @@ theorem scaled_column_independent (j : Fin 4) (a : K) (ha : a ≠ 0) :
         (algebraMap K F a * fundamentalMatrix i j)) := by
   let Y : Matrix (Fin 4) (Fin 4) S := fundamentalMatrix.map (algebraMap F S)
   have hYdet : Y.det ≠ 0 := by
-    rw [show Y = fundamentalMatrix.map (algebraMap F S) from rfl,Matrix.det_map]
+    change ((algebraMap F S).mapMatrix fundamentalMatrix).det ≠ 0
+    rw [← RingHom.map_det]
     exact (map_ne_zero_iff _ (algebraMap F S).injective).mpr
       fundamentalMatrix_determinant_ne_zero
   have hY : Function.Surjective Y.mulVecLin :=
@@ -183,11 +186,11 @@ theorem scaled_column_independent (j : Fin 4) (a : K) (ha : a ≠ 0) :
       (∑ r, algebraMap F S (algebraMap ℂ F (actionMatrix σ r j) *
         basisFunctional r (Pi.single i 1))) =
     a' * (∑ r, Y i r * algebraMap ℂ S (c r))
-  rw [IsScalarTower.algebraMap_apply K F S]
+  rw [← IsScalarTower.algebraMap_apply K F S]
   congr 1
   apply Finset.sum_congr rfl
   intro r _
-  rw [map_mul,hcol,IsScalarTower.algebraMap_apply ℂ F S]
+  rw [map_mul,hcol,← IsScalarTower.algebraMap_apply ℂ F S]
   exact mul_comm _ _
 
 end

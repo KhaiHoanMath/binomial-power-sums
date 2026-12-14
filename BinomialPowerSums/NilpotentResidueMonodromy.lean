@@ -42,6 +42,19 @@ section Matrices
 
 variable {S n : Type*} [Field S] [CharZero S] [Fintype n] [DecidableEq n]
 
+omit [CharZero S] in
+theorem variation_iterate_entry (σ : S →+* S) (M : Matrix n n S)
+    (q : ℕ) (i j : n) :
+    ((variation σ.mapMatrix)^[q] M) i j = (variation σ)^[q] (M i j) := by
+  induction q with
+  | zero => rfl
+  | succ q ih =>
+    rw [Function.iterate_succ_apply',Function.iterate_succ_apply']
+    change σ (((variation σ.mapMatrix)^[q] M) i j) -
+      ((variation σ.mapMatrix)^[q] M) i j = _
+    rw [ih]
+    rfl
+
 theorem map_nilpotent_exponential (σ : S →+* S) (N : Matrix n n S)
     (hn : IsNilpotent N) (hN : N.map σ = N) (t : S) :
     (IsNilpotent.exp (t • N)).map σ = IsNilpotent.exp (σ t • N) := by

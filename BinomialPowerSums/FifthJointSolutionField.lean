@@ -53,8 +53,6 @@ theorem lower_equation_over_fifth : derivative (LowerOriginFundamental.fundament
       lowerMatrix.map (algebraMap F E)*LowerOriginFundamental.fundamental := by
   rw [LowerOriginFundamental.fundamental_equation]
   congr 1
-  ext i j
-  exact IsScalarTower.algebraMap_apply K F E _
 
 /-- The actual compositum, in the common formal origin field. -/
 def field : IntermediateField F E :=
@@ -65,10 +63,12 @@ abbrev Joint := field
 @[instance_reducible] def baseAlgebra : Algebra K Joint :=
   IntermediateField.algebra' field
 
+attribute [local instance] baseAlgebra
+
 @[instance_reducible] def constantAlgebra : Algebra ℂ Joint :=
   ((algebraMap K Joint).comp (algebraMap ℂ K)).toAlgebra
 
-attribute [local instance] baseAlgebra constantAlgebra
+attribute [local instance] constantAlgebra
 
 theorem baseTower : IsScalarTower K F Joint :=
   IsScalarTower.of_algebraMap_eq fun _ => rfl
@@ -129,8 +129,6 @@ theorem lowerUnit_equation : derivative (lowerUnit :
       LowerEulerSystems.ordinaryRationalMatrix.map (algebraMap K Joint)*lowerUnit := by
   rw [lowerUnit_equation_over_fifth]
   congr 1
-  ext i j
-  exact (IsScalarTower.algebraMap_apply K F Joint _).symm
 
 theorem lower_generates : fundamentalField (K := F) lowerUnit = ⊤ :=
   fundamentalUnit_generates LowerOriginFundamental.fundamental
@@ -155,16 +153,16 @@ def jointMatrix : Matrix (Fin 4 ⊕ LowerEulerSystems.Index)
     (Fin 4 ⊕ LowerEulerSystems.Index) K :=
   Matrix.fromBlocks FifthSolutionField.systemMatrix 0 0 LowerEulerSystems.ordinaryRationalMatrix
 
-theorem jointUnit_equation : derivative (jointUnit : Matrix _ _ Joint) =
-    jointMatrix.map (algebraMap K Joint)*jointUnit := by
+theorem jointUnit_equation : derivative (jointUnit :
+    Matrix (Fin 4 ⊕ LowerEulerSystems.Index) (Fin 4 ⊕ LowerEulerSystems.Index) Joint) =
+    jointMatrix.map (algebraMap K Joint)*(jointUnit :
+      Matrix (Fin 4 ⊕ LowerEulerSystems.Index) (Fin 4 ⊕ LowerEulerSystems.Index) Joint) := by
   apply blockUnit_equation
   · rw [mapUnit_val,derivative_map (algebraMap F Joint)
       (fun a => deriv_algebraMap a),origin_equation]
     change (algebraMap F Joint).mapMatrix (_*_) = _
     rw [map_mul]
     congr 1
-    ext i j
-    exact (IsScalarTower.algebraMap_apply K F Joint _).symm
   · exact lowerUnit_equation
 
 theorem joint_generates : fundamentalField (K := K) jointUnit = ⊤ :=

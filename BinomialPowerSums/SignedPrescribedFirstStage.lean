@@ -38,7 +38,7 @@ theorem independent_differences {ι : Type*} [Finite ι]
     · change y i ∈ A
       have hh := A.add_mem (hm (some i)) (hm none)
       simpa only [Option.elim_some,Option.elim_none,sub_add_cancel] using hh
-  exact h'.comp Option.some Option.some_injective
+  exact h'.comp Option.some (Option.some_injective ι)
 
 private theorem reduced_first_two (s : ℕ) : First 1 (halfReduced s) 2 := by
   have h := First.of_half (half_reduced_first s)
@@ -131,7 +131,15 @@ theorem first_replace_with_future {ι κ : Type*} [Finite ι] [Finite κ]
   let z := fun i ↦ x i-q
   have hq : First 1 q a := by
     have h := (First.rational_constant (by decide : 0 < 1) (1/4:ℚ)).mul (ha.mul ha)
-    convert h using 1 <;> simp only [zero_mul,zero_add] <;> ring
+    have hc : (C (1/4:ℚ) : ℚ⟦X⟧)*4=1 := by
+      rw [show (4:ℚ⟦X⟧)=C (4:ℚ) by norm_cast,← map_mul]
+      norm_num
+    have he : (0:ℚ⟦X⟧)*(a*a)+C (1/4:ℚ)*(2*a+a*2)=a := by
+      calc
+        _ = (C (1/4:ℚ)*4)*a := by ring
+        _ = a := by rw [hc,one_mul]
+    rw [he] at h
+    exact h
   have hb0 (i : ι) : First 1 (b i) 0 := by
     simpa only [sub_self] using (hy i).sub ha
   have hw0 (i : κ) : First 1 (w i) 0 := by

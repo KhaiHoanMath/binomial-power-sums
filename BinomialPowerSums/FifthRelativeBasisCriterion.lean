@@ -138,7 +138,7 @@ theorem joint_basis {ι : Type*} (b : ι → E) (hb : IsTranscendenceBasis K b) 
 /-- Exact addition of the relative degree to any known coefficient-field degree. -/
 theorem total_trdeg (n : Cardinal) (hn : Algebra.trdeg K E = n) :
     Algebra.trdeg K (field E) = n + 4 := by
-  have h := (Algebra.trdeg_add_eq K E (A := field E)).symm
+  have h := (_root_.trdeg_add_eq K E (A := field E)).symm
   rw [hn,trdeg E hi] at h
   exact h
 

@@ -1,3 +1,6 @@
+import BinomialPowerSums.SignedPrescribedVariableExtension
+import BinomialPowerSums.GradedUniformFiniteExtension
+import BinomialPowerSums.FifthRelativeFullImage
 import BinomialPowerSums.SignedPrescribedAllIndices
 import BinomialPowerSums.SignedPrescribedFirstStage
 import BinomialPowerSums.RegularSingularMonodromy
@@ -307,6 +310,9 @@ run_cmd do
     `BinomialPowerSums.RegularSingularMonodromy,
     `BinomialPowerSums.SignedPrescribedFirstStage,
     `BinomialPowerSums.SignedPrescribedAllIndices,
+    `BinomialPowerSums.FifthRelativeFullImage,
+    `BinomialPowerSums.GradedUniformFiniteExtension,
+    `BinomialPowerSums.SignedPrescribedVariableExtension,
     `BinomialPowerSums.FifthDerivativeMixed,
     `BinomialPowerSums.AutomorphismConstantDescent,
     `BinomialPowerSums.ConstantCoordinateAnnihilator,

@@ -69,9 +69,10 @@ theorem graded_with_invariants {ι κ : Type*} [Finite ι]
     | zero => simpa only [stage,Nat.not_lt_zero,if_false] using hi
     | succ k ih =>
       let s : Set ι := {i | w i=k}
-      let rest : sᶜ ⊕ κ → ℚ⟦X⟧ := Sum.elim (fun i ↦ stage k i.val) v
-      let e : s ⊕ (sᶜ ⊕ κ) ≃ ι ⊕ κ :=
-        (Equiv.sumAssoc s sᶜ κ).symm.trans
+      let t : Set ι := sᶜ
+      let rest : t ⊕ κ → ℚ⟦X⟧ := Sum.elim (fun i ↦ stage k i.val) v
+      let e : s ⊕ (t ⊕ κ) ≃ ι ⊕ κ :=
+        (Equiv.sumAssoc s t κ).symm.trans
           (Equiv.sumCongr (Equiv.Set.sumCompl s) (Equiv.refl κ))
       have heOld : (Sum.elim (fun i ↦ (liftQ (stage k i) : L))
           (fun i ↦ (liftQ (v i) : L))) ∘ e =
@@ -89,14 +90,14 @@ theorem graded_with_invariants {ι κ : Type*} [Finite ι]
             (fun i ↦ (liftQ (rest i) : L))) := by
         rw [← heOld]
         exact ih.comp e e.injective
-      have hrest (z : sᶜ ⊕ κ) : (D k).graph (rest z) 0 := by
+      have hrest (z : t ⊕ κ) : (D k).graph (rest z) 0 := by
         cases z with
         | inl i =>
           change (D k).graph (stage k i.val) 0
           by_cases hw : w i.val < k
-          · rw [stage,if_pos hw]
+          · simp only [stage,if_pos hw]
             exact hlower k i.val hw
-          · rw [stage,if_neg hw]
+          · simp only [stage,if_neg hw]
             exact hy k i.val
         | inr i => exact hv k i
       have hnew := replace (D k) (hD k) (fun i : s ↦ x i.val)

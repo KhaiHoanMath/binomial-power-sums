@@ -1,3 +1,6 @@
+import BinomialPowerSums.SignedPrescribedVariableExtension
+import BinomialPowerSums.GradedUniformFiniteExtension
+import BinomialPowerSums.FifthRelativeFullImage
 import BinomialPowerSums.SignedPrescribedAllIndices
 import BinomialPowerSums.SignedPrescribedFirstStage
 import BinomialPowerSums.RegularSingularMonodromy

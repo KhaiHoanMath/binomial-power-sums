@@ -1384,3 +1384,37 @@ example : AlgebraicIndependent (PrimeJet.field PrimeJet.seeds)
 #check FifthComplex.four_consecutive_with_all_other_jets
 #check FifthComplex.relative_family_with_four_consecutive_derivatives
 #check Coincident.LastCompanions.with_fifth_quartet_and_all_other_jets
+
+/-! ## Fifth-power bases over the full lower derivative field -/
+#check DifferentialMatrix.exists_differential_automorphism_extension
+#check DifferentialMatrix.exists_solutionField_equiv
+#check DifferentialMatrix.exists_automorphism_of_differential_embeddings
+#check LowerOriginFundamental.lower_jetField_mem
+#check FifthJointConifold.conifold_lift
+#check FifthRelativeFullImage.full_symplectic_lifts
+#check FifthRelativeGalois.four_seed_jets_over_lower
+#check FifthComplex.RelativeToLower.relative_trdeg
+#check FifthComplex.RelativeToLower.quartet_generates
+#check FifthComplex.RelativeToLower.quartet_basis
+#check FifthComplex.RelativeToLower.shifted_independent
+#check FifthComplex.RelativeToLower.fifteen_jet_basis
+#check FifthComplex.RelativeToLower.joint_trdeg
+
+/-! ## Individually prescribed signed indices and finite coefficient sets -/
+#check GradedPrimeFlow.graded_with_invariants
+#check Coincident.SignedPrescribed.actual_quintuple_variable_indices
+#check Coincident.SignedPrescribed.uniform_actual_variable_indices
+#check Coincident.SignedPrescribed.uniform_actual_over_finite_field
+#check Coincident.SignedPrescribed.uniform_variable_joint_finite_family
+#check Coincident.SignedPrescribed.uniform_variable_over_finite_field
+#check Coincident.SignedPrescribed.actual_quintuple_variable_with_uniform_tail
+
+example : AlgebraicIndependent (PrimeJet.field PrimeJet.seeds)
+    (fun i : Fin 5 => CompanionJets.series
+      (Companions.alternatingCompanion (![4,7,12,19,104] i) (![1,2,4,7,40] i))) :=
+  Coincident.SignedPrescribed.actual_quintuple_variable_indices
+    ![4,7,12,19,104] (by decide) (by decide) ![1,2,4,7,40] (by decide) (by decide)
+
+/-! ## Constructive residue-to-variation bounds -/
+#check nilpotent_exp_sub_one_pow
+#check DifferentialMatrix.logarithmicFundamental_variation_bound
