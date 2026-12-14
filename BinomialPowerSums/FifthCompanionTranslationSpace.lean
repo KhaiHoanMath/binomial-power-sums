@@ -134,7 +134,7 @@ theorem translationSpace_separates (c : Fin 2 → ℂ)
     obtain ⟨d,hd,htrans⟩ := relative_translation σ hσ
     have hzero : (∑ j : Fin 2, algebraMap ℂ B (c j)*originSystem (d j) v) = 0 := by
       have h := congrArg (fun x : Vector => originSystem x v) (hc d hd)
-      simpa only [map_sum,LinearMap.map_smul,LinearMap.map_zero,
+      simpa only [map_sum,LinearMap.map_smul,map_zero,
         Finset.sum_apply,Pi.smul_apply,Algebra.smul_def] using h
     have hzeroS := congrArg (algebraMap B S) hzero
     simp only [map_sum,map_mul,map_zero,
@@ -150,8 +150,12 @@ theorem translationSpace_separates (c : Fin 2 → ℂ)
   have hz : (z : E) = ∑ j : Fin 2, algebraMap ℂ E (c j)*
       FifthCompanionAffine.functional (ordinaryCompanion 5 j.succ.val) v := by
     change FifthCompanionField.field.val z = _
-    simp only [z,map_sum,map_mul,companionFunctional_coe]
-    rfl
+    simp only [z,map_sum,map_mul]
+    apply Finset.sum_congr rfl
+    intro j _
+    change algebraMap K E (algebraMap ℂ K (c j))*
+      FifthCompanionAffine.functional (ordinaryCompanion 5 j.succ.val) v = _
+    rw [← FifthSolutionField.complex_constant_tower]
   rw [hz] at he
   exact he ▸ a.property
 

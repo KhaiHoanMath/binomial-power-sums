@@ -7,6 +7,7 @@ import BinomialPowerSums.FifthCompanionField
 import BinomialPowerSums.FifthCompanionFieldActions
 import BinomialPowerSums.FifthCompanionJetBounds
 import BinomialPowerSums.FifthCompanionNonsplitting
+import BinomialPowerSums.FifthCompanionTranscendenceBasis
 import BinomialPowerSums.FifthCompanionTranslationSpace
 import BinomialPowerSums.FifthOriginFixedSolution
 import BinomialPowerSums.FifthRationalCorrection
@@ -281,6 +282,7 @@ run_cmd do
     `BinomialPowerSums.FifthCompanionFieldActions,
     `BinomialPowerSums.FifthCompanionJetBounds,
     `BinomialPowerSums.FifthCompanionNonsplitting,
+    `BinomialPowerSums.FifthCompanionTranscendenceBasis,
     `BinomialPowerSums.FifthCompanionTranslationSpace,
     `BinomialPowerSums.FifthOriginFixedSolution,
     `BinomialPowerSums.FifthRationalCorrection,

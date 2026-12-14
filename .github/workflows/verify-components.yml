@@ -1,0 +1,50 @@
+name: Verify main-result components
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+concurrency:
+  group: main-result-components-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  component:
+    name: ${{ matrix.module }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        module:
+          - OrdinaryVariableAllIndices
+          - FifthCompanionTranscendenceBasis
+          - SignedPrescribedSexticMixed
+    steps:
+      - uses: actions/checkout@v6
+      - name: Install pinned Lean
+        uses: leanprover/lean-action@v1
+        with:
+          auto-config: false
+          build: false
+          test: false
+          lint: false
+          use-mathlib-cache: false
+      - name: Fetch compiled Mathlib dependencies
+        shell: bash
+        run: |
+          lake env true
+          mapfile -t imports < <(grep -Erh --include='*.lean' '^(public )?import Mathlib' BinomialPowerSums StacksCore StacksFrontier .lake/packages/laguerre/PrimeNumberTheoremAnd | sed -nE 's/^(public )?import (Mathlib([.][A-Za-z0-9_]+)*).*$/\2/p' | sort -u)
+          for attempt in 1 2 3; do
+            if lake exe cache get "${imports[@]}"; then
+              break
+            fi
+            if [ "$attempt" -eq 3 ]; then
+              exit 1
+            fi
+            sleep 5
+          done
+      - name: Restore checked project modules
+        uses: actions/cache/restore@v4
+        with:
+          path: .lake/build
+          key: period-lean-v1-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-${{ github.sha }}
+          restore-keys: period-lean-v1-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-
+      - name: Build the complete component
+        run: lake --wfail build BinomialPowerSums.${{ matrix.module }}

@@ -130,8 +130,8 @@ theorem combination_nonsplitting (a b : ℂ)
   apply positive_coefficients_zero a b s q
   have he := congrArg (fun x : Extension => (x : E)) hq
   change combination a b (Pi.single 0 1) =
-    algebraMap K E q+algebraMap ℂ E s*(fundamentalMatrix 0 3 : E) at he
-  rw [seed_column_value] at he
+    algebraMap K E q+algebraMap K E (algebraMap ℂ K s)*(fundamentalMatrix 0 3 : E) at he
+  rw [← complex_constant_tower,seed_column_value] at he
   have hseed : complexJet 0 = jet (ordinaryCompanion 5 0) 0 := by
     simpa only [complexJet_eq_seedJet,Label.companion,Label.seedIndex,Nat.reduceAdd,
       Fin.val_zero]

@@ -1619,20 +1619,17 @@ private theorem children012 (j : Fin 3) :
         matrix12 := by
       funext i k
       fin_cases i <;> fin_cases k <;> rfl
-    rw [he]
-    exact node12_certificate
+    exact (congrArg determinant he).trans node12_certificate
   · have he : (fun i k : Fin 2 ↦ matrix012 i.succ ((1 : Fin 3).succAbove k)) =
         matrix02 := by
       funext i k
       fin_cases i <;> fin_cases k <;> rfl
-    rw [he]
-    exact node02_certificate
+    exact (congrArg determinant he).trans node02_certificate
   · have he : (fun i k : Fin 2 ↦ matrix012 i.succ ((2 : Fin 3).succAbove k)) =
         matrix01 := by
       funext i k
       fin_cases i <;> fin_cases k <;> rfl
-    rw [he]
-    exact node01_certificate
+    exact (congrArg determinant he).trans node01_certificate
 
 private theorem node012_certificate :
     determinant matrix012 = node012 := by
@@ -1707,20 +1704,17 @@ private theorem children013 (j : Fin 3) :
         matrix13 := by
       funext i k
       fin_cases i <;> fin_cases k <;> rfl
-    rw [he]
-    exact node13_certificate
+    exact (congrArg determinant he).trans node13_certificate
   · have he : (fun i k : Fin 2 ↦ matrix013 i.succ ((1 : Fin 3).succAbove k)) =
         matrix03 := by
       funext i k
       fin_cases i <;> fin_cases k <;> rfl
-    rw [he]
-    exact node03_certificate
+    exact (congrArg determinant he).trans node03_certificate
   · have he : (fun i k : Fin 2 ↦ matrix013 i.succ ((2 : Fin 3).succAbove k)) =
         matrix01 := by
       funext i k
       fin_cases i <;> fin_cases k <;> rfl
-    rw [he]
-    exact node01_certificate
+    exact (congrArg determinant he).trans node01_certificate
 
 private theorem node013_certificate :
     determinant matrix013 = node013 := by
@@ -1835,20 +1829,17 @@ private theorem children014 (j : Fin 3) :
         matrix14 := by
       funext i k
       fin_cases i <;> fin_cases k <;> rfl
-    rw [he]
-    exact node14_certificate
+    exact (congrArg determinant he).trans node14_certificate
   · have he : (fun i k : Fin 2 ↦ matrix014 i.succ ((1 : Fin 3).succAbove k)) =
         matrix04 := by
       funext i k
       fin_cases i <;> fin_cases k <;> rfl
-    rw [he]
-    exact node04_certificate
+    exact (congrArg determinant he).trans node04_certificate
   · have he : (fun i k : Fin 2 ↦ matrix014 i.succ ((2 : Fin 3).succAbove k)) =
         matrix01 := by
       funext i k
       fin_cases i <;> fin_cases k <;> rfl
-    rw [he]
-    exact node01_certificate
+    exact (congrArg determinant he).trans node01_certificate
 
 private theorem node014_certificate :
     determinant matrix014 = node014 := by
@@ -1960,20 +1951,17 @@ private theorem children023 (j : Fin 3) :
         matrix23 := by
       funext i k
       fin_cases i <;> fin_cases k <;> rfl
-    rw [he]
-    exact node23_certificate
+    exact (congrArg determinant he).trans node23_certificate
   · have he : (fun i k : Fin 2 ↦ matrix023 i.succ ((1 : Fin 3).succAbove k)) =
         matrix03 := by
       funext i k
       fin_cases i <;> fin_cases k <;> rfl
-    rw [he]
-    exact node03_certificate
+    exact (congrArg determinant he).trans node03_certificate
   · have he : (fun i k : Fin 2 ↦ matrix023 i.succ ((2 : Fin 3).succAbove k)) =
         matrix02 := by
       funext i k
       fin_cases i <;> fin_cases k <;> rfl
-    rw [he]
-    exact node02_certificate
+    exact (congrArg determinant he).trans node02_certificate
 
 private theorem node023_certificate :
     determinant matrix023 = node023 := by
@@ -2163,20 +2151,17 @@ private theorem children024 (j : Fin 3) :
         matrix24 := by
       funext i k
       fin_cases i <;> fin_cases k <;> rfl
-    rw [he]
-    exact node24_certificate
+    exact (congrArg determinant he).trans node24_certificate
   · have he : (fun i k : Fin 2 ↦ matrix024 i.succ ((1 : Fin 3).succAbove k)) =
         matrix04 := by
       funext i k
       fin_cases i <;> fin_cases k <;> rfl
-    rw [he]
-    exact node04_certificate
+    exact (congrArg determinant he).trans node04_certificate
   · have he : (fun i k : Fin 2 ↦ matrix024 i.succ ((2 : Fin 3).succAbove k)) =
         matrix02 := by
       funext i k
       fin_cases i <;> fin_cases k <;> rfl
-    rw [he]
-    exact node02_certificate
+    exact (congrArg determinant he).trans node02_certificate
 
 private theorem node024_certificate :
     determinant matrix024 = node024 := by
@@ -2434,20 +2419,17 @@ private theorem children034 (j : Fin 3) :
         matrix34 := by
       funext i k
       fin_cases i <;> fin_cases k <;> rfl
-    rw [he]
-    exact node34_certificate
+    exact (congrArg determinant he).trans node34_certificate
   · have he : (fun i k : Fin 2 ↦ matrix034 i.succ ((1 : Fin 3).succAbove k)) =
         matrix04 := by
       funext i k
       fin_cases i <;> fin_cases k <;> rfl
-    rw [he]
-    exact node04_certificate
+    exact (congrArg determinant he).trans node04_certificate
   · have he : (fun i k : Fin 2 ↦ matrix034 i.succ ((2 : Fin 3).succAbove k)) =
         matrix03 := by
       funext i k
       fin_cases i <;> fin_cases k <;> rfl
-    rw [he]
-    exact node03_certificate
+    exact (congrArg determinant he).trans node03_certificate
 
 private theorem node034_certificate :
     determinant matrix034 = node034 := by
@@ -2605,20 +2587,17 @@ private theorem children123 (j : Fin 3) :
         matrix23 := by
       funext i k
       fin_cases i <;> fin_cases k <;> rfl
-    rw [he]
-    exact node23_certificate
+    exact (congrArg determinant he).trans node23_certificate
   · have he : (fun i k : Fin 2 ↦ matrix123 i.succ ((1 : Fin 3).succAbove k)) =
         matrix13 := by
       funext i k
       fin_cases i <;> fin_cases k <;> rfl
-    rw [he]
-    exact node13_certificate
+    exact (congrArg determinant he).trans node13_certificate
   · have he : (fun i k : Fin 2 ↦ matrix123 i.succ ((2 : Fin 3).succAbove k)) =
         matrix12 := by
       funext i k
       fin_cases i <;> fin_cases k <;> rfl
-    rw [he]
-    exact node12_certificate
+    exact (congrArg determinant he).trans node12_certificate
 
 private theorem node123_certificate :
     determinant matrix123 = node123 := by
@@ -2887,20 +2866,17 @@ private theorem children124 (j : Fin 3) :
         matrix24 := by
       funext i k
       fin_cases i <;> fin_cases k <;> rfl
-    rw [he]
-    exact node24_certificate
+    exact (congrArg determinant he).trans node24_certificate
   · have he : (fun i k : Fin 2 ↦ matrix124 i.succ ((1 : Fin 3).succAbove k)) =
         matrix14 := by
       funext i k
       fin_cases i <;> fin_cases k <;> rfl
-    rw [he]
-    exact node14_certificate
+    exact (congrArg determinant he).trans node14_certificate
   · have he : (fun i k : Fin 2 ↦ matrix124 i.succ ((2 : Fin 3).succAbove k)) =
         matrix12 := by
       funext i k
       fin_cases i <;> fin_cases k <;> rfl
-    rw [he]
-    exact node12_certificate
+    exact (congrArg determinant he).trans node12_certificate
 
 private theorem node124_certificate :
     determinant matrix124 = node124 := by
@@ -3262,20 +3238,17 @@ private theorem children134 (j : Fin 3) :
         matrix34 := by
       funext i k
       fin_cases i <;> fin_cases k <;> rfl
-    rw [he]
-    exact node34_certificate
+    exact (congrArg determinant he).trans node34_certificate
   · have he : (fun i k : Fin 2 ↦ matrix134 i.succ ((1 : Fin 3).succAbove k)) =
         matrix14 := by
       funext i k
       fin_cases i <;> fin_cases k <;> rfl
-    rw [he]
-    exact node14_certificate
+    exact (congrArg determinant he).trans node14_certificate
   · have he : (fun i k : Fin 2 ↦ matrix134 i.succ ((2 : Fin 3).succAbove k)) =
         matrix13 := by
       funext i k
       fin_cases i <;> fin_cases k <;> rfl
-    rw [he]
-    exact node13_certificate
+    exact (congrArg determinant he).trans node13_certificate
 
 private theorem node134_certificate :
     determinant matrix134 = node134 := by
@@ -3816,20 +3789,17 @@ private theorem children234 (j : Fin 3) :
         matrix34 := by
       funext i k
       fin_cases i <;> fin_cases k <;> rfl
-    rw [he]
-    exact node34_certificate
+    exact (congrArg determinant he).trans node34_certificate
   · have he : (fun i k : Fin 2 ↦ matrix234 i.succ ((1 : Fin 3).succAbove k)) =
         matrix24 := by
       funext i k
       fin_cases i <;> fin_cases k <;> rfl
-    rw [he]
-    exact node24_certificate
+    exact (congrArg determinant he).trans node24_certificate
   · have he : (fun i k : Fin 2 ↦ matrix234 i.succ ((2 : Fin 3).succAbove k)) =
         matrix23 := by
       funext i k
       fin_cases i <;> fin_cases k <;> rfl
-    rw [he]
-    exact node23_certificate
+    exact (congrArg determinant he).trans node23_certificate
 
 private theorem node234_certificate :
     determinant matrix234 = node234 := by
@@ -4025,26 +3995,22 @@ private theorem children0123 (j : Fin 4) :
         matrix123 := by
       funext i k
       fin_cases i <;> fin_cases k <;> rfl
-    rw [he]
-    exact node123_certificate
+    exact (congrArg determinant he).trans node123_certificate
   · have he : (fun i k : Fin 3 ↦ matrix0123 i.succ ((1 : Fin 4).succAbove k)) =
         matrix023 := by
       funext i k
       fin_cases i <;> fin_cases k <;> rfl
-    rw [he]
-    exact node023_certificate
+    exact (congrArg determinant he).trans node023_certificate
   · have he : (fun i k : Fin 3 ↦ matrix0123 i.succ ((2 : Fin 4).succAbove k)) =
         matrix013 := by
       funext i k
       fin_cases i <;> fin_cases k <;> rfl
-    rw [he]
-    exact node013_certificate
+    exact (congrArg determinant he).trans node013_certificate
   · have he : (fun i k : Fin 3 ↦ matrix0123 i.succ ((3 : Fin 4).succAbove k)) =
         matrix012 := by
       funext i k
       fin_cases i <;> fin_cases k <;> rfl
-    rw [he]
-    exact node012_certificate
+    exact (congrArg determinant he).trans node012_certificate
 
 private theorem node0123_certificate :
     determinant matrix0123 = node0123 := by
@@ -4391,26 +4357,22 @@ private theorem children0124 (j : Fin 4) :
         matrix124 := by
       funext i k
       fin_cases i <;> fin_cases k <;> rfl
-    rw [he]
-    exact node124_certificate
+    exact (congrArg determinant he).trans node124_certificate
   · have he : (fun i k : Fin 3 ↦ matrix0124 i.succ ((1 : Fin 4).succAbove k)) =
         matrix024 := by
       funext i k
       fin_cases i <;> fin_cases k <;> rfl
-    rw [he]
-    exact node024_certificate
+    exact (congrArg determinant he).trans node024_certificate
   · have he : (fun i k : Fin 3 ↦ matrix0124 i.succ ((2 : Fin 4).succAbove k)) =
         matrix014 := by
       funext i k
       fin_cases i <;> fin_cases k <;> rfl
-    rw [he]
-    exact node014_certificate
+    exact (congrArg determinant he).trans node014_certificate
   · have he : (fun i k : Fin 3 ↦ matrix0124 i.succ ((3 : Fin 4).succAbove k)) =
         matrix012 := by
       funext i k
       fin_cases i <;> fin_cases k <;> rfl
-    rw [he]
-    exact node012_certificate
+    exact (congrArg determinant he).trans node012_certificate
 
 private theorem node0124_certificate :
     determinant matrix0124 = node0124 := by
@@ -4865,26 +4827,22 @@ private theorem children0134 (j : Fin 4) :
         matrix134 := by
       funext i k
       fin_cases i <;> fin_cases k <;> rfl
-    rw [he]
-    exact node134_certificate
+    exact (congrArg determinant he).trans node134_certificate
   · have he : (fun i k : Fin 3 ↦ matrix0134 i.succ ((1 : Fin 4).succAbove k)) =
         matrix034 := by
       funext i k
       fin_cases i <;> fin_cases k <;> rfl
-    rw [he]
-    exact node034_certificate
+    exact (congrArg determinant he).trans node034_certificate
   · have he : (fun i k : Fin 3 ↦ matrix0134 i.succ ((2 : Fin 4).succAbove k)) =
         matrix014 := by
       funext i k
       fin_cases i <;> fin_cases k <;> rfl
-    rw [he]
-    exact node014_certificate
+    exact (congrArg determinant he).trans node014_certificate
   · have he : (fun i k : Fin 3 ↦ matrix0134 i.succ ((3 : Fin 4).succAbove k)) =
         matrix013 := by
       funext i k
       fin_cases i <;> fin_cases k <;> rfl
-    rw [he]
-    exact node013_certificate
+    exact (congrArg determinant he).trans node013_certificate
 
 private theorem node0134_certificate :
     determinant matrix0134 = node0134 := by
@@ -5558,26 +5516,22 @@ private theorem children0234 (j : Fin 4) :
         matrix234 := by
       funext i k
       fin_cases i <;> fin_cases k <;> rfl
-    rw [he]
-    exact node234_certificate
+    exact (congrArg determinant he).trans node234_certificate
   · have he : (fun i k : Fin 3 ↦ matrix0234 i.succ ((1 : Fin 4).succAbove k)) =
         matrix034 := by
       funext i k
       fin_cases i <;> fin_cases k <;> rfl
-    rw [he]
-    exact node034_certificate
+    exact (congrArg determinant he).trans node034_certificate
   · have he : (fun i k : Fin 3 ↦ matrix0234 i.succ ((2 : Fin 4).succAbove k)) =
         matrix024 := by
       funext i k
       fin_cases i <;> fin_cases k <;> rfl
-    rw [he]
-    exact node024_certificate
+    exact (congrArg determinant he).trans node024_certificate
   · have he : (fun i k : Fin 3 ↦ matrix0234 i.succ ((3 : Fin 4).succAbove k)) =
         matrix023 := by
       funext i k
       fin_cases i <;> fin_cases k <;> rfl
-    rw [he]
-    exact node023_certificate
+    exact (congrArg determinant he).trans node023_certificate
 
 private theorem node0234_certificate :
     determinant matrix0234 = node0234 := by
@@ -6465,26 +6419,22 @@ private theorem children1234 (j : Fin 4) :
         matrix234 := by
       funext i k
       fin_cases i <;> fin_cases k <;> rfl
-    rw [he]
-    exact node234_certificate
+    exact (congrArg determinant he).trans node234_certificate
   · have he : (fun i k : Fin 3 ↦ matrix1234 i.succ ((1 : Fin 4).succAbove k)) =
         matrix134 := by
       funext i k
       fin_cases i <;> fin_cases k <;> rfl
-    rw [he]
-    exact node134_certificate
+    exact (congrArg determinant he).trans node134_certificate
   · have he : (fun i k : Fin 3 ↦ matrix1234 i.succ ((2 : Fin 4).succAbove k)) =
         matrix124 := by
       funext i k
       fin_cases i <;> fin_cases k <;> rfl
-    rw [he]
-    exact node124_certificate
+    exact (congrArg determinant he).trans node124_certificate
   · have he : (fun i k : Fin 3 ↦ matrix1234 i.succ ((3 : Fin 4).succAbove k)) =
         matrix123 := by
       funext i k
       fin_cases i <;> fin_cases k <;> rfl
-    rw [he]
-    exact node123_certificate
+    exact (congrArg determinant he).trans node123_certificate
 
 private theorem node1234_certificate :
     determinant matrix1234 = node1234 := by
@@ -6500,32 +6450,27 @@ private theorem children01234 (j : Fin 5) :
         matrix1234 := by
       funext i k
       fin_cases i <;> fin_cases k <;> rfl
-    rw [he]
-    exact node1234_certificate
+    exact (congrArg determinant he).trans node1234_certificate
   · have he : (fun i k : Fin 4 ↦ deltaMatrix i.succ ((1 : Fin 5).succAbove k)) =
         matrix0234 := by
       funext i k
       fin_cases i <;> fin_cases k <;> rfl
-    rw [he]
-    exact node0234_certificate
+    exact (congrArg determinant he).trans node0234_certificate
   · have he : (fun i k : Fin 4 ↦ deltaMatrix i.succ ((2 : Fin 5).succAbove k)) =
         matrix0134 := by
       funext i k
       fin_cases i <;> fin_cases k <;> rfl
-    rw [he]
-    exact node0134_certificate
+    exact (congrArg determinant he).trans node0134_certificate
   · have he : (fun i k : Fin 4 ↦ deltaMatrix i.succ ((3 : Fin 5).succAbove k)) =
         matrix0124 := by
       funext i k
       fin_cases i <;> fin_cases k <;> rfl
-    rw [he]
-    exact node0124_certificate
+    exact (congrArg determinant he).trans node0124_certificate
   · have he : (fun i k : Fin 4 ↦ deltaMatrix i.succ ((4 : Fin 5).succAbove k)) =
         matrix0123 := by
       funext i k
       fin_cases i <;> fin_cases k <;> rfl
-    rw [he]
-    exact node0123_certificate
+    exact (congrArg determinant he).trans node0123_certificate
 
 theorem determinant_certificate :
     (clean (determinant deltaMatrix)).reverse = certificate := by
