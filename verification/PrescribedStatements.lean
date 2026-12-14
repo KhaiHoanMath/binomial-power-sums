@@ -1,5 +1,6 @@
 import BinomialPowerSums.MixedVariableFamilies
 import BinomialPowerSums.MixedVariableSeptic
+import BinomialPowerSums.MixedVariableSepticExtension
 
 /-! # Explicit contracts for the prescribed mixed theorems
 
@@ -87,6 +88,45 @@ theorem uniform_mixed_with_seeds (n : ℕ) :
   obtain ⟨N,hN⟩ := Coincident.MixedVariable.uniform_prescribed_with_seeds.{u} n
   refine ⟨N,fun {ι} r hr hrDistinct j hj e heDistinct hE k hk ↦ ?_⟩
   exact hN r j hr hrDistinct (fun i ↦ (hj i).1) e heDistinct hE k
+    (fun i ↦ (hk i).1) (fun i ↦ (hk i).2)
+
+/-- Seven fixed signed exponents receive no largeness condition. The
+cutoff for an arbitrary finite signed tail is uniform over the complete
+ordinary family and all companion-index assignments on both signs. -/
+theorem seven_core_uniform_tail
+    (e : Fin 7 → ℕ) (he : StrictMono e) (hmin : 4 ≤ e 0) (n : ℕ) :
+    ∃ N : ℕ,∀ {ι : Type u} (r : ι → ℕ),
+      (∀ i,5 ≤ r i) → Function.Injective r →
+      ∀ j : ι → ℕ,(∀ i,0 < j i ∧ j i < (r i+1)/2) →
+      ∀ t : Fin n → ℕ,StrictMono t → (∀ i,N ≤ t i) →
+      ∀ k : Fin 7 ⊕ Fin n → ℕ,(∀ i,0 < k i ∧ k i < Sum.elim e t i/2) →
+      AlgebraicIndependent (PrimeJet.field PrimeJet.seeds)
+        (Sum.elim
+          (fun i ↦ series (alternatingCompanion (Sum.elim e t i) (k i)))
+          (fun i ↦ series (ordinaryCompanion (r i) (j i)))) := by
+  obtain ⟨N,hN⟩ := Coincident.MixedVariable.actual_septuple_uniform_tail.{u} e he hmin n
+  refine ⟨N,fun {ι} r hr hrDistinct j hj t ht hT k hk ↦ ?_⟩
+  exact hN r j hr hrDistinct (fun i ↦ (hj i).1) t ht hT k
+    (fun i ↦ (hk i).1) (fun i ↦ (hk i).2)
+
+/-- The seven-core and uniform-tail contract retains all seed values. -/
+theorem seven_core_uniform_tail_with_seeds
+    (e : Fin 7 → ℕ) (he : StrictMono e) (hmin : 4 ≤ e 0) (n : ℕ) :
+    ∃ N : ℕ,∀ {ι : Type u} (r : ι → ℕ),
+      (∀ i,5 ≤ r i) → Function.Injective r →
+      ∀ j : ι → ℕ,(∀ i,0 < j i ∧ j i < (r i+1)/2) →
+      ∀ t : Fin n → ℕ,StrictMono t → (∀ i,N ≤ t i) →
+      ∀ k : Fin 7 ⊕ Fin n → ℕ,(∀ i,0 < k i ∧ k i < Sum.elim e t i/2) →
+      AlgebraicIndependent (RatFunc ℂ)
+        (Sum.elim
+          (Sum.elim
+            (fun i ↦ series (alternatingCompanion (Sum.elim e t i) (k i)))
+            (fun i ↦ series (ordinaryCompanion (r i) (j i))))
+          (fun f : Label ↦ series (f.companion f.seedIndex))) := by
+  obtain ⟨N,hN⟩ :=
+    Coincident.MixedVariable.actual_septuple_uniform_tail_with_seeds.{u} e he hmin n
+  refine ⟨N,fun {ι} r hr hrDistinct j hj t ht hT k hk ↦ ?_⟩
+  exact hN r j hr hrDistinct (fun i ↦ (hj i).1) t ht hT k
     (fun i ↦ (hk i).1) (fun i ↦ (hk i).2)
 
 end

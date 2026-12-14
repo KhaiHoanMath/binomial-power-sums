@@ -61,9 +61,11 @@ def homogeneousFunctional (c : Vector) : FifthComplex.Module →ₗ[K] B where
     simp only [originSystem,LinearMap.coe_mk,AddHom.coe_mk,map_add,mul_add,
       Finset.sum_add_distrib]
   map_smul' a v := by
-    change originSystem c (a • v) = a • originSystem c v
-    simp only [originSystem,LinearMap.coe_mk,AddHom.coe_mk,map_smul,
-      Algebra.smul_def,Finset.mul_sum]
+    change (∑ i : Fin 4, algebraMap ℂ B (c i)*
+      FifthSolutionField.basisFunctional i (a • v)) =
+      a • ∑ i : Fin 4, algebraMap ℂ B (c i)*FifthSolutionField.basisFunctional i v
+    simp only [map_smul]
+    simp only [Algebra.smul_def,Finset.mul_sum]
     apply Finset.sum_congr rfl
     intro i _
     ring
@@ -107,6 +109,7 @@ theorem translation_functional (d : Fin 2 → Vector) (j : Fin 2)
       companionFunctional j+H := by
     apply (Pi.basisFun K (Fin 4)).ext
     intro i
+    simp only [Pi.basisFun_apply]
     change translation d (tuple (j,i)) = tuple (j,i)+algebraMap B S (direction d (j,i))
     exact translation_tuple d (j,i)
   exact LinearMap.congr_fun he v

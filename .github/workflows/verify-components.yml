@@ -16,13 +16,9 @@ jobs:
           - MixedVariableFamilies
           - FifthCompanionShiftedBasis
           - FifthCompanionGaloisTranslations
-          - LocalMonodromyClosure
-          - LogarithmicMonodromyBound
-          - SignedPrescribedSepticAllIndices
-          - OrdinaryVariableAllIndices
-          - FifthCompanionRepresentativeJets
-          - SignedPrescribedSexticMixed
-          - SignedPrescribedVariableExtension
+          - LocalMonodromyExact
+          - LocalMonodromyExpansion
+          - MixedVariableSepticExtension
     steps:
       - uses: actions/checkout@v6
       - name: Install pinned Lean
@@ -55,3 +51,9 @@ jobs:
           restore-keys: period-lean-v1-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-
       - name: Build the complete component
         run: lake --wfail build BinomialPowerSums.${{ matrix.module }}
+      - name: Preserve completed Lean compilation after this component
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: .lake/build
+          key: period-lean-v1-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-${{ github.sha }}-${{ matrix.module }}-partial

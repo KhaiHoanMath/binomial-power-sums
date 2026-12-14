@@ -8,6 +8,33 @@ and its behavior at a Laurent pole. The commands print the public statements.
 
 open BinomialPowerSums
 
+/-! ## Mixed companion indices, shifted fifth-power bases, and actual local monodromy -/
+#check Coincident.MixedVariable.actual_at_most_seven
+#check Coincident.MixedVariable.actual_at_most_seven_with_seeds
+#check Coincident.MixedVariable.uniform_prescribed
+#check Coincident.MixedVariable.uniform_prescribed_with_seeds
+#check Coincident.MixedVariable.actual_septuple_uniform_tail
+#check Coincident.MixedVariable.actual_septuple_uniform_tail_with_seeds
+#check Coincident.SignedPrescribed.actual_septuple_uniform_tail_variable_indices
+#check Coincident.SignedPrescribed.actual_septuple_uniform_tail_variable_indices_with_seeds
+#check FifthCompanionShiftedBasis.jet_mem_algebra
+#check FifthCompanionShiftedBasis.twelve_independent
+#check FifthCompanionShiftedBasis.twelve_generate
+#check FifthCompanionShiftedBasis.transcendenceBasis
+#check FifthCompanionShiftedBasis.rationalEquiv
+#check FifthCompanionShiftedBasis.increments
+#check FifthCompanionGalois.every_relative_automorphism
+#check FifthCompanionGalois.full_affine_symplectic_image
+#check FifthCompanionGalois.every_differential_automorphism
+#check FifthCompanionGalois.ext_homogeneous_companions
+#check FormalLocalClosure.constants_iff
+#check FormalLocalClosure.quartic_full_solutions
+#check FormalLocalClosure.fifth_full_solutions
+#check FormalLocalClosure.quartic_bound_iff
+#check FormalLocalClosure.fifth_bound_iff
+#check FormalLocalClosure.degree_zero_monodromy
+#check FormalLocalClosure.bound_of_logarithmic_basis
+
 /-! ## Seven prescribed signed exponents -/
 #check Coincident.SignedPrescribed.actual_prescribed_at_most_seven_variable_indices
 #check Coincident.SignedPrescribed.actual_prescribed_at_most_seven_variable_indices_with_seeds

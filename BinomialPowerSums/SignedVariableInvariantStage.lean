@@ -12,7 +12,7 @@ open PowerSeries PrimeJet CompanionJets Companions HarmonicDigits SignedHarmonic
 open WeightedHalfPrimeBlocks
 open scoped PowerSeries LaurentSeries RatFunc
 noncomputable section
-set_option maxHeartbeats 200000
+set_option maxHeartbeats 1200000
 set_option backward.isDefEq.respectTransparency false
 
 local notation "E" => field seeds
@@ -140,7 +140,7 @@ theorem first_replace_mixed_with_invariants {ι κ τ : Type*}
     | inl i => exact hv i
     | inr b =>
       have hh := (First.of_half (hw b)).add (hv a)
-      simpa only [zero_add] using hh
+      simpa only [future,Sum.elim_inr,zero_add] using hh
   have hn := first_replace_mixed x y future hx hy hf hshift
   apply independent_of_mem_adjoin hn
   let A := Algebra.adjoin E

@@ -46,10 +46,20 @@ jobs:
           restore-keys: period-lean-v1-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-
       - name: Build proof modules
         run: lake --wfail build
+      - name: Preserve completed Lean compilation after this build
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: .lake/build
+          key: period-lean-v1-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-${{ github.sha }}-partial
       - name: Check manuscript entry points
         run: lake env lean -DwarningAsError=true verification/MainResults.lean
       - name: Check prescribed-family statements
         run: lake env lean -DwarningAsError=true verification/PrescribedStatements.lean
+      - name: Check fifth-power statements
+        run: lake env lean -DwarningAsError=true verification/FifthPowerStatements.lean
+      - name: Check local-monodromy statements
+        run: lake env lean -DwarningAsError=true verification/LocalMonodromyStatements.lean
       - name: Audit declarations
         run: lake env lean -DwarningAsError=true verification/Audit.lean
       - name: Recheck the continuation in the kernel

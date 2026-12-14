@@ -136,13 +136,17 @@ variable {K A C Ω V ι κ : Type*} [Field K] [Field A] [Field C] [Field Ω]
   [Algebra C Ω] [Differential K] [Differential Ω]
   [AddCommGroup V] [Module K V] [Fintype ι] [Fintype κ]
 
+omit [Algebra K A] [IsScalarTower K A Ω] in
 /-- Bounded logarithmic expansions of a full horizontal basis imply the
 corresponding monodromy bound after one common finite ramification.
 
 The coefficients may be arbitrary algebraic functions over the field fixed
-by the turn; they need not lie in that fixed field itself. -/
-theorem bound_of_logarithmic_basis (D : Connection K V)
-    (σ : Ω ≃ₐ[A] Ω) (y : Ω) (hy : σ y = y+1)
+by the turn; they need not lie in that fixed field itself. The coefficient
+and connection base fields need not form a chosen scalar tower: their
+automorphisms need only have the same action on the ambient field. -/
+theorem bound_of_compatible_logarithmic_basis (D : Connection K V)
+    (σ : Ω ≃ₐ[A] Ω) (turn : Ω ≃ₐ[K] Ω) (hturn : ∀ x, turn x = σ x)
+    (y : Ω) (hy : σ y = y+1)
     (hc : ∀ a : Ω, a′ = 0 → ∃ c : C, a = algebraMap C Ω c)
     (hfix : ∀ c : C, σ (algebraMap C Ω c) = algebraMap C Ω c)
     (u : ι → V →ₗ[K] Ω) (hu : ∀ i, D.IsSolution (u i))
@@ -151,15 +155,15 @@ theorem bound_of_logarithmic_basis (D : Connection K V)
     (he : ∀ i j, u i (b j) = (p i j).eval y)
     (hd : ∀ i j, (p i j).natDegree ≤ q)
     (ha : ∀ i j n, IsAlgebraic A ((p i j).coeff n)) :
-    D.MonodromyBound (σ.restrictScalars K) (q+1) := by
+    D.MonodromyBound turn (q+1) := by
   classical
   obtain ⟨m,hm,hcoeff⟩ := finite_algebraic_period σ
     (fun t : ι × κ × Fin (q+1) => (p t.1 t.2.1).coeff t.2.2.val)
     (fun t => ha _ _ _)
-  let τ := (σ.restrictScalars K)^m
+  let τ := turn^m
   have hτ (x : Ω) : τ x = (σ^m) x := by
     simp only [τ,AlgEquiv.coe_pow]
-    rfl
+    exact congrArg (fun f : Ω → Ω => f^[m] x) (funext hturn)
   have hC (c : C) : τ (algebraMap C Ω c) = algebraMap C Ω c := by
     rw [hτ,AlgEquiv.coe_pow]
     exact Function.iterate_fixed (hfix c) m
@@ -185,6 +189,21 @@ theorem bound_of_logarithmic_basis (D : Connection K V)
   have hz := hle hs
   have hx := LinearMap.congr_fun hz x
   simpa only [T,Connection.constantVariation_pow_apply,LinearMap.zero_apply] using hx
+
+/-- The scalar-tower form of the bounded logarithmic expansion criterion. -/
+theorem bound_of_logarithmic_basis (D : Connection K V)
+    (σ : Ω ≃ₐ[A] Ω) (y : Ω) (hy : σ y = y+1)
+    (hc : ∀ a : Ω, a′ = 0 → ∃ c : C, a = algebraMap C Ω c)
+    (hfix : ∀ c : C, σ (algebraMap C Ω c) = algebraMap C Ω c)
+    (u : ι → V →ₗ[K] Ω) (hu : ∀ i, D.IsSolution (u i))
+    (hi : LinearIndependent Ω u) (hspan : Submodule.span Ω (Set.range u) = ⊤)
+    (b : Module.Basis κ K V) (q : ℕ) (p : ι → κ → Polynomial Ω)
+    (he : ∀ i j, u i (b j) = (p i j).eval y)
+    (hd : ∀ i j, (p i j).natDegree ≤ q)
+    (ha : ∀ i j n, IsAlgebraic A ((p i j).coeff n)) :
+    D.MonodromyBound (σ.restrictScalars K) (q+1) :=
+  bound_of_compatible_logarithmic_basis D σ (σ.restrictScalars K) (fun _ => rfl)
+    y hy hc hfix u hu hi hspan b q p he hd ha
 
 end Connection
 

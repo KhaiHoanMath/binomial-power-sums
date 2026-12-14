@@ -41,9 +41,6 @@ local instance : CharZero L :=
   charZero_of_injective_algebraMap (algebraMap ℂ L).injective
 local instance : Differential F := ⟨QuarticJet.Frobenius.logDerivative⟩
 
-local instance : IsScalarTower K L F :=
-  IsScalarTower.of_algebraMap_eq (fun _ => rfl)
-
 local instance : DifferentialAlgebra K F where
   deriv_algebraMap a := by
     change QuarticJet.Frobenius.logDerivative
@@ -89,9 +86,7 @@ field, allowing finite ramification of algebraic Laurent coefficients. -/
 def coefficientMonodromy : Field ≃ₐ[L] Field :=
   { monodromy.toRingEquiv with commutes' := monodromy_coefficient }
 
-theorem coefficientMonodromy_restrict : coefficientMonodromy.restrictScalars K = monodromy := by
-  ext x
-  rfl
+theorem coefficientMonodromy_apply (x : Field) : coefficientMonodromy x = monodromy x := rfl
 
 def logarithm : Field := inclusion QuarticJet.Frobenius.logarithm
 

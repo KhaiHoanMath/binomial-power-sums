@@ -1,3 +1,10 @@
+import BinomialPowerSums.MonodromyBoundBaseChange
+import BinomialPowerSums.FrobeniusMonodromyBounds
+import BinomialPowerSums.LocalMonodromyExact
+import BinomialPowerSums.LocalMonodromyExpansion
+import BinomialPowerSums.SignedPrescribedSepticExtension
+import BinomialPowerSums.SignedPrescribedSepticVariableExtension
+import BinomialPowerSums.MixedVariableSepticExtension
 import BinomialPowerSums.OrdinaryVariableInvariants
 import BinomialPowerSums.SignedVariableInvariantStage
 import BinomialPowerSums.SignedVariableInvariants
@@ -357,6 +364,14 @@ run_cmd do
   let env := (← getEnv).setExporting false
   let opts ← getOptions
   let targets := #[
+    `BinomialPowerSums.MonodromyBoundBaseChange,
+    `BinomialPowerSums.FrobeniusMonodromyBounds,
+    `BinomialPowerSums.LocalMonodromyExact,
+    `BinomialPowerSums.LocalMonodromyExpansion,
+    `BinomialPowerSums.SignedPrescribedSepticExtension,
+    `BinomialPowerSums.SignedPrescribedSepticVariableExtension,
+    `BinomialPowerSums.MixedVariableSepticExtension,
+
     `BinomialPowerSums.OrdinaryVariableInvariants,
     `BinomialPowerSums.SignedVariableInvariantStage,
     `BinomialPowerSums.SignedVariableInvariants,

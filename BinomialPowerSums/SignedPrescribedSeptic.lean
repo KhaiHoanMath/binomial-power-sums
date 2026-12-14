@@ -261,7 +261,7 @@ theorem actual_prescribed_at_most_seven_with_seeds {n : ℕ} (hn : n ≤ 7)
 
 /-- Any seven prescribed alternating companions at a common admissible
 positive index are independent over the field of all seed derivatives. -/
-theorem sextuple_companions (e : Fin 7 → ℕ) (he : StrictMono e)
+theorem septuple_companions (e : Fin 7 → ℕ) (he : StrictMono e)
     (hmin : 3 ≤ e 0) (j : ℕ) (hj : 0 < j) (hje : j < (e 0+1)/2) :
     AlgebraicIndependent (field seeds) (fun i ↦ rationalLift (HalfBlocks.row (e i) j)) := by
   have hge (i : Fin 7) : e 0 ≤ e i := he.monotone (Fin.zero_le i)
@@ -269,7 +269,7 @@ theorem sextuple_companions (e : Fin 7 → ℕ) (he : StrictMono e)
     (fun i ↦ by have := hge i; omega) (reduced_septuple_independent e he (by omega))
 
 /-- The exact seven-exponent theorem for the actual alternating companions. -/
-theorem actual_sextuple_companions (e : Fin 7 → ℕ) (he : StrictMono e)
+theorem actual_septuple_companions (e : Fin 7 → ℕ) (he : StrictMono e)
     (hmin : 4 ≤ e 0) (j : ℕ) (hj : 0 < j) (hje : j < e 0/2) :
     AlgebraicIndependent (field seeds)
       (fun i ↦ series (alternatingCompanion (e i) j)) := by
@@ -281,7 +281,7 @@ theorem actual_sextuple_companions (e : Fin 7 → ℕ) (he : StrictMono e)
     have hk := hge k
     change e i-1 < e k-1
     omega
-  have h := sextuple_companions (fun i ↦ e i-1) hmono (by omega) j hj
+  have h := septuple_companions (fun i ↦ e i-1) hmono (by omega) j hj
     (by simpa only [Nat.sub_add_cancel (by omega : 1 ≤ e 0)] using hje)
   convert h using 1
   funext i
@@ -289,14 +289,14 @@ theorem actual_sextuple_companions (e : Fin 7 → ℕ) (he : StrictMono e)
     Nat.sub_add_cancel (by have := hge i; omega : 1 ≤ e i)]
 
 /-- All ordinary and alternating seed values coexist with every
-prescribed sextuple of admissible alternating companions. -/
-theorem actual_sextuple_with_seeds (e : Fin 7 → ℕ) (he : StrictMono e)
+prescribed septuple of admissible alternating companions. -/
+theorem actual_septuple_with_seeds (e : Fin 7 → ℕ) (he : StrictMono e)
     (hmin : 4 ≤ e 0) (j : ℕ) (hj : 0 < j) (hje : j < e 0/2) :
     AlgebraicIndependent (RatFunc ℂ)
       (Sum.elim (fun i ↦ series (alternatingCompanion (e i) j))
         (fun f : Label ↦ series (f.companion f.seedIndex))) := by
   apply LucasRelations.seeds_independent.sumElim_of_tower (S:=field seeds) _
-    (actual_sextuple_companions e he hmin j hj hje)
+    (actual_septuple_companions e he hmin j hj hje)
   rintro _ ⟨f,rfl⟩
   exact ⟨⟨_,IntermediateField.subset_adjoin _ _ ⟨f,f.seedIndex,rfl,0,rfl⟩⟩,rfl⟩
 

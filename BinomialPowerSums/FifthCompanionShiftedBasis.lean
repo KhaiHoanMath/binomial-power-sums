@@ -169,7 +169,7 @@ theorem increments (ord : Fin 3 → ℕ) :
   intro i
   let E := previous K (fun j => jet (U j)) ord i
   let : Algebra K E := E.toSubalgebra.algebra
-  let : IsScalarTower K E L := .of_algebraMap_eq fun _ => rfl
+  let : IsScalarTower K E L := E.isScalarTower_mid'
   let F := IntermediateField.adjoin E (range (jet (U i)))
   let v (k : Fin 4) : F :=
     ⟨jet (U i) k.val,IntermediateField.subset_adjoin E _ ⟨k.val,rfl⟩⟩
