@@ -28,7 +28,7 @@ jobs:
         shell: bash
         run: |
           lake env true
-          mapfile -t imports < <(grep -Erh --include='*.lean' '^(public )?import Mathlib' BinomialPowerSums .lake/packages/laguerre/PrimeNumberTheoremAnd | sed -nE 's/^(public )?import (Mathlib([.][A-Za-z0-9_]+)*).*$/\2/p' | sort -u)
+          mapfile -t imports < <(grep -Erh --include='*.lean' '^(public )?import Mathlib' BinomialPowerSums StacksCore StacksFrontier .lake/packages/laguerre/PrimeNumberTheoremAnd | sed -nE 's/^(public )?import (Mathlib([.][A-Za-z0-9_]+)*).*$/\2/p' | sort -u)
           lake exe cache get "${imports[@]}"
       - uses: actions/cache/restore@v4
         with:
@@ -46,7 +46,7 @@ jobs:
       - name: Check foundations in order
         shell: bash
         run: |
-          mkdir -p development-check/objects
+          mkdir -p development-check/objects/BinomialPowerSums
           failed=0
           case '${{ matrix.lane }}' in
             foundations) modules='DifferentialIdealQuotient DifferentialSolutionRingSimple DifferentialConstantSeparation TensorNilpotentDescent DifferentialSolutionRingAutomorphism DifferentialGaloisFixedField FifthGaloisFixedField' ;;
@@ -59,7 +59,7 @@ jobs:
             if timeout 120 lake env lean -j1 -DwarningAsError=true -o ".lake/build/lib/lean/BinomialPowerSums/$module.olean" "BinomialPowerSums/$module.lean" > "development-check/$module.log" 2>&1; then
               echo "$module" >> development-check/successful.txt
               sha256sum "BinomialPowerSums/$module.lean" >> development-check/successful-source-sha256.txt
-              cp --parents .lake/build/lib/lean/BinomialPowerSums/"$module".olean* development-check/objects/
+              cp .lake/build/lib/lean/BinomialPowerSums/"$module".olean* development-check/objects/BinomialPowerSums/
             else
               failed=1
             fi

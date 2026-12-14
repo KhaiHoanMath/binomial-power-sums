@@ -53,15 +53,13 @@ theorem fixed_element_mem_base
   have hYl : derivative (Yl : Matrix n n (S ⊗[K] R)) =
       A.map (algebraMap K (S ⊗[K] R))*Yl := by
     rw [mapUnit_val,derivative_map l.toRingHom hl,hY]
-    change l.toRingHom.mapMatrix (_ * _) = _
-    rw [map_mul]
-    congr 1
+    ext i j
+    simp only [Yl,mapUnit_val,Matrix.map_apply,Matrix.mul_apply,map_sum,map_mul,l.commutes]
   have hYr : derivative (Yr : Matrix n n (S ⊗[K] R)) =
       A.map (algebraMap K (S ⊗[K] R))*Yr := by
     rw [mapUnit_val,derivative_map r.toRingHom hr,ringMatrix_equation A Y hY]
-    change r.toRingHom.mapMatrix (_ * _) = _
-    rw [map_mul]
-    congr 1
+    ext i j
+    simp only [Yr,mapUnit_val,Matrix.map_apply,Matrix.mul_apply,map_sum,map_mul,r.commutes]
   have hZ : derivative (Z : Matrix n n (S ⊗[K] R)) = 0 :=
     transition_horizontal Yl Yr _ hYl hYr
   have hgen : Function.Surjective (MvPolynomial.aeval (R := S) (coordinates Z)) := by
@@ -91,8 +89,8 @@ theorem fixed_element_mem_base
       (IsFractionRing.algEquivOfAlgEquiv_algebraMap e a).trans (he a)
     have hφ (s : S) (a : R) : φ (s ⊗ₜ[K] a) = s*ψ a := by
       rw [show s ⊗ₜ[K] a = s • ((1 : S) ⊗ₜ[K] a) by
-        rw [TensorProduct.smul_tmul',smul_eq_mul,mul_one],map_smul]
-      rfl
+        rw [TensorProduct.smul_tmul',smul_eq_mul,mul_one]]
+      exact φ.toLinearMap.map_smul s (r a)
     have heq := congrArg σ hxb
     rw [map_mul,hx σ hdσ,hσ,hσ] at heq
     apply hφw
@@ -102,11 +100,11 @@ theorem fixed_element_mem_base
     Algebra.TensorProduct.map (AlgHom.id S S) R.val
   have hf : IsNilpotent (f w) := hw.map f.toRingHom
   have hproduct : IsNilpotent ((f w)*((1 : S) ⊗ₜ[K] (b : S)⁻¹)) :=
-    (Commute.all _ _).isNilpotent_mul_left hf
+    (Commute.all _ _).isNilpotent_mul_right hf
   have heq : (f w)*((1 : S) ⊗ₜ[K] (b : S)⁻¹) =
       x ⊗ₜ[K] (1 : S)-(1 : S) ⊗ₜ[K] x := by
     simp only [f,w,map_sub,Algebra.TensorProduct.map_tmul,AlgHom.id_apply,
-      Subalgebra.val_apply,sub_mul,Algebra.TensorProduct.tmul_mul_tmul,mul_one,one_mul]
+      Subalgebra.val_apply,sub_mul,Algebra.TensorProduct.tmul_mul_tmul,mul_one]
     rw [mul_inv_cancel₀ hb0,← hxb,mul_inv_cancel_right₀ hb0]
   rw [heq] at hproduct
   apply TensorDescent.mem_base_of_nilpotent_tensor_difference x

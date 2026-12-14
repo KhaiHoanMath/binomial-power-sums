@@ -1,7 +1,8 @@
 import Mathlib.LinearAlgebra.Finsupp.LinearCombination
 import Mathlib.LinearAlgebra.FiniteDimensional.Basic
 import Mathlib.Data.Finset.Max
-import Mathlib.Tactic
+import Mathlib.Tactic.ByContra
+import Lean.Elab.Tactic.Omega
 
 /-!
 # The common last vector of a nilpotent chain

@@ -1,6 +1,7 @@
 import BinomialPowerSums.NilpotentChainTop
 import BinomialPowerSums.FrobeniusSimplicity
 import BinomialPowerSums.HigherHorizontalIndependence
+import Mathlib.Tactic.Ring
 
 /-!
 # Simplicity from one full logarithmic chain

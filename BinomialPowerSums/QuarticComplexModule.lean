@@ -3,7 +3,7 @@ import BinomialPowerSums.FifthComplexField
 import BinomialPowerSums.FrobeniusChainSimplicity
 
 /-!
-# Absolute simplicity of the actual ordinary quartic module
+# Simplicity of the actual ordinary quartic module over ℂ(z)
 
 The three logarithmic variations give a full horizontal basis after
 extending constants to `ℂ`. Their last functional evaluates on twice the

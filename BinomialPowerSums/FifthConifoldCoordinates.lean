@@ -90,7 +90,7 @@ theorem coordinateMap_bijective : Function.Bijective coordinateMap := by
       _root_.Module.finrank ℂ Vector := by
     rw [FifthLocal.solutionSpace_finrank]
     simp [Vector]
-  letI : FiniteDimensional ℂ ConifoldModule.Parameters :=
+  let : FiniteDimensional ℂ ConifoldModule.Parameters :=
     FiniteDimensional.of_finrank_pos (by rw [FifthLocal.solutionSpace_finrank]; decide)
   exact ⟨coordinateMap_injective,
     (LinearMap.injective_iff_surjective_of_finrank_eq_finrank hdim).mp coordinateMap_injective⟩
@@ -153,9 +153,9 @@ theorem nilpotentMap_at_logarithmicPoint :
 
 theorem nilpotentMap_ne_zero : nilpotentMap ≠ 0 := by
   intro hz
-  apply vanishingVector_ne_zero
-  rw [← nilpotentMap_at_logarithmicPoint,hz]
-  rfl
+  exact vanishingVector_ne_zero
+    (nilpotentMap_at_logarithmicPoint.symm.trans
+      (LinearMap.congr_fun hz (coordinateEquiv ConifoldModule.logarithmicPoint)))
 
 theorem nilpotentMap_range : LinearMap.range nilpotentMap =
     Submodule.span ℂ {vanishingVector} := by
@@ -229,8 +229,8 @@ theorem nilpotentMatrix_ne_zero : nilpotentMatrix ≠ 0 := by
   apply nilpotentMap_ne_zero
   apply LinearMap.ext
   intro x
+  change nilpotentMap x = 0
   rw [← nilpotentMatrix_mulVec,hz,Matrix.zero_mulVec]
-  rfl
 
 theorem nilpotentMatrix_square_zero : nilpotentMatrix * nilpotentMatrix = 0 := by
   apply Matrix.ext_of_mulVec_single

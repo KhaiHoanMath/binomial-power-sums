@@ -1,6 +1,8 @@
 import BinomialPowerSums.FifthFullGalois
 import BinomialPowerSums.FifthDerivativePairs
 import Mathlib.RingTheory.AlgebraicIndependent.Adjoin
+import Mathlib.RingTheory.AlgebraicIndependent.AlgebraicClosure
+import Mathlib.RingTheory.AlgebraicIndependent.TranscendenceBasis
 
 /-!
 # Complete transcendence bases for the fifth-power seed derivative field
@@ -69,7 +71,7 @@ theorem derivativeField_trdeg : Algebra.trdeg K derivativeField = 4 := by
 /-- Every four consecutive derivatives are a transcendence basis of
 the full field of all derivatives, at every starting order. -/
 theorem shiftedJets_transcendenceBasis (k : ℕ) : IsTranscendenceBasis K (shiftedJets k) := by
-  letI := shiftedJets_algebraic k
+  let := shiftedJets_algebraic k
   apply Algebra.IsAlgebraic.isTranscendenceBasis_of_le_trdeg_of_finite K (shiftedJets k)
   simp [derivativeField_trdeg]
 

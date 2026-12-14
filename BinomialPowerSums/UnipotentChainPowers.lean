@@ -1,6 +1,7 @@
 import BinomialPowerSums.NilpotentChainTop
 import BinomialPowerSums.FrobeniusVariationIndependence
 import Mathlib.GroupTheory.OrderOfElement
+import Mathlib.Tactic.Abel
 
 /-!
 # Regular unipotent chains after taking positive powers

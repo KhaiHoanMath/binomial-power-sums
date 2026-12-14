@@ -29,13 +29,14 @@ theorem originLinear_nilpotency :
     (originLinear-1)^4 = 0 ∧ (originLinear-1)^3 ≠ 0 := by
   let e : Matrix (Fin 4) (Fin 4) ℂ ≃ₐ[ℂ] ((Fin 4 → ℂ) →ₗ[ℂ] (Fin 4 → ℂ)) :=
     Matrix.toLinAlgEquiv'
+  have he : e (actionMatrix originTurn) = originLinear := rfl
   constructor
   · have h := congrArg e origin_variation_nilpotency.1
-    simpa only [map_pow,map_sub,map_one,map_zero] using h
+    simpa only [map_pow,map_sub,map_one,map_zero,he] using h
   · intro h
     apply origin_variation_nilpotency.2
     apply e.injective
-    simpa only [map_pow,map_sub,map_one,map_zero] using h
+    simpa only [map_pow,map_sub,map_one,map_zero,he] using h
 
 theorem originLinear_power_apply (m : ℕ) (v : Fin 4 → ℂ) :
     (originLinear^m) v = actionMatrix (originTurn^m) *ᵥ v := by
@@ -54,7 +55,9 @@ theorem origin_power_full_chain (m : ℕ) (hm : 0 < m) :
   have hex : ∃ v : Fin 4 → ℂ, ((originLinear-1)^3) v ≠ 0 := by
     by_contra h
     apply originLinear_nilpotency.2
-    ext v
+    apply LinearMap.ext
+    intro v
+    change ((originLinear-1)^3) v = 0
     exact not_ne_iff.mp ((not_exists.mp h) v)
   obtain ⟨v,hv⟩ := hex
   have hz : ((originLinear-1)^4) v = 0 := by rw [originLinear_nilpotency.1]; rfl
