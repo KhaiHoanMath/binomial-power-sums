@@ -1224,4 +1224,7 @@ import BinomialPowerSums.WeightedHarmonicSquare
 import BinomialPowerSums.WeightedPrimeBlocks
 import BinomialPowerSums.WindowError
 
+import BinomialPowerSums.FiniteConnectionFiltration
+import BinomialPowerSums.ProjectiveConnectionFiltration
+
 /-! # Minimal recurrences and arithmetic of binomial power sums -/

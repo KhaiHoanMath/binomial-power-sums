@@ -1,4 +1,5 @@
 import BoundaryStrata.QuarticProjectiveDegree
+import BoundaryStrata.SeedProjectiveFiltration
 import BoundaryStrata.ProjectiveCone
 import BoundaryStrata.TorusProjectiveDegree
 import BoundaryStrata.ProjectiveEmbedding
@@ -129,7 +130,15 @@ run_cmd do
       ``BinomialPowerSums.TorusProjectiveDegree.ordinary_simple_projective_degree_le,
       ``BinomialPowerSums.TorusProjectiveDegree.alternating_simple_projective_degree_le,
       ``BinomialPowerSums.TorusProjectiveDegree.fifth_middle_projective_degree_one_to_three,
-      ``BinomialPowerSums.TorusProjectiveDegree.fifth_projective_degree_one_to_three] do
+      ``BinomialPowerSums.TorusProjectiveDegree.fifth_projective_degree_one_to_three,
+      ``BinomialPowerSums.PeriodSubquotient.Connection.simple_constituent_filtration,
+      ``BinomialPowerSums.PeriodSubquotient.boundedProjectiveConnection_iff_simple_constituents,
+      ``BinomialPowerSums.PeriodSubquotient.boundedProjectiveConnection_serreClosed,
+      ``BinomialPowerSums.TorusProjectiveDegree.ordinary_simple_projective_middle_bound,
+      ``BinomialPowerSums.TorusProjectiveDegree.alternating_simple_projective_middle_bound,
+      ``BinomialPowerSums.TorusProjectiveDegree.ordinary_seed_projective_filtration,
+      ``BinomialPowerSums.TorusProjectiveDegree.alternating_seed_projective_filtration,
+      ``BinomialPowerSums.TorusProjectiveDegree.seed_minimal_operator_projective_filtration] do
     let axioms ← Lean.collectAxioms n
     for ax in axioms do
       unless [``propext, ``Classical.choice, ``Quot.sound].contains ax do
@@ -216,7 +225,8 @@ run_cmd do
     `BoundaryStrata.StratumRelativeDimension,
     `BoundaryStrata.TorusProjectiveModification,
     `BoundaryStrata.ProjectiveCone,
-    `BoundaryStrata.TorusProjectiveDegree, `BoundaryStrata.QuarticProjectiveDegree]
+    `BoundaryStrata.TorusProjectiveDegree, `BoundaryStrata.QuarticProjectiveDegree,
+    `BoundaryStrata.SeedProjectiveFiltration]
   let allowed := #[`propext, `Classical.choice, `Quot.sound]
   let mut found : NameSet := {}
   let mut names : NameSet := {}
