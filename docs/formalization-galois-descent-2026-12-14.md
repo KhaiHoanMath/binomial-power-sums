@@ -294,6 +294,12 @@ each body's inferred type with the serialized type, rejects axioms,
 unsafe declarations, and partial declarations in these modules, and
 restricts dependencies to `propext`, `Classical.choice`, and `Quot.sound`.
 
+The publication workflows are the [core verification](https://github.com/KhaiHoanMath/binomial-power-sums/actions/runs/49219141832)
+and [geometry verification](https://github.com/KhaiHoanMath/binomial-power-sums/actions/runs/49219141852).
+The same Lean sources passed the full checks before publication in
+[core run 49218151465](https://github.com/KhaiHoanMath/binomial-power-sums/actions/runs/49218151465)
+and [geometry run 49218151456](https://github.com/KhaiHoanMath/binomial-power-sums/actions/runs/49218151456).
+
 Reproduce the checks with the pinned toolchain and dependencies:
 
 ```sh

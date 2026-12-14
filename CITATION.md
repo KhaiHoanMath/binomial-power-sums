@@ -6,9 +6,9 @@ contains the bibliography.
 
 ## Current formalization
 
-Cite the [checked proof revision](https://github.com/KhaiHoanMath/binomial-power-sums/tree/420f2c58257fd26c6b823950b95cef9f08256f52).
+Cite the [checked proof revision](https://github.com/KhaiHoanMath/binomial-power-sums/tree/ab8766500ee4b1d97ba61ec82830350037271c69).
 The [theorem guide](docs/revised-results.md) and the
-[continuation report](docs/formalization-uniform-projective-2026-12-14.md) specify
+[continuation report](docs/formalization-galois-descent-2026-12-14.md) specify
 its statements and the remaining general assertions. The citation
 identifies the source snapshot; it does not assert that every result
 of the manuscript has been formalized.
@@ -20,8 +20,8 @@ of the manuscript has been formalized.
            {Lean} formalization},
   year = {2026},
   howpublished = {Software repository},
-  url = {https://github.com/KhaiHoanMath/binomial-power-sums/tree/420f2c58257fd26c6b823950b95cef9f08256f52},
-  note = {Lean 4.33.1, revision 420f2c58257f}
+  url = {https://github.com/KhaiHoanMath/binomial-power-sums/tree/ab8766500ee4b1d97ba61ec82830350037271c69},
+  note = {Lean 4.33.1, revision ab8766500ee4}
 }
 ```
 

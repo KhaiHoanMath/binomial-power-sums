@@ -5,9 +5,9 @@ title: "Binomial power sums, monodromy and arithmetic: Lean formalization"
 authors:
   - family-names: Nguyen-Dang
     given-names: Khai-Hoan
-version: "420f2c58257f"
+version: "ab8766500ee4"
 date-released: "2026-12-14"
-url: "https://github.com/KhaiHoanMath/binomial-power-sums/tree/420f2c58257fd26c6b823950b95cef9f08256f52"
+url: "https://github.com/KhaiHoanMath/binomial-power-sums/tree/ab8766500ee4b1d97ba61ec82830350037271c69"
 repository-code: "https://github.com/KhaiHoanMath/binomial-power-sums"
 keywords:
   - Lean
