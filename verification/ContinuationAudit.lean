@@ -1,3 +1,6 @@
+import BinomialPowerSums.QuarticOriginTranslationMatrices
+import BinomialPowerSums.QuarticNormalizedAction
+import BinomialPowerSums.SeedOrthogonalThreeContinuation
 import BinomialPowerSums.QuarticOrthogonalCoordinates
 import BinomialPowerSums.FifthCompanionFullGalois
 import BinomialPowerSums.FifthCompanionTranslationActions
@@ -320,6 +323,9 @@ run_cmd do
   let env := (← getEnv).setExporting false
   let opts ← getOptions
   let targets := #[
+    `BinomialPowerSums.QuarticOriginTranslationMatrices,
+    `BinomialPowerSums.QuarticNormalizedAction,
+    `BinomialPowerSums.SeedOrthogonalThreeContinuation,
     `BinomialPowerSums.QuarticOrthogonalCoordinates,
     `BinomialPowerSums.FifthCompanionFullGalois,
     `BinomialPowerSums.FifthCompanionTranslationActions,

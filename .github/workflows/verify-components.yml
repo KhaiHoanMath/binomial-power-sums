@@ -19,7 +19,7 @@ jobs:
           - SeedQuarticContinuation
           - SeedBesselContinuation
           - QuarticGaloisFixedField
-          - QuarticOrthogonalCoordinates
+          - QuarticNormalizedAction
           - QuarticOriginTranslations
           - QuarticDeterminantCharacter
     steps:
@@ -66,6 +66,7 @@ jobs:
               "QuarticDeterminantCharacter", "QuarticGaloisFixedField",
               "QuarticOriginTranslations", "QuarticOrthogonalAutomorphisms",
               "QuarticOrthogonalForm", "QuarticOrthogonalSolutions", "QuarticOrthogonalCoordinates",
+              "QuarticOriginTranslationMatrices", "QuarticNormalizedAction", "SeedOrthogonalThreeContinuation",
               "QuarticSolutionAutomorphisms", "QuarticSolutionField",
               "RationalTranslationAutomorphism", "SeedFactorialContinuation", "SeedBesselContinuation",
               "SeedQuarticContinuation", "SeedQuarticDeterminantContinuation",

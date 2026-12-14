@@ -13,6 +13,18 @@ of such coordinates occurs. The action on translations is the diagonal
 standard symplectic action.
 -/
 
+private theorem inclusion_codRestrict_comp
+    {K E : Type*} [Field K] [Field E] [Algebra K E]
+    (B S : IntermediateField K E) (hBS : B ≤ S)
+    (τ : S ≃ₐ[K] S)
+    (hp : ∀ b : B, (τ (IntermediateField.inclusion hBS b) : E) ∈ B)
+    (b : B) :
+    IntermediateField.inclusion hBS
+      (((S.val.comp τ.toAlgHom).comp (IntermediateField.inclusion hBS)).codRestrict
+        B.toSubalgebra hp b) = τ (IntermediateField.inclusion hBS b) := by
+  apply Subtype.ext
+  rfl
+
 namespace BinomialPowerSums.FifthCompanionGalois
 
 open PeriodSubquotient RelativePeriodAlgebra FifthComplex FifthCompanionField
@@ -120,8 +132,8 @@ def restrictedHom (τ : Automorphism) : B →ₐ[K] B :=
 
 @[simp] theorem restrictedHom_apply (τ : Automorphism) (b : B) :
     algebraMap B S (restrictedHom τ b) = τ.val (algebraMap B S b) := by
-  apply Subtype.ext
-  rfl
+  exact inclusion_codRestrict_comp FifthSolutionField.field FifthCompanionField.field
+    homogeneous_le τ.val (homogeneous_preserved τ) b
 
 theorem restrictedHom_surjective (τ : Automorphism) :
     Function.Surjective (restrictedHom τ) := by
@@ -289,7 +301,7 @@ def affineRepresentation : Automorphism →* AffineSymplecticGroup where
     apply SemidirectProduct.ext
     · change Multiplicative.ofAdd (displacement 1) = 1
       rw [displacement_one]
-      exact Multiplicative.ofAdd_zero
+      exact _root_.ofAdd_zero
     · change FifthSolutionField.differentialGaloisEquiv (restrictionHom 1) = 1
       rw [map_one,map_one]
   map_mul' σ τ := by
@@ -318,7 +330,7 @@ theorem affineRepresentation_bijective : Function.Bijective affineRepresentation
     apply SemidirectProduct.ext
     · change Multiplicative.ofAdd (displacement τ) = g.left
       rw [hτ.2]
-      exact Multiplicative.ofAdd_toAdd _
+      exact _root_.ofAdd_toAdd _
     · change FifthSolutionField.differentialGaloisEquiv (restriction τ) = g.right
       rw [hτ.1,FifthSolutionField.differentialGaloisEquiv.apply_symm_apply]
 

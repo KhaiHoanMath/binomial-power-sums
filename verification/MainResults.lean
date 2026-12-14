@@ -1464,3 +1464,13 @@ example : AlgebraicIndependent (PrimeJet.field PrimeJet.seeds)
 #check FifthComplex.four_consecutive_with_all_other_jets
 #check FifthComplex.relative_family_with_four_consecutive_derivatives
 #check Coincident.LastCompanions.with_fifth_quartet_and_all_other_jets
+
+/-! ## Explicit quartic orthogonal coordinates and elementary generation -/
+#check QuarticSolutionField.origin_scalar_independent
+#check QuarticSolutionField.actionMatrix_originTranslation
+#check QuarticSolutionField.gram_normal_form
+#check QuarticSolutionField.normalizedMatrix_originTranslation
+#check QuarticSolutionField.normalizedMatrix_determinant
+#check QuarticSolutionField.normalizedRepresentation_irreducible
+#check SeedOrthogonalThreeContinuation.units_mem_of_upper_lower
+#check SeedOrthogonalThreeContinuation.units_mem_of_upper_lower_and_negative

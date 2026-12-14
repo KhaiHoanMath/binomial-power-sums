@@ -14,7 +14,7 @@ automorphism with determinant minus one.
 namespace BinomialPowerSums.QuarticSolutionField
 
 open PeriodSubquotient DifferentialBound RelativePeriodAlgebra FifthComplex QuarticComplex
-open scoped Differential PowerSeries LaurentSeries RatFunc
+open scoped Differential PowerSeries LaurentSeries RatFunc Polynomial
 noncomputable section
 attribute [local instance 2000] Ring.toIntAlgebra
 attribute [local instance] rationalParameter rationalAlgebra parameter rationalDifferentialAlgebra
@@ -45,10 +45,11 @@ private theorem parameter_factor :
 theorem scalarGram_factor :
     fundamentalMatrix.transpose * scalarPairing.toMatrix' * fundamentalMatrix =
       QuarticOrthogonal.Solutions.complexGram.map (algebraMap ℂ Extension) := by
-  ext i j
+  apply Matrix.ext
+  intro i j
   rw [← Matrix.toBilin'_single
     (fundamentalMatrix.transpose * scalarPairing.toMatrix' * fundamentalMatrix) i j,
-    ← Matrix.toBilin'_comp,Matrix.toBilin'_toMatrix',Matrix.toLin'_apply,
+    ← Matrix.toBilin'_comp,Matrix.toBilin'_toMatrix',LinearMap.BilinForm.comp_apply,Matrix.toLin'_apply,
     Matrix.toLin'_apply,Matrix.mulVec_single_one,Matrix.mulVec_single_one]
   exact scalarPairing_basis i j
 
@@ -76,7 +77,8 @@ theorem wronskian_square_identity :
 theorem fundamentalMatrix_action (σ : Automorphism) :
     fundamentalMatrix.map σ.val =
       fundamentalMatrix * (actionMatrix σ).map (algebraMap ℂ Extension) := by
-  ext i j
+  apply Matrix.ext
+  intro i j
   change σ.val (basisFunctional j (Pi.single i 1)) = _
   rw [action_formula]
   change (∑ k, algebraMap ℂ Extension (actionMatrix σ k j)*fundamentalMatrix i k) =
@@ -100,7 +102,7 @@ theorem wronskian_action (σ : Automorphism) :
 orthogonal subgroup of its certified symmetric form. -/
 theorem exists_determinant_ne_one : ∃ σ : Automorphism, (actionMatrix σ).det ≠ 1 := by
   by_contra h
-  push_neg at h
+  push Not at h
   have hfixed : ∀ σ : Automorphism, σ.val fundamentalMatrix.det = fundamentalMatrix.det := by
     intro σ
     rw [wronskian_action,h σ,map_one,mul_one]

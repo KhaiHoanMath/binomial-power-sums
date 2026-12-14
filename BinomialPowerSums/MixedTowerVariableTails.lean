@@ -3,7 +3,7 @@ import BinomialPowerSums.MixedTowerVariableIndices
 /-! # Repeated blocks in both signs above variable signed base indices
 
 The finite signed base has independent companion-index choices. Every
-ordinary exponent at a base index, two ordinary rows at each larger index,
+admissible ordinary exponent at a base index, two ordinary rows at each larger index,
 and two signed rows at each index above the signed base coexist. Within
 each pair the exponents are distinct; they may recur at different indices.
 -/
@@ -11,16 +11,16 @@ each pair the exponents are distinct; they may recur at different indices.
 namespace BinomialPowerSums.Coincident.MixedTowerVariable
 
 open PowerSeries PrimeJet SharedPrime CompanionJets Companions
-open OddInvariantTower PrescribedMixed
+open HarmonicDigits OddInvariantTower PrescribedMixed
 open scoped PowerSeries LaurentSeries RatFunc
 noncomputable section
 set_option maxHeartbeats 500000
 set_option backward.isDefEq.respectTransparency false
 
 local notation "L" => LaurentSeries ℂ
-local instance seedBaseAlgebra : Algebra (RatFunc ℂ) (field seeds) :=
+local instance tailSeedBaseAlgebra : Algebra (RatFunc ℂ) (field seeds) :=
   (field seeds).toSubalgebra.algebra
-local instance seedBaseTower : IsScalarTower (RatFunc ℂ) (field seeds) L :=
+local instance tailSeedBaseTower : IsScalarTower (RatFunc ℂ) (field seeds) L :=
   .of_algebraMap_eq (R:=RatFunc ℂ) (S:=field seeds) (A:=L) fun _ ↦ rfl
 
 private theorem ordinary_mem_below {r j k : ℕ} (hr : 3 ≤ r)

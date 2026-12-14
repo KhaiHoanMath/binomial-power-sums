@@ -33,8 +33,10 @@ theorem gram_normal_form : QuarticOrthogonal.Solutions.complexGram =
   have h12 := congrArg (fun M : QuarticMatrix => M 1 2) h
   have hs (i j : Fin 3) : B i j = B j i :=
     QuarticOrthogonal.Solutions.complexGram_symmetric i j
-  norm_num [originMatrix,Matrix.mul_apply,Matrix.transpose_apply,Fin.sum_univ_succ]
+  norm_num [originMatrix,Matrix.mul_apply,Matrix.transpose_apply,Fin.sum_univ_three,
+    Matrix.cons_val_two]
     at h00 h01 h02 h12
+  change B 0 0 + B 1 0 + (B 0 1 + B 1 1) = B 0 0 at h00
   have b12 : B 1 2 = 0 := by linear_combination h02
   have b22 : B 2 2 = 0 := by linear_combination h12
   have b11 : B 1 1 = -B 0 2 := by
@@ -67,13 +69,13 @@ def coordinateFrameInverse : QuarticMatrix :=
 theorem coordinateFrame_mul_inverse : coordinateFrame*coordinateFrameInverse = 1 := by
   ext i j
   fin_cases i <;> fin_cases j <;>
-    norm_num [coordinateFrame,coordinateFrameInverse,Matrix.mul_apply,Fin.sum_univ_succ]
+    norm_num [coordinateFrame,coordinateFrameInverse,Matrix.mul_apply,Fin.sum_univ_three]
   all_goals ring
 
 theorem coordinateFrame_inverse_mul : coordinateFrameInverse*coordinateFrame = 1 := by
   ext i j
   fin_cases i <;> fin_cases j <;>
-    norm_num [coordinateFrame,coordinateFrameInverse,Matrix.mul_apply,Fin.sum_univ_succ]
+    norm_num [coordinateFrame,coordinateFrameInverse,Matrix.mul_apply,Fin.sum_univ_three]
   all_goals ring
 
 def coordinateFrameUnit : QuarticMatrixˣ :=
@@ -86,7 +88,7 @@ theorem coordinateFrame_gram :
   rw [gram_normal_form]
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [coordinateFrame,splitGram,Matrix.mul_apply,Matrix.transpose_apply,Fin.sum_univ_succ]
+    simp [coordinateFrame,splitGram,Matrix.mul_apply,Matrix.transpose_apply,Fin.sum_univ_three]
   all_goals field_simp [gramCross_ne_zero]
   all_goals ring
 
@@ -122,12 +124,16 @@ theorem normalizedMatrix_orthogonal (σ : Automorphism) :
       _ = coordinateFrame.transpose *
           ((actionMatrix σ).transpose * QuarticOrthogonal.Solutions.complexGram *
             actionMatrix σ) * coordinateFrame := by
-          rw [← Matrix.transpose_mul,coordinateFrame_mul_inverse,Matrix.transpose_one]
+          have ht : coordinateFrameInverse.transpose * coordinateFrame.transpose = 1 := by
+            rw [← Matrix.transpose_mul,coordinateFrame_mul_inverse,Matrix.transpose_one]
+          rw [ht,coordinateFrame_mul_inverse]
           noncomm_ring
       _ = _ := by rw [actionMatrix_orthogonal]
   rw [coordinateFrame_gram] at he
   simp only [Matrix.mul_smul,Matrix.smul_mul] at he
-  exact smul_left_cancel₀ gramCross_ne_zero he
+  apply Matrix.ext
+  intro i j
+  exact mul_left_cancel₀ gramCross_ne_zero (congrArg (fun M : QuarticMatrix => M i j) he)
 
 end
 end BinomialPowerSums.QuarticSolutionField
