@@ -16,6 +16,7 @@ assumed. The representation-irreducibility premise remains explicit.
 namespace BinomialPowerSums.FifthTransvectionOrbit
 
 open FifthSolutionField FifthConifoldCoordinates SymplecticTransvectionClosure
+open scoped RatFunc
 noncomputable section
 set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 400000
@@ -38,11 +39,13 @@ theorem actionEquiv_apply (σ : Automorphism) (x : Vector) :
 def actionHom : Automorphism →* (Vector ≃ₗ[ℂ] Vector) where
   toFun := actionEquiv
   map_one' := by
-    ext x
+    apply LinearEquiv.ext
+    intro x
     change (actionMatrix 1).mulVec x = x
     rw [actionMatrix_one,Matrix.one_mulVec]
   map_mul' σ τ := by
-    ext x
+    apply LinearEquiv.ext
+    intro x
     change (actionMatrix (σ*τ)).mulVec x =
       (actionMatrix σ).mulVec ((actionMatrix τ).mulVec x)
     rw [actionMatrix_mul,Matrix.mulVec_mulVec]
@@ -74,7 +77,7 @@ def originNilpotent : Vector →ₗ[ℂ] Vector := (actionMatrix originTurn).mul
 theorem originNilpotent_apply (x : Vector) : originNilpotent x = ![0,x 0,x 1,x 2] := by
   ext i
   fin_cases i <;>
-    simp [originNilpotent,actionMatrix_originTurn,originMatrix,Matrix.mulVec, dotProduct,
+    simp [originNilpotent,actionMatrix_originTurn,originMatrix,dotProduct,
       Fin.sum_univ_succ]
 
 theorem originNilpotent_four (x : Vector) :
@@ -91,7 +94,8 @@ theorem conifold_axis : Axis symplecticForm
   intro t
   obtain ⟨σ,hσ⟩ := full_transvection_subgroup t
   refine ⟨σ,?_⟩
-  ext x
+  apply LinearEquiv.ext
+  intro x
   exact hσ x
 
 theorem conjugate_conifold_axis (σ : Automorphism) : Axis symplecticForm
@@ -148,7 +152,7 @@ theorem full_nonzero_orbit_of_irreducible (hi : Irreducible)
     ∃ σ : Automorphism, (actionMatrix σ).mulVec x = y := by
   obtain ⟨τ,hτ⟩ := exists_cyclic_conifold_axis hi
   obtain ⟨e,he,hey⟩ := UnipotentCubicAxes.transitive_of_cyclic_axis originNilpotent
-    ((actionMatrix τ).mulVec vanishingVector) (by simp [Vector])
+    ((actionMatrix τ).mulVec vanishingVector) (by simp [FifthConifoldCoordinates.Vector])
     (originNilpotent_four _) hτ symplecticForm
     FifthSymplectic.Solutions.complexGram_alternating
     FifthSymplectic.Solutions.complexGram_nondegenerate image image_preserves
@@ -175,7 +179,7 @@ theorem fullSymplecticImage_of_irreducible (hi : Irreducible) : FullSymplecticIm
   intro e he
   obtain ⟨τ,hτ⟩ := exists_cyclic_conifold_axis hi
   have hmem := UnipotentCubicAxes.full_group_of_cyclic_axis originNilpotent
-    ((actionMatrix τ).mulVec vanishingVector) (by simp [Vector])
+    ((actionMatrix τ).mulVec vanishingVector) (by simp [FifthConifoldCoordinates.Vector])
     (originNilpotent_four _) hτ symplecticForm
     FifthSymplectic.Solutions.complexGram_alternating
     FifthSymplectic.Solutions.complexGram_nondegenerate image image_preserves

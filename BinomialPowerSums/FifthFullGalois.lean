@@ -20,6 +20,7 @@ field. No full-image or representation-irreducibility premise remains.
 namespace BinomialPowerSums.FifthSolutionField
 
 open FifthConifoldCoordinates FifthTransvectionOrbit
+open scoped RatFunc
 noncomputable section
 
 /-- Irreducibility of the actual complex constant representation. -/

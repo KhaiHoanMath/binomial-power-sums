@@ -32,9 +32,11 @@ set_option backward.isDefEq.respectTransparency false
 set_option maxRecDepth 6000
 set_option maxHeartbeats 800000
 
-local instance : Differential L := ⟨CompanionJets.laurentD⟩
-local instance : Differential E := ⟨QuarticJet.Frobenius.logDerivative⟩
-local instance : CharZero L :=
+local instance irreducibilityDescentLaurentDifferential : Differential L :=
+  ⟨CompanionJets.laurentD⟩
+local instance irreducibilityDescentLogDifferential : Differential E :=
+  ⟨QuarticJet.Frobenius.logDerivative⟩
+local instance irreducibilityDescentLaurentCharZero : CharZero L :=
   charZero_of_injective_algebraMap (algebraMap ℂ L).injective
 
 private def descentData : GaloisIrreducibilityDescent.Data K ℂ Extension (Fin 4) Automorphism where

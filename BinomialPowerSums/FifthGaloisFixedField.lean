@@ -24,8 +24,9 @@ attribute [local instance] baseAlgebra differential differentialAlgebra constant
 set_option backward.isDefEq.respectTransparency false
 set_option synthInstance.maxHeartbeats 2000
 
-local instance : Algebra OriginRing (FractionRing OriginRing) := OreLocalization.instAlgebra
-local instance : Algebra K (FractionRing OriginRing) :=
+local instance fixedFieldOriginFractionAlgebra :
+    Algebra OriginRing (FractionRing OriginRing) := OreLocalization.instAlgebra
+local instance fixedFieldParameterFractionAlgebra : Algebra K (FractionRing OriginRing) :=
   OreLocalization.instAlgebra (R₀ := K) (R := OriginRing)
 
 /-- The actual origin extension is the fraction field of its fundamental
