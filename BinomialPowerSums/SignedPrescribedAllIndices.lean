@@ -131,8 +131,9 @@ theorem actual_quintuple_variable_indices
       (reduced_quintuple_independent (fun i ↦ e i-1) hm (by omega))
   have h := variable_companions_of_reduced (fun i ↦ e i-1) j
     (fun i ↦ by have := hemin i; omega) hj
-    (fun i ↦ by simpa only [Nat.sub_add_cancel (by have := hemin i; omega : 1 ≤ e i)]
-      using hje i) hb
+    (fun i ↦ by
+      simpa only [Nat.sub_add_cancel (by have := hemin i; omega : 1 ≤ e i)]
+        using (hje i)) hb
   have hfamily : (fun i ↦ rationalLift (HalfBlocks.row (e i-1) (j i))) =
       (fun i ↦ series (alternatingCompanion (e i) (j i))) := by
     funext i
@@ -162,8 +163,9 @@ theorem uniform_actual_variable_indices (n : ℕ) :
   have hb := hN (fun i ↦ e i-1) hm (fun i ↦ by have := hE i; omega)
   have h := variable_companions_of_reduced (fun i ↦ e i-1) j
     (fun i ↦ by have := hemin i; omega) hj
-    (fun i ↦ by simpa only [Nat.sub_add_cancel (by have := hemin i; omega : 1 ≤ e i)]
-      using hje i) hb
+    (fun i ↦ by
+      simpa only [Nat.sub_add_cancel (by have := hemin i; omega : 1 ≤ e i)]
+        using (hje i)) hb
   have hfamily : (fun i ↦ rationalLift (HalfBlocks.row (e i-1) (j i))) =
       (fun i ↦ series (alternatingCompanion (e i) (j i))) := by
     funext i

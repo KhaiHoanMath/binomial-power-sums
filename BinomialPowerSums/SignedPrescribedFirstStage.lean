@@ -76,6 +76,8 @@ theorem first_coordinates_of_reduced {ι : Type*} [Finite ι]
       apply AlgebraicIndependent.of_comp
         (IsScalarTower.toAlgHom seedCoefficientRing ℂ⟦X⟧ L)
       apply independent_over_seed_ring
+      change AlgebraicIndependent E
+        (fun i : κ ↦ rationalLift (halfReduced (s i.val)-halfReduced (s a)))
       simpa only [map_sub] using hd
     have hx (i : ι) : First 1 (coordinate (s i) 1) (halfReduced (s i)) :=
       coordinate_first (s i) 1 (by have := hs i; omega) (by decide)
@@ -87,8 +89,9 @@ theorem first_coordinates_of_reduced {ι : Type*} [Finite ι]
       (fun i : κ ↦ halfReduced (s i.val)-halfReduced (s a))
       (hx a) (reduced_first_two (s a)) first_one_zero
       (fun i ↦ (hx i.val).sub (hx a))
-      (fun i ↦ by simpa using (reduced_first_two (s i.val)).sub
-        (reduced_first_two (s a))) hbP
+      (fun i ↦ by
+        simpa only [sub_self] using
+          ((reduced_first_two (s i.val)).sub (reduced_first_two (s a)))) hbP
     have hpL := hp.map' (f:=IsScalarTower.toAlgHom seedCoefficientRing ℂ⟦X⟧ L)
       (IsFractionRing.injective ℂ⟦X⟧ L)
     have hpE := independent_over_seed_field hpL
@@ -230,18 +233,22 @@ theorem first_replace_mixed {ι κ : Type*} [Finite ι] [Finite κ] [Nonempty κ
       Algebra.subset_adjoin (Set.mem_range_self z)
     rintro ((_ | i) | k)
     · exact hm (.inl none)
-    · have h := A.add_mem (hm (.inl (some i))) (hm (.inl none))
+    · change rationalLift (y i) ∈ A
+      have h := A.add_mem (hm (.inl (some i))) (hm (.inl none))
       simpa only [Sum.elim_inl,Option.elim_some,Option.elim_none,map_sub,
         sub_add_cancel] using h
-    · have h := A.add_mem (hm (.inr k)) (hm (.inl none))
+    · change rationalLift (v k.val) ∈ A
+      have h := A.add_mem (hm (.inr k)) (hm (.inl none))
       simpa only [Sum.elim_inr,Sum.elim_inl,Option.elim_none,map_sub,
         sub_add_cancel] using h
   let f : ι ⊕ τ → Option ι ⊕ τ := Sum.elim (fun i ↦ .inl (some i)) Sum.inr
   have hf : Function.Injective f := by
     rintro (i|i) (k|k) h
     · simpa only [f,Sum.elim_inl,Sum.inl.injEq,Option.some.injEq] using h
-    · exact False.elim (Sum.noConfusion h)
-    · exact False.elim (Sum.noConfusion h)
+    · change Sum.inl (some i)=Sum.inr k at h
+      cases h
+    · change Sum.inr i=Sum.inl (some k) at h
+      cases h
     · simpa only [f,Sum.elim_inr,Sum.inr.injEq] using h
   have hd' : AlgebraicIndependent E
       (Sum.elim (fun i ↦ rationalLift (y i-v a))

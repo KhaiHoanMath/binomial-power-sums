@@ -3,7 +3,7 @@ import BinomialPowerSums.UniformFiniteExtension
 /-! # Uniform finite extensions for families with a discrete grade
 
 The candidate family may have many entries at each exponent.  A single
-cutoff survives every fixed finite field extension, uniformly over all
+cutoff survives adjoining any fixed finite set, uniformly over all
 choices of one entry at each of the distinct candidate exponents.
 -/
 
@@ -279,8 +279,10 @@ theorem uniform_joint_finite (height : α → ℕ) (f : α → E)
     · apply congrArg Sum.inl
       apply ht
       exact congrArg height (Sum.inl.inj he)
-    · exact False.elim (Sum.noConfusion he)
-    · exact False.elim (Sum.noConfusion he)
+    · change Sum.inl (t i)=Sum.inr j at he
+      cases he
+    · change Sum.inr i=Sum.inl (t j) at he
+      cases he
     · exact congrArg Sum.inr (Sum.inr.inj he)
   have hm (z : Fin n ⊕ ι) : b z ∈ s ∪ u := by
     cases z with

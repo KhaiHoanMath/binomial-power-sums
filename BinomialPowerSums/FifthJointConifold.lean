@@ -129,7 +129,8 @@ theorem comparison_lower_fixed (t : ℂ)
     rw [map_mul]
     exact congrArg₂ (·*·) hUfix hMfix
   have h := congrArg (fun W => coordinates W i) hVfix
-  simpa only [V,coordinates_mapUnit] using h
+  simpa only [V,coordinates_mapUnit,AlgHom.toRingHom_eq_coe,
+    AlgHom.coe_toRingHom,RingEquiv.coe_toRingHom,AlgEquiv.coe_ringEquiv] using h
 
 /-- Every actual conifold flow lifts to the joint field while fixing
 the complete lower solution field pointwise. -/

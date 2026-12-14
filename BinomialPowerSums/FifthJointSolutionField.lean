@@ -58,7 +58,7 @@ theorem lower_equation_over_fifth : derivative (LowerOriginFundamental.fundament
 def field : IntermediateField F E :=
   fundamentalField (K := F) LowerOriginFundamental.fundamental
 
-abbrev Joint := field
+abbrev Joint : Type := field
 
 @[instance_reducible] def baseAlgebra : Algebra K Joint :=
   IntermediateField.algebra' field

@@ -13,6 +13,7 @@ asserted here.
 
 namespace BinomialPowerSums.FormalMonodromy
 
+open scoped Matrix
 noncomputable section
 
 section Ring
@@ -54,6 +55,29 @@ theorem variation_iterate_entry (σ : S →+* S) (M : Matrix n n S)
       ((variation σ.mapMatrix)^[q] M) i j = _
     rw [ih]
     rfl
+
+def vectorVariation (σ : S →+* S) (v : n → S) : n → S := fun i => σ (v i)-v i
+
+omit [CharZero S] in
+theorem vectorVariation_mulVec_fixed (σ : S →+* S) (M : Matrix n n S)
+    (v : n → S) (hv : ∀ i, σ (v i) = v i) :
+    vectorVariation σ (M *ᵥ v) = variation σ.mapMatrix M *ᵥ v := by
+  have hv' : σ ∘ v = v := funext hv
+  ext i
+  simp only [vectorVariation,variation,Matrix.sub_mulVec,Pi.sub_apply]
+  rw [RingHom.map_mulVec,hv']
+  rfl
+
+omit [CharZero S] in
+theorem vectorVariation_iterate_mulVec_fixed (σ : S →+* S) (M : Matrix n n S)
+    (v : n → S) (hv : ∀ i, σ (v i) = v i) (q : ℕ) :
+    (vectorVariation σ)^[q] (M *ᵥ v) =
+      ((variation σ.mapMatrix)^[q] M) *ᵥ v := by
+  induction q with
+  | zero => rfl
+  | succ q ih =>
+    rw [Function.iterate_succ_apply',Function.iterate_succ_apply',ih,
+      vectorVariation_mulVec_fixed σ _ v hv]
 
 theorem map_nilpotent_exponential (σ : S →+* S) (N : Matrix n n S)
     (hn : IsNilpotent N) (hN : N.map σ = N) (t : S) :

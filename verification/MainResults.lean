@@ -1418,3 +1418,6 @@ example : AlgebraicIndependent (PrimeJet.field PrimeJet.seeds)
 /-! ## Constructive residue-to-variation bounds -/
 #check nilpotent_exp_sub_one_pow
 #check DifferentialMatrix.logarithmicFundamental_variation_bound
+
+open BinomialPowerSums in
+#check DifferentialMatrix.regularSingular_solution_variation_bound

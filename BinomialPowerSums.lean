@@ -1,3 +1,5 @@
+import BinomialPowerSums.FifthLowerFieldComparison
+import BinomialPowerSums.RegularSingularSolutionMonodromy
 import BinomialPowerSums.SignedPrescribedVariableExtension
 import BinomialPowerSums.GradedUniformFiniteExtension
 import BinomialPowerSums.FifthRelativeFullImage
