@@ -6,9 +6,11 @@ contains the bibliography.
 
 ## Current formalization
 
-Cite the [checked proof revision](https://github.com/KhaiHoanMath/binomial-power-sums/tree/dc9b3d4ce635f9978635d23f067d563b1560386f).
+The checked continuation is dated **15 December 2026**.
+
+Cite the [checked proof revision](https://github.com/KhaiHoanMath/binomial-power-sums/tree/1081596cb14d20086a1ca3883b9f9be8e68736a2).
 The [theorem guide](docs/revised-results.md) and the
-[continuation report](docs/formalization-companion-bases-2026-12-14.md) specify
+[continuation report](docs/formalization-bessel-fields-2026-12-15.md) specify
 its statements and the remaining general assertions. The citation
 identifies the source snapshot; it does not assert that every result
 of the manuscript has been formalized.
@@ -20,8 +22,8 @@ of the manuscript has been formalized.
            {Lean} formalization},
   year = {2026},
   howpublished = {Software repository},
-  url = {https://github.com/KhaiHoanMath/binomial-power-sums/tree/dc9b3d4ce635f9978635d23f067d563b1560386f},
-  note = {Lean 4.33.1, revision dc9b3d4ce635}
+  url = {https://github.com/KhaiHoanMath/binomial-power-sums/tree/1081596cb14d20086a1ca3883b9f9be8e68736a2},
+  note = {Lean 4.33.1, revision 1081596cb14d}
 }
 ```
 
