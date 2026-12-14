@@ -1535,3 +1535,12 @@ example : AlgebraicIndependent (PrimeJet.field PrimeJet.seeds)
 #check OrdinaryPoint.existsUnique_fundamental
 #check DifferentialMatrix.isFractionRing_generated_system
 #check QuarticFifthJoint.exists_supported_field_automorphism
+
+/-! ## Exact Taylor parts of both actual restored product images -/
+#check SeedRestoredTaylorContinuation.ordinary_taylor_iff
+#check SeedRestoredTaylorContinuation.alternating_log_free_iff
+#check SeedAlternatingTaylorContinuation.alternatingTaylorDescent_eq_span
+#check SeedAlternatingTaylorContinuation.alternating_taylor_iff
+
+/-! ## Actual extension into the joint quartic/fifth-power fraction field -/
+#check QuarticFifthJoint.Origin.exists_fifth_automorphism_extension

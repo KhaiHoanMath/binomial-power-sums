@@ -15,12 +15,12 @@ jobs:
       matrix:
         module:
           - FormalNilpotentTaylor
-          - SeedOrdinaryProductRankContinuation
+          - SeedAlternatingTaylorContinuation
           - SeedBesselMomentContinuation
-          - SeedAlternatingProductRankContinuation
           - QuarticDixonDerivativeTower
           - QuarticRepresentativeBasisCoordinates
           - QuarticFifthJointTurn
+          - QuarticFifthJointField
           - DifferentialFractionGeneration
     steps:
       - uses: actions/checkout@v6
@@ -61,6 +61,10 @@ jobs:
           from pathlib import Path
           import hashlib, json, shutil, subprocess
           modules = [
+              "SeedChainKernelContinuation",
+              "SeedRestoredTaylorContinuation",
+              "SeedAlternatingTaylorContinuation",
+              "QuarticFifthJointField",
               "DifferentialDirectSum",
               "DifferentialFractionGeneration",
               "FormalNilpotentMonodromy",

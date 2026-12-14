@@ -51,16 +51,8 @@ attribute [local instance] algebra constantAlgebra
 def copy : E →ₐ[K] Ambient :=
   { ULift.ringEquiv.symm.toRingHom with commutes' := fun _ => rfl }
 
-@[instance_reducible] def differential : Differential Ambient where
-  deriv :=
-    { toFun := fun x => ULift.up (QuarticJet.Frobenius.logDerivative x.down)
-      map_add' := fun x y => congrArg ULift.up (map_add QuarticJet.Frobenius.logDerivative x.down y.down)
-      map_smul' := fun a x => congrArg ULift.up
-        (Derivation.map_smul QuarticJet.Frobenius.logDerivative a x.down)
-      map_one_eq_zero' := congrArg ULift.up
-        (Derivation.map_one_eq_zero QuarticJet.Frobenius.logDerivative)
-      leibniz' := fun x y => congrArg ULift.up
-        (Derivation.leibniz QuarticJet.Frobenius.logDerivative x.down y.down) }
+@[instance_reducible] def differential : Differential Ambient :=
+  Differential.equiv (ULift.ringEquiv : Ambient ≃+* E)
 
 attribute [local instance] differential
 

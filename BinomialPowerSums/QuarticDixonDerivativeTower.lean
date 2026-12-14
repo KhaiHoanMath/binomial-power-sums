@@ -94,8 +94,11 @@ theorem mixed_exact_increments {ι : Type} [Fintype ι]
     Increments K (fun i => jet (U i)) ord (mixedStepLength U tag ord) := by
   classical
   intro i
-  let E := previous K (fun j => jet (U j)) ord i
-  let T := IntermediateField.adjoin E (range (jet (U i)))
+  let E : IntermediateField K L := previous K (fun j => jet (U j)) ord i
+  let : Algebra K E := E.toSubalgebra.algebra
+  let : IsScalarTower K E L :=
+    .of_algebraMap_eq (R := K) (S := E) (A := L) (fun _ => rfl)
+  let T : IntermediateField E L := IntermediateField.adjoin E (range (jet (U i)))
   have hE : Algebra.trdeg K E = mixedDegree U tag {j | ord j < ord i} := by
     change Algebra.trdeg K (IntermediateField.adjoin K
       (rows (fun j => jet (U j)) {j | ord j < ord i})) = _

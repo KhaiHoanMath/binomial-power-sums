@@ -28,12 +28,19 @@ set_option backward.isDefEq.respectTransparency false
 local instance : Differential L := ⟨CompanionJets.laurentD⟩
 local instance : Differential LocalField := ⟨ConifoldField.originalDerivative⟩
 
+local instance : DifferentialAlgebra QK LocalField where
+  deriv_algebraMap a := by
+    rw [IsScalarTower.algebraMap_apply QK K LocalField a,
+      deriv_algebraMap,deriv_algebraMap]
+    exact (IsScalarTower.algebraMap_apply QK K LocalField a′).symm
+
 private theorem parameter_map :
     algebraMap QK LocalField RatFunc.X = ConifoldField.embed parameterSeries := by
   have h := congrArg ConifoldField.coefficient
     (ConifoldModule.baseMap_polynomial (Polynomial.X : Polynomial ℚ))
-  simpa [RatFunc.algebraMap_X,parameterSeries,Polynomial.coe_mul,Polynomial.coe_add,
-    Polynomial.coe_C,Polynomial.coe_X] using h
+  simpa only [RatFunc.algebraMap_X,Polynomial.map_X,Polynomial.X_comp,parameterSeries,
+    Polynomial.coe_mul,Polynomial.coe_add,Polynomial.coe_C,Polynomial.coe_X,
+    Polynomial.coe_one] using h
 
 theorem coefficients_embed (i : Fin 4) :
     ConifoldField.embed (coefficients i) =
@@ -100,9 +107,11 @@ private def evaluateRationalBasis : (QuarticFrobenius.Module →ₗ[QK] LocalFie
 
 theorem rationalFunctional_independent : LinearIndependent LocalField rationalFunctional := by
   apply LinearIndependent.of_comp evaluateRationalBasis
-  have h := Matrix.linearIndependent_cols_iff_isUnit.mpr fundamentalMatrix_isUnit
-  simpa only [Function.comp_def,evaluateRationalBasis,LinearMap.coe_mk,AddHom.coe_mk,
-    rationalFunctional_basis,Matrix.col] using h
+  have he : evaluateRationalBasis ∘ rationalFunctional = fundamentalMatrix.col := by
+    funext j i
+    exact rationalFunctional_basis i j
+  rw [he]
+  exact Matrix.linearIndependent_cols_iff_isUnit.mpr fundamentalMatrix_isUnit
 
 /-- A full horizontal system for the original complex quartic module. -/
 def functional (j : Fin 3) : QuarticComplex.Module →ₗ[K] LocalField :=

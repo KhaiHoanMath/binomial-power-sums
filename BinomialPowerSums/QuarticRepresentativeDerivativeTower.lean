@@ -52,12 +52,12 @@ theorem through_rows {ι : Type} (U : ι → ℕ → ℚ) (ord : ι → ℕ)
   ext x
   constructor
   · rintro ⟨j,hj,n,rfl⟩
-    rcases lt_or_eq_of_le hj with h | h
+    rcases lt_or_eq_of_le (show ord j ≤ ord i from hj) with h | h
     · exact Or.inl ⟨j,h,n,rfl⟩
     · exact Or.inr ⟨n,by rw [hinj h]⟩
   · rintro (⟨j,hj,n,rfl⟩ | ⟨n,rfl⟩)
-    · exact ⟨j,hj.le,n,rfl⟩
-    · exact ⟨i,le_rfl,n,rfl⟩
+    · exact ⟨j,(show ord j < ord i from hj).le,n,rfl⟩
+    · exact ⟨i,le_refl (ord i),n,rfl⟩
 
 /-- Exact successive relative transcendence degrees for every injectively
 ordered finite rational family from the actual quartic recurrence space. -/
@@ -67,8 +67,11 @@ theorem exact_increments {ι : Type} [Fintype ι]
     Increments K (fun i => jet (U i)) ord (stepLength U ord) := by
   classical
   intro i
-  let E := previous K (fun j => jet (U j)) ord i
-  let T := IntermediateField.adjoin E (range (jet (U i)))
+  let E : IntermediateField K L := previous K (fun j => jet (U j)) ord i
+  let : Algebra K E := E.toSubalgebra.algebra
+  let : IsScalarTower K E L :=
+    .of_algebraMap_eq (R := K) (S := E) (A := L) (fun _ => rfl)
+  let T : IntermediateField E L := IntermediateField.adjoin E (range (jet (U i)))
   have hE : Algebra.trdeg K E = spanDegree (subfamily U {j | ord j < ord i}) := by
     change Algebra.trdeg K (IntermediateField.adjoin K
       (rows (fun j => jet (U j)) {j | ord j < ord i})) = _

@@ -1304,4 +1304,9 @@ import BinomialPowerSums.SeedOddPrimitiveArithmeticContinuation
 import BinomialPowerSums.SeedOrdinaryProductRankContinuation
 import BinomialPowerSums.SeedSymmetricImageContinuation
 
+import BinomialPowerSums.SeedChainKernelContinuation
+import BinomialPowerSums.SeedRestoredTaylorContinuation
+import BinomialPowerSums.SeedAlternatingTaylorContinuation
+import BinomialPowerSums.QuarticFifthJointField
+
 /-! # Minimal recurrences and arithmetic of binomial power sums -/

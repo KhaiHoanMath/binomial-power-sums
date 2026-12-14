@@ -1,3 +1,7 @@
+import BinomialPowerSums.SeedChainKernelContinuation
+import BinomialPowerSums.SeedRestoredTaylorContinuation
+import BinomialPowerSums.SeedAlternatingTaylorContinuation
+import BinomialPowerSums.QuarticFifthJointField
 import BinomialPowerSums.DifferentialDirectSum
 import BinomialPowerSums.DifferentialFractionGeneration
 import BinomialPowerSums.FormalNilpotentMonodromy
@@ -358,6 +362,10 @@ run_cmd do
   let env := (← getEnv).setExporting false
   let opts ← getOptions
   let targets := #[
+    `BinomialPowerSums.SeedChainKernelContinuation,
+    `BinomialPowerSums.SeedRestoredTaylorContinuation,
+    `BinomialPowerSums.SeedAlternatingTaylorContinuation,
+    `BinomialPowerSums.QuarticFifthJointField,
     `BinomialPowerSums.DifferentialDirectSum,
     `BinomialPowerSums.DifferentialFractionGeneration,
     `BinomialPowerSums.FormalNilpotentMonodromy,
