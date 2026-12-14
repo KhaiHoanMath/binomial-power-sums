@@ -1,13 +1,20 @@
 # Prescribed companion indices and the complete fifth-power basis
 
-This continuation concerns Theorems 1.5 and 12.1. The statements below
-describe the new source endpoints. The complete branch is undergoing the
-strict build and kernel audit; this paragraph will be replaced with the
-checked revision before publication on the default branch.
+This continuation proves new instances of Theorems 1.5 and 12.1. The
+remaining unrestricted assertions are listed in the scope table below.
+
+The checked proof revision is
+[`dc9b3d4ce635`](https://github.com/KhaiHoanMath/binomial-power-sums/tree/dc9b3d4ce635f9978635d23f067d563b1560386f).
+All 37 added proof modules passed the strict Lean build, manuscript
+entry-point checks, declaration axiom audit, and serialized-proof kernel
+recheck. The [complete verification](https://github.com/KhaiHoanMath/binomial-power-sums/actions/runs/49249374123),
+[four component builds](https://github.com/KhaiHoanMath/binomial-power-sums/actions/runs/49249374221),
+and [geometry verification](https://github.com/KhaiHoanMath/binomial-power-sums/actions/runs/49249374251)
+all passed.
 
 Write $K=\mathbb C(z)$. Let $E_{\mathrm{seed}}$ be the subfield of
 $\mathbb C((z))$ generated over $K$ by every derivative of every ordinary
-and alternating seed in the repository's label family. Write
+and alternating seed with exponent at least three. Write
 $A_{r,j}(z)$ and $B_{r,j}(z)$ for the canonical ordinary and normalized
 alternating companion generating series, respectively. Companion index
 zero is the corresponding seed.
@@ -122,6 +129,15 @@ the polynomial ring in these twelve coordinates. Each companion adds
 exactly four to the relative transcendence degree in every injective
 ordering of the three companions.
 
+The generator count uses the common monic order-four operator
+$M=\partial^4+\sum_{k<4}a_k(z)\partial^k$, for which every $MG_j$ is
+rational. Thus $G_j^{(4)}=MG_j-\sum_{k<4}a_k(z)G_j^{(k)}$, and repeated
+differentiation keeps all higher jets in the field of the initial four.
+The two positive companions have homogeneous differential order five,
+but their rational-output equation already supplies this four-generator
+upper bound. The new independence argument proves that the total upper
+bound of twelve is attained.
+
 All public endpoints are in
 [FifthCompanionTranscendenceBasis.lean](../BinomialPowerSums/FifthCompanionTranscendenceBasis.lean):
 
@@ -217,6 +233,12 @@ precise formal comparison still needed. No additional geometric axiom
 is introduced.
 
 ## Verification
+
+At the checked revision, the declaration audit traversed **28,163
+serialized entries in 1,226 project modules**. The continuation audit
+rechecked **6,399 declaration types and 6,381 bodies in 261 continuation
+modules**. These cumulative totals include earlier continuations as well
+as the 37 modules added here.
 
 Every new proof module is included in the root import and continuation
 audit. The strict build treats warnings as errors. The manuscript index
