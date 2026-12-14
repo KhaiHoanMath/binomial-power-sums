@@ -70,7 +70,11 @@ theorem originSystem_injective : Function.Injective originSystem := by
     apply LinearMap.ext
     intro v
     simpa only [Fintype.linearCombination_apply,LinearMap.sum_apply,
-      LinearMap.smul_apply,smul_eq_mul] using congrFun he v
+      LinearMap.smul_apply,smul_eq_mul] using
+      (show (∑ i, algebraMap ℂ FifthSolutionField.Extension (a i) *
+          FifthSolutionField.basisFunctional i v) =
+        (∑ i, algebraMap ℂ FifthSolutionField.Extension (b i) *
+          FifthSolutionField.basisFunctional i v) from congrFun he v)
   have hab := FifthSolutionField.basisFunctional_independent.fintypeLinearCombination_injective hsum
   funext i
   exact (algebraMap ℂ FifthSolutionField.Extension).injective (congrFun hab i)
@@ -100,6 +104,7 @@ def coordinateMap : ConifoldModule.Parameters →ₗ[ℂ] Vector where
   map_smul' c p := by
     apply originSystem_injective
     rw [originSystem.map_smul,coordinate_formula,coordinate_formula,transportedSystem.map_smul]
+    rfl
 
 theorem coordinateMap_injective : Function.Injective coordinateMap := by
   intro p q he
