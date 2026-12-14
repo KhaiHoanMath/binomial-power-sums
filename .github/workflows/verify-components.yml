@@ -13,12 +13,13 @@ jobs:
       fail-fast: false
       matrix:
         module:
-          - MixedVariableRepresentatives
-          - MixedVariableUniform
-          - MixedVariableTails
-          - FifthCompanionSpanFields
-          - FifthCompanionMixedFamilies
-          - CompanionUniformDerivativeBase
+          - MixedNineSpaces
+          - FifthCompanionFullGalois
+          - SeedQuarticContinuation
+          - SeedFactorialContinuation
+          - QuarticGaloisFixedField
+          - QuarticOrthogonalAutomorphisms
+          - QuarticOriginTranslations
     steps:
       - uses: actions/checkout@v6
       - name: Install pinned Lean
