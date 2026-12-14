@@ -78,7 +78,7 @@ theorem initial_jets_independent_over {ι : Type*} [Fintype ι]
     (hi : LinearIndependent ℚ (fun i => (U i : SequenceGerm))) :
     AlgebraicIndependent quarticDixon (fun p : ι × Fin 2 => jet (U p.1) p.2.val) := by
   let x (i : ι) : C := ⟨(U i : SequenceGerm),hU i⟩
-  have hx : LinearIndependent ℚ x := LinearIndependent.of_comp C.subtype hi
+  have hx : LinearIndependent ℚ x := LinearIndependent.of_comp (Label.solutions (Label.ordinary 0)).subtype hi
   obtain ⟨B,e,he,hB⟩ := extend_to_basis x hx
   have rep (i : Fin 2) : ∃ u : ℕ → ℚ, (u : SequenceGerm) = (B i).val := by
     induction (B i).val using Germ.inductionOn with
@@ -87,7 +87,7 @@ theorem initial_jets_independent_over {ι : Type*} [Fintype ι]
   have hspan : germSpan V = C := by
     change Submodule.span ℚ (range fun i => (V i : SequenceGerm)) = C
     simp only [hV]
-    change Submodule.span ℚ (range (C.subtype ∘ B)) = C
+    change Submodule.span ℚ (range ((Label.solutions (Label.ordinary 0)).subtype ∘ B)) = C
     rw [range_comp,← Submodule.map_span,B.span_eq,Submodule.map_top,
       Submodule.range_subtype]
   have hfull := jets_independent_over_of_germ_span quarticDixon canonical V 2
@@ -106,12 +106,23 @@ theorem initial_jets_independent_over {ι : Type*} [Fintype ι]
   rw [hg]
   exact Submodule.subset_span (Set.mem_range_self i)
 
+/-- Restrict independence through an intermediate field without exposing
+the concrete Laurent-series scalar maps during specialization. -/
+theorem independent_restrict_intermediate {R A ι : Type*}
+    [Field R] [Field A] [Algebra R A]
+    (B : IntermediateField R A) (x : ι → A)
+    (h : AlgebraicIndependent B x) : AlgebraicIndependent R x := by
+  let : Algebra R B := B.toSubalgebra.algebra
+  let : IsScalarTower R B A :=
+    .of_algebraMap_eq (R := R) (S := B) (A := A) (fun _ => rfl)
+  exact h.restrictScalars (algebraMap R B).injective
+
 theorem initial_jets_independent {ι : Type*} [Fintype ι]
     (U : ι → ℕ → ℚ) (hU : ∀ i, (U i : SequenceGerm) ∈ C)
     (hi : LinearIndependent ℚ (fun i => (U i : SequenceGerm))) :
     AlgebraicIndependent K (fun p : ι × Fin 2 => jet (U p.1) p.2.val) :=
-  (initial_jets_independent_over U hU hi).restrictScalars
-    (algebraMap K quarticDixon).injective
+  independent_restrict_intermediate (R := K) (A := L) quarticDixon _
+    (initial_jets_independent_over U hU hi)
 
 theorem jet_mem_two (u : ℕ → ℚ) (hu : (u : SequenceGerm) ∈ C)
     (hn : (u : SequenceGerm) ≠ 0) (k : ℕ) :
@@ -180,17 +191,19 @@ theorem family_coordinates_over {ι : Type*} [Fintype ι]
   let x := (fun p : Fin (germRank U) × Fin 2 => jet (V p.1) p.2.val) ∘ e
   have hx : AlgebraicIndependent quarticDixon x :=
     (initial_jets_independent_over V hV hi).comp e e.injective
+  have hr : range x = range (fun p : Fin (germRank U) × Fin 2 =>
+      jet (V p.1) p.2.val) := by
+    change range ((fun p : Fin (germRank U) × Fin 2 => jet (V p.1) p.2.val) ∘ e) = _
+    rw [range_comp,e.surjective.range_eq,image_univ]
   have hg : IntermediateField.adjoin K (range x) = field U := by
-    rw [show range x = range (fun p : Fin (germRank U) × Fin 2 =>
-      jet (V p.1) p.2.val) from by rw [x,range_comp,e.surjective.range_eq,image_univ],
-      initial_jets_generate V hV hi,field_eq_of_germSpan_eq V U hs]
+    rw [hr,initial_jets_generate V hV hi,field_eq_of_germSpan_eq V U hs]
   exact ⟨x,hx,hg⟩
 
 theorem family_coordinates {ι : Type*} [Fintype ι]
     (U : ι → ℕ → ℚ) (hU : ∀ i, (U i : SequenceGerm) ∈ C) :
     QuarticRepresentativeDerivativeFields.HasCoordinates (field U) (2*germRank U) := by
   obtain ⟨x,hx,hg⟩ := family_coordinates_over U hU
-  exact ⟨x,hx.restrictScalars (algebraMap K quarticDixon).injective,hg⟩
+  exact ⟨x,independent_restrict_intermediate (R := K) (A := L) quarticDixon x hx,hg⟩
 
 theorem family_trdeg {ι : Type*} [Fintype ι]
     (U : ι → ℕ → ℚ) (hU : ∀ i, (U i : SequenceGerm) ∈ C) :
