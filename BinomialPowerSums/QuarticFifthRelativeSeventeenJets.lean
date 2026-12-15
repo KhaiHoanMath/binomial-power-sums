@@ -48,8 +48,10 @@ def quarticLaurentTuple : QuarticJetIndex → L :=
     (fun i => jet (ordinaryCompanion 4 1) i.val)
 
 private def quarticPrescribedIndex : QuarticJetIndex → JetIndex QuarticJet.labels
-  | .inl i => ⟨⟨⟨Label.ordinary 1,rfl⟩,0⟩,⟨i.val,by change i.val < 2; exact i.isLt⟩⟩
-  | .inr i => ⟨⟨⟨Label.ordinary 1,rfl⟩,1⟩,⟨i.val,by change i.val < 3; exact i.isLt⟩⟩
+  | .inl i => ⟨⟨⟨Label.ordinary 1,rfl⟩,⟨0,by decide⟩⟩,
+      ⟨i.val,by change i.val < 2; exact i.isLt⟩⟩
+  | .inr i => ⟨⟨⟨Label.ordinary 1,rfl⟩,⟨1,by decide⟩⟩,
+      ⟨i.val,by change i.val < 3; exact i.isLt⟩⟩
 
 private theorem quarticPrescribedIndex_injective : Function.Injective quarticPrescribedIndex := by
   intro a b h
@@ -61,12 +63,14 @@ private theorem quarticPrescribedIndex_injective : Function.Injective quarticPre
       exact Fin.ext (congrArg (fun p : JetIndex QuarticJet.labels => p.2.val) h)
     | inr j =>
       have he := congrArg (fun p : JetIndex QuarticJet.labels => p.1.2.val) h
-      norm_num [quarticPrescribedIndex] at he
+      change (0 : ℕ) = 1 at he
+      omega
   | inr i =>
     cases b with
     | inl j =>
       have he := congrArg (fun p : JetIndex QuarticJet.labels => p.1.2.val) h
-      norm_num [quarticPrescribedIndex] at he
+      change (1 : ℕ) = 0 at he
+      omega
     | inr j =>
       congr 1
       exact Fin.ext (congrArg (fun p : JetIndex QuarticJet.labels => p.2.val) h)

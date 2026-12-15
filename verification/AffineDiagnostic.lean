@@ -6,6 +6,8 @@ import BinomialPowerSums.QuarticRepresentativeDerivativeFields
 import BinomialPowerSums.FifthCompanionTranscendenceBasis
 import BinomialPowerSums.FifthCompanionShiftedJets
 import BinomialPowerSums.SeedLogQuarticBasis
+import BinomialPowerSums.QuarticJetGeneration
+import BinomialPowerSums.IndependentDerivativeBlocks
 
 -- SOURCE: BinomialPowerSums/QuarticFifthAugmentedJointContinuation.lean
 
@@ -291,6 +293,8 @@ def oldRingMap : OldRing →ₐ[K] Extension :=
   OldRing.val.codRestrict field.toSubalgebra fun x =>
     IntermediateField.algebra_adjoin_le_adjoin K _ (Origin.oldRing_le x.property)
 
+theorem oldRingMap_value (a : OldRing) : (oldRingMap a : Ambient) = (a : Ambient) := rfl
+
 theorem oldRingMap_injective : Function.Injective oldRingMap := by
   intro a b h
   apply Subtype.ext
@@ -335,6 +339,7 @@ theorem oldEmbedding_differential (x : QuarticCompanionFifthRelative.Extension) 
   change oldFractionMap ((DifferentialFraction.equivalence
       QuarticCompanionFifthTransport.jointComparison.symm) x′) = _
   rw [DifferentialFraction.equivalence_differential _ hs,oldFractionMap_differential]
+  rfl
 
 theorem oldEmbedding_jointMap (a : OldRing) :
     oldEmbedding (QuarticCompanionFifthTransport.jointMap a) = oldRingMap a := by
@@ -367,13 +372,27 @@ local instance : Algebra FifthSolutionRingComparison.OriginRing
 local instance : Algebra K (FractionRing FifthSolutionRingComparison.OriginRing) :=
   OreLocalization.instAlgebra (R₀ := K) (R := FifthSolutionRingComparison.OriginRing)
 
+private theorem fifthRingMap_value (a : FifthSolutionRingComparison.OriginRing) :
+    (QuarticCompanionFifthOriginBridge.Origin.fifthRingMap a : Ambient) =
+      QuarticFifthJoint.Origin.fifthInclusion (a : FifthSolutionField.Extension) := rfl
+
+private theorem copied_homogeneousEmbedding (x : FifthSolutionField.Extension) :
+    QuarticFifthJoint.Origin.copy
+      (FifthCompanionField.homogeneousEmbedding x : E) =
+      QuarticFifthJoint.Origin.fifthInclusion x := rfl
+
+private theorem oldRingMap_fifth (a : FifthSolutionRingComparison.OriginRing) :
+    oldRingMap (QuarticCompanionFifthOriginBridge.Origin.fifthRingMap a) =
+      fifthEmbedding (FifthCompanionField.homogeneousEmbedding a) := by
+  apply Subtype.ext
+  rw [oldRingMap_value,fifthRingMap_value,fifthEmbedding_value,copied_homogeneousEmbedding]
+
 theorem homogeneous_compatibility_ring (a : FifthSolutionRingComparison.OriginRing) :
     oldEmbedding (QuarticCompanionFifthOriginBridge.actualFifthEmbedding
       (a : FifthSolutionField.Extension)) =
-    fifthEmbedding (FifthCompanionField.homogeneousEmbedding a) := by
-  rw [QuarticCompanionFifthOriginBridge.actualFifthEmbedding_ring,oldEmbedding_jointMap]
-  apply Subtype.ext
-  rfl
+    fifthEmbedding (FifthCompanionField.homogeneousEmbedding a) :=
+  (congrArg oldEmbedding (QuarticCompanionFifthOriginBridge.actualFifthEmbedding_ring a)).trans
+    ((oldEmbedding_jointMap _).trans (oldRingMap_fifth a))
 
 /-- The common homogeneous fifth field has the same image through
 the old joint comparison and the literal fifth augmented embedding. -/
@@ -443,7 +462,8 @@ theorem quarticUnit_equation : derivative quarticUnit.val =
   rw [map_mul]
   congr 1
   all_goals
-    ext i j
+    apply Matrix.ext
+    intro i j
     exact oldEmbedding.commutes (QuarticCompanionAffine.augmentedMatrix i j)
 
 /-- The full quartic companion solution field inside the actual common field. -/
@@ -582,6 +602,9 @@ theorem fifthJetField_trdeg : Algebra.trdeg quarticField fifthJetField = 12 := b
   simpa only [fifthJetField,Fintype.card_prod,Fintype.card_fin,Nat.reduceMul,Nat.cast_ofNat]
     using QuarticRepresentativeDerivativeFields.independent_adjoin_trdeg
       fifthJetTuple twelve_fifth_jets_over_quartic
+
+local instance : Algebra quarticField (MvPolynomial (Fin 3 × Fin 4) quarticField) :=
+  AddMonoidAlgebra.algebra
 
 local instance : Algebra quarticField
     (FractionRing (MvPolynomial (Fin 3 × Fin 4) quarticField)) :=
@@ -807,7 +830,7 @@ theorem fifthDerivativeField_eq_fifthJetField :
   apply le_antisymm
   · apply IntermediateField.adjoin_le_iff.mpr
     rintro _ ⟨p,rfl⟩
-    simpa only [fifthDerivativeEmbedding_candidate] using
+    simpa only [fifthDerivativeJet,fifthJetField,fifthDerivativeEmbedding_candidate] using
       FifthCompanionDerivativeSource.image_mem_adjoin (B := quarticField)
         fifthDerivativeEmbedding (sourceDerivativeJet p)
   · apply IntermediateField.adjoin_le_iff.mpr
@@ -843,7 +866,7 @@ theorem sourceShiftedJets_generate (k : Fin 3 → ℕ) :
   · apply IntermediateField.adjoin_le_iff.mpr
     rintro _ ⟨p,rfl⟩
     exact (sourceShiftedJets k p).property
-  · rw [← FifthCompanionJets.twelve_laurent_jets_generate]
+  · apply le_trans (le_of_eq FifthCompanionJets.twelve_laurent_jets_generate.symm)
     apply IntermediateField.adjoin_le_iff.mpr
     rintro _ ⟨⟨j,i⟩,rfl⟩
     have hj := FifthCompanionShifted.jet_mem_shifted (ordinaryCompanion 5 j.val)
@@ -935,6 +958,9 @@ theorem twelve_shifted_fifth_jets_over_quartic (k : Fin 3 → ℕ) :
       (fun p : Fin 3 × Fin 4 => fifthDerivativeJet (p.1,k p.1+p.2.val)) :=
   (shiftedFifthJets_transcendenceBasis k).1.map'
     (f := fifthDerivativeField.val) fifthDerivativeField.val.injective
+
+local instance : Algebra quarticField (MvPolynomial (Fin 3 × Fin 4) quarticField) :=
+  AddMonoidAlgebra.algebra
 
 local instance : Algebra quarticField
     (FractionRing (MvPolynomial (Fin 3 × Fin 4) quarticField)) :=
@@ -1045,8 +1071,10 @@ def quarticLaurentTuple : QuarticJetIndex → L :=
     (fun i => jet (ordinaryCompanion 4 1) i.val)
 
 private def quarticPrescribedIndex : QuarticJetIndex → JetIndex QuarticJet.labels
-  | .inl i => ⟨⟨⟨Label.ordinary 1,rfl⟩,0⟩,⟨i.val,by change i.val < 2; exact i.isLt⟩⟩
-  | .inr i => ⟨⟨⟨Label.ordinary 1,rfl⟩,1⟩,⟨i.val,by change i.val < 3; exact i.isLt⟩⟩
+  | .inl i => ⟨⟨⟨Label.ordinary 1,rfl⟩,⟨0,by decide⟩⟩,
+      ⟨i.val,by change i.val < 2; exact i.isLt⟩⟩
+  | .inr i => ⟨⟨⟨Label.ordinary 1,rfl⟩,⟨1,by decide⟩⟩,
+      ⟨i.val,by change i.val < 3; exact i.isLt⟩⟩
 
 private theorem quarticPrescribedIndex_injective : Function.Injective quarticPrescribedIndex := by
   intro a b h
@@ -1058,12 +1086,14 @@ private theorem quarticPrescribedIndex_injective : Function.Injective quarticPre
       exact Fin.ext (congrArg (fun p : JetIndex QuarticJet.labels => p.2.val) h)
     | inr j =>
       have he := congrArg (fun p : JetIndex QuarticJet.labels => p.1.2.val) h
-      norm_num [quarticPrescribedIndex] at he
+      change (0 : ℕ) = 1 at he
+      omega
   | inr i =>
     cases b with
     | inl j =>
       have he := congrArg (fun p : JetIndex QuarticJet.labels => p.1.2.val) h
-      norm_num [quarticPrescribedIndex] at he
+      change (1 : ℕ) = 0 at he
+      omega
     | inr j =>
       congr 1
       exact Fin.ext (congrArg (fun p : JetIndex QuarticJet.labels => p.2.val) h)
@@ -1190,6 +1220,205 @@ theorem seventeen_laurent_jets_independent : AlgebraicIndependent K mixedLaurent
   convert h using 1
   funext p
   exact (mixedJetTuple_value p).symm
+
+end
+end BinomialPowerSums.QuarticFifthAugmentedRelative
+
+
+-- SOURCE: BinomialPowerSums/QuarticFifthRelativeMixedDerivativeField.lean
+
+/-!
+# The complete ordinary quartic/fifth derivative field has degree seventeen
+
+The prescribed two quartic seed jets, three quartic companion jets and
+three fifth-power quartets rationally generate every derivative in both
+canonical families. Their simultaneous independence gives the exact
+complete mixed derivative field and its rational presentation.
+-/
+
+namespace BinomialPowerSums.QuarticFifthAugmentedRelative
+
+open RelativePeriodAlgebra FifthComplex CompanionJets Companions
+open scoped LaurentSeries RatFunc
+noncomputable section
+attribute [local instance 2000] Ring.toIntAlgebra
+attribute [local instance] rationalParameter rationalAlgebra parameter
+set_option backward.isDefEq.respectTransparency false
+set_option maxHeartbeats 400000
+set_option synthInstance.maxHeartbeats 30000
+
+/-- The prescribed five quartic coordinates generate all quartic derivatives. -/
+theorem quarticLaurentTuple_generates :
+    IntermediateField.adjoin K (Set.range quarticLaurentTuple) =
+      jetField QuarticJet.labels := by
+  apply le_antisymm
+  · apply IntermediateField.adjoin_le_iff.mpr
+    rintro _ ⟨p,rfl⟩
+    cases p with
+    | inl i =>
+      exact IntermediateField.subset_adjoin K _
+        ⟨⟨⟨Label.ordinary 1,rfl⟩,⟨0,by decide⟩⟩,Set.mem_univ _,i.val,rfl⟩
+    | inr i =>
+      exact IntermediateField.subset_adjoin K _
+        ⟨⟨⟨Label.ordinary 1,rfl⟩,⟨1,by decide⟩⟩,Set.mem_univ _,i.val,rfl⟩
+  · apply IntermediateField.adjoin_le_iff.mpr
+    rintro _ ⟨⟨⟨l,hl⟩,j⟩,_,n,rfl⟩
+    have he : l = Label.ordinary 1 := hl
+    subst l
+    have hm := QuarticJet.initial_mem (Label.ordinary 1)
+      (by simp [QuarticJet.triple]) j n
+    apply IntermediateField.adjoin.mono K _ _ (show
+      Set.range (fun i : Fin ((Label.ordinary 1).depth j) =>
+        jet ((Label.ordinary 1).companion j) i.val) ⊆ Set.range quarticLaurentTuple from ?_) hm
+    rintro _ ⟨i,rfl⟩
+    change Fin 2 at j
+    fin_cases j
+    · exact ⟨Sum.inl i,rfl⟩
+    · exact ⟨Sum.inr i,rfl⟩
+
+/-- The actual Laurent-series field containing every derivative of every
+canonical companion of the ordinary fourth and fifth powers. -/
+def mixedDerivativeField : IntermediateField K L :=
+  FifthCompanionJets.Field ⊔ jetField QuarticJet.labels
+
+local instance : Algebra K mixedDerivativeField := mixedDerivativeField.toSubalgebra.algebra
+
+/-- The seventeen prescribed original derivatives generate the full mixed
+canonical derivative field rationally. -/
+theorem mixedLaurentTuple_generates :
+    IntermediateField.adjoin K (Set.range mixedLaurentTuple) = mixedDerivativeField := by
+  rw [mixedLaurentTuple,Set.Sum.elim_range,IntermediateField.adjoin_union,
+    FifthCompanionJets.twelve_laurent_jets_generate,quarticLaurentTuple_generates]
+  rfl
+
+/-- Exact transcendence degree for the complete ordinary quartic/fifth collection. -/
+theorem mixedDerivativeField_trdeg : Algebra.trdeg K mixedDerivativeField = 17 := by
+  rw [← mixedLaurentTuple_generates]
+  simpa only [Fintype.card_sum,Fintype.card_prod,Fintype.card_fin,
+    Nat.reduceAdd,Nat.reduceMul,Nat.cast_ofNat] using
+      QuarticRepresentativeDerivativeFields.independent_adjoin_trdeg
+        mixedLaurentTuple seventeen_laurent_jets_independent
+
+local instance : Algebra K (FractionRing (MvPolynomial MixedJetIndex K)) :=
+  OreLocalization.instAlgebra (R₀ := K) (R := MvPolynomial MixedJetIndex K)
+
+/-- The complete mixed derivative field is rational in exactly the
+seventeen specified original initial derivatives. -/
+def mixedDerivativeRationalEquiv :
+    FractionRing (MvPolynomial MixedJetIndex K) ≃ₐ[K] mixedDerivativeField :=
+  seventeen_laurent_jets_independent.aevalEquivField.trans
+    (IntermediateField.equivOfEq mixedLaurentTuple_generates)
+
+end
+end BinomialPowerSums.QuarticFifthAugmentedRelative
+
+
+-- SOURCE: BinomialPowerSums/QuarticFifthRelativeMixedDerivativeIncrements.lean
+
+/-!
+# Exact successive degrees for the complete ordinary quartic/fifth collection
+
+Every ordering of the five canonical rows has the prescribed increments:
+four for each fifth-power companion, two for the quartic seed, and three
+for the quartic positive companion. The proof uses the jointly independent
+seventeen initial jets and the separate rational generation of every row.
+-/
+
+namespace BinomialPowerSums.QuarticFifthAugmentedRelative
+
+open RelativePeriodAlgebra FifthComplex CompanionJets Companions
+open scoped LaurentSeries RatFunc
+noncomputable section
+attribute [local instance 2000] Ring.toIntAlgebra
+attribute [local instance] rationalParameter rationalAlgebra parameter
+set_option backward.isDefEq.respectTransparency false
+set_option maxHeartbeats 400000
+
+abbrev MixedRow := Fin 3 ⊕ Fin 2
+
+def mixedRows : MixedRow → ℕ → L :=
+  Sum.elim (fun j n => jet (ordinaryCompanion 5 j.val) n)
+    (fun j n => jet (ordinaryCompanion 4 j.val) n)
+
+def mixedRowLength : MixedRow → ℕ
+  | .inl _ => 4
+  | .inr j => Fin.cases 2 (fun _ => 3) j
+
+private def mixedInitialIndex (z : Σ r, Fin (mixedRowLength r)) : MixedJetIndex := by
+  rcases z with ⟨r,k⟩
+  cases r with
+  | inl j => exact .inl (j,k)
+  | inr j =>
+    cases j using Fin.cases with
+    | zero => exact .inr (.inl k)
+    | succ j => exact .inr (.inr k)
+
+private def mixedInitialRow : MixedJetIndex → Σ r, Fin (mixedRowLength r)
+  | .inl (j,k) => ⟨.inl j,k⟩
+  | .inr (.inl k) => ⟨.inr 0,k⟩
+  | .inr (.inr k) => ⟨.inr 1,k⟩
+
+private theorem mixedInitialIndex_leftInverse :
+    Function.LeftInverse mixedInitialRow mixedInitialIndex := by
+  rintro ⟨r,k⟩
+  cases r with
+  | inl j => rfl
+  | inr j =>
+    cases j using Fin.cases with
+    | zero => rfl
+    | succ j =>
+      have hj : j = 0 := Subsingleton.elim _ _
+      subst j
+      rfl
+
+private theorem mixedInitialIndex_value (z : Σ r, Fin (mixedRowLength r)) :
+    mixedLaurentTuple (mixedInitialIndex z) = mixedRows z.1 z.2.val := by
+  rcases z with ⟨r,k⟩
+  cases r with
+  | inl j => rfl
+  | inr j =>
+    cases j using Fin.cases with
+    | zero => rfl
+    | succ j =>
+      have hj : j = 0 := Subsingleton.elim _ _
+      subst j
+      rfl
+
+theorem mixedInitialBlocks_independent :
+    AlgebraicIndependent K (fun z : Σ r, Fin (mixedRowLength r) => mixedRows z.1 z.2.val) := by
+  have h := seventeen_laurent_jets_independent.comp mixedInitialIndex
+    mixedInitialIndex_leftInverse.injective
+  convert h using 1
+  funext z
+  exact (mixedInitialIndex_value z).symm
+
+theorem mixedRows_generate (r : MixedRow) (n : ℕ) :
+    mixedRows r n ∈ IntermediateField.adjoin K
+      (Set.range (fun i : Fin (mixedRowLength r) => mixedRows r i.val)) := by
+  cases r with
+  | inl j =>
+    simpa only [mixedRows,mixedRowLength,Sum.elim_inl,Nat.zero_add] using
+      FifthCompanionShifted.jet_mem_shifted (ordinaryCompanion 5 j.val)
+        ((Label.ordinary 2).companion_mem j)
+        (companion_not_eventually_zero (Label.ordinary 2) j) 0 n
+  | inr j =>
+    cases j using Fin.cases with
+    | zero =>
+      exact QuarticJet.initial_mem (Label.ordinary 1)
+        (by simp [QuarticJet.triple]) (0 : Fin 2) n
+    | succ j =>
+      have hj : j = 0 := Subsingleton.elim _ _
+      subst j
+      exact QuarticJet.initial_mem (Label.ordinary 1)
+        (by simp [QuarticJet.triple]) (1 : Fin 2) n
+
+/-- Every ordering has exact successive degrees four, four, four, two,
+and three for the indicated canonical rows. No injectivity assumption on
+the ordering is required for these individual relative-degree equalities. -/
+theorem mixed_derivative_increments (ord : MixedRow → ℕ) :
+    Increments K mixedRows ord mixedRowLength :=
+  increments_of_independent_initials mixedRows mixedRowLength
+    mixedInitialBlocks_independent mixedRows_generate ord
 
 end
 end BinomialPowerSums.QuarticFifthAugmentedRelative

@@ -7,6 +7,7 @@ import BinomialPowerSums.GeneralCompanionAnchorInfinite
 import BinomialPowerSums.GeneralCompanionAnchorPositive
 import BinomialPowerSums.GeneralCompanionAnchorStage
 import BinomialPowerSums.GeneralCompanionAnchorTower
+import BinomialPowerSums.IndependentDerivativeBlocks
 import BinomialPowerSums.InfiniteCompanionGermFields
 import BinomialPowerSums.MixedCompanionGermFields
 import BinomialPowerSums.MixedCompanionNineGerms
@@ -39,6 +40,8 @@ import BinomialPowerSums.QuarticFifthRelativeEmbedding
 import BinomialPowerSums.QuarticFifthRelativeField
 import BinomialPowerSums.QuarticFifthRelativeGroup
 import BinomialPowerSums.QuarticFifthRelativeJets
+import BinomialPowerSums.QuarticFifthRelativeMixedDerivativeField
+import BinomialPowerSums.QuarticFifthRelativeMixedDerivativeIncrements
 import BinomialPowerSums.QuarticFifthRelativeRestriction
 import BinomialPowerSums.QuarticFifthRelativeSeventeenJets
 import BinomialPowerSums.QuarticFifthRelativeStabilizer
@@ -426,6 +429,7 @@ run_cmd do
     `BinomialPowerSums.GeneralCompanionAnchorPositive,
     `BinomialPowerSums.GeneralCompanionAnchorStage,
     `BinomialPowerSums.GeneralCompanionAnchorTower,
+    `BinomialPowerSums.IndependentDerivativeBlocks,
     `BinomialPowerSums.InfiniteCompanionGermFields,
     `BinomialPowerSums.MixedCompanionGermFields,
     `BinomialPowerSums.MixedCompanionNineGerms,
@@ -458,6 +462,8 @@ run_cmd do
     `BinomialPowerSums.QuarticFifthRelativeField,
     `BinomialPowerSums.QuarticFifthRelativeGroup,
     `BinomialPowerSums.QuarticFifthRelativeJets,
+    `BinomialPowerSums.QuarticFifthRelativeMixedDerivativeField,
+    `BinomialPowerSums.QuarticFifthRelativeMixedDerivativeIncrements,
     `BinomialPowerSums.QuarticFifthRelativeRestriction,
     `BinomialPowerSums.QuarticFifthRelativeSeventeenJets,
     `BinomialPowerSums.QuarticFifthRelativeStabilizer,

@@ -1592,3 +1592,6 @@ example : AlgebraicIndependent (PrimeJet.field PrimeJet.seeds)
 #check QuarticFifthAugmentedRelative.shiftedFifthJets_transcendenceBasis
 #check QuarticFifthAugmentedRelative.seventeen_laurent_jets_independent
 #check QuarticFifthAugmentedRelative.mixedJetField_trdeg
+#check QuarticFifthAugmentedRelative.mixedDerivativeField_trdeg
+#check QuarticFifthAugmentedRelative.mixed_derivative_increments
+#check CompanionJets.increments_of_independent_initials

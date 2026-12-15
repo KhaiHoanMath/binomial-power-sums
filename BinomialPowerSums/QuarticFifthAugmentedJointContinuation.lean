@@ -283,6 +283,8 @@ def oldRingMap : OldRing →ₐ[K] Extension :=
   OldRing.val.codRestrict field.toSubalgebra fun x =>
     IntermediateField.algebra_adjoin_le_adjoin K _ (Origin.oldRing_le x.property)
 
+theorem oldRingMap_value (a : OldRing) : (oldRingMap a : Ambient) = (a : Ambient) := rfl
+
 theorem oldRingMap_injective : Function.Injective oldRingMap := by
   intro a b h
   apply Subtype.ext
@@ -327,6 +329,7 @@ theorem oldEmbedding_differential (x : QuarticCompanionFifthRelative.Extension) 
   change oldFractionMap ((DifferentialFraction.equivalence
       QuarticCompanionFifthTransport.jointComparison.symm) x′) = _
   rw [DifferentialFraction.equivalence_differential _ hs,oldFractionMap_differential]
+  rfl
 
 theorem oldEmbedding_jointMap (a : OldRing) :
     oldEmbedding (QuarticCompanionFifthTransport.jointMap a) = oldRingMap a := by
@@ -359,13 +362,27 @@ local instance : Algebra FifthSolutionRingComparison.OriginRing
 local instance : Algebra K (FractionRing FifthSolutionRingComparison.OriginRing) :=
   OreLocalization.instAlgebra (R₀ := K) (R := FifthSolutionRingComparison.OriginRing)
 
+private theorem fifthRingMap_value (a : FifthSolutionRingComparison.OriginRing) :
+    (QuarticCompanionFifthOriginBridge.Origin.fifthRingMap a : Ambient) =
+      QuarticFifthJoint.Origin.fifthInclusion (a : FifthSolutionField.Extension) := rfl
+
+private theorem copied_homogeneousEmbedding (x : FifthSolutionField.Extension) :
+    QuarticFifthJoint.Origin.copy
+      (FifthCompanionField.homogeneousEmbedding x : E) =
+      QuarticFifthJoint.Origin.fifthInclusion x := rfl
+
+private theorem oldRingMap_fifth (a : FifthSolutionRingComparison.OriginRing) :
+    oldRingMap (QuarticCompanionFifthOriginBridge.Origin.fifthRingMap a) =
+      fifthEmbedding (FifthCompanionField.homogeneousEmbedding a) := by
+  apply Subtype.ext
+  rw [oldRingMap_value,fifthRingMap_value,fifthEmbedding_value,copied_homogeneousEmbedding]
+
 theorem homogeneous_compatibility_ring (a : FifthSolutionRingComparison.OriginRing) :
     oldEmbedding (QuarticCompanionFifthOriginBridge.actualFifthEmbedding
       (a : FifthSolutionField.Extension)) =
-    fifthEmbedding (FifthCompanionField.homogeneousEmbedding a) := by
-  rw [QuarticCompanionFifthOriginBridge.actualFifthEmbedding_ring,oldEmbedding_jointMap]
-  apply Subtype.ext
-  rfl
+    fifthEmbedding (FifthCompanionField.homogeneousEmbedding a) :=
+  (congrArg oldEmbedding (QuarticCompanionFifthOriginBridge.actualFifthEmbedding_ring a)).trans
+    ((oldEmbedding_jointMap _).trans (oldRingMap_fifth a))
 
 /-- The common homogeneous fifth field has the same image through
 the old joint comparison and the literal fifth augmented embedding. -/

@@ -15,14 +15,11 @@ jobs:
       matrix:
         module:
           - GeneralCompanionAnchorGerms
-          - FifthCompanionRelativeOrbit
-          - QuarticFifthRelativeCompanionSource
-          - QuarticFifthRelativeDerivativeField
-          - QuarticCompanionFifthActualDerivativeField
+          - IndependentDerivativeBlocks
           - QuarticFifthAugmentedJointContinuation
           - QuarticFifthRelativeAugmentedAction
           - QuarticFifthRelativeAugmentedDerivativeField
-          - QuarticFifthRelativeSeventeenJets
+          - QuarticFifthRelativeMixedDerivativeIncrements
     steps:
       - uses: actions/checkout@v6
       - name: Install pinned Lean
@@ -55,7 +52,7 @@ jobs:
           restore-keys: period-lean-v1-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-
       - name: Prepare full affine diagnostic dependencies
         if: matrix.module == 'QuarticFifthRelativeAugmentedDerivativeField'
-        run: lake --wfail build BinomialPowerSums.QuarticCompanionFifthOriginBridgeContinuation BinomialPowerSums.QuarticFifthRelativeAffineCriterion BinomialPowerSums.FifthCompanionRelativeOrbit
+        run: lake --wfail build BinomialPowerSums.QuarticCompanionFifthOriginBridgeContinuation BinomialPowerSums.QuarticFifthRelativeAffineCriterion BinomialPowerSums.FifthCompanionRelativeOrbit BinomialPowerSums.IndependentDerivativeBlocks
       - name: Check the full affine proof bundle for diagnostics
         if: matrix.module == 'QuarticFifthRelativeAugmentedDerivativeField'
         continue-on-error: true
@@ -82,6 +79,7 @@ jobs:
               "GeneralCompanionAnchorPositive",
               "GeneralCompanionAnchorStage",
               "GeneralCompanionAnchorTower",
+              "IndependentDerivativeBlocks",
               "InfiniteCompanionGermFields",
               "MixedCompanionGermFields",
               "MixedCompanionNineGerms",
@@ -114,6 +112,8 @@ jobs:
               "QuarticFifthRelativeField",
               "QuarticFifthRelativeGroup",
               "QuarticFifthRelativeJets",
+              "QuarticFifthRelativeMixedDerivativeField",
+              "QuarticFifthRelativeMixedDerivativeIncrements",
               "QuarticFifthRelativeRestriction",
               "QuarticFifthRelativeSeventeenJets",
               "QuarticFifthRelativeStabilizer",

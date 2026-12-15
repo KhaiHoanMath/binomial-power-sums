@@ -54,6 +54,9 @@ theorem fifthJetField_trdeg : Algebra.trdeg quarticField fifthJetField = 12 := b
     using QuarticRepresentativeDerivativeFields.independent_adjoin_trdeg
       fifthJetTuple twelve_fifth_jets_over_quartic
 
+local instance : Algebra quarticField (MvPolynomial (Fin 3 × Fin 4) quarticField) :=
+  AddMonoidAlgebra.algebra
+
 local instance : Algebra quarticField
     (FractionRing (MvPolynomial (Fin 3 × Fin 4) quarticField)) :=
   OreLocalization.instAlgebra (R₀ := quarticField) (R := MvPolynomial (Fin 3 × Fin 4) quarticField)

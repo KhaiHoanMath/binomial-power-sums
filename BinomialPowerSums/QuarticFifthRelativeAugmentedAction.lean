@@ -51,7 +51,8 @@ theorem quarticUnit_equation : derivative quarticUnit.val =
   rw [map_mul]
   congr 1
   all_goals
-    ext i j
+    apply Matrix.ext
+    intro i j
     exact oldEmbedding.commutes (QuarticCompanionAffine.augmentedMatrix i j)
 
 /-- The full quartic companion solution field inside the actual common field. -/

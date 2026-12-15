@@ -92,11 +92,12 @@ theorem valueField_le_iff {ι κ μ : Type*} [Fintype ι] [Fintype κ]
     (hU : ∀ i, (U i : SequenceGerm) ∈ germSpan C)
     (hV : ∀ i, (V i : SequenceGerm) ∈ germSpan C) :
     valueField U ≤ valueField V ↔ germSpan U ≤ germSpan V := by
-  have hW : ∀ i, (Sum.elim U V i : SequenceGerm) ∈ germSpan C := by
+  let W : ι ⊕ κ → ℕ → ℚ := Sum.elim U V
+  have hW : ∀ i, (W i : SequenceGerm) ∈ germSpan C := by
     rintro (i|i)
     · exact hU i
     · exact hV i
-  obtain ⟨t,ht⟩ := finite_canonical_support C (Sum.elim U V) hW
+  obtain ⟨t,ht⟩ := finite_canonical_support C W hW
   exact MixedCompanionGermFields.valueField_le_iff (fun k : t => C k.val)
     (hC.comp Subtype.val Subtype.val_injective) U V
     (fun i => ht (Sum.inl i)) (fun i => ht (Sum.inr i))
@@ -118,11 +119,12 @@ theorem series_mem_valueField_iff {ι κ : Type*} [Fintype ι]
     (U : ι → ℕ → ℚ) (hU : ∀ i, (U i : SequenceGerm) ∈ germSpan C)
     (u : ℕ → ℚ) (hu : (u : SequenceGerm) ∈ germSpan C) :
     series u ∈ valueField U ↔ (u : SequenceGerm) ∈ germSpan U := by
-  have hW : ∀ i : Option ι, (i.elim u U : SequenceGerm) ∈ germSpan C := by
+  let W : Option ι → ℕ → ℚ := fun i => i.elim u U
+  have hW : ∀ i : Option ι, (W i : SequenceGerm) ∈ germSpan C := by
     rintro (_|i)
     · exact hu
     · exact hU i
-  obtain ⟨t,ht⟩ := finite_canonical_support C (fun i : Option ι => i.elim u U) hW
+  obtain ⟨t,ht⟩ := finite_canonical_support C W hW
   exact MixedCompanionGermFields.series_mem_valueField_iff (fun k : t => C k.val)
     (hC.comp Subtype.val Subtype.val_injective) U (fun i => ht (some i)) u (ht none)
 

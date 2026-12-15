@@ -87,7 +87,7 @@ theorem fifthDerivativeField_eq_fifthJetField :
   apply le_antisymm
   · apply IntermediateField.adjoin_le_iff.mpr
     rintro _ ⟨p,rfl⟩
-    simpa only [fifthDerivativeEmbedding_candidate] using
+    simpa only [fifthDerivativeJet,fifthJetField,fifthDerivativeEmbedding_candidate] using
       FifthCompanionDerivativeSource.image_mem_adjoin (B := quarticField)
         fifthDerivativeEmbedding (sourceDerivativeJet p)
   · apply IntermediateField.adjoin_le_iff.mpr
@@ -123,7 +123,7 @@ theorem sourceShiftedJets_generate (k : Fin 3 → ℕ) :
   · apply IntermediateField.adjoin_le_iff.mpr
     rintro _ ⟨p,rfl⟩
     exact (sourceShiftedJets k p).property
-  · rw [← FifthCompanionJets.twelve_laurent_jets_generate]
+  · apply le_trans (le_of_eq FifthCompanionJets.twelve_laurent_jets_generate.symm)
     apply IntermediateField.adjoin_le_iff.mpr
     rintro _ ⟨⟨j,i⟩,rfl⟩
     have hj := FifthCompanionShifted.jet_mem_shifted (ordinaryCompanion 5 j.val)
@@ -215,6 +215,9 @@ theorem twelve_shifted_fifth_jets_over_quartic (k : Fin 3 → ℕ) :
       (fun p : Fin 3 × Fin 4 => fifthDerivativeJet (p.1,k p.1+p.2.val)) :=
   (shiftedFifthJets_transcendenceBasis k).1.map'
     (f := fifthDerivativeField.val) fifthDerivativeField.val.injective
+
+local instance : Algebra quarticField (MvPolynomial (Fin 3 × Fin 4) quarticField) :=
+  AddMonoidAlgebra.algebra
 
 local instance : Algebra quarticField
     (FractionRing (MvPolynomial (Fin 3 × Fin 4) quarticField)) :=
