@@ -65,6 +65,10 @@ theorem mixedLaurentTuple_generates :
     FifthCompanionJets.twelve_laurent_jets_generate,quarticLaurentTuple_generates]
   rfl
 
+local instance : Algebra K
+    (IntermediateField.adjoin K (Set.range mixedLaurentTuple)) :=
+  (IntermediateField.adjoin K (Set.range mixedLaurentTuple)).toSubalgebra.algebra
+
 /-- Exact transcendence degree for the complete ordinary quartic/fifth collection. -/
 theorem mixedDerivativeField_trdeg : Algebra.trdeg K mixedDerivativeField = 17 := by
   calc
