@@ -1,6 +1,6 @@
 # Lean proofs for the revised manuscript
 
-For the current statements, go to the [sharp-order report](formalization-derivative-separation-2026-12-15.md) or the [table of results](#scope-of-the-lean-proofs).
+For the current statements, go to the [report on Galois actions and simultaneous derivatives](formalization-seed-actions-2026-12-15.md) or the [table of results](#scope-of-the-lean-proofs).
 
 The [13 December formalization update](formalization-2026-12-13.md)
 records the new cubic compactifications, unrestricted companion linear
@@ -57,10 +57,10 @@ in `Label.ordinary s` or `Label.alternating s` is $s=r-3$.
 
 | Revised result | What Lean proves without additional mathematical hypotheses |
 | --- | --- |
-| Theorem 1.4 | Exact grades and geometric origin, sharp seed orders over $\mathbb Q(z)$ and $\mathbb C(z)$ for every $r\ge2$, both canonical solution spans, the rational representative dichotomy and seed simplicity over both fields. No pair of nonzero differential operators over $\mathbb C(z)$ of strictly lower orders can annihilate the seed in succession. The general classical Galois images remain open. |
-| Theorem 1.5 | Two variable ordinary exponents at every positive index over the entire seed derivative field, with compatible individual rows and separated alternating batches. Complete prescribed nine-space bases for $F_3,F_4,F_p,F_q,T_3,T_4,T_5,T_u,T_v$ with $5\le p<q$ and $6\le u<v$, including the explicit twenty-one-generator case. Every last companion of both signs is also covered. The ordinary tower can retain all exponents at one positive index and two admissible rows at every higher index, together with individually prescribed signed rows. The mixed variable-index theorem combines arbitrary ordinary families (one positive companion per distinct exponent at least five) with up to six signed companions at distinct signed exponents and independently chosen admissible indices. Arbitrary finite signed sizes have one cutoff uniform over the ordinary family and both index choices. Finite-prefix changes are covered; repeated signed tails have a signed base of at most six distinct exponents, two distinct admissible signed rows at each tail index, and ordinary indices in their recurrence-basis ranges. Any fixed finite adjunction, including the entire derivative fields of finitely many labeled recurrence families, preserves uniform independence of sufficiently large ordinary or signed tuples at distinct exponents. Every positive companion at one prescribed ordinary exponent at least five can be retained with one independently prescribed positive companion at each of an arbitrary, possibly infinite, family of other distinct ordinary exponents at least five, over all derivatives of the labeled seeds at exponents at least three. Arbitrary finite rational mixtures of the nine full spaces, or in the entire infinite anchor-plus-background-and-seed span, have rational value fields of degree equal to germ rank, with exact membership, inclusion, equality, and relative-degree criteria. The unrestricted assertion involving all intermediate companions remains unformalized. |
-| Proposition 11.3 | A single projective middle-degree realization for each entire seed and minimal scalar module in degree at most $r-2$, positive when $r\ge3$. Sharp smooth projective realizations at exponents two and three. For every exponent at least two, the entire seed connection and its actual least scalar module have a finite filtration by projective cohomological subquotients with degree equal to relative dimension and at most $r-2$, without assuming seed simplicity. Finite projective embeddings are retained over the original parameter field. The simple actual quartic and fifth-power cases have degrees in $[1,2]$ and $[1,3]$. Complete formal nilpotent-residue solution spaces and the exact residue/variation-kernel comparison are now proved. Their identification with geometric local monodromy and general sharp minimality remain unformalized. |
-| Theorem 12.1 | Arbitrary finite quartic–fifth mixtures have rational derivative fields of degree $3d_4-e+4d_5$ with complete successive derivative bases. Arbitrary finite quartic representative families have rational complete derivative fields of degree $3d-e$; their exact successive relative degrees and initial-jet transcendence bases hold in every order. Arbitrary finite interleavings of ordinary cubic, ordinary quartic, and alternating-cubic representatives give degree $2d_3+3d_4-e_4+2\delta$, again with exact successive degrees and complete initial-jet transcendence bases in every order. Dependent families, zero germs, empty families, and finite-prefix changes are included. The exact cubic/quartic basis, higher derivative-pair independence, and full symplectic Galois image of the actual fifth-power seed equation. Any finite family of rational fifth-power solutions has a rational complete derivative field over $\mathbb C(z)$ of transcendence degree four times its rational germ-span dimension. Independent solution germs admit four consecutive derivative coordinates per representative, with arbitrary individual starts. The whole fifth-power field also coexists with specified infinite mixed companion towers. The actual augmented homogeneous-plus-two-companion system has full affine differential Galois group $(\mathbb C^4\times\mathbb C^4)\rtimes\operatorname{Sp}_4(\mathbb C)$. The fifth seed has exact relative derivative degree four over the complete homogeneous quartic factor and over the complete augmented quartic factor containing the first companion; every shifted quartet gives rational coordinates, and the full relative symplectic action is proved. The actual augmented origin factor is transported onto this base by a differential field map. All three fifth companions have relative derivative degree twelve over that augmented quartic factor, with arbitrary independently shifted quartets as rational coordinates. The complete canonical ordinary quartic–fifth derivative field in the original Laurent-series field is rational of degree seventeen, with the prescribed seventeen initial derivatives and exact successive increments two, three, four, four, and four in every order. Complete bases and exact successive relative degrees for arbitrary higher-exponent collections remain unformalized. |
+| Theorem 1.4 | Exact grades and geometric origin, sharp seed orders, both canonical Taylor spans, the rational representative dichotomy and seed simplicity. Both signs have faithful irreducible Galois representations and complete Jordan bases at zero for every $r\ge2$. Full groups are proved for both signs at $r=2,3$ and for the ordinary quartic and fifth-power equations. The remaining higher-rank identifications are open. |
+| Theorem 1.5 | Every last companion, two changing ordinary rows per positive index with compatible extra rows, and complete bases in nine simultaneous spaces. One signed row per distinct exponent can be included with the ordinary family. For signed rows over the seed derivative field, all first rows and all terminal rows are allowed, with at most two nonterminal exponents per fixed index above one. Complete signed bases at exponents three through seven and any two larger exponents are covered. Ordinary quotient coordinates are independent across distinct exponents. Arbitrary repeated intermediate indices across both signs remain open. |
+| Proposition 11.3 | Full smooth affine seed realizations in degree $r-2$, a single smooth projective realization in degree at most $r-2$, and sharp geometric degrees for $r=2,3$. The exact ramified local index is $r-1$ for both signs. The geometric lower bound for $r\ge4$ retains the positive-degree comparison. |
+| Theorem 12.1 | Arbitrary derivative pairs of each seed, all consecutive pairs for every nonzero homogeneous solution, and simultaneous first pairs of all odd ordinary seeds, the ordinary quartic and the alternating cubic. Arbitrary mixtures admit exact linear ranks modulo rational functions and separation of differential fields. Complete transcendence bases and successive degrees hold for quartic–fifth mixtures and for three-family mixtures of the two cubics and ordinary quartic. The full general tuple is linearly independent. Its algebraic independence and general higher relative degrees remain open. |
 | Theorem A.3 | The four degree bounds, existence at degree $D_*$ with all required row factors, and the upper bound for the primitive degree. |
 | Proposition A.4 | The prescribed coefficient and certificate divisibilities at all negative rows and the support of the pure row factors. |
 
@@ -68,6 +68,8 @@ The results on the cubics and Appendix A do not require the general
 monodromy or relative transcendence degree hypotheses.
 
 ## Section 9. Jordan chains
+
+[SeedJordanKernel](../BinomialPowerSums/SeedJordanKernel.lean) gives the full Jordan bases on the formal solution kernels. [SeedGaloisOrigin](../BinomialPowerSums/SeedGaloisOrigin.lean) realizes the same block patterns inside the differential automorphisms of the generated fields. For ordinary rows the blocks have lengths $r-1-2j>0$ at even $j$, all with eigenvalue one. Alternating rows have all positive lengths with eigenvalue $(-1)^j$. [SeedJordanCriterion](../BinomialPowerSums/SeedJordanCriterion.lean) isolates the remaining hypotheses for a symplectic image. [SeedJordanPrime](../BinomialPowerSums/SeedJordanPrime.lean) and [SeedJordanTwicePrime](../BinomialPowerSums/SeedJordanTwicePrime.lean) prove irreducibility under the unipotents for ordinary $r=4p-1$ and alternating $r=2p$ with $p$ prime.
 
 [TensorChains](../BinomialPowerSums/TensorChains.lean) works with the actual
 arrays indexed by two copies of `Fin r`. It constructs the chains and
@@ -193,6 +195,8 @@ also proves bijective factorial restoration and the complete formal local
 Bessel classification for every exponent. The general solution-space proof now uses polynomial jet relations and the indicial dimension bound.
 
 ## Proposition 11.3. Middle cohomology
+
+For either minimal seed equation the least exponent annihilating the nilpotent residue after ramification is $r-1$. On the cover $z=t^e$ the ordinary equation has a full logarithmic solution system for every $e>0$. For the alternating equation this holds exactly when $r\le3$ or $e$ is even. [SeedRamifiedClassification](../BinomialPowerSums/SeedRamifiedClassification.lean) proves both directions. [SeedRamifiedMiddle](../BinomialPowerSums/SeedRamifiedMiddle.lean) spells out the required geometric monodromy bound in degrees $0<j<r-2$.
 
 The [literal generic hypersurfaces](formalization-unbounded-2026-12-13.md#the-literal-generic-hypersurfaces)
 are smooth, integral and nonempty for every exponent $r\ge2$, with
@@ -376,7 +380,15 @@ and sharp minimality to the positive-degree residue comparison.
 ## Theorems 1.5 and 12.1. Companion derivatives
 
 
-### Current prescribed mixed endpoints
+### Prescribed rows and simultaneous derivatives
+
+[SignedFreedomSchedule](../BinomialPowerSums/SignedFreedomSchedule.lean) treats finite and infinite choices. At exponent $r$, choose any subset of $1\le j<\lfloor r/2\rfloor$. At each $j\ge2$, at most two exponents may occur both at $j$ and at a larger chosen index. These rows are independent over the entire seed derivative field. In particular, a single positive index per distinct signed exponent has no cardinality, gap or cutoff condition. [SignedFreedomSpaces](../BinomialPowerSums/SignedFreedomSpaces.lean) gives 19 generators for the seven full alternating spaces at $3,\ldots,9$. [SignedFreedomGerms](../BinomialPowerSums/SignedFreedomGerms.lean) gives the corresponding value-field and germ-rank statements.
+
+[SeedMixtureSchedules](../BinomialPowerSums/SeedMixtureSchedules.lean) keeps these schedules together with the seed and first derivative at all odd ordinary exponents, the ordinary quartic and the alternating cubic, and one arbitrary derivative of every remaining seed. Its mixed-sign version uses [SignedFreedomMixed](../BinomialPowerSums/SignedFreedomMixed.lean). The separate [ordinary quotient theorem](../BinomialPowerSums/OrdinarySecondDigitCoordinates.lean) handles a nonconstant rational expression in the normalized ordinary companion series at each distinct exponent.
+
+For arbitrary finite observations that are sums across labels, [SeedMixtureObserved](../BinomialPowerSums/SeedMixtureObserved.lean) recovers every component derivative by affine linear expressions in initial derivatives. Each projected rational germ rank contributes its product with the seed differential order to the linear rank modulo $\mathbb C(z)$. [SeedMixtureThree](../BinomialPowerSums/SeedMixtureThree.lean) gives an exact transcendence basis and relative degrees when the components belong to the Franel, ordinary quartic and Dixon spaces. [SeedMixtureOddSums](../BinomialPowerSums/SeedMixtureOddSums.lean) proves a lower bound of $2N$ independent consecutive derivatives, starting at order zero, for a sum of $N$ distinct seeds from the simultaneous two-jet family.
+
+### Other prescribed mixed families
 
 [PrescribedMixedSpaces](../BinomialPowerSums/PrescribedMixedSpaces.lean)
 proves complete solution-space independence for the ordinary cubic and
@@ -396,7 +408,7 @@ the [mixed-space continuation](formalization-mixed-spaces-2026-12-13.md)
 gives the proof and exact scope. The earlier constructions described
 below remain available as separate entry points.
 
-### Individual ordinary indices and six prescribed signed exponents
+### Earlier results on individual indices and six signed exponents
 
 [OrdinaryVariableAllIndices](../BinomialPowerSums/OrdinaryVariableAllIndices.lean)
 proves that any injective family of ordinary exponents $r_i\ge5$ admits
@@ -426,7 +438,7 @@ The [continuation report](formalization-companion-bases-2026-12-14.md)
 explains the affine and graded recovery arguments and the independent
 1,653-term certificate verification.
 
-### Earlier signed quintuple and uniform finite extensions
+### Earlier signed quintuples and uniform finite extensions
 
 [SignedPrescribedQuintic](../BinomialPowerSums/SignedPrescribedQuintic.lean)
 proves independence of any five alternating companions with prescribed
@@ -446,9 +458,7 @@ The five fixed initial exponents need not lie above the cutoff.
 retains the quintuple with every admissible ordinary exponent at one
 positive index and a prescribed pair of ordinary companions at every
 higher index. The complete assertion across every prescribed sign,
-exponent, and intermediate index remains open. Arbitrary prescribed
-small-exponent families of cardinality at least seven remain outside
-the new exact theorem; the uniform theorem still retains its cutoff.
+exponent, and intermediate index remains open. The newer signed schedule theorem removes the cutoff and cardinality bound for one choice per distinct exponent.
 
 ### Three ordinary first companions and the larger mixed family
 
@@ -517,6 +527,8 @@ this field decomposition does not yet identify the higher predicted
 lengths in Theorem 12.1.
 
 ### Derivative pairs of every seed
+
+[SeedMixturePairs](../BinomialPowerSums/SeedMixturePairs.lean) proves algebraic independence of any two distinct derivatives of either seed at every exponent $r\ge3$. There is no upper bound on the derivative orders. The ratio of the two derivatives is transcendental by Lucas descent and the indicial double root. [SeedGaloisTaylorPairs](../BinomialPowerSums/SeedGaloisTaylorPairs.lean) proves independence of every consecutive pair for any nonzero complex linear combination in the canonical homogeneous Taylor span. [SeedGaloisHomogeneous](../BinomialPowerSums/SeedGaloisHomogeneous.lean) gives the result on the full logarithmic solution space. These proofs extend the following earlier special cases.
 
 [HigherSeedPairs](../BinomialPowerSums/HigherSeedPairs.lean) proves that a
 pair of derivatives of either actual seed family at $r\ge3$ is algebraically independent over

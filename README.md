@@ -14,61 +14,19 @@ For integer exponents the least recurrence orders over $\mathbb C(n)$ are $m_r=\
 
 ## Scope of the formalization
 
-[Lean proofs for *Binomial power sums, monodromy and arithmetic*](docs/revised-results.md) follows the revised numbering. The guide links each result to its Lean declarations and states the remaining hypotheses.
+[Current results and proofs](docs/formalization-seed-actions-2026-12-15.md) · [Guide by theorem number](docs/revised-results.md) · [Proof revision](https://github.com/KhaiHoanMath/binomial-power-sums/tree/430f6cbe03bf7f2529f4cd4bad0b9452b8b74acb)
 
-* **Appendix A** includes the four degree upper bounds of Theorem A.3 and the negative-row divisibility assertions of Proposition A.4 for all exponents in their respective ranges. The exact primitive degree remains conjectural.
-* **Theorem 1.4** has exact seed differential orders for every $r\ge2$ over $\mathbb Q(z)$ and $\mathbb C(z)$. They are $\lfloor(r+1)^2/8\rfloor$ and $\lfloor r^2/4\rfloor$. Both canonical Taylor spans, the order dichotomy for every rational representative, and simplicity of both seed connections over both fields are proved. Over $\mathbb C(z)$, no composition of two nonzero operators of orders strictly below the seed order can annihilate the seed. The general classical Galois-group identifications remain open.
-* **Theorem 1.5** includes complete bases for nine simultaneous recurrence spaces, every last companion, and two positive ordinary companions at each index with exponents allowed to vary. The last family is independent over the full seed derivative field. Further individual ordinary rows and separated batches of alternating rows can be included under the [stated hypotheses](docs/formalization-derivative-separation-2026-12-15.md). Arbitrary simultaneous intermediate indices remain open.
-* **Theorem 12.1** includes complete initial-derivative bases and exact successive relative degrees for arbitrary finite rational mixtures of ordinary quartic and fifth-power solutions. Their full derivative fields are rational of degree $3d_4-e+4d_5$, using the two projected germ ranks and the quartic seed indicator. The three-family cubic, quartic and signed cubic results also remain available. The general higher-exponent assertion is open.
-* **Proposition 11.3** has a single smooth projective middle-degree realization of each full seed module in degree $0\le m\le r-2$, with $m\ge1$ for $r\ge3$. The actual smooth affine torus hypersurfaces realize the modules in degree $r-2$ for $r\ge2$. The sharp degrees are proved at exponents two and three. The local obstruction for larger exponents still requires a geometric comparison to establish minimality.
+One simultaneous independence result illustrates the present scope. Write $F_r,T_r$ for the generating series. The following selections form one algebraically independent family over $\mathbb C(z)$.
 
-[Sharp seed orders, canonical solutions and mixed derivative fields](docs/formalization-derivative-separation-2026-12-15.md) gives the new proofs, exact hypotheses and links to the Lean modules.
+* Take the series and its first derivative for all odd ordinary exponents $r\ge3$, the ordinary quartic and the alternating cubic.
+* For each remaining ordinary or alternating exponent $r\ge3$, take one derivative of any order, including zero.
+* Include all positive alternating companions through exponent nine. At every larger exponent, include the first positive companion and one further admissible choice.
 
-The [preceding continuation on relative fifth-power fields, scalar extension, and mixed companion germs](docs/formalization-relative-fields-2026-12-15.md) gives the relative symplectic and affine actions, exact relative fifth derivative degrees four and twelve, the complete ordinary quartic–fifth derivative field of degree seventeen, characteristic-zero Taylor classifications, anchored ordinary blocks, and exact finite mixed value fields. The [preceding continuation: Bessel product ranks, formal monodromy, and finite derivative fields](docs/formalization-bessel-fields-2026-12-15.md) gives the all-exponent product calculations, exact three-family derivative-field formulas, and actual joint local comparison. The [preceding continuation: quartic orthogonal and fifth-power affine groups, nine complete spaces, and formal restoration](docs/formalization-orthogonal-affine-2026-12-14.md) gives the new group isomorphisms, exact quartic criterion, and broader simultaneous families. The [preceding continuation: mixed families, complete derivative fields, and projective filtrations](docs/formalization-mixed-fields-2026-12-14.md) gives the new statements and proof arguments. The [preceding individual-index and companion-basis continuation](docs/formalization-companion-bases-2026-12-14.md) gives the statements, proof arguments, verification results, and remaining obligations. The [monodromy audit](docs/middle-degree-monodromy-audit-2026-12-14.md) identifies the geometric comparison still needed for sharp middle degree. The [preceding Galois-descent continuation](docs/formalization-galois-descent-2026-12-14.md) proves the full fifth-power Galois image and prescribed quintuples. The [uniform-projective continuation](docs/formalization-uniform-projective-2026-12-14.md) supplies uniform families, solution-field comparison, and absolute projectivity. The [mixed-space continuation](docs/formalization-mixed-spaces-2026-12-13.md) records the eight-space and faithful-action results.
+See [the joint theorem](BinomialPowerSums/SeedMixtureSchedules.lean) and [the allowed signed index sets](BinomialPowerSums/SignedFreedomSchedule.lean). The complete alternating recurrence spaces for $r=3,\ldots,9$ alone have [19 independent generators](BinomialPowerSums/SignedFreedomSpaces.lean).
 
-[Earlier statements and proof boundaries](docs/formalization-2026-12-13.md)
+For every $r\ge2$, the two seed equations have exact orders $\lfloor(r+1)^2/8\rfloor$ and $\lfloor r^2/4\rfloor$. Lean constructs their [faithful irreducible differential Galois representations](BinomialPowerSums/SeedGaloisOrigin.lean) with the full Jordan patterns at zero. For $r\ge3$, any two distinct derivative orders of a seed are algebraically independent. Every nonzero solution in either homogeneous logarithmic space has algebraically independent consecutive derivatives at every starting order.
 
-The [previous continuation](docs/formalization-unbounded-2026-12-13.md)
-proves simultaneous infinite coincident multiplicity in both families
-at every positive index, simplicity of the actual $F_5$ derivative span over
-$\mathbb C(z)$, a nondegenerate alternating form on its four constructed
-solutions, and the dimension and first residue of the defining torus
-hypersurfaces. It gives the precise statements
-and the proof of infinite harmonic rank.
-
-
-The [continuation](docs/formalization-continuation-2026-12-13.md) proves
-algebraic independence of any three ordinary first companions over all
-seed derivatives, and also of the four ordinary first companions at
-exponents $3,4,5,6$. The latter combine with all seeds, one alternating
-first companion, and two companions of each family at every higher index.
-It also constructs formal local blocks of lengths three
-and four in the minimal quartic and fifth-power scalar modules, a
-four-dimensional fifth-power conifold solution space with rank-one
-variation on its complete horizontal solution system, and exact
-indicial identities. The actual fifth-power
-minimal module is proved simple over $\mathbb Q(z)$, with a full
-four-dimensional local solution system. The geometric comparison now
-retains the degree of simple constituents on the actual resolved
-boundary. The general higher transcendence lengths and degree-$r-2$
-minimality remain unformalized. A separate
-[classical irreducibility argument](docs/fifth-irreducibility-route.md)
-states an alternative classical route whose general Fuchs-theory steps remain outside Lean. The formal full Galois-image proof uses the checked solution-field descent route described above.
-
-The update also proves exact homogeneous differential orders $4,5,5$
-for all three canonical ordinary fifth-power companions, over both
-$\mathbb Q(z)$ and $\mathbb C(z)$. Every rational representative of a
-nonzero fifth-power recurrence germ has order four precisely when its
-full series is a scalar multiple of the seed; all other representatives
-have order five, including finite changes to initial coefficients.
-[Complete fifth-power classification](BinomialPowerSums/FifthCompanionOrder.lean).
-For arbitrary exponents, the update proves
-uniform arithmetic lower bounds on seed differential order, finite
-generation by normalized derivatives, and algebraic independence of an
-arbitrary single derivative from each distinct seed label. These order
-and field results leave the higher prescribed transcendence bases open.
-
-The manuscript, the table below, and the detailed theorem guide use the same revised numbering. The Lean coverage is narrower than the full mathematical statements; the remaining general assertions are stated above and in the theorem guide.
+**Remaining general assertions.** The higher-rank classical Galois images, unrestricted simultaneous intermediate companions, the full higher derivative bases and the positive-degree geometric monodromy comparison still require proofs. The [theorem guide](docs/revised-results.md) distinguishes the unconditional statements from the criteria that retain hypotheses. Appendix A includes the degree bounds of Theorem A.3 and the prescribed divisibilities of Proposition A.4. The exact primitive degree remains conjectural.
 
 ## Theorems
 
@@ -78,9 +36,9 @@ The manuscript, the table below, and the detailed theorem guide use the same rev
 | **1.2. Irreducibility** | The monic minimal operator is defined over $\mathbb Q(n)$ and irreducible over $\mathbb C(n)$. It generates the annihilator left ideal of every nonzero complex solution germ. [Principal annihilators](BinomialPowerSums/PrincipalAnnihilator.lean) |
 | **1.3. Rational solutions** | The ratio limit gives a rational-linear isomorphism onto the span of $1,\pi^2,\ldots,\pi^{2(q-1)}$, where $q$ is the least order. Its polynomial degree determines denominator growth. Bounded denominators, finitely many denominator primes, global boundedness, and rational diagonality modulo a polynomial characterize the rational multiples of the original sum. [Period isomorphisms](BinomialPowerSums/MinimalPeriodIsomorphism.lean) · [Arithmetic of the degree](BinomialPowerSums/MinimalAperyDegree.lean) · [Boundedness and integer lattices](BinomialPowerSums/MinimalArithmetic.lean) |
 | **1.4. Grade, geometric origin and differential order** | For a nonzero rational solution with ratio limit $P(\pi^2)$, put $J=\deg P$. Every rational representative defines a $G$-function of exact grade $2J$, and its least differential order over $\mathbb Q(z)$ exists and is at least $2J+1$. For $r\ge2$ the [sharp order formulas](BinomialPowerSums/SeedSharpOrders.lean), [canonical criterion](BinomialPowerSums/SeedSharpRepresentatives.lean) and [complex irreducibility](BinomialPowerSums/ComplexSeedSimple.lean) apply to both families. The differential module $D/DL$ of the monic minimal equation is an iterated extension of subquotients of smooth proper Gauss–Manin modules over $\mathbb Q(z)$. The companion geometry build proves grade and geometric origin for ordinary $r\ge1$ and alternating $r\ge2$. [Geometric statement](geometry/BoundaryStrata/GeometricOperator.lean) · [Geometric origin](geometry/BoundaryStrata/GeometricOrigin.lean) · [Boundary resolution](geometry/README.md) · [Grade](BinomialPowerSums/MinimalSolutionGrades.lean) · [Least differential order](BinomialPowerSums/LeastDifferentialOrder.lean) · [First differing coefficient](BinomialPowerSums/FirstDifferenceRoot.lean) |
-| **1.5. Simultaneous independence** | [Two ordinary companions at each positive index](BinomialPowerSums/CompanionBlocksRotatingInfinite.lean) can be combined with [alternating companions](BinomialPowerSums/CompanionBlocksRotatingAll.lean) under the compatibility and spacing conditions in the [report](docs/formalization-derivative-separation-2026-12-15.md). Arbitrary prescribed collections remain open. |
-| **11.3. Cohomological degree** | The [affine hypersurfaces](geometry/BoundaryStrata/SeedProjectiveFiltration.lean) give degree $r-2$ and there is a single smooth projective realization of degree at most $r-2$. The [formal block](BinomialPowerSums/GeometricObstructionLongBlock.lean) and [residue comparison](BinomialPowerSums/SeedSharpMiddle.lean) isolate the remaining geometric estimate for $r\ge4$. |
-| **12.1. Derivative bases** | [Ordinary quartic and fifth-power sums](BinomialPowerSums/QuarticFifthMixtureTower.lean) admit exact increments and an initial derivative basis for every ordering of a finite list. Arbitrary higher-exponent collections remain open. |
+| **1.5. Simultaneous independence** | [Signed schedules](BinomialPowerSums/SignedFreedomSchedule.lean) allow all first rows and at most two nonterminal rows at each higher index. [Mixed families](BinomialPowerSums/SignedFreedomMixed.lean) allow one signed choice at every distinct exponent with varying ordinary pairs. [Ordinary coordinates](BinomialPowerSums/OrdinarySecondDigitCoordinates.lean) allow a nonconstant rational expression in the companion ratios at each distinct exponent. |
+| **11.3. Cohomological degree** | The [affine hypersurfaces](geometry/BoundaryStrata/SeedProjectiveFiltration.lean) realize degree $r-2$ and there is a smooth projective realization of degree at most $r-2$. The [exact ramified index](BinomialPowerSums/SeedRamifiedSharp.lean) is $r-1$. [Local monodromy](BinomialPowerSums/SeedRamifiedMiddle.lean) isolates the remaining positive-degree geometric estimate for $r\ge4$. |
+| **12.1. Derivative bases** | Complete initial-derivative bases and exact increments for [quartic and fifth-power mixtures](BinomialPowerSums/QuarticFifthMixtureTower.lean) and [mixtures of both cubics and the ordinary quartic](BinomialPowerSums/SeedMixtureThree.lean). All labels admit [linear separation](BinomialPowerSums/SeedMixtureObserved.lean), [independent seed pairs](BinomialPowerSums/SeedMixturePairs.lean) and [consecutive homogeneous pairs](BinomialPowerSums/SeedGaloisHomogeneous.lean). |
 | **8.3 and Appendix B. The cubic denominators** | The finite-prefix denominator is determined exactly by the two rational initial values. A quadratic transformation gives integrality of the normalized secondary solution at the prime $2$. [Exact denominators](BinomialPowerSums/FranelExactDenominators.lean) · [Secondary transformation](BinomialPowerSums/FranelQuadraticTrace.lean) |
 | **Appendix A. Summation certificates** | Every minimal recurrence with rational polynomial coefficients has a unique rational summation certificate. Lean computes its reduced denominator and numerator degree and proves divisibility of the cleared numerator by $k^r$, for both signs. [Certificate theorems](BinomialPowerSums/SummationCertificates.lean) |
 
@@ -114,6 +72,10 @@ Let $D_U(N)$ be the least common multiple of the reduced denominators of $U(n)$ 
 | Alternating | $0$ for $J=0$, and $4J-1$ for $J>0$ | $\frac1{g_r}\mathbb Z T_r$, where $g_r=\prod_{p-1\mid r-1}p$ over primes $p$ |
 
 For even $r$, $g_r=2$. For odd $r\ge3$, it is the reduced denominator of the Bernoulli number $B_{r-1}$. The proof comparison gives the sharper estimates in terms of the least common multiple and the Chebyshev function. [Integer lattices](BinomialPowerSums/MinimalArithmetic.lean) · [Bernoulli denominator](BinomialPowerSums/Bernoulli.lean) · [Sharp estimates](docs/proof-comparison.md#apéry-limits-denominator-growth-and-integer-lattices)
+
+## Earlier proof reports
+
+The [sharp-order report](docs/formalization-derivative-separation-2026-12-15.md) explains the seed equations and their irreducibility. Earlier reports cover [relative fifth-power fields](docs/formalization-relative-fields-2026-12-15.md), [Bessel product ranks](docs/formalization-bessel-fields-2026-12-15.md), [quartic orthogonal and fifth-power affine groups](docs/formalization-orthogonal-affine-2026-12-14.md), [mixed fields](docs/formalization-mixed-fields-2026-12-14.md) and [companion bases](docs/formalization-companion-bases-2026-12-14.md). The [geometric comparison](docs/middle-degree-monodromy-audit-2026-12-14.md) explains the remaining middle-degree question.
 
 ## Reproducing the manuscript and computations
 

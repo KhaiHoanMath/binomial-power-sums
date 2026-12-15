@@ -8,9 +8,9 @@ contains the bibliography.
 
 The checked continuation is dated **15 December 2026**.
 
-Cite the [checked proof revision](https://github.com/KhaiHoanMath/binomial-power-sums/tree/2a4c6b56d8592f8462d9d03964e83aa73e0dd2d8).
+Cite the [checked proof revision](https://github.com/KhaiHoanMath/binomial-power-sums/tree/430f6cbe03bf7f2529f4cd4bad0b9452b8b74acb).
 The [theorem guide](docs/revised-results.md) and the
-[continuation report](docs/formalization-derivative-separation-2026-12-15.md) specify
+[continuation report](docs/formalization-seed-actions-2026-12-15.md) specify
 its statements and the remaining general assertions. The citation
 identifies the source snapshot. Several general assertions of the
 manuscript remain open in Lean.
@@ -22,8 +22,8 @@ manuscript remain open in Lean.
            {Lean} formalization},
   year = {2026},
   howpublished = {Software repository},
-  url = {https://github.com/KhaiHoanMath/binomial-power-sums/tree/2a4c6b56d8592f8462d9d03964e83aa73e0dd2d8},
-  note = {Lean 4.33.1, revision 2a4c6b56d859}
+  url = {https://github.com/KhaiHoanMath/binomial-power-sums/tree/430f6cbe03bf7f2529f4cd4bad0b9452b8b74acb},
+  note = {Lean 4.33.1, revision 430f6cbe03bf}
 }
 ```
 
