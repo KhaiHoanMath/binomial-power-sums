@@ -14,14 +14,7 @@ jobs:
       fail-fast: false
       matrix:
         module:
-          - FormalNilpotentTaylor
-          - SeedAlternatingTaylorContinuation
-          - SeedBesselMomentContinuation
-          - QuarticDixonDerivativeTower
-          - QuarticRepresentativeBasisCoordinates
-          - QuarticFifthJointTurn
-          - QuarticFifthJointField
-          - ThreeFamilyDerivativeTower
+          - QuarticFifthRelativeSymplectic
     steps:
       - uses: actions/checkout@v6
       - name: Install pinned Lean
@@ -63,6 +56,10 @@ jobs:
           from pathlib import Path
           import hashlib, json, os, re, shutil, subprocess
           modules = [
+              "QuarticFifthRelativeField",
+              "QuarticFifthRelativeStabilizer",
+              "QuarticFifthRelativeTranslations",
+              "QuarticFifthRelativeSymplectic",
               "CubicQuarticDixonDerivativeBase",
               "CubicRepresentativeDerivativeFields",
               "ThreeFamilyDerivativeFields",

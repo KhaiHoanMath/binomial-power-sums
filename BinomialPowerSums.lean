@@ -1,3 +1,7 @@
+import BinomialPowerSums.QuarticFifthRelativeField
+import BinomialPowerSums.QuarticFifthRelativeStabilizer
+import BinomialPowerSums.QuarticFifthRelativeTranslations
+import BinomialPowerSums.QuarticFifthRelativeSymplectic
 import BinomialPowerSums.OrthogonalThreeOppositeRoot
 import BinomialPowerSums.QuarticFullGalois
 import BinomialPowerSums.QuarticOriginTranslationMatrices

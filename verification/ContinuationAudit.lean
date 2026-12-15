@@ -1,3 +1,7 @@
+import BinomialPowerSums.QuarticFifthRelativeField
+import BinomialPowerSums.QuarticFifthRelativeStabilizer
+import BinomialPowerSums.QuarticFifthRelativeTranslations
+import BinomialPowerSums.QuarticFifthRelativeSymplectic
 import BinomialPowerSums.CubicQuarticDixonDerivativeBase
 import BinomialPowerSums.CubicRepresentativeDerivativeFields
 import BinomialPowerSums.ThreeFamilyDerivativeFields
@@ -366,6 +370,10 @@ run_cmd do
   let env := (← getEnv).setExporting false
   let opts ← getOptions
   let targets := #[
+    `BinomialPowerSums.QuarticFifthRelativeField,
+    `BinomialPowerSums.QuarticFifthRelativeStabilizer,
+    `BinomialPowerSums.QuarticFifthRelativeTranslations,
+    `BinomialPowerSums.QuarticFifthRelativeSymplectic,
     `BinomialPowerSums.CubicQuarticDixonDerivativeBase,
     `BinomialPowerSums.CubicRepresentativeDerivativeFields,
     `BinomialPowerSums.ThreeFamilyDerivativeFields,
