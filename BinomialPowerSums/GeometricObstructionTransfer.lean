@@ -1,5 +1,5 @@
 import BinomialPowerSums.GeometricObstructionExpansion
-import BinomialPowerSums.GeometricObstructionIndicialSeeds
+import BinomialPowerSums.GeometricObstructionDescent
 
 /-! # Uniform transfer to every rational differential operator
 
@@ -11,7 +11,7 @@ give actual solutions on the cyclic operator quotient.
 
 namespace BinomialPowerSums.GeometricObstruction
 
-open QuarticJet QuarticJet.Frobenius PrimeJet PeriodSubquotient RelativePeriodAlgebra
+open QuarticJet QuarticJet.Frobenius PrimeJet CompanionJets PeriodSubquotient RelativePeriodAlgebra
 open DifferentialBound DifferentialEquation HarmonicPeriods Polynomial
 open SeedFactorialContinuation SeedJetEvaluation SeedPropagation
 open SeedBesselProductContinuation SeedSharp SeedRestoredTaylorContinuation
@@ -25,7 +25,6 @@ set_option maxHeartbeats 800000
 local notation "QK" => RatFunc ℚ
 local notation "z" => (RatFunc.X : QK)
 local notation "incQ" => (algebraMap ℚ[X] QK)
-local notation "D" => polynomialConnection
 local instance : Differential L := ⟨laurentD⟩
 local instance : CharZero L := charZero_of_injective_algebraMap (algebraMap ℂ L).injective
 
@@ -100,7 +99,7 @@ private theorem constant_solution {R : Fin (m+1) → QK} {u : ℕ → ℚ}
         change Differential.implicitDeriv (C x⁻¹) (C _) = _
         rw [Differential.implicitDeriv_C]
         exact congrArg C (deriv_emb _)
-    have hc := operatorValue_complex (R := R) (f := PowerSeries.mk u) (z := 0)
+    have hc := operatorValue_complex (R := R) (f := PowerSeries.mk u) («z» := 0)
       (by rw [map_zero]; exact h)
     rw [map_zero,map_zero] at hc
     simp only [hd,Algebra.smul_def,Polynomial.algebraMap_apply,← map_mul,← map_sum]
@@ -128,22 +127,21 @@ theorem residue_bound_transfer (h : ResidueBound E b) {R : Fin (m+1) → QK}
   rw [← he]
   exact (h.subquotient hsub).coeff_eq_zero hf _ i hi
 
-/-- Every ordinary seed, in any exponent at least two, forces
-a normalized zero-exponent block of size at least r−1 on each
-ambient connection containing its scalar equation as a subquotient. -/
-theorem ordinary_residue_lower_bound {r : ℕ} (hr : 2 ≤ r) (h : ResidueBound E b)
-    {R : Fin (m+1) → QK} (hR : RationalOperatorAnnihilates R (primary r))
-    (hsub : (scalarOperatorConnection (differentialCoefficients R)).IsSubquotientOf E) :
-    r-1 ≤ b := by
-  obtain ⟨s,rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : r ≠ 0)
-  obtain ⟨p,hp,he⟩ := constant_solution (u := fun n => (ordinary (s+1) n : ℚ)) hR
+/-- A common logarithmic solution of length s for every Euler
+equation on a Taylor input gives a lower bound on every ambient
+normalized lattice containing any rational equation of the input. -/
+theorem residue_bound_of_long_solution {s : ℕ} {u : ℕ → ℚ}
+    (h : ResidueBound E b) {R : Fin (m+1) → QK}
+    (hR : RationalOperatorAnnihilates R (PowerSeries.mk u))
+    (hsub : (scalarOperatorConnection (differentialCoefficients R)).IsSubquotientOf E)
+    (hlong : ∀ {d : ℕ} {Q : Fin (d+1) → ℚ[X]}, applyOperator Q (constantSeries u) = 0 →
+      ∃ f, applyOperator Q f = 0 ∧ derivative^[s-1] (f 0) ≠ 0 ∧
+        ∀ n, derivative^[s] (f n) = 0) : s ≤ b := by
+  obtain ⟨p,hp,he⟩ := constant_solution hR
   obtain ⟨d,Q,hQ⟩ := logarithmic_transfer R
-  have h0 := (hQ _ _ hp).mp he
-  rw [ordinary_input] at h0
-  obtain ⟨f,c,hc,hf,hc0,hs⟩ := longest_solution (by omega : 0 < s) (by norm_num) h0
-  have hdeg (n : ℕ) : f n = 0 ∨ (f n).natDegree < s := by
-    rw [← iterate_derivative_zero_iff,← iterate_logDerivative_apply,hs]
-    rfl
+  obtain ⟨f,hf,hf0,hs⟩ := hlong ((hQ _ _ hp).mp he)
+  have hdeg (n : ℕ) : f n = 0 ∨ (f n).natDegree < s :=
+    (iterate_derivative_zero_iff _ _).mp (hs n)
   obtain ⟨q,hq⟩ := Expansion.exists_of_bound (f := f) (k := s) (fun n i hi => by
     rcases hdeg n with hn|hn
     · rw [hn,coeff_zero]
@@ -156,8 +154,36 @@ theorem ordinary_residue_lower_bound {r : ℕ} (hr : 2 ≤ r) (h : ResidueBound 
     rw [heq _ (by omega),HahnSeries.coeff_zero] at hv
     have hv' : (f 0).coeff (i+(s-1)) = 0 := by exact_mod_cast hv.symm
     rw [coeff_iterate_derivative,hv',coeff_zero,smul_zero]
-  rw [← iterate_logDerivative_apply,hc0,← ordinary_input,Pi.smul_apply,constantSeries_apply] at hz
-  exact hc ((smul_eq_zero.mp hz).resolve_right (by simp [ordinary]))
+  exact hf0 hz
+
+/-- Every ordinary seed, in any exponent at least two, forces
+a normalized zero-exponent block of size at least r−1 on each
+ambient connection containing its scalar equation as a subquotient. -/
+theorem ordinary_residue_lower_bound {r : ℕ} (hr : 2 ≤ r) (h : ResidueBound E b)
+    {R : Fin (m+1) → QK} (hR : RationalOperatorAnnihilates R (primary r))
+    (hsub : (scalarOperatorConnection (differentialCoefficients R)).IsSubquotientOf E) :
+    r-1 ≤ b := by
+  obtain ⟨s,rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : r ≠ 0)
+  apply residue_bound_of_long_solution (s := s) (u := fun n => (ordinary (s+1) n : ℚ)) h hR hsub
+  intro d Q h0
+  rw [ordinary_input] at h0
+  obtain ⟨f,c,hc,hf,hc0,hs⟩ := longest_solution (by omega : 0 < s) (by norm_num) h0
+  refine ⟨f,hf,?_,fun n => ?_⟩
+  · intro hz
+    rw [← iterate_logDerivative_apply,hc0,← ordinary_input,Pi.smul_apply,constantSeries_apply] at hz
+    exact hc ((smul_eq_zero.mp hz).resolve_right (by simp [ordinary]))
+  · rw [← iterate_logDerivative_apply,hs]
+    rfl
+
+/-- The same normalized lower bound for every alternating seed, over
+the original variable without any extension by a square root. -/
+theorem alternating_residue_lower_bound {r : ℕ} (hr : 2 ≤ r) (h : ResidueBound E b)
+    {R : Fin (m+1) → QK} (hR : RationalOperatorAnnihilates R (signedPrimary r))
+    (hsub : (scalarOperatorConnection (differentialCoefficients R)).IsSubquotientOf E) :
+    r-1 ≤ b := by
+  obtain ⟨s,rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : r ≠ 0)
+  exact residue_bound_of_long_solution (s := s) (u := fun n => (alternating (s+1) n : ℚ))
+    h hR hsub (alternating_long_solution (by omega))
 
 end
 end BinomialPowerSums.GeometricObstruction

@@ -5,12 +5,13 @@ import Mathlib.LinearAlgebra.Basis.VectorSpace
 import BinomialPowerSums.RationalDifferentialOrder
 import BinomialPowerSums.SeedAlternatingTaylorContinuation
 import Mathlib.Logic.Equiv.Set
-import BinomialPowerSums.MixedTowerVariableIndices
 import BinomialPowerSums.SignedPrescribedUniform
 import BinomialPowerSums.DiscreteChebyshevExtension
 import BinomialPowerSums.SignedPrescribedSextic
+import BinomialPowerSums.MixedTowerVariableIndices
 import BinomialPowerSums.HalfTower
 import BinomialPowerSums.CoincidentCrossConstants
+import BinomialPowerSums.InfiniteCompanionGermFields
 
 -- SOURCE: BinomialPowerSums/CompanionBlocksDirections.lean
 
@@ -135,7 +136,7 @@ theorem second_coordinate (s : ℕ) (hs : 1 ≤ s) :
     ⟨_,W_directions 2 s (by decide) hs⟩
   have hc : coordinate 1 s = Y s := by
     unfold coordinate HigherIndex.scaling Y HarmonicDigits.scaling
-    have he (i : ℕ) : amplitude i 1=α i := rfl
+    have he (i : ℕ) : HigherIndex.amplitude i 1=α i := rfl
     rw [he,he]
     norm_num
   have hx : 4*α 2*α s ≠ 0 := by rw [alpha_formula,alpha_formula]; positivity
@@ -793,7 +794,7 @@ theorem recover_stage {ι κ : Type*} [Finite ι] [Finite κ]
     · exact (hw o).raise (by omega)
   have heven := GradedPrimeFlow.constant_replace
     (operation (2*j) (by omega)) (operation_silent _ (by omega))
-    (U (p-1) j) (C (amplitude (p-1) j)*F (p-1)) z
+    (U (p-1) j) (C (HigherIndex.amplitude (p-1) j)*F (p-1)) z
     (row_first (p-1) j hj) (row_velocity_invariant (p-1) j (2*j) (by omega)) hz₀
     (SeedInvariantScalars.seedRing_mem z (row_velocity_mem (p-1) j (by omega)))
     (row_velocity_ne_zero (p-1) j) hz
@@ -1015,388 +1016,6 @@ end
 end BinomialPowerSums.Coincident.CompanionBlocks
 
 
--- SOURCE: BinomialPowerSums/CompanionBlocksInfinite.lean
-
-/-!
-# Two full ordinary blocks and arbitrary individual companion indices
-
-Both selected exponents contribute every positive companion. Each
-other selected exponent may contribute any one positive companion, with
-no restriction on the cardinality of the index type. The argument also
-retains every finite independent family of odd harmonic invariants.
--/
-
-namespace BinomialPowerSums.Coincident.CompanionBlocks
-
-open PowerSeries PrimeJet SharedPrime CompanionJets Companions
-open HarmonicDigits HigherIndex WeightedPrimeBlocks FullPrimeBlocks
-open scoped PowerSeries LaurentSeries RatFunc
-noncomputable section
-set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 800000
-
-local notation "L" => LaurentSeries ℂ
-
-
-def rational {ι : Type*} (p q : ℕ) (r j : ι → ℕ) :
-    (ℕ × Bool) ⊕ ι → ℚ⟦X⟧ :=
-  Sum.elim (fun z => pair p q z.1 z.2) (fun i => U (r i-1) (j i))
-
-theorem over_odd {ι κ : Type*} [Finite κ]
-    (p q : ℕ) (hp : 3 ≤ p) (hpq : p < q) (r j : ι → ℕ)
-    (hr : ∀ i,3 ≤ r i) (hinj : Function.Injective r)
-    (hne : ∀ i,r i ≠ p ∧ r i ≠ q) (hj : ∀ i,0 < j i)
-    (v : κ → ℚ⟦X⟧) (hv : ∀ i,OddDigitLaw.EventualLaw (v i))
-    (hz : ∀ i,coeff 0 (v i)=0) (hlin : LinearIndependent ℚ v) :
-    AlgebraicIndependent (SeedInvariantScalars.extendedField v)
-      (fun i => rationalLift (rational p q r j i)) := by
-  classical
-  apply algebraicIndependent_of_finite_type
-  intro s hs
-  let t : Set ι := Sum.inr ⁻¹' s
-  have ht : t.Finite := hs.preimage Sum.inr_injective.injOn
-  let := ht.fintype
-  let bound : (ℕ × Bool) ⊕ ι → ℕ := Sum.elim (fun z => z.1+1) j
-  let N := hs.toFinset.sup bound
-  have hN (x) (hx : x ∈ s) : bound x ≤ N :=
-    Finset.le_sup (f:=bound) (hs.mem_toFinset.mpr hx)
-  let e : s ⊕ κ → Index t κ N := Sum.elim (fun z => match z with
-    | ⟨Sum.inl (n,b),hn⟩ => some (Sum.inr (⟨n,hN _ hn⟩,b))
-    | ⟨Sum.inr i,hi⟩ => some (Sum.inl (Sum.inl ⟨i,hi⟩)))
-    (fun a => some (Sum.inl (Sum.inr a)))
-  have he : Function.Injective e := by
-    let decode : Index t κ N → Option (((ℕ × Bool) ⊕ ι) ⊕ κ) :=
-      Option.map (Sum.elim
-        (Sum.elim (fun i => Sum.inl (Sum.inr i.val)) Sum.inr)
-        (fun z => Sum.inl (Sum.inl (z.1.val,z.2))))
-    let f : s ⊕ κ → ((ℕ × Bool) ⊕ ι) ⊕ κ := Sum.map Subtype.val id
-    have hf : Function.Injective f :=
-      Sum.map_injective.mpr ⟨Subtype.val_injective,Function.injective_id⟩
-    have hdecode (x : s ⊕ κ) : decode (e x)=some (f x) := by
-      rcases x with ⟨⟨n,b⟩|i,hi⟩ | a <;> rfl
-    intro x y h
-    apply hf
-    exact Option.some.inj ((hdecode x).symm.trans ((congrArg decode h).trans (hdecode y)))
-  have h := stages p q hp hpq (fun i : t => r i.val) (fun i : t => j i.val)
-    (fun i => hr i.val) (hinj.comp Subtype.val_injective)
-    (fun i => hne i.val) (fun i => hj i.val) v hv hz hlin N
-  apply SeedInvariantScalars.independent_of_joint v
-  convert h.comp e he using 1
-  funext z
-  rcases z with ⟨⟨n,b⟩|i,hi⟩ | a
-  · rfl
-  · change rationalLift (U (r i-1) (j i)) =
-      rationalLift (stage p q (fun i : t => r i.val) (fun i : t => j i.val) N ⟨i,hi⟩)
-    rw [stage,if_pos (show j i ≤ N from hN _ hi)]
-  · rfl
-
-theorem joint_odd {ι κ : Type*} [Finite κ]
-    (p q : ℕ) (hp : 3 ≤ p) (hpq : p < q) (r j : ι → ℕ)
-    (hr : ∀ i,3 ≤ r i) (hinj : Function.Injective r)
-    (hne : ∀ i,r i ≠ p ∧ r i ≠ q) (hj : ∀ i,0 < j i)
-    (v : κ → ℚ⟦X⟧) (hv : ∀ i,OddDigitLaw.EventualLaw (v i))
-    (hz : ∀ i,coeff 0 (v i)=0) (hlin : LinearIndependent ℚ v) :
-    AlgebraicIndependent (field seeds)
-      (Sum.elim (fun i => rationalLift (rational p q r j i))
-        (fun k => rationalLift (v k))) := by
-  have hm : Set.range (fun i => rationalLift (v i)) ⊆
-      Set.range (algebraMap (SeedInvariantScalars.extendedField v) L) := by
-    rintro _ ⟨i,rfl⟩
-    exact ⟨⟨_,SeedInvariantScalars.invariant_field_mem v i⟩,rfl⟩
-  exact (OddDigitLaw.independent_of_linearIndependent v hv hlin).sumElim_of_tower
-    (S:=SeedInvariantScalars.extendedField v) hm
-    (over_odd p q hp hpq r j hr hinj hne hj v hv hz hlin)
-
-/-- Both reference rows at every positive index and one other row
-per remaining exponent, as actual series. -/
-def ordinaryFamily {ι : Type*} (p q : ℕ) (r j : ι → ℕ) : (ℕ × Bool) ⊕ ι → L :=
-  Sum.elim (fun z => series (ordinaryCompanion (if z.2 then p else q) (z.1+1)))
-    (fun i => series (ordinaryCompanion (r i) (j i)))
-
-theorem ordinaryFamily_eq {ι : Type*} (p q : ℕ) (hp : 3 ≤ p) (hpq : p < q)
-    (r j : ι → ℕ) (hr : ∀ i,3 ≤ r i) :
-    ordinaryFamily p q r j = fun i => rationalLift (rational p q r j i) := by
-  funext z
-  rcases z with ⟨n,b⟩ | i
-  · cases b <;> simp [ordinaryFamily,rational,pair,U,lift_mk,
-      Nat.sub_add_cancel (by omega : 1 ≤ p),Nat.sub_add_cancel (by omega : 1 ≤ q)]
-  · simp only [ordinaryFamily,rational,Sum.elim_inr,U,rationalLift_apply,lift_mk,
-      Nat.sub_add_cancel (by have := hr i; omega : 1 ≤ r i)]
-
-/-- All positive ordinary companions at two prescribed exponents and
-one individually chosen companion at every other selected exponent. -/
-theorem two_blocks {ι : Type*}
-    (p q : ℕ) (hp : 3 ≤ p) (hpq : p < q) (r j : ι → ℕ)
-    (hr : ∀ i,3 ≤ r i) (hinj : Function.Injective r)
-    (hne : ∀ i,r i ≠ p ∧ r i ≠ q) (hj : ∀ i,0 < j i) :
-    AlgebraicIndependent (field seeds) (ordinaryFamily p q r j) := by
-  rw [ordinaryFamily_eq p q hp hpq r j hr]
-  let v : Empty → ℚ⟦X⟧ := fun i => nomatch i
-  exact (joint_odd p q hp hpq r j hr hinj hne hj v
-    (fun i => nomatch i) (fun i => nomatch i) linearIndependent_empty_type).comp
-    Sum.inl Sum.inl_injective
-
-local instance seedBaseAlgebra : Algebra (RatFunc ℂ) (field seeds) :=
-  (field seeds).toSubalgebra.algebra
-
-local instance seedBaseTower : IsScalarTower (RatFunc ℂ) (field seeds) L :=
-  .of_algebraMap_eq (R := RatFunc ℂ) (S := field seeds) (A := L) fun _ => rfl
-
-/-- Joint independence with the values of every ordinary and signed
-seed of exponent at least three over the original rational function field. -/
-theorem two_blocks_and_all_seeds {ι : Type*}
-    (p q : ℕ) (hp : 3 ≤ p) (hpq : p < q) (r j : ι → ℕ)
-    (hr : ∀ i,3 ≤ r i) (hinj : Function.Injective r)
-    (hne : ∀ i,r i ≠ p ∧ r i ≠ q) (hj : ∀ i,0 < j i) :
-    AlgebraicIndependent (RatFunc ℂ)
-      (Sum.elim (ordinaryFamily p q r j)
-        (fun f : Label => series (f.companion f.seedIndex))) := by
-  apply LucasRelations.seeds_independent.sumElim_of_tower (S := field seeds) _
-    (two_blocks p q hp hpq r j hr hinj hne hj)
-  rintro _ ⟨f,rfl⟩
-  refine ⟨⟨_,IntermediateField.subset_adjoin _ _ ?_⟩,rfl⟩
-  exact ⟨f,f.seedIndex,rfl,0,rfl⟩
-
-end
-end BinomialPowerSums.Coincident.CompanionBlocks
-
-
--- SOURCE: BinomialPowerSums/CompanionBlocksMixed.lean
-
-/-!
-# Two full ordinary blocks with independently prescribed signed rows
-
-The odd harmonic differences survive every ordinary stage, including
-the second Leibniz direction used for the pair correction. The signed
-recovery can therefore proceed over both infinite blocks and all the
-individually assigned ordinary companions.
--/
-
-namespace BinomialPowerSums.Coincident.CompanionBlocks.Mixed
-
-variable {σ : Type*}
-
-open PowerSeries PrimeJet SharedPrime CompanionJets Companions
-open HarmonicDigits SignedHarmonicDigits SignedPrescribed
-open PrescribedMixed
-open scoped PowerSeries LaurentSeries RatFunc
-noncomputable section
-set_option maxHeartbeats 500000
-set_option backward.isDefEq.respectTransparency false
-
-local notation "L" => LaurentSeries ℂ
-local instance seedBaseAlgebra : Algebra (RatFunc ℂ) (field seeds) :=
-  (field seeds).toSubalgebra.algebra
-local instance seedBaseTower : IsScalarTower (RatFunc ℂ) (field seeds) L :=
-  .of_algebraMap_eq (R:=RatFunc ℂ) (S:=field seeds) (A:=L) fun _ ↦ rfl
-
-private theorem independent_sum_left_replace {K A ι κ : Type*}
-    [CommRing K] [CommRing A] [Algebra K A]
-    {x y : ι → A} (v : κ → A) (hxy : ∀ i,x i=y i)
-    (h : AlgebraicIndependent K (Sum.elim x v)) :
-    AlgebraicIndependent K (Sum.elim y v) := by
-  have he : x=y := funext hxy
-  rw [← he]
-  exact h
-
-private theorem actual_signed_row (r k : ℕ) (hr : 1 ≤ r) :
-    rationalLift (HalfBlocks.row (r-1) k)=series (alternatingCompanion r k) := by
-  change (liftQ (mk (alternatingCompanion (r-1+1) k)) : L)=_
-  rw [Nat.sub_add_cancel hr]
-  exact lift_mk (alternatingCompanion r k)
-
-private theorem supported (p q : ℕ) (r d : σ → ℕ) (i : (ℕ × Bool) ⊕ σ) :
-    Supported HalfBlocks.m 0 (rationalLift (rational p q r d i)) := by
-  rcases i with ⟨n,b⟩ | i
-  · cases b <;> exact CrossConstants.ordinary_supported_half _ _
-  · exact CrossConstants.ordinary_supported_half _ _
-
-/-- Signed normalized quotients remain jointly independent with the
-entire ordinary tower whenever their actual differences are independent. -/
-theorem reduced_joint_from_differences {ι : Type*} [Finite ι]
-    (p q : ℕ) (hp : 3 ≤ p) (hpq : p < q) (r d : σ → ℕ)
-    (hr : ∀ i,3 ≤ r i) (hinj : Function.Injective r)
-    (hne : ∀ i,r i ≠ p ∧ r i ≠ q) (hd : ∀ i,0 < d i)
-    (s : ℕ) (t : ι → ℕ)
-    (hlin : LinearIndependent ℚ (differences s t)) :
-    AlgebraicIndependent (field seeds)
-      (Sum.elim (fun i ↦ rationalLift (halfReduced (parameters s t i)))
-        (ordinaryFamily p q r d)) := by
-  rw [ordinaryFamily_eq p q hp hpq r d hr]
-  let w := rational p q r d
-  have h := joint_odd p q hp hpq r d hr hinj hne hd
-    (differences s t) (differences_law s t) (differences_zero s t) hlin
-  have hswap : AlgebraicIndependent (field seeds)
-      (Sum.elim (fun i ↦ rationalLift (differences s t i))
-        (fun i ↦ rationalLift (w i))) := by
-    convert h.comp (Equiv.sumComm ι ((ℕ × Bool) ⊕ σ))
-      (Equiv.sumComm ι ((ℕ × Bool) ⊕ σ)).injective using 1
-    funext z
-    cases z <;> rfl
-  have hdiff := SeedInvariantScalars.independent_of_joint w hswap
-  have hred := relative_reduced_family w
-    (supported p q r d) s t hdiff
-  have hOrd : AlgebraicIndependent (field seeds) (fun i ↦ rationalLift (w i)) :=
-    h.comp Sum.inl Sum.inl_injective
-  have hm : Set.range (fun i ↦ rationalLift (w i)) ⊆
-      Set.range (algebraMap (SeedInvariantScalars.extendedField w) L) := by
-    rintro _ ⟨i,rfl⟩
-    exact ⟨⟨_,SeedInvariantScalars.invariant_field_mem w i⟩,rfl⟩
-  exact hOrd.sumElim_of_tower (S:=SeedInvariantScalars.extendedField w) hm hred
-
-/-- Relative variable-index signed recovery retains the entire ordinary
-tower, including its repeated exponents. -/
-theorem joint_from_differences {ι : Type*} [Finite ι]
-    (p q : ℕ) (hp : 3 ≤ p) (hpq : p < q) (r d : σ → ℕ)
-    (hr : ∀ i,3 ≤ r i) (hinj : Function.Injective r)
-    (hne : ∀ i,r i ≠ p ∧ r i ≠ q) (hd : ∀ i,0 < d i)
-    (s : ℕ) (t : ι → ℕ) (j : Option ι → ℕ)
-    (hs : 2 ≤ s) (ht : ∀ i,2 ≤ t i) (hj : ∀ i,0 < j i)
-    (hjs : ∀ i,j i < (parameters s t i+1)/2)
-    (hlin : LinearIndependent ℚ (differences s t)) :
-    AlgebraicIndependent (field seeds)
-      (Sum.elim (fun i ↦ rationalLift (HalfBlocks.row (parameters s t i) (j i)))
-        (ordinaryFamily p q r d)) := by
-  have h := reduced_joint_from_differences p q hp hpq r d hr hinj hne hd s t hlin
-  rw [ordinaryFamily_eq p q hp hpq r d hr] at h ⊢
-  apply variable_companions_joint_invariants (parameters s t) j
-    (by rintro (_|i); exact hs; exact ht i) hj hjs (rational p q r d) ?_
-    h
-  intro k hk i
-  rcases i with ⟨n,b⟩ | i
-  · cases b <;> exact CrossConstants.ordinary_weighted_half_constant _ _ k hk
-  · exact CrossConstants.ordinary_weighted_half_constant _ _ k hk
-
-/-- An actual finite signed quotient certificate suffices for variable
-indices jointly with all repeated ordinary blocks. -/
-theorem joint_of_reduced {n : ℕ}
-    (p q : ℕ) (hp : 3 ≤ p) (hpq : p < q) (r d : σ → ℕ)
-    (hr : ∀ i,3 ≤ r i) (hinj : Function.Injective r)
-    (hne : ∀ i,r i ≠ p ∧ r i ≠ q) (hd : ∀ i,0 < d i)
-    (s j : Fin n → ℕ) (hs : ∀ i,2 ≤ s i)
-    (hj : ∀ i,0 < j i) (hjs : ∀ i,j i < (s i+1)/2)
-    (hlin : LinearIndependent ℚ (fun i ↦ halfReduced (s i))) :
-    AlgebraicIndependent (field seeds)
-      (Sum.elim (fun i ↦ rationalLift (HalfBlocks.row (s i) (j i)))
-        (ordinaryFamily p q r d)) := by
-  classical
-  cases n with
-  | zero =>
-    have ho := two_blocks p q hp hpq r d hr hinj hne hd
-    convert ho.comp (Equiv.emptySum (Fin 0) ((ℕ × Bool) ⊕ σ))
-      (Equiv.emptySum (Fin 0) ((ℕ × Bool) ⊕ σ)).injective using 1
-    funext z
-    cases z with
-    | inl i => exact Fin.elim0 i
-    | inr i => rfl
-  | succ n =>
-    let jo : Option (Fin n) → ℕ := fun o ↦ o.elim (j 0) (fun i ↦ j i.succ)
-    have h := joint_from_differences p q hp hpq r d hr hinj hne hd (s 0)
-      (fun i : Fin n ↦ s i.succ) jo (hs 0) (fun i ↦ hs i.succ)
-      (by rintro (_|i); exact hj 0; exact hj i.succ)
-      (by rintro (_|i); exact hjs 0; exact hjs i.succ)
-      (differences_of_reduced_independence s hlin)
-    let e := Equiv.sumCongr (finSuccEquiv n) (Equiv.refl ((ℕ × Bool) ⊕ σ))
-    convert h.comp e e.injective using 1
-    funext z
-    cases z with
-    | inl i => refine Fin.cases ?_ (fun i ↦ ?_) i <;> rfl
-    | inr i => rfl
-
-/-- The actual-exponent form of variable-index recovery. The conversion
-acts on the signed values before the independent families are joined. -/
-theorem actual_joint_of_reduced {n : ℕ}
-    (p q : ℕ) (hp : 3 ≤ p) (hpq : p < q) (r d : σ → ℕ)
-    (hr : ∀ i,3 ≤ r i) (hinj : Function.Injective r)
-    (hne : ∀ i,r i ≠ p ∧ r i ≠ q) (hd : ∀ i,0 < d i)
-    (e j : Fin n → ℕ) (he : ∀ i,3 ≤ e i)
-    (hj : ∀ i,0 < j i) (hje : ∀ i,j i < e i/2)
-    (hlin : LinearIndependent ℚ (fun i ↦ halfReduced (e i-1))) :
-    AlgebraicIndependent (field seeds)
-      (Sum.elim (fun i ↦ series (alternatingCompanion (e i) (j i)))
-        (ordinaryFamily p q r d)) := by
-  have h := joint_of_reduced p q hp hpq r d hr hinj hne hd (fun i ↦ e i-1) j
-    (fun i ↦ by have := he i; omega) hj
-    (fun i ↦ by
-      simpa only [Nat.sub_add_cancel (by have := he i; omega : 1 ≤ e i)] using hje i)
-    hlin
-  apply independent_sum_left_replace (ordinaryFamily p q r d) ?_ h
-  intro i
-  exact actual_signed_row (e i) (j i) (by have := he i; omega)
-
-/-- Up to six distinct signed exponents at independently prescribed
-positive admissible indices coexist with the full two-block ordinary family.
-The ordinary and signed exponent sets need not be disjoint. -/
-theorem at_most_six {n : ℕ} (hn : n ≤ 6)
-    (p q : ℕ) (hp : 3 ≤ p) (hpq : p < q) (r d : σ → ℕ)
-    (hr : ∀ i,3 ≤ r i) (hinj : Function.Injective r)
-    (hne : ∀ i,r i ≠ p ∧ r i ≠ q) (hd : ∀ i,0 < d i)
-    (e j : Fin n → ℕ) (he : Function.Injective e)
-    (hj : ∀ i,0 < j i) (hje : ∀ i,j i < e i/2) :
-    AlgebraicIndependent (field seeds)
-      (Sum.elim (fun i ↦ series (alternatingCompanion (e i) (j i)))
-        (ordinaryFamily p q r d)) := by
-  have hmin (i : Fin n) : 4 ≤ e i := by have := hj i; have := hje i; omega
-  have hei : Function.Injective (fun i ↦ e i-1) := by
-    intro i k hik
-    apply he
-    have hi := hmin i
-    have hk := hmin k
-    change e i-1=e k-1 at hik
-    omega
-  exact actual_joint_of_reduced p q hp hpq r d hr hinj hne hd e j
-    (fun i ↦ by have := hmin i; omega) hj hje
-    (reduced_at_most_six hn (fun i ↦ e i-1) hei (fun i ↦ by have := hmin i; omega))
-
-/-- One signed cutoff depends only on its finite cardinality. It is
-uniform over the whole two-block ordinary family, both selected exponents, and every
-individually chosen signed companion index. -/
-theorem uniform (n : ℕ) :
-    ∃ N : ℕ,∀ p q : ℕ,3 ≤ p → p < q →
-      ∀ r d : σ → ℕ,(∀ i,3 ≤ r i) → Function.Injective r →
-      (∀ i,r i ≠ p ∧ r i ≠ q) → (∀ i,0 < d i) →
-      ∀ e j : Fin n → ℕ,Function.Injective e → (∀ i,N ≤ e i) →
-        (∀ i,0 < j i) → (∀ i,j i < e i/2) →
-          AlgebraicIndependent (field seeds)
-            (Sum.elim (fun i ↦ series (alternatingCompanion (e i) (j i)))
-              (ordinaryFamily p q r d)) := by
-  obtain ⟨N,hN⟩ := uniform_differences n 3
-  refine ⟨max (N+1) 4,?_⟩
-  intro p q hp hpq r d hr hinj hne hd e j he hE hj hje
-  have hmin (i : Fin n) : 4 ≤ e i := (le_max_right _ _).trans (hE i)
-  have hei : Function.Injective (fun i ↦ e i-1) := by
-    intro i k hik
-    apply he
-    have hi := hmin i
-    have hk := hmin k
-    change e i-1=e k-1 at hik
-    omega
-  have hlin := MixedVariable.reduced_linear_of_differences 3 (fun i ↦ e i-1)
-    (hN (fun i ↦ e i-1) hei (fun i ↦ by have := hE i; omega))
-  exact actual_joint_of_reduced p q hp hpq r d hr hinj hne hd e j
-    (fun i ↦ by have := hmin i; omega) hj hje hlin
-
-/-- Every seed value may be retained with the full exact mixed tower
-over the original rational function field. -/
-theorem at_most_six_with_seeds {n : ℕ} (hn : n ≤ 6)
-    (p q : ℕ) (hp : 3 ≤ p) (hpq : p < q) (r d : σ → ℕ)
-    (hr : ∀ i,3 ≤ r i) (hinj : Function.Injective r)
-    (hne : ∀ i,r i ≠ p ∧ r i ≠ q) (hd : ∀ i,0 < d i)
-    (e j : Fin n → ℕ) (he : Function.Injective e)
-    (hj : ∀ i,0 < j i) (hje : ∀ i,j i < e i/2) :
-    AlgebraicIndependent (RatFunc ℂ)
-      (Sum.elim (Sum.elim (fun i ↦ series (alternatingCompanion (e i) (j i)))
-        (ordinaryFamily p q r d))
-        (fun f : Label ↦ series (f.companion f.seedIndex))) := by
-  apply LucasRelations.seeds_independent.sumElim_of_tower (S:=field seeds) _
-    (at_most_six hn p q hp hpq r d hr hinj hne hd e j he hj hje)
-  rintro _ ⟨f,rfl⟩
-  exact ⟨⟨_,IntermediateField.subset_adjoin _ _ ⟨f,f.seedIndex,rfl,0,rfl⟩⟩,rfl⟩
-
-end
-end BinomialPowerSums.Coincident.CompanionBlocks.Mixed
-
-
 -- SOURCE: BinomialPowerSums/CompanionBlocksRotating.lean
 
 /-!
@@ -1556,7 +1175,7 @@ theorem recover {ι κ : Type*} [Finite ι] [Finite κ]
     · exact (hw o).raise (by omega)
   have heven := GradedPrimeFlow.constant_replace
     (operation (2*j) (by omega)) (operation_silent _ (by omega))
-    (U (a-1) j) (C (amplitude (a-1) j)*F (a-1)) z
+    (U (a-1) j) (C (HigherIndex.amplitude (a-1) j)*F (a-1)) z
     (row_first (a-1) j (by omega)) (row_velocity_invariant (a-1) j (2*j) (by omega)) hz₀
     (seedRing_mem z (row_velocity_mem (a-1) j (by omega)))
     (row_velocity_ne_zero (a-1) j) hz
@@ -2782,6 +2401,528 @@ theorem batches_with_pairs_and_all_seeds
 
 end
 end BinomialPowerSums.Coincident.CompanionBlocks.Rotating.Mixed
+
+
+-- SOURCE: BinomialPowerSums/CompanionBlocksGerms.lean
+
+/-!
+# Rational value fields for the simultaneous infinite mixed families
+
+Every finite family of rational linear combinations of the mixed
+canonical sequences, with arbitrary changes in finite prefixes, has
+a pure transcendence basis of size equal to its rational germ rank.
+Both inclusion and equality of fields reduce to the corresponding
+linear questions on germ spans.
+-/
+
+namespace BinomialPowerSums.Coincident.CompanionBlocks.Rotating.Germs
+
+open CompanionJets Companions RationalGermDerivativeFields MixedCompanionGermFields
+open SignedExtension
+open scoped PowerSeries LaurentSeries RatFunc Classical
+noncomputable section
+attribute [local instance 2000] Ring.toIntAlgebra
+set_option backward.isDefEq.respectTransparency false
+
+local notation "K" => RatFunc ℂ
+local notation "L" => LaurentSeries ℂ
+
+local instance valueFieldAlgebra (E : IntermediateField K L) : Algebra K E :=
+  E.toSubalgebra.algebra
+
+local instance valueFractionAlgebra (n : ℕ) :
+    Algebra K (FractionRing (MvPolynomial (Fin n) K)) :=
+  OreLocalization.instAlgebra (R₀ := K) (R := MvPolynomial (Fin n) K)
+
+variable {σ : Type*} {τ : Type}
+    (P Q : ℕ → ℕ) (r d : σ → ℕ) (e j : ℕ → ℕ) (S T J : τ → ℕ)
+
+/-- The varying pairs of both signs, individual ordinary rows, signed
+batches, and the entire collection of labeled seeds. -/
+def canonical :
+    (((τ × Fin 2) ⊕ (ℕ ⊕ ((ℕ × Bool) ⊕ σ))) ⊕ Label) → ℕ → ℚ :=
+  Sum.elim (Sum.elim
+    (fun z => alternatingCompanion (![S z.1,T z.1] z.2+4) (J z.1))
+    (Sum.elim (fun i => alternatingCompanion (e i) (j i))
+      (Sum.elim (fun z => ordinaryCompanion (if z.2 then P z.1 else Q z.1) (z.1+1))
+        (fun i => ordinaryCompanion (r i) (d i)))))
+    (fun f => f.companion f.seedIndex)
+
+def jointSpace : Submodule ℚ SequenceGerm :=
+  germSpan (canonical P Q r d e j S T J)
+
+variable (hP : ∀ n,3 ≤ P n) (hPQ : ∀ n,P n < Q n)
+    (hr : ∀ i,3 ≤ r i) (hinj : Function.Injective r)
+    (hne : ∀ i,r i ≠ P 0 ∧ r i ≠ Q 0) (hd : ∀ i,0 < d i) (hc : Compatible P Q r d)
+    (b : ℕ → ℕ) (hb : StrictMono b) (hfirst : b 0 ≤ 6)
+    (he : StrictMono e) (hgap : Spacing b e)
+    (hj : ∀ i,0 < j i) (hje : ∀ i,j i < e i/2)
+    (k : ℕ) (hk : 0 < k) (hjk : ∀ i,j i ≤ k)
+    (hst : ∀ i,S i < T i) (hJ : ∀ i,k < J i) (hinjJ : Function.Injective J)
+    (hw : ∀ i,J i < (S i+4)/2)
+
+include hP hPQ hr hinj hne hd hc hb hfirst he hgap hj hje hk hjk hst hJ hinjJ hw
+
+theorem canonical_independent :
+    AlgebraicIndependent K (fun i => series (canonical P Q r d e j S T J i)) := by
+  convert Mixed.batches_with_pairs_and_all_seeds P Q hP hPQ r d hr hinj hne hd hc
+    b e j hb hfirst he hgap hj hje k hk hjk S T J hst hJ hinjJ hw using 1
+  funext i
+  rcases i with (z | (i | (z | i))) | f <;> rfl
+
+/-- Exact dependence criterion for arbitrary finite mixtures in the
+infinite joint span, including changes to arbitrary finite prefixes. -/
+theorem algebraicIndependent_iff {ι : Type*} [Fintype ι]
+    (U : ι → ℕ → ℚ) (hU : ∀ i,(U i : SequenceGerm) ∈ jointSpace P Q r d e j S T J) :
+    AlgebraicIndependent K (fun i => series (U i)) ↔
+      LinearIndependent ℚ (fun i => (U i : SequenceGerm)) :=
+  MixedCompanionGermFields.Infinite.series_independent_iff (canonical P Q r d e j S T J)
+    (canonical_independent P Q r d e j S T J hP hPQ hr hinj hne hd hc b hb hfirst he hgap
+      hj hje k hk hjk hst hJ hinjJ hw) U hU
+
+theorem coordinates {ι : Type*} [Fintype ι]
+    (U : ι → ℕ → ℚ) (hU : ∀ i,(U i : SequenceGerm) ∈ jointSpace P Q r d e j S T J) :
+    QuarticRepresentativeDerivativeFields.HasCoordinates (valueField U) (germRank U) :=
+  MixedCompanionGermFields.Infinite.family_coordinates (canonical P Q r d e j S T J)
+    (canonical_independent P Q r d e j S T J hP hPQ hr hinj hne hd hc b hb hfirst he hgap
+      hj hje k hk hjk hst hJ hinjJ hw) U hU
+
+theorem trdeg {ι : Type*} [Fintype ι]
+    (U : ι → ℕ → ℚ) (hU : ∀ i,(U i : SequenceGerm) ∈ jointSpace P Q r d e j S T J) :
+    Algebra.trdeg K (valueField U) = germRank U :=
+  MixedCompanionGermFields.Infinite.family_trdeg (canonical P Q r d e j S T J)
+    (canonical_independent P Q r d e j S T J hP hPQ hr hinj hne hd hc b hb hfirst he hgap
+      hj hje k hk hjk hst hJ hinjJ hw) U hU
+
+theorem rational {ι : Type*} [Fintype ι]
+    (U : ι → ℕ → ℚ) (hU : ∀ i,(U i : SequenceGerm) ∈ jointSpace P Q r d e j S T J) :
+    Nonempty (FractionRing (MvPolynomial (Fin (germRank U)) K) ≃ₐ[K] valueField U) :=
+  MixedCompanionGermFields.Infinite.family_rational (canonical P Q r d e j S T J)
+    (canonical_independent P Q r d e j S T J hP hPQ hr hinj hne hd hc b hb hfirst he hgap
+      hj hje k hk hjk hst hJ hinjJ hw) U hU
+
+theorem membership_iff {ι : Type*} [Fintype ι]
+    (U : ι → ℕ → ℚ) (hU : ∀ i,(U i : SequenceGerm) ∈ jointSpace P Q r d e j S T J)
+    (u : ℕ → ℚ) (hu : (u : SequenceGerm) ∈ jointSpace P Q r d e j S T J) :
+    series u ∈ valueField U ↔ (u : SequenceGerm) ∈ germSpan U :=
+  MixedCompanionGermFields.Infinite.series_mem_valueField_iff (canonical P Q r d e j S T J)
+    (canonical_independent P Q r d e j S T J hP hPQ hr hinj hne hd hc b hb hfirst he hgap
+      hj hje k hk hjk hst hJ hinjJ hw) U hU u hu
+
+theorem field_inclusion_iff {ι κ : Type*} [Fintype ι] [Fintype κ]
+    (U : ι → ℕ → ℚ) (V : κ → ℕ → ℚ)
+    (hU : ∀ i,(U i : SequenceGerm) ∈ jointSpace P Q r d e j S T J)
+    (hV : ∀ i,(V i : SequenceGerm) ∈ jointSpace P Q r d e j S T J) :
+    valueField U ≤ valueField V ↔ germSpan U ≤ germSpan V :=
+  MixedCompanionGermFields.Infinite.valueField_le_iff (canonical P Q r d e j S T J)
+    (canonical_independent P Q r d e j S T J hP hPQ hr hinj hne hd hc b hb hfirst he hgap
+      hj hje k hk hjk hst hJ hinjJ hw) U V hU hV
+
+theorem field_equality_iff {ι κ : Type*} [Fintype ι] [Fintype κ]
+    (U : ι → ℕ → ℚ) (V : κ → ℕ → ℚ)
+    (hU : ∀ i,(U i : SequenceGerm) ∈ jointSpace P Q r d e j S T J)
+    (hV : ∀ i,(V i : SequenceGerm) ∈ jointSpace P Q r d e j S T J) :
+    valueField U = valueField V ↔ germSpan U = germSpan V :=
+  MixedCompanionGermFields.Infinite.valueField_eq_iff (canonical P Q r d e j S T J)
+    (canonical_independent P Q r d e j S T J hP hPQ hr hinj hne hd hc b hb hfirst he hgap
+      hj hje k hk hjk hst hJ hinjJ hw) U V hU hV
+
+theorem relative_degree {ι κ : Type*} [Fintype ι] [Fintype κ]
+    (U : ι → ℕ → ℚ) (V : κ → ℕ → ℚ)
+    (hU : ∀ i,(U i : SequenceGerm) ∈ jointSpace P Q r d e j S T J)
+    (hV : ∀ i,(V i : SequenceGerm) ∈ jointSpace P Q r d e j S T J)
+    (h : germSpan U ≤ germSpan V) :
+    Algebra.trdeg (valueField U)
+      (IntermediateField.extendScalars (valueField_le_of_germSpan_le U V h)) =
+      ↑(germRank V-germRank U) :=
+  MixedCompanionGermFields.Infinite.relative_trdeg (canonical P Q r d e j S T J)
+    (canonical_independent P Q r d e j S T J hP hPQ hr hinj hne hd hc b hb hfirst he hgap
+      hj hje k hk hjk hst hJ hinjJ hw) U V hU hV h
+
+end
+end BinomialPowerSums.Coincident.CompanionBlocks.Rotating.Germs
+
+
+-- SOURCE: BinomialPowerSums/CompanionBlocksInfinite.lean
+
+/-!
+# Two full ordinary blocks and arbitrary individual companion indices
+
+Both selected exponents contribute every positive companion. Each
+other selected exponent may contribute any one positive companion, with
+no restriction on the cardinality of the index type. The argument also
+retains every finite independent family of odd harmonic invariants.
+-/
+
+namespace BinomialPowerSums.Coincident.CompanionBlocks
+
+open PowerSeries PrimeJet SharedPrime CompanionJets Companions
+open HarmonicDigits HigherIndex WeightedPrimeBlocks FullPrimeBlocks
+open scoped PowerSeries LaurentSeries RatFunc
+noncomputable section
+set_option backward.isDefEq.respectTransparency false
+set_option maxHeartbeats 800000
+
+local notation "L" => LaurentSeries ℂ
+
+
+def rational {ι : Type*} (p q : ℕ) (r j : ι → ℕ) :
+    (ℕ × Bool) ⊕ ι → ℚ⟦X⟧ :=
+  Sum.elim (fun z => pair p q z.1 z.2) (fun i => U (r i-1) (j i))
+
+theorem over_odd {ι κ : Type*} [Finite κ]
+    (p q : ℕ) (hp : 3 ≤ p) (hpq : p < q) (r j : ι → ℕ)
+    (hr : ∀ i,3 ≤ r i) (hinj : Function.Injective r)
+    (hne : ∀ i,r i ≠ p ∧ r i ≠ q) (hj : ∀ i,0 < j i)
+    (v : κ → ℚ⟦X⟧) (hv : ∀ i,OddDigitLaw.EventualLaw (v i))
+    (hz : ∀ i,coeff 0 (v i)=0) (hlin : LinearIndependent ℚ v) :
+    AlgebraicIndependent (SeedInvariantScalars.extendedField v)
+      (fun i => rationalLift (rational p q r j i)) := by
+  classical
+  apply algebraicIndependent_of_finite_type
+  intro s hs
+  let t : Set ι := Sum.inr ⁻¹' s
+  have ht : t.Finite := hs.preimage Sum.inr_injective.injOn
+  let := ht.fintype
+  let bound : (ℕ × Bool) ⊕ ι → ℕ := Sum.elim (fun z => z.1+1) j
+  let N := hs.toFinset.sup bound
+  have hN (x) (hx : x ∈ s) : bound x ≤ N :=
+    Finset.le_sup (f:=bound) (hs.mem_toFinset.mpr hx)
+  let e : s ⊕ κ → Index t κ N := Sum.elim (fun z => match z with
+    | ⟨Sum.inl (n,b),hn⟩ => some (Sum.inr (⟨n,hN _ hn⟩,b))
+    | ⟨Sum.inr i,hi⟩ => some (Sum.inl (Sum.inl ⟨i,hi⟩)))
+    (fun a => some (Sum.inl (Sum.inr a)))
+  have he : Function.Injective e := by
+    let decode : Index t κ N → Option (((ℕ × Bool) ⊕ ι) ⊕ κ) :=
+      Option.map (Sum.elim
+        (Sum.elim (fun i => Sum.inl (Sum.inr i.val)) Sum.inr)
+        (fun z => Sum.inl (Sum.inl (z.1.val,z.2))))
+    let f : s ⊕ κ → ((ℕ × Bool) ⊕ ι) ⊕ κ := Sum.map Subtype.val id
+    have hf : Function.Injective f :=
+      Sum.map_injective.mpr ⟨Subtype.val_injective,Function.injective_id⟩
+    have hdecode (x : s ⊕ κ) : decode (e x)=some (f x) := by
+      rcases x with ⟨⟨n,b⟩|i,hi⟩ | a <;> rfl
+    intro x y h
+    apply hf
+    exact Option.some.inj ((hdecode x).symm.trans ((congrArg decode h).trans (hdecode y)))
+  have h := stages p q hp hpq (fun i : t => r i.val) (fun i : t => j i.val)
+    (fun i => hr i.val) (hinj.comp Subtype.val_injective)
+    (fun i => hne i.val) (fun i => hj i.val) v hv hz hlin N
+  apply SeedInvariantScalars.independent_of_joint v
+  convert h.comp e he using 1
+  funext z
+  rcases z with ⟨⟨n,b⟩|i,hi⟩ | a
+  · rfl
+  · change rationalLift (U (r i-1) (j i)) =
+      rationalLift (stage p q (fun i : t => r i.val) (fun i : t => j i.val) N ⟨i,hi⟩)
+    rw [stage,if_pos (show j i ≤ N from hN _ hi)]
+  · rfl
+
+theorem joint_odd {ι κ : Type*} [Finite κ]
+    (p q : ℕ) (hp : 3 ≤ p) (hpq : p < q) (r j : ι → ℕ)
+    (hr : ∀ i,3 ≤ r i) (hinj : Function.Injective r)
+    (hne : ∀ i,r i ≠ p ∧ r i ≠ q) (hj : ∀ i,0 < j i)
+    (v : κ → ℚ⟦X⟧) (hv : ∀ i,OddDigitLaw.EventualLaw (v i))
+    (hz : ∀ i,coeff 0 (v i)=0) (hlin : LinearIndependent ℚ v) :
+    AlgebraicIndependent (field seeds)
+      (Sum.elim (fun i => rationalLift (rational p q r j i))
+        (fun k => rationalLift (v k))) := by
+  have hm : Set.range (fun i => rationalLift (v i)) ⊆
+      Set.range (algebraMap (SeedInvariantScalars.extendedField v) L) := by
+    rintro _ ⟨i,rfl⟩
+    exact ⟨⟨_,SeedInvariantScalars.invariant_field_mem v i⟩,rfl⟩
+  exact (OddDigitLaw.independent_of_linearIndependent v hv hlin).sumElim_of_tower
+    (S:=SeedInvariantScalars.extendedField v) hm
+    (over_odd p q hp hpq r j hr hinj hne hj v hv hz hlin)
+
+/-- Both reference rows at every positive index and one other row
+per remaining exponent, as actual series. -/
+def ordinaryFamily {ι : Type*} (p q : ℕ) (r j : ι → ℕ) : (ℕ × Bool) ⊕ ι → L :=
+  Sum.elim (fun z => series (ordinaryCompanion (if z.2 then p else q) (z.1+1)))
+    (fun i => series (ordinaryCompanion (r i) (j i)))
+
+theorem ordinaryFamily_eq {ι : Type*} (p q : ℕ) (hp : 3 ≤ p) (hpq : p < q)
+    (r j : ι → ℕ) (hr : ∀ i,3 ≤ r i) :
+    ordinaryFamily p q r j = fun i => rationalLift (rational p q r j i) := by
+  funext z
+  rcases z with ⟨n,b⟩ | i
+  · cases b <;> simp [ordinaryFamily,rational,pair,U,lift_mk,
+      Nat.sub_add_cancel (by omega : 1 ≤ p),Nat.sub_add_cancel (by omega : 1 ≤ q)]
+  · simp only [ordinaryFamily,rational,Sum.elim_inr,U,rationalLift_apply,lift_mk,
+      Nat.sub_add_cancel (by have := hr i; omega : 1 ≤ r i)]
+
+/-- All positive ordinary companions at two prescribed exponents and
+one individually chosen companion at every other selected exponent. -/
+theorem two_blocks {ι : Type*}
+    (p q : ℕ) (hp : 3 ≤ p) (hpq : p < q) (r j : ι → ℕ)
+    (hr : ∀ i,3 ≤ r i) (hinj : Function.Injective r)
+    (hne : ∀ i,r i ≠ p ∧ r i ≠ q) (hj : ∀ i,0 < j i) :
+    AlgebraicIndependent (field seeds) (ordinaryFamily p q r j) := by
+  rw [ordinaryFamily_eq p q hp hpq r j hr]
+  let v : Empty → ℚ⟦X⟧ := fun i => nomatch i
+  exact (joint_odd p q hp hpq r j hr hinj hne hj v
+    (fun i => nomatch i) (fun i => nomatch i) linearIndependent_empty_type).comp
+    Sum.inl Sum.inl_injective
+
+local instance seedBaseAlgebra : Algebra (RatFunc ℂ) (field seeds) :=
+  (field seeds).toSubalgebra.algebra
+
+local instance seedBaseTower : IsScalarTower (RatFunc ℂ) (field seeds) L :=
+  .of_algebraMap_eq (R := RatFunc ℂ) (S := field seeds) (A := L) fun _ => rfl
+
+/-- Joint independence with the values of every ordinary and signed
+seed of exponent at least three over the original rational function field. -/
+theorem two_blocks_and_all_seeds {ι : Type*}
+    (p q : ℕ) (hp : 3 ≤ p) (hpq : p < q) (r j : ι → ℕ)
+    (hr : ∀ i,3 ≤ r i) (hinj : Function.Injective r)
+    (hne : ∀ i,r i ≠ p ∧ r i ≠ q) (hj : ∀ i,0 < j i) :
+    AlgebraicIndependent (RatFunc ℂ)
+      (Sum.elim (ordinaryFamily p q r j)
+        (fun f : Label => series (f.companion f.seedIndex))) := by
+  apply LucasRelations.seeds_independent.sumElim_of_tower (S := field seeds) _
+    (two_blocks p q hp hpq r j hr hinj hne hj)
+  rintro _ ⟨f,rfl⟩
+  refine ⟨⟨_,IntermediateField.subset_adjoin _ _ ?_⟩,rfl⟩
+  exact ⟨f,f.seedIndex,rfl,0,rfl⟩
+
+end
+end BinomialPowerSums.Coincident.CompanionBlocks
+
+
+-- SOURCE: BinomialPowerSums/CompanionBlocksMixed.lean
+
+/-!
+# Two full ordinary blocks with independently prescribed signed rows
+
+The odd harmonic differences survive every ordinary stage, including
+the second Leibniz direction used for the pair correction. The signed
+recovery can therefore proceed over both infinite blocks and all the
+individually assigned ordinary companions.
+-/
+
+namespace BinomialPowerSums.Coincident.CompanionBlocks.Mixed
+
+variable {σ : Type*}
+
+open PowerSeries PrimeJet SharedPrime CompanionJets Companions
+open HarmonicDigits SignedHarmonicDigits SignedPrescribed
+open PrescribedMixed
+open scoped PowerSeries LaurentSeries RatFunc
+noncomputable section
+set_option maxHeartbeats 500000
+set_option backward.isDefEq.respectTransparency false
+
+local notation "L" => LaurentSeries ℂ
+local instance seedBaseAlgebra : Algebra (RatFunc ℂ) (field seeds) :=
+  (field seeds).toSubalgebra.algebra
+local instance seedBaseTower : IsScalarTower (RatFunc ℂ) (field seeds) L :=
+  .of_algebraMap_eq (R:=RatFunc ℂ) (S:=field seeds) (A:=L) fun _ ↦ rfl
+
+private theorem independent_sum_left_replace {K A ι κ : Type*}
+    [CommRing K] [CommRing A] [Algebra K A]
+    {x y : ι → A} (v : κ → A) (hxy : ∀ i,x i=y i)
+    (h : AlgebraicIndependent K (Sum.elim x v)) :
+    AlgebraicIndependent K (Sum.elim y v) := by
+  have he : x=y := funext hxy
+  rw [← he]
+  exact h
+
+private theorem actual_signed_row (r k : ℕ) (hr : 1 ≤ r) :
+    rationalLift (HalfBlocks.row (r-1) k)=series (alternatingCompanion r k) := by
+  change (liftQ (mk (alternatingCompanion (r-1+1) k)) : L)=_
+  rw [Nat.sub_add_cancel hr]
+  exact lift_mk (alternatingCompanion r k)
+
+private theorem supported (p q : ℕ) (r d : σ → ℕ) (i : (ℕ × Bool) ⊕ σ) :
+    Supported HalfBlocks.m 0 (rationalLift (rational p q r d i)) := by
+  rcases i with ⟨n,b⟩ | i
+  · cases b <;> exact CrossConstants.ordinary_supported_half _ _
+  · exact CrossConstants.ordinary_supported_half _ _
+
+/-- Signed normalized quotients remain jointly independent with the
+entire ordinary tower whenever their actual differences are independent. -/
+theorem reduced_joint_from_differences {ι : Type*} [Finite ι]
+    (p q : ℕ) (hp : 3 ≤ p) (hpq : p < q) (r d : σ → ℕ)
+    (hr : ∀ i,3 ≤ r i) (hinj : Function.Injective r)
+    (hne : ∀ i,r i ≠ p ∧ r i ≠ q) (hd : ∀ i,0 < d i)
+    (s : ℕ) (t : ι → ℕ)
+    (hlin : LinearIndependent ℚ (differences s t)) :
+    AlgebraicIndependent (field seeds)
+      (Sum.elim (fun i ↦ rationalLift (halfReduced (parameters s t i)))
+        (ordinaryFamily p q r d)) := by
+  rw [ordinaryFamily_eq p q hp hpq r d hr]
+  let w := rational p q r d
+  have h := joint_odd p q hp hpq r d hr hinj hne hd
+    (differences s t) (differences_law s t) (differences_zero s t) hlin
+  have hswap : AlgebraicIndependent (field seeds)
+      (Sum.elim (fun i ↦ rationalLift (differences s t i))
+        (fun i ↦ rationalLift (w i))) := by
+    convert h.comp (Equiv.sumComm ι ((ℕ × Bool) ⊕ σ))
+      (Equiv.sumComm ι ((ℕ × Bool) ⊕ σ)).injective using 1
+    funext z
+    cases z <;> rfl
+  have hdiff := SeedInvariantScalars.independent_of_joint w hswap
+  have hred := relative_reduced_family w
+    (supported p q r d) s t hdiff
+  have hOrd : AlgebraicIndependent (field seeds) (fun i ↦ rationalLift (w i)) :=
+    h.comp Sum.inl Sum.inl_injective
+  have hm : Set.range (fun i ↦ rationalLift (w i)) ⊆
+      Set.range (algebraMap (SeedInvariantScalars.extendedField w) L) := by
+    rintro _ ⟨i,rfl⟩
+    exact ⟨⟨_,SeedInvariantScalars.invariant_field_mem w i⟩,rfl⟩
+  exact hOrd.sumElim_of_tower (S:=SeedInvariantScalars.extendedField w) hm hred
+
+/-- Relative variable-index signed recovery retains the entire ordinary
+tower, including its repeated exponents. -/
+theorem joint_from_differences {ι : Type*} [Finite ι]
+    (p q : ℕ) (hp : 3 ≤ p) (hpq : p < q) (r d : σ → ℕ)
+    (hr : ∀ i,3 ≤ r i) (hinj : Function.Injective r)
+    (hne : ∀ i,r i ≠ p ∧ r i ≠ q) (hd : ∀ i,0 < d i)
+    (s : ℕ) (t : ι → ℕ) (j : Option ι → ℕ)
+    (hs : 2 ≤ s) (ht : ∀ i,2 ≤ t i) (hj : ∀ i,0 < j i)
+    (hjs : ∀ i,j i < (parameters s t i+1)/2)
+    (hlin : LinearIndependent ℚ (differences s t)) :
+    AlgebraicIndependent (field seeds)
+      (Sum.elim (fun i ↦ rationalLift (HalfBlocks.row (parameters s t i) (j i)))
+        (ordinaryFamily p q r d)) := by
+  have h := reduced_joint_from_differences p q hp hpq r d hr hinj hne hd s t hlin
+  rw [ordinaryFamily_eq p q hp hpq r d hr] at h ⊢
+  apply variable_companions_joint_invariants (parameters s t) j
+    (by rintro (_|i); exact hs; exact ht i) hj hjs (rational p q r d) ?_
+    h
+  intro k hk i
+  rcases i with ⟨n,b⟩ | i
+  · cases b <;> exact CrossConstants.ordinary_weighted_half_constant _ _ k hk
+  · exact CrossConstants.ordinary_weighted_half_constant _ _ k hk
+
+/-- An actual finite signed quotient certificate suffices for variable
+indices jointly with all repeated ordinary blocks. -/
+theorem joint_of_reduced {n : ℕ}
+    (p q : ℕ) (hp : 3 ≤ p) (hpq : p < q) (r d : σ → ℕ)
+    (hr : ∀ i,3 ≤ r i) (hinj : Function.Injective r)
+    (hne : ∀ i,r i ≠ p ∧ r i ≠ q) (hd : ∀ i,0 < d i)
+    (s j : Fin n → ℕ) (hs : ∀ i,2 ≤ s i)
+    (hj : ∀ i,0 < j i) (hjs : ∀ i,j i < (s i+1)/2)
+    (hlin : LinearIndependent ℚ (fun i ↦ halfReduced (s i))) :
+    AlgebraicIndependent (field seeds)
+      (Sum.elim (fun i ↦ rationalLift (HalfBlocks.row (s i) (j i)))
+        (ordinaryFamily p q r d)) := by
+  classical
+  cases n with
+  | zero =>
+    have ho := two_blocks p q hp hpq r d hr hinj hne hd
+    convert ho.comp (Equiv.emptySum (Fin 0) ((ℕ × Bool) ⊕ σ))
+      (Equiv.emptySum (Fin 0) ((ℕ × Bool) ⊕ σ)).injective using 1
+    funext z
+    cases z with
+    | inl i => exact Fin.elim0 i
+    | inr i => rfl
+  | succ n =>
+    let jo : Option (Fin n) → ℕ := fun o ↦ o.elim (j 0) (fun i ↦ j i.succ)
+    have h := joint_from_differences p q hp hpq r d hr hinj hne hd (s 0)
+      (fun i : Fin n ↦ s i.succ) jo (hs 0) (fun i ↦ hs i.succ)
+      (by rintro (_|i); exact hj 0; exact hj i.succ)
+      (by rintro (_|i); exact hjs 0; exact hjs i.succ)
+      (differences_of_reduced_independence s hlin)
+    let e := Equiv.sumCongr (finSuccEquiv n) (Equiv.refl ((ℕ × Bool) ⊕ σ))
+    convert h.comp e e.injective using 1
+    funext z
+    cases z with
+    | inl i => refine Fin.cases ?_ (fun i ↦ ?_) i <;> rfl
+    | inr i => rfl
+
+/-- The actual-exponent form of variable-index recovery. The conversion
+acts on the signed values before the independent families are joined. -/
+theorem actual_joint_of_reduced {n : ℕ}
+    (p q : ℕ) (hp : 3 ≤ p) (hpq : p < q) (r d : σ → ℕ)
+    (hr : ∀ i,3 ≤ r i) (hinj : Function.Injective r)
+    (hne : ∀ i,r i ≠ p ∧ r i ≠ q) (hd : ∀ i,0 < d i)
+    (e j : Fin n → ℕ) (he : ∀ i,3 ≤ e i)
+    (hj : ∀ i,0 < j i) (hje : ∀ i,j i < e i/2)
+    (hlin : LinearIndependent ℚ (fun i ↦ halfReduced (e i-1))) :
+    AlgebraicIndependent (field seeds)
+      (Sum.elim (fun i ↦ series (alternatingCompanion (e i) (j i)))
+        (ordinaryFamily p q r d)) := by
+  have h := joint_of_reduced p q hp hpq r d hr hinj hne hd (fun i ↦ e i-1) j
+    (fun i ↦ by have := he i; omega) hj
+    (fun i ↦ by
+      simpa only [Nat.sub_add_cancel (by have := he i; omega : 1 ≤ e i)] using hje i)
+    hlin
+  apply independent_sum_left_replace (ordinaryFamily p q r d) ?_ h
+  intro i
+  exact actual_signed_row (e i) (j i) (by have := he i; omega)
+
+/-- Up to six distinct signed exponents at independently prescribed
+positive admissible indices coexist with the full two-block ordinary family.
+The ordinary and signed exponent sets need not be disjoint. -/
+theorem at_most_six {n : ℕ} (hn : n ≤ 6)
+    (p q : ℕ) (hp : 3 ≤ p) (hpq : p < q) (r d : σ → ℕ)
+    (hr : ∀ i,3 ≤ r i) (hinj : Function.Injective r)
+    (hne : ∀ i,r i ≠ p ∧ r i ≠ q) (hd : ∀ i,0 < d i)
+    (e j : Fin n → ℕ) (he : Function.Injective e)
+    (hj : ∀ i,0 < j i) (hje : ∀ i,j i < e i/2) :
+    AlgebraicIndependent (field seeds)
+      (Sum.elim (fun i ↦ series (alternatingCompanion (e i) (j i)))
+        (ordinaryFamily p q r d)) := by
+  have hmin (i : Fin n) : 4 ≤ e i := by have := hj i; have := hje i; omega
+  have hei : Function.Injective (fun i ↦ e i-1) := by
+    intro i k hik
+    apply he
+    have hi := hmin i
+    have hk := hmin k
+    change e i-1=e k-1 at hik
+    omega
+  exact actual_joint_of_reduced p q hp hpq r d hr hinj hne hd e j
+    (fun i ↦ by have := hmin i; omega) hj hje
+    (reduced_at_most_six hn (fun i ↦ e i-1) hei (fun i ↦ by have := hmin i; omega))
+
+/-- One signed cutoff depends only on its finite cardinality. It is
+uniform over the whole two-block ordinary family, both selected exponents, and every
+individually chosen signed companion index. -/
+theorem uniform (n : ℕ) :
+    ∃ N : ℕ,∀ p q : ℕ,3 ≤ p → p < q →
+      ∀ r d : σ → ℕ,(∀ i,3 ≤ r i) → Function.Injective r →
+      (∀ i,r i ≠ p ∧ r i ≠ q) → (∀ i,0 < d i) →
+      ∀ e j : Fin n → ℕ,Function.Injective e → (∀ i,N ≤ e i) →
+        (∀ i,0 < j i) → (∀ i,j i < e i/2) →
+          AlgebraicIndependent (field seeds)
+            (Sum.elim (fun i ↦ series (alternatingCompanion (e i) (j i)))
+              (ordinaryFamily p q r d)) := by
+  obtain ⟨N,hN⟩ := uniform_differences n 3
+  refine ⟨max (N+1) 4,?_⟩
+  intro p q hp hpq r d hr hinj hne hd e j he hE hj hje
+  have hmin (i : Fin n) : 4 ≤ e i := (le_max_right _ _).trans (hE i)
+  have hei : Function.Injective (fun i ↦ e i-1) := by
+    intro i k hik
+    apply he
+    have hi := hmin i
+    have hk := hmin k
+    change e i-1=e k-1 at hik
+    omega
+  have hlin := MixedVariable.reduced_linear_of_differences 3 (fun i ↦ e i-1)
+    (hN (fun i ↦ e i-1) hei (fun i ↦ by have := hE i; omega))
+  exact actual_joint_of_reduced p q hp hpq r d hr hinj hne hd e j
+    (fun i ↦ by have := hmin i; omega) hj hje hlin
+
+/-- Every seed value may be retained with the full exact mixed tower
+over the original rational function field. -/
+theorem at_most_six_with_seeds {n : ℕ} (hn : n ≤ 6)
+    (p q : ℕ) (hp : 3 ≤ p) (hpq : p < q) (r d : σ → ℕ)
+    (hr : ∀ i,3 ≤ r i) (hinj : Function.Injective r)
+    (hne : ∀ i,r i ≠ p ∧ r i ≠ q) (hd : ∀ i,0 < d i)
+    (e j : Fin n → ℕ) (he : Function.Injective e)
+    (hj : ∀ i,0 < j i) (hje : ∀ i,j i < e i/2) :
+    AlgebraicIndependent (RatFunc ℂ)
+      (Sum.elim (Sum.elim (fun i ↦ series (alternatingCompanion (e i) (j i)))
+        (ordinaryFamily p q r d))
+        (fun f : Label ↦ series (f.companion f.seedIndex))) := by
+  apply LucasRelations.seeds_independent.sumElim_of_tower (S:=field seeds) _
+    (at_most_six hn p q hp hpq r d hr hinj hne hd e j he hj hje)
+  rintro _ ⟨f,rfl⟩
+  exact ⟨⟨_,IntermediateField.subset_adjoin _ _ ⟨f,f.seedIndex,rfl,0,rfl⟩⟩,rfl⟩
+
+end
+end BinomialPowerSums.Coincident.CompanionBlocks.Mixed
 
 
 -- SOURCE: BinomialPowerSums/CompanionBlocksSignedTower.lean

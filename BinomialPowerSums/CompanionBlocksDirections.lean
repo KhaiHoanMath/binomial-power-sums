@@ -123,7 +123,7 @@ theorem second_coordinate (s : ℕ) (hs : 1 ≤ s) :
     ⟨_,W_directions 2 s (by decide) hs⟩
   have hc : coordinate 1 s = Y s := by
     unfold coordinate HigherIndex.scaling Y HarmonicDigits.scaling
-    have he (i : ℕ) : amplitude i 1=α i := rfl
+    have he (i : ℕ) : HigherIndex.amplitude i 1=α i := rfl
     rw [he,he]
     norm_num
   have hx : 4*α 2*α s ≠ 0 := by rw [alpha_formula,alpha_formula]; positivity

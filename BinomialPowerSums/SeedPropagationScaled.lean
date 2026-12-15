@@ -125,7 +125,8 @@ theorem scaled_vector {m : ℕ} {u : ℕ → ℚ}
   let R : Fin (m+1) → F := Fin.snoc (α := fun _ => F) a 0
   have he : ∑ i, R i • laurentJet (PowerSeries.mk u) i.val = x.val := by
     rw [Fin.sum_univ_castSucc]
-    have hz (v : L) : (0 : F) • v = 0 := zero_smul _ _
+    have hz (v : L) : (0 : F) • v = 0 := by
+      rw [Algebra.smul_def, map_zero, zero_mul]
     simpa only [R, Fin.snoc_castSucc, Fin.snoc_last, hz, add_zero, Fin.val_castSucc] using ha
   simpa only [he] using scaled_value u R
 

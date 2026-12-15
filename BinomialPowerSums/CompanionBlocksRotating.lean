@@ -157,7 +157,7 @@ theorem recover {ι κ : Type*} [Finite ι] [Finite κ]
     · exact (hw o).raise (by omega)
   have heven := GradedPrimeFlow.constant_replace
     (operation (2*j) (by omega)) (operation_silent _ (by omega))
-    (U (a-1) j) (C (amplitude (a-1) j)*F (a-1)) z
+    (U (a-1) j) (C (HigherIndex.amplitude (a-1) j)*F (a-1)) z
     (row_first (a-1) j (by omega)) (row_velocity_invariant (a-1) j (2*j) (by omega)) hz₀
     (seedRing_mem z (row_velocity_mem (a-1) j (by omega)))
     (row_velocity_ne_zero (a-1) j) hz

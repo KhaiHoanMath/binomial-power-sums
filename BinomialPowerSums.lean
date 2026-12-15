@@ -1,6 +1,7 @@
 import BinomialPowerSums.CompanionBlocksCorrection
 import BinomialPowerSums.CompanionBlocksDirections
 import BinomialPowerSums.CompanionBlocksEuler
+import BinomialPowerSums.CompanionBlocksGerms
 import BinomialPowerSums.CompanionBlocksInfinite
 import BinomialPowerSums.CompanionBlocksMixed
 import BinomialPowerSums.CompanionBlocksRotating
@@ -20,6 +21,7 @@ import BinomialPowerSums.CompanionBlocksVelocities
 import BinomialPowerSums.FifthDerivativeSeparation
 import BinomialPowerSums.FifthTaylorCriterion
 import BinomialPowerSums.GeometricObstruction
+import BinomialPowerSums.GeometricObstructionDescent
 import BinomialPowerSums.GeometricObstructionEuler
 import BinomialPowerSums.GeometricObstructionExpansion
 import BinomialPowerSums.GeometricObstructionIndicial
@@ -35,11 +37,13 @@ import BinomialPowerSums.QuarticFifthSpans
 import BinomialPowerSums.SeedJetCommon
 import BinomialPowerSums.SeedJetComplex
 import BinomialPowerSums.SeedJetEvaluation
+import BinomialPowerSums.SeedJetFullKernel
 import BinomialPowerSums.SeedJetOrdered
 import BinomialPowerSums.SeedJetRelations
 import BinomialPowerSums.SeedPropagationComplex
 import BinomialPowerSums.SeedPropagationComplexRows
 import BinomialPowerSums.SeedPropagationCyclic
+import BinomialPowerSums.SeedPropagationDescent
 import BinomialPowerSums.SeedPropagationFactors
 import BinomialPowerSums.SeedPropagationLift
 import BinomialPowerSums.SeedPropagationLine

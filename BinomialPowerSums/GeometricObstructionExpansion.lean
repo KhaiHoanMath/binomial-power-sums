@@ -11,7 +11,7 @@ factorials in the Euler operator, including all initial rows.
 
 namespace BinomialPowerSums.GeometricObstruction
 
-open QuarticJet QuarticJet.Frobenius PrimeJet PeriodSubquotient RelativePeriodAlgebra
+open QuarticJet QuarticJet.Frobenius PrimeJet CompanionJets PeriodSubquotient RelativePeriodAlgebra
 open DifferentialBound DifferentialEquation HarmonicPeriods Polynomial
 open SeedFactorialContinuation SeedJetEvaluation
 open scoped Differential PowerSeries LaurentSeries RatFunc Polynomial
@@ -37,7 +37,7 @@ def Expansion (p : L[X]) (f : LogSeries ℚ) : Prop :=
 variable {p q : L[X]} {f g : LogSeries ℚ}
 
 theorem Expansion.nat (h : Expansion p f) (n i : ℕ) :
-    (p.coeff i).coeff n = ((f n).coeff i : ℂ) := by simpa using h n i
+    (p.coeff i).coeff n = ((f n).coeff i : ℂ) := by simpa [show ¬ (n:ℤ) < 0 by omega] using h n i
 
 theorem Expansion.zero_iff (h : Expansion p f) : p = 0 ↔ f = 0 := by
   constructor
@@ -55,14 +55,14 @@ theorem Expansion.exists_of_bound {k : ℕ} (hf : ∀ n i, k ≤ i → (f n).coe
   refine ⟨∑ i ∈ Finset.range k, C (a i) * X ^ i, fun n i => ?_⟩
   by_cases hi : i < k
   · have he : (∑ j ∈ Finset.range k, C (a j) * X ^ j).coeff i = a i := by
-      simp [finsetSum_coeff,coeff_C_mul_X_pow,hi]
+      simp [finsetSum_coeff,hi]
     rw [he]
     change ((PowerSeries.mk (fun m => ((f m).coeff i : ℂ)) : ℂ⟦X⟧) : L).coeff n = _
     rw [PowerSeries.coeff_coe,PowerSeries.coeff_mk]
     split
     · rfl
     · rw [show n.natAbs = n.toNat by omega]
-  · simp [finsetSum_coeff,coeff_C_mul_X_pow,hi,hf _ i (by omega : k ≤ i)]
+  · simp [finsetSum_coeff,hi,hf _ i (by omega : k ≤ i)]
 
 theorem Expansion.add (hp : Expansion p f) (hq : Expansion q g) :
     Expansion (p+q) (f+g) := by
@@ -112,14 +112,14 @@ theorem Expansion.polynomial (h : Expansion p f) (a : ℚ[X]) :
     Expansion (incQ a • p) (act a f) := by
   induction a using Polynomial.induction_on with
   | C a =>
-    rw [RatFunc.algebraMap_C, map_ratCast, act_C]
+    rw [RatFunc.algebraMap_C, show RatFunc.C a = (a : QK) from (by simp), act_C]
     exact h.rat a
   | add a b ha hb =>
     rw [map_add,add_smul,map_add,LinearMap.add_apply]
     exact ha.add hb
   | monomial n a ih =>
     rw [pow_succ',← mul_assoc, mul_comm (C a) X,mul_assoc,map_mul,RatFunc.algebraMap_X,
-      mul_smul,map_mul,Module.End.mul_apply,act_X]
+      mul_smul,map_mul act,Module.End.mul_apply,act_X]
     exact ih.move
 
 theorem Expansion.shifted (h : Expansion p f) (a : ℚ) :

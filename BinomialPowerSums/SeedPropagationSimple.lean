@@ -28,6 +28,24 @@ set_option maxHeartbeats 3600000
 local notation "F" => RatFunc ℚ
 local notation "L" => LaurentSeries ℚ
 
+theorem dependent_order {g : Series} {k : ℕ}
+    (h : ¬ LinearIndependent F (fun j : Fin (k+1) => laurentJet g j.val)) :
+    HasRationalOrderAtMost k g := by
+  obtain ⟨R, hR, i, hi⟩ := Fintype.not_linearIndependent_iff.mp h
+  exact ⟨R, ⟨i, hi⟩, hR⟩
+
+theorem short_stable {V : Type*} [AddCommGroup V] [Module F V] (D : Connection F V)
+    {m : ℕ} (hdim : Module.finrank F V = m) (hm0 : 0 < m)
+    (h : ∀ S : Submodule F V, D.Stable S → ∀ [FiniteDimensional F S],
+      Module.finrank F S < m → ∀ x ∈ S, x = 0) : D.Simple := by
+  have hpos := hm0.trans_eq hdim.symm
+  have := Module.finite_of_finrank_pos hpos
+  refine ⟨Module.nontrivial_of_finrank_pos hpos, fun S hS => ?_⟩
+  by_cases ht : S = ⊤
+  · exact Or.inr ht
+  have hk : Module.finrank F S < m := (Submodule.finrank_lt ht).trans_eq hdim
+  exact Or.inl (eq_bot_iff.mpr fun x hx => by rw [Submodule.mem_bot]; exact h S hS hk x hx)
+
 theorem order_in_stable {f : Series} {S : Submodule F (formalJetMap f).range}
     (hS : (formalDerivativeConnection f).Stable S) [FiniteDimensional F S]
     (y : (formalJetMap f).range) (hy : y ∈ S) (g : Series)
@@ -43,8 +61,6 @@ theorem order_in_stable {f : Series} {S : Submodule F (formalJetMap f).range}
     have hh := h.fintype_card_le_finrank
     rw [Fintype.card_fin] at hh
     exact Nat.not_succ_le_self k hh
-  obtain ⟨R, hR, i, hi⟩ := Fintype.not_linearIndependent_iff.mp hdep
-  refine ⟨R, ⟨i, hi⟩, ?_⟩
   let π : S →ₗ[F] L := (formalJetMap f).range.subtype.comp S.subtype
   have hv (j : Fin (k+1)) : π (v j) = laurentJet g j.val := by
     have ht (n : ℕ) : ((D.deriv^[n]) y).val = (expansionConnection.deriv^[n]) y.val := by
@@ -56,9 +72,10 @@ theorem order_in_stable {f : Series} {S : Submodule F (formalJetMap f).range}
     change ((D.deriv^[j.val]) y).val = _
     rw [ht, ← he, expansionConnection_iterate_ofPowerSeries]
     rfl
-  have hπ := congrArg π hR
-  simp only [map_sum, map_smul, hv, map_zero] at hπ
-  exact hπ
+  apply dependent_order
+  intro hh
+  exact hdep (LinearIndependent.of_comp π (by rw [show π ∘ v =
+    (fun j : Fin (k+1) => laurentJet g j.val) from funext hv]; exact hh))
 
 theorem simple_of_outputs {u : ℕ → ℚ} {m : ℕ}
     (hm : IsLeast {k | HasRationalOrderAtMost k (PowerSeries.mk u)} m)
@@ -67,22 +84,15 @@ theorem simple_of_outputs {u : ℕ → ℚ} {m : ℕ}
       HasRationalOrderAtMost k (PowerSeries.mk (outputs P u)) → outputs P u = 0) :
     (formalDerivativeConnection (PowerSeries.mk u)).Simple := by
   have hdim := finrank_formalJetMap_range_of_least hm
-  have hpos := hm0.trans_eq hdim.symm
-  have hfinite := Module.finite_of_finrank_pos hpos
-  refine ⟨Module.nontrivial_of_finrank_pos hpos, fun S hS => ?_⟩
-  by_cases hb : S = ⊥
-  · exact Or.inl hb
-  right
-  by_contra ht
-  have hk : Module.finrank F S < m := (Submodule.finrank_lt ht).trans_eq hdim
-  obtain ⟨x, hx, hx0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hb
+  apply short_stable _ hdim hm0
+  intro S hS hfin hk x hx
   obtain ⟨c, hc, d, P, hp⟩ := scaled_vector hm x
   have hq := hout P hk (order_in_stable hS (c • x) (S.smul_mem c hx) _ hp)
   have hz : PowerSeries.mk (outputs P u) = 0 := by
     ext n
     simp [hq]
   rw [hz, map_zero] at hp
-  exact smul_ne_zero hc hx0 (Subtype.ext hp.symm)
+  exact (smul_eq_zero.mp (show c • x = 0 from Subtype.ext hp.symm)).resolve_left hc
 
 variable {W : Submodule ℚ (LogSeries ℚ)} {u : ℕ → ℚ} {m : ℕ}
 

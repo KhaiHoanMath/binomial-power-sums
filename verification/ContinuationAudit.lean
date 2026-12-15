@@ -1,6 +1,7 @@
 import BinomialPowerSums.CompanionBlocksCorrection
 import BinomialPowerSums.CompanionBlocksDirections
 import BinomialPowerSums.CompanionBlocksEuler
+import BinomialPowerSums.CompanionBlocksGerms
 import BinomialPowerSums.CompanionBlocksInfinite
 import BinomialPowerSums.CompanionBlocksMixed
 import BinomialPowerSums.CompanionBlocksRotating
@@ -20,6 +21,7 @@ import BinomialPowerSums.CompanionBlocksVelocities
 import BinomialPowerSums.FifthDerivativeSeparation
 import BinomialPowerSums.FifthTaylorCriterion
 import BinomialPowerSums.GeometricObstruction
+import BinomialPowerSums.GeometricObstructionDescent
 import BinomialPowerSums.GeometricObstructionEuler
 import BinomialPowerSums.GeometricObstructionExpansion
 import BinomialPowerSums.GeometricObstructionIndicial
@@ -35,11 +37,13 @@ import BinomialPowerSums.QuarticFifthSpans
 import BinomialPowerSums.SeedJetCommon
 import BinomialPowerSums.SeedJetComplex
 import BinomialPowerSums.SeedJetEvaluation
+import BinomialPowerSums.SeedJetFullKernel
 import BinomialPowerSums.SeedJetOrdered
 import BinomialPowerSums.SeedJetRelations
 import BinomialPowerSums.SeedPropagationComplex
 import BinomialPowerSums.SeedPropagationComplexRows
 import BinomialPowerSums.SeedPropagationCyclic
+import BinomialPowerSums.SeedPropagationDescent
 import BinomialPowerSums.SeedPropagationFactors
 import BinomialPowerSums.SeedPropagationLift
 import BinomialPowerSums.SeedPropagationLine
@@ -484,6 +488,7 @@ run_cmd do
     `BinomialPowerSums.CompanionBlocksCorrection,
     `BinomialPowerSums.CompanionBlocksDirections,
     `BinomialPowerSums.CompanionBlocksEuler,
+    `BinomialPowerSums.CompanionBlocksGerms,
     `BinomialPowerSums.CompanionBlocksInfinite,
     `BinomialPowerSums.CompanionBlocksMixed,
     `BinomialPowerSums.CompanionBlocksRotating,
@@ -503,6 +508,7 @@ run_cmd do
     `BinomialPowerSums.FifthDerivativeSeparation,
     `BinomialPowerSums.FifthTaylorCriterion,
     `BinomialPowerSums.GeometricObstruction,
+    `BinomialPowerSums.GeometricObstructionDescent,
     `BinomialPowerSums.GeometricObstructionEuler,
     `BinomialPowerSums.GeometricObstructionExpansion,
     `BinomialPowerSums.GeometricObstructionIndicial,
@@ -518,11 +524,13 @@ run_cmd do
     `BinomialPowerSums.SeedJetCommon,
     `BinomialPowerSums.SeedJetComplex,
     `BinomialPowerSums.SeedJetEvaluation,
+    `BinomialPowerSums.SeedJetFullKernel,
     `BinomialPowerSums.SeedJetOrdered,
     `BinomialPowerSums.SeedJetRelations,
     `BinomialPowerSums.SeedPropagationComplex,
     `BinomialPowerSums.SeedPropagationComplexRows,
     `BinomialPowerSums.SeedPropagationCyclic,
+    `BinomialPowerSums.SeedPropagationDescent,
     `BinomialPowerSums.SeedPropagationFactors,
     `BinomialPowerSums.SeedPropagationLift,
     `BinomialPowerSums.SeedPropagationLine,
