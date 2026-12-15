@@ -1,13 +1,10 @@
-# The remaining monodromy input for Proposition 11.3
+# Historical monodromy criterion for Proposition 11.3
 
-This audit concerns the sharp cohomological degree in Proposition 11.3. It
-does not add an assumed geometric theorem to the Lean development. The
-current unconditional bounds remain degree one or two for the ordinary
-quartic and degree one, two or three for the ordinary fifth-power seed.
+**Update.** The [arithmetic proof](projective-curvature.md) establishes Proposition 11.3 for both signs and every $r\ge2$. The discussion below records a different route via analytic monodromy. The original quartic and fifth-power bounds have since been sharpened to degrees two and three.
 
 ## Reduction to positive projective degrees
 
-[Projective descent](../geometry/BoundaryStrata/ProjectiveDescent.lean) now shows that the least smooth and projective degrees of a simple connection coincide. It uses a horizontal Mayer–Vietoris sequence, integral standard smooth charts and the resolution of their boundaries. The [latest comparison](formalization-joint-images-2026-12-15.md#proposition-113) reduces the lower bound to a curvature estimate for smooth projective cohomology. The [cochain calculation](../BinomialPowerSums/ComparisonProjectiveReduction.lean) proves divisibility without assuming that cohomology commutes with reduction. Constructing the requisite integral filtered complexes in general is still open.
+[Projective descent](../geometry/BoundaryStrata/ProjectiveDescent.lean) now shows that the least smooth and projective degrees of a simple connection coincide. It uses a horizontal Mayer–Vietoris sequence, integral standard smooth charts and the resolution of their boundaries. The [earlier comparison](formalization-joint-images-2026-12-15.md#proposition-113) reduces the lower bound to a curvature estimate for smooth projective cohomology. The [cochain calculation](../BinomialPowerSums/ComparisonProjectiveReduction.lean) proves divisibility without assuming that cohomology commutes with reduction. The [integral construction](projective-curvature.md) now proves the requisite curvature bound. The alternative local residue and solution-field conditions below are separate questions.
 
 ## 15 December 2026 update on both seed families
 
@@ -24,7 +21,7 @@ It requires no common solution field for the ambient connections.
 In particular, the logarithmic field used for the seed need not
 contain fractional powers of the parameter for ramified ambient solutions.
 
-For a degree-$j$ Gauss–Manin connection with $0<j<r-2$, the missing
+For a degree-$j$ Gauss–Manin connection with $0<j<r-2$, the alternative
 geometric input in [SeedSharpMiddle](../BinomialPowerSums/SeedSharpMiddle.lean)
 is a bounded absorbing set with residue polynomial
 $T^b\prod_i (T-a_i)$, where $b\le j+1$ and the $a_i$ are nonintegral
@@ -61,9 +58,9 @@ on a smooth proper compactification after finite base change. There are
 at most $q+1$ such pairs. The theorem includes open varieties; Theorem
 14.1 treats the proper case.
 
-The manuscript's numerical bound is therefore appropriate. Its formal
-proof and compatibility with the actual local solution field remain
-to be established.
+This gives the numerical bound used in the manuscript. Formalizing the
+full open local monodromy theorem and comparing it with the local solution
+field would go beyond the arithmetic argument for Proposition 11.3.
 
 ## Earlier formal ingredients
 
@@ -103,9 +100,9 @@ its cohomological nilpotence bound, and identify the formal translation
 with the compatible geometric local action. The new algebraic comparison
 does not supply those geometric statements by itself.
 
-For the quartic, degree zero is already excluded, so the first additional
-geometric obstruction needed is degree one. For the fifth-power seed,
-degrees one and two remain. At every exponent the bounded finite
+At this stage the quartic case still required exclusion of degree one,
+and the fifth-power case required exclusion of degrees one and two.
+At every exponent the bounded finite
 projective-filtration statement is unconditional, by
 [`ProjectiveConnectionFiltration`](../BinomialPowerSums/ProjectiveConnectionFiltration.lean).
 The update above records the subsequent construction of the full local
@@ -137,22 +134,18 @@ differential-field automorphism without proving their compatibility.
 `LocalBlockTransport.lean` supplies transport after this compatibility is
 given, but does not construct the common field or the lift.
 
-## Two separate completion targets
+## The two applications of the monodromy bound
 
 **Realization on the original compactification.** To rule out the
 boundary alternative, it is enough to prove the appropriate bound for
 the particular smooth proper boundary strata in the constructed
 resolution. The proper theorem can therefore suffice for this part.
 `simple_in_ambient_of_boundary_exclusion` then retains the actual chosen
-compactification, rather than replacing it by an unrelated realizing
-variety.
+compactification.
 
-**Minimality among all smooth varieties.** To prove that no smaller
-smooth cohomological degree can realize the seed, the open theorem is
-needed for arbitrary candidate varieties. This is the stronger
-`OpenMonodromyBelow` input used by `minimal_degree`.
+**Minimality among all smooth varieties.** The direct monodromy approach to excluding every smaller smooth degree applies the open theorem to arbitrary candidates. This is the `OpenMonodromyBelow` input used by `minimal_degree`. The arithmetic proof first passes to projective constituents, which makes the projective bound sufficient for both applications.
 
-A viable formal development must supply a local solution-field model,
+The solution-field route would require a local solution-field model,
 the geometric nilpotence bound, and horizontal comparison with the
 existing Katz–Oda connections. One route follows Katz's arithmetic
 proof through characteristic-positive differential forms, the conjugate
@@ -161,5 +154,4 @@ semistable degeneration and its monodromy filtration. The resolution of
 the **generic-fibre boundary** currently in the repository does not by
 itself construct such a degeneration over a parameter disk.
 
-No unconditional sharp-degree claim for the quartic or fifth-power seed
-is made by this audit.
+The [subsequent theorem](../geometry/BoundaryStrata/SeedSharpProjective.lean) proves the quartic and fifth-power cases, along with every higher exponent, by projective descent and Euler curvature.

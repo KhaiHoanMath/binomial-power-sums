@@ -1,6 +1,6 @@
 # Lean proofs for the revised manuscript
 
-The [joint image and derivative basis report](formalization-joint-images-2026-12-15.md) gives the current results. The [scope table](#scope-of-the-lean-proofs) and the [Lean entry points](../verification/MainResults.lean) distinguish the unconditional statements from the remaining projective comparison in Proposition 11.3.
+The [joint image and derivative basis report](formalization-joint-images-2026-12-15.md) and the [projective curvature proof](projective-curvature.md) describe the general arguments. The [scope table](#scope-of-the-lean-proofs), [core entry points](../verification/MainResults.lean) and [geometric audit](../geometry/Audit.lean) locate the checked theorems.
 
 ## Scope of the Lean proofs
 
@@ -11,7 +11,7 @@ in `Label.ordinary s` or `Label.alternating s` is $s=r-3$.
 | --- | --- |
 | Theorem 1.4 | Exact grades, geometric origin, sharp orders, seed simplicity and the full symplectic or orthogonal group for every exponent $r\ge2$ of either sign. [Matrix conjugacies](../BinomialPowerSums/SignedCriticalConjugacy.lean) |
 | Theorem 1.5 | [Simultaneous algebraic independence](../BinomialPowerSums/JetProductTheorems.lean) for arbitrary rational bases and representatives of both families at all exponents $r\ge3$. |
-| Proposition 11.3 | Affine realizations in degree $r-2$ and projective realizations in degree at most $r-2$. The least smooth and projective degrees [coincide](../geometry/BoundaryStrata/ProjectiveDescent.lean). Sharpness holds for $r=2,3$. The lower bound for $r\ge4$ still requires a geometric estimate. |
+| Proposition 11.3 | Both minimal seed modules occur in degree $r-2$ on the [resolved hypersurfaces](../geometry/BoundaryStrata/SeedSharpProjective.lean). For every $r\ge2$ this is the least smooth and projective degree. [Exact Euler curvature index](../geometry/BoundaryStrata/SeedSharpEuler.lean) |
 | Theorem 12.1 | [The complete prescribed tuple](../BinomialPowerSums/JetProductTheorems.lean) forms a transcendence basis for every label set. Exact relative degrees hold for every compatible enumeration. [Extensions](../BinomialPowerSums/JetProductExtensions.lean) cover shifted jets and rational mixtures. |
 | Theorem A.3 | The four degree bounds, existence at degree $D_*$ with all required row factors, and the upper bound for the primitive degree. |
 | Proposition A.4 | The prescribed coefficient and certificate divisibilities at all negative rows and the support of the pure row factors. |
@@ -205,9 +205,11 @@ Bessel classification for every exponent. The general solution-space proof now u
 
 ## Proposition 11.3. Middle cohomology
 
-[ComparisonDescent](../BinomialPowerSums/ComparisonDescent.lean) reduces smooth realizations of a simple connection to integral standard smooth affine charts, without increasing cohomological degree. [ProjectiveDescent](../geometry/BoundaryStrata/ProjectiveDescent.lean) then passes to a smooth projective variety. The [arithmetic reduction](../BinomialPowerSums/ComparisonProjectiveReduction.lean) needs reductions of cochains and a finite bound on the images of integral cycles. The general construction of this model for projective varieties is missing. [Detailed comparison](formalization-joint-images-2026-12-15.md#proposition-113)
+For $r=n+2$, [SeedSharpProjective](../geometry/BoundaryStrata/SeedSharpProjective.lean) gives `ordinary_middle n` and `alternating_middle n`. In each case the unique monic minimal operator gives a horizontal subquotient of the $n$th de Rham cohomology of a smooth projective compactification of the original hypersurface. All smaller nonnegative smooth degrees are excluded.
 
-[GeometricDegreeFree](../BinomialPowerSums/GeometricDegreeFree.lean) gives an arithmetic alternative to the local monodromy comparison. For every $0<j<r-2$ it requires a free model for the geometric connection with compatible reduction detecting boundaries at arbitrarily large primes. The [obstruction on the seed](../BinomialPowerSums/GeometricDegreePrimes.lean), the [filtered cochain argument](../BinomialPowerSums/GeometricDegreeFiltered.lean) and the [two-chart calculation](../BinomialPowerSums/GeometricDegreeCurve.lean) are proved. The existence of the required reductions for general smooth models is still open.
+[ComparisonDescent](../BinomialPowerSums/ComparisonDescent.lean) and [ProjectiveDescent](../geometry/BoundaryStrata/ProjectiveDescent.lean) carry any lower realization to smooth projective cohomology without increasing the degree. The [projective estimate](../BinomialPowerSums/KatzProjectiveCurvature.lean) has exponent $j+1$ in degree $j$. It uses the integral Cartan identity and two filtrations of the Čech complex. The [residue obstruction](../BinomialPowerSums/GeometricDegreeResidue.lean) forces $j+1\ge r-1$. The [proof guide](projective-curvature.md) explains the comparison, the single free model and the exact nilpotence index at almost all primes.
+
+### The residue approach and earlier special cases
 
 For either minimal seed equation the least exponent annihilating the nilpotent residue after ramification is $r-1$. On the cover $z=t^e$ the ordinary equation has a full logarithmic solution system for every $e>0$. For the alternating equation this holds exactly when $r\le3$ or $e$ is even. [SeedRamifiedClassification](../BinomialPowerSums/SeedRamifiedClassification.lean) proves both directions. [SeedRamifiedMiddle](../BinomialPowerSums/SeedRamifiedMiddle.lean) spells out the required geometric monodromy bound in degrees $0<j<r-2$.
 
@@ -223,8 +225,7 @@ using its actual scalar top-cohomology calculation.
 [FifthTorusMiddle](../geometry/BoundaryStrata/FifthTorusMiddle.lean)
 discharges the simplicity and nonscalar inputs for the actual ordinary
 fifth-power minimal module, placing it in degree three on its original
-smooth affine hypersurface. The projective realization is supplied below;
-the sharp minimality step remains. [TorusProperDegree](../geometry/BoundaryStrata/TorusProperDegree.lean)
+smooth affine hypersurface. The sharp projective result above puts this module in degree three. [TorusProperDegree](../geometry/BoundaryStrata/TorusProperDegree.lean)
 now supplies an unconditional smooth proper realization of that module
 in some degree $m$ with $1\le m\le3$. Its general endpoint applies to
 any nonscalar simple seed constituent and retains the bound $m\le r-2$.
@@ -239,16 +240,14 @@ proper bounds to projective bounds while retaining equality between degree
 and relative dimension. [QuarticSimple](../BinomialPowerSums/QuarticSimple.lean)
 proves simplicity of the actual rank-three quartic connection;
 [QuarticProjectiveDegree](../geometry/BoundaryStrata/QuarticProjectiveDegree.lean)
-gives its realization with $1\le m\le2$. Exclusion of the remaining lower
-degrees is still open.
+gives its realization with $1\le m\le2$. The lower bound above forces $m=2$.
 
 The new [degree-sensitive comparison](formalization-continuation-2026-12-13.md#degree-sensitive-geometry)
 retains the residue degree on the actual resolved compactification.
 A simple constituent in degree $q$ of an affine face has a smooth
 proper realization in some degree $n\le q$. Exclusion in all smaller
 smooth degrees puts it in degree $q$ on that specific ambient.
-The exclusion hypothesis is explicit and remains to be proved
-uniformly for the target binomial modules.
+The projective curvature bound now supplies this exclusion for both families.
 
 [MiddleConstituent](../BinomialPowerSums/MiddleConstituent.lean) proves
 the following two concrete results for the minimal differential modules.
@@ -382,13 +381,7 @@ complements are now proved in
 [TorusSeedResidue](../geometry/BoundaryStrata/TorusSeedResidue.lean).
 [TorusAmbientCohomology](../geometry/BoundaryStrata/TorusAmbientCohomology.lean)
 now excludes the ambient torus term for every nonscalar simple seed
-constituent. The actual projective compactification carrying every
-nonscalar simple constituent is now constructed. The general application
-now uses seed simplicity to give a single projective realization in
-degree $0\le m\le r-2$, positive when $r\ge3$. For $r\ge2$ the least scalar modules occur in degree $r-2$ on the literal
-smooth affine hypersurfaces. The [local block and residue obstruction](formalization-derivative-separation-2026-12-15.md)
-reduce the remaining assertion about the chosen projective resolutions
-and sharp minimality to the positive-degree residue comparison.
+constituent. [SeedProjectiveFiltration](../geometry/BoundaryStrata/SeedProjectiveFiltration.lean) gives the projective upper bound and the affine realizations. Applying [the sharp lower bound](../geometry/BoundaryStrata/SeedSharpProjective.lean) to the boundary terms proves the result on the chosen compactifications in every degree.
 
 ## Theorems 1.5 and 12.1. Companion derivatives
 

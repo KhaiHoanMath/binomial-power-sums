@@ -1,5 +1,7 @@
 # Invariant forms and the number of independent derivatives
 
+See also the [complete proof of Proposition 11.3](projective-curvature.md) for the middle-degree result.
+
 This report describes an earlier proof revision. The [joint image and derivative basis report](formalization-joint-images-2026-12-15.md) supersedes the ranges and open questions below for Theorems 1.4, 1.5 and 12.1.
 
 [Checked proof revision](https://github.com/KhaiHoanMath/binomial-power-sums/tree/25bcb48604c67aa12313c8774d9ebd93176a9a34) · [Lean statements](../verification/MainResults.lean) · [Guide by theorem number](revised-results.md)

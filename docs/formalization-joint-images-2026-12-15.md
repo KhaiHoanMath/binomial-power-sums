@@ -1,6 +1,6 @@
 # Classical images and the derivative basis for both families
 
-The [proof revision](https://github.com/KhaiHoanMath/binomial-power-sums/tree/339c15b720f886337b9ea4445bbac174982576fa) proves the classical image assertion of Theorem 1.4, Theorem 1.5 and Theorem 12.1. For Proposition 11.3 it reduces the lower bound to positive degrees on smooth projective varieties. The arithmetic comparison for that last class of varieties remains open.
+The [proof revision](https://github.com/KhaiHoanMath/binomial-power-sums/tree/339c15b720f886337b9ea4445bbac174982576fa) proves the classical image assertion of Theorem 1.4, Theorem 1.5 and Theorem 12.1. At that revision the proof of Proposition 11.3 reduced to a projective curvature bound. The [subsequent proof](projective-curvature.md) establishes that bound and completes Proposition 11.3 for both families.
 
 ## Statements and notation
 
@@ -99,15 +99,17 @@ Here the field includes all derivatives of the observations. This qualification 
 
 ## Proposition 11.3
 
-The geometric assertions concern the original parameter field $\mathbb Q(z)$. The [geometric application](../geometry/BoundaryStrata/SeedProjectiveFiltration.lean) realizes the seeds on the literal smooth affine hypersurfaces in degree $r-2$, and on smooth projective varieties in degrees at most $r-2$. The exact least degree is proved for $r=2,3$. To treat $r\ge4$ one must exclude every degree $0<j<r-2$. The [long block](../BinomialPowerSums/GeometricObstructionLongBlock.lean) of length $r-1$ and exclusion of degree zero are already available.
+**Historical note.** The following section records the reduction at the revision cited above. See the [complete proof](projective-curvature.md) for the construction of the integral action and the sharp result on both compactifications.
+
+At the revision described here the geometric assertions concern the original parameter field $\mathbb Q(z)$. The [geometric application](../geometry/BoundaryStrata/SeedProjectiveFiltration.lean) realizes the seeds on the literal smooth affine hypersurfaces in degree $r-2$, and on smooth projective varieties in degrees at most $r-2$. The exact least degree is proved for $r=2,3$. To treat $r\ge4$ one must exclude every degree $0<j<r-2$. The [long block](../BinomialPowerSums/GeometricObstructionLongBlock.lean) of length $r-1$ and exclusion of degree zero are already available.
 
 ### Descent to the projective case
 
 The [horizontal Mayer–Vietoris argument](../BinomialPowerSums/ComparisonDescent.lean) applies to any simple connection which occurs as a subquotient of smooth degree-$d$ cohomology. If it is invisible on the two pieces of a union, it occurs in degree $d-1$ on their intersection. Induction leads to an integral standard smooth affine chart in some degree $q\le d$. To ensure [integrality](../BinomialPowerSums/ComparisonIntegralEtale.lean), choose a prime factor through the point in a standard étale presentation over a polynomial ring. Invert the complementary factor, which cannot vanish there because the derivative is a unit.
 
-On a resolved compactification of that chart the constituent lies either on the compactification or on a closed boundary stratum, with a further drop in degree in the latter case. Both are projective. Thus [ProjectiveDescent](../geometry/BoundaryStrata/ProjectiveDescent.lean) gives a projective realization of degree at most $d$. In particular, for a simple connection the least smooth and least projective degrees agree whenever either exists. This does not identify their common value for the higher seeds.
+On a resolved compactification of that chart the constituent lies either on the compactification or on a closed boundary stratum, with a further drop in degree in the latter case. Both are projective. Thus [ProjectiveDescent](../geometry/BoundaryStrata/ProjectiveDescent.lean) gives a projective realization of degree at most $d$. In particular, for a simple connection the least smooth and least projective degrees agree whenever either exists. This step by itself leaves their common value undetermined for the higher seeds.
 
-### The arithmetic comparison still needed
+### The arithmetic comparison at this stage
 
 Let $T$ denote the Euler connection on cochains and let $\psi_p=T-T^p$. This convention differs by a sign from the usual Euler $p$-curvature after reduction. The seed calculation gives a [nonzero coefficient modulo large primes](../BinomialPowerSums/GeometricDegreePrimes.lean) for powers below $r-1$. For a lower bound on the least degree, it therefore suffices to control $\psi_p^{j+1}$ on smooth projective degree-$j$ cohomology.
 
@@ -119,11 +121,11 @@ $$
 
 The differential commutes with $\psi_p$, so $p\,dw=0$. Cancellation on cochains makes $w$ a cocycle. A finite module containing the images of the integral cycles then bounds its coordinates at the good primes. The [row argument](../BinomialPowerSums/ComparisonProjectiveRows.lean) derives this finiteness from a finite filtration with finitely generated row cohomology and the indicated lifting property. No injectivity of reduction on cohomology is needed for this step.
 
-**Open input.** Construct these data for every smooth projective model over $\mathbb Q(z)$ in the positive degrees in question, with the Euler action inducing its Gauss–Manin connection and with filtered cochain reductions at arbitrarily large primes. The declaration `seed_sharp_of_projective_cochains` retains `ProjectiveCochainsBelow` as a hypothesis. The weaker curvature input is displayed in [ComparisonProjective](../BinomialPowerSums/ComparisonProjective.lean). The classical reference for the geometric monodromy estimate is Katz, [*Nilpotent connections and the monodromy theorem*](https://doi.org/10.1007/BF02684688), Theorems 14.1 and 14.3.
+**Input at this revision.** Construct these data for every smooth projective model over $\mathbb Q(z)$ in the positive degrees in question, with the Euler action inducing its Gauss–Manin connection and with filtered cochain reductions at arbitrarily large primes. The declaration `seed_sharp_of_projective_cochains` retains `ProjectiveCochainsBelow` as a hypothesis. The weaker curvature input is displayed in [ComparisonProjective](../BinomialPowerSums/ComparisonProjective.lean). The classical reference for the geometric monodromy estimate is Katz, [*Nilpotent connections and the monodromy theorem*](https://doi.org/10.1007/BF02684688), Theorems 14.1 and 14.3.
 
 An alternative approach on the affine chart uses [a bound on denominators of classes of forms](../BinomialPowerSums/ComparisonPositive.lean). A fixed $\mathbb Q(z)$-linear functional detects a Laurent coefficient with denominator divisible by $p^{r-2}$ on a closed form of degree $O(p)$ for every sufficiently large prime. The form and the coefficient index may vary with $p$. The [logarithmic model](../BinomialPowerSums/ComparisonPositiveModel.lean) bounds the cost in degree $j$ by $p^j$ under explicit hypotheses on local Laurent expansions and the logarithmic image. This model is also conditional in general. For $r\ge3$ on [the affine line with finitely many moving rational punctures](../BinomialPowerSums/ComparisonBoundExclusion.lean), exclusion is unconditional.
 
-### How the classical theorem supplies the missing estimate
+### Relation to the classical theorem
 
 The following argument is **informal**. It identifies the precise link between the geometric theorem in the literature and `ProjectiveCurvatureBelow`. It uses the arithmetic result in Katz, [*Nilpotent connections and the monodromy theorem*](https://web.math.princeton.edu/~nmk/old/nilpconn.pdf), Theorem (10.0), with the conventions of (5.5)–(5.6) and (9.1). The proof concerns a fixed smooth projective variety and a fixed degree $j$.
 
@@ -132,7 +134,7 @@ The following argument is **informal**. It identifies the precise link between t
 3. Set $\theta=z\,d/dz$ and $T=\nabla_\theta$. In characteristic $p$ the operator $\theta^p$ is a derivation. It agrees with $\theta$ on $z$ and on constants, hence on $\mathbb F_p[z,1/\bar g]$. Consequently $T-T^p$ reduces to the negative of the $p$-curvature at $\theta$. The reduced $(j+1)$-st power vanishes. In the chosen basis each column of $(T-T^p)^{j+1}$ therefore lies in $pR^n$, where $n$ is the rank.
 4. Let $a$ be the lowest nonzero coefficient of $g$. For $p\nmid a$ every coefficient of the Laurent expansion of $1/g$ at zero is $p$-integral. This follows by factoring out the lowest power of $z$ and inverting the remaining unit recursively. Thus every entry of those columns lies in $p\mathbb Z_{(p)}((z))$. The [matrix criterion](../BinomialPowerSums/GeometricDegreePrimes.lean) now gives the exact weaker coefficient test used in Lean, including passage to arbitrary rational vectors and linear functionals.
 
-The argument allows the order $R$, the basis and the excluded primes to depend on the variety and on $j$. The arithmetic comparison requires no uniform choice across the projective models. The open formalization problem is the construction and verification of this geometric input, either via global nilpotence or via the cochain criterion above.
+The argument allows the order $R$, the basis and the excluded primes to depend on the variety and on $j$. The arithmetic comparison requires no uniform choice across the projective models. The subsequent [integral cochain proof](projective-curvature.md) verifies the projective curvature estimate directly.
 
 ## Reproduction
 

@@ -14,7 +14,7 @@ For integer exponents the least recurrence orders over $\mathbb C(n)$ are $m_r=\
 
 ## Scope of the formalization
 
-[Current results and proofs](docs/formalization-joint-images-2026-12-15.md) · [Guide by theorem number](docs/revised-results.md) · [Proof revision](https://github.com/KhaiHoanMath/binomial-power-sums/tree/339c15b720f886337b9ea4445bbac174982576fa)
+[Middle degree and curvature](docs/projective-curvature.md) · [Galois images and derivative bases](docs/formalization-joint-images-2026-12-15.md) · [Guide by theorem number](docs/revised-results.md) · [Proof revision](https://github.com/KhaiHoanMath/binomial-power-sums/tree/4c395411340a2d0560b693019e54940a43239cc8)
 
 The [full differential Galois group](BinomialPowerSums/SignedCriticalConjugacy.lean) of each seed over $\mathbb C(z)$ is symplectic for odd $r$ and orthogonal for even $r$, for every $r\ge2$. Lean gives the change of basis to the standard matrix group and proves that the actions agree.
 
@@ -24,7 +24,9 @@ The same file proves the **entire derivative basis** in Theorem 12.1. Write $m$ 
 
 For example, taking all of $F_6$ and $T_6$ together gives **39 independent entries**. The lengths are $(5,4,6)$ and $(8,7,9)$, respectively. The [relative degrees and shifted derivatives](BinomialPowerSums/JetProductExtensions.lean) also cover rational combinations across different labels.
 
-**Remaining comparison in Proposition 11.3.** The least smooth and projective degrees agree for every simple connection admitting a realization. For the seeds the common degree is at most $r-2$, with equality for $r=2,3$. Proving equality for $r\ge4$ still requires the [positive-degree estimate](docs/formalization-joint-images-2026-12-15.md#proposition-113) or another argument excluding all lower degrees.
+**Proposition 11.3.** For both families and every $r\ge2$, the [least cohomological degree](geometry/BoundaryStrata/SeedSharpProjective.lean) of the minimal seed module is **$r-2$**. It occurs on a smooth projective compactification of its own torus hypersurface over $\mathbb Q(z)$. No smooth variety over this field realizes it in a smaller degree.
+
+The proof uses an [integral calculation of Euler curvature](docs/projective-curvature.md). For smooth projective cohomology in degree $j$, Lean constructs a free model in which $(T^p-T)^{j+1}=0$ after reduction modulo $p$, where $T$ is the operator induced by $\nabla_{z\partial_z}$. For either minimal seed equation the [nilpotence index](geometry/BoundaryStrata/SeedSharpEuler.lean) in a fixed model is exactly $r-1$ for every sufficiently large prime.
 
 ## Theorems
 
@@ -36,7 +38,7 @@ For example, taking all of $F_6$ and $T_6$ together gives **39 independent entri
 | **1.4. Grade, geometric origin and differential order** | For a nonzero rational solution with ratio limit $P(\pi^2)$, put $J=\deg P$. Every rational representative defines a $G$-function of exact grade $2J$, and its least differential order over $\mathbb Q(z)$ exists and is at least $2J+1$. For $r\ge2$ the [sharp order formulas](BinomialPowerSums/SeedSharpOrders.lean), [canonical criterion](BinomialPowerSums/SeedSharpRepresentatives.lean) and [complex irreducibility](BinomialPowerSums/ComplexSeedSimple.lean) apply to both families. The differential module $D/DL$ of the monic minimal equation is an iterated extension of subquotients of smooth proper Gauss–Manin modules over $\mathbb Q(z)$. The companion geometry build proves grade and geometric origin for ordinary $r\ge1$ and alternating $r\ge2$. [Geometric statement](geometry/BoundaryStrata/GeometricOperator.lean) · [Geometric origin](geometry/BoundaryStrata/GeometricOrigin.lean) · [Boundary resolution](geometry/README.md) · [Grade](BinomialPowerSums/MinimalSolutionGrades.lean) · [Least differential order](BinomialPowerSums/LeastDifferentialOrder.lean) · [First differing coefficient](BinomialPowerSums/FirstDifferenceRoot.lean) |
 | **1.4. Differential Galois groups** | Both signs, every $r\ge2$. The [image computation](BinomialPowerSums/SignedCriticalAll.lean) gives the full isometry group. The [matrix conjugacies](BinomialPowerSums/SignedCriticalConjugacy.lean) identify it with $\mathrm{Sp}_d(\mathbb C)$ or $\mathrm{O}_d(\mathbb C)$. |
 | **1.5. Simultaneous independence** | [All rational bases and representatives](BinomialPowerSums/JetProductTheorems.lean) for both signs and every $r\ge3$ together. For arbitrary rational mixtures, [linear dependence of the germs](BinomialPowerSums/JetProductExtensions.lean) is the only obstruction. |
-| **11.3. Cohomological degree** | The [seed realizations](geometry/BoundaryStrata/SeedProjectiveFiltration.lean) and [descent to smooth projective cohomology](geometry/BoundaryStrata/ProjectiveDescent.lean) are proved. Sharp minimality in higher exponents retains the [geometric comparison](BinomialPowerSums/ComparisonProjectiveReduction.lean). |
+| **11.3. Cohomological degree** | The least degree is $r-2$ among all smooth realizations and among projective ones. [Both resolved hypersurfaces](geometry/BoundaryStrata/SeedSharpProjective.lean) · [Projective curvature](BinomialPowerSums/KatzProjectiveCurvature.lean) · [Uniform nilpotence](BinomialPowerSums/KatzProjectiveNilpotence.lean) |
 | **12.1. Derivative bases** | The [prescribed basis, total degree and successive relative degrees](BinomialPowerSums/JetProductTheorems.lean) hold without an image hypothesis. The [product of the homogeneous groups](BinomialPowerSums/SignedCriticalProduct.lean) is identified by restriction. |
 | **8.3 and Appendix B. The cubic denominators** | The finite-prefix denominator is determined exactly by the two rational initial values. A quadratic transformation gives integrality of the normalized secondary solution at the prime $2$. [Exact denominators](BinomialPowerSums/FranelExactDenominators.lean) · [Secondary transformation](BinomialPowerSums/FranelQuadraticTrace.lean) |
 | **Appendix A. Summation certificates** | Every minimal recurrence with rational polynomial coefficients has a unique rational summation certificate. Lean computes its reduced denominator and numerator degree and proves divisibility of the cleared numerator by $k^r$, for both signs. [Certificate theorems](BinomialPowerSums/SummationCertificates.lean) |
@@ -74,9 +76,11 @@ For even $r$, $g_r=2$. For odd $r\ge3$, it is the reduced denominator of the Ber
 
 ## Earlier proof reports
 
-The [seed action report](docs/formalization-seed-actions-2026-12-15.md) describes the Jordan patterns, the ramified index and earlier simultaneous selections. The [sharp-order report](docs/formalization-derivative-separation-2026-12-15.md) explains the seed equations and their irreducibility. Earlier reports cover [relative fifth-power fields](docs/formalization-relative-fields-2026-12-15.md), [Bessel product ranks](docs/formalization-bessel-fields-2026-12-15.md), [quartic orthogonal and fifth-power affine groups](docs/formalization-orthogonal-affine-2026-12-14.md), [mixed fields](docs/formalization-mixed-fields-2026-12-14.md) and [companion bases](docs/formalization-companion-bases-2026-12-14.md). The [geometric comparison](docs/middle-degree-monodromy-audit-2026-12-14.md) explains the remaining middle-degree question.
+The [seed action report](docs/formalization-seed-actions-2026-12-15.md) describes the Jordan patterns, the ramified index and earlier simultaneous selections. The [sharp-order report](docs/formalization-derivative-separation-2026-12-15.md) explains the seed equations and their irreducibility. Earlier reports cover [relative fifth-power fields](docs/formalization-relative-fields-2026-12-15.md), [Bessel product ranks](docs/formalization-bessel-fields-2026-12-15.md), [quartic orthogonal and fifth-power affine groups](docs/formalization-orthogonal-affine-2026-12-14.md), [mixed fields](docs/formalization-mixed-fields-2026-12-14.md) and [companion bases](docs/formalization-companion-bases-2026-12-14.md). The [geometric comparison](docs/middle-degree-monodromy-audit-2026-12-14.md) records the earlier approach via local monodromy. The [curvature proof](docs/projective-curvature.md) resolves the question.
 
 ## Reproducing the manuscript and computations
+
+The PDF and LaTeX source describe the earlier Lean snapshot cited in the paper. For the later proofs, including the two resolved hypersurfaces and the curvature index, use the [current theorem guide](docs/revised-results.md).
 
 The [standalone LaTeX source](paper/binomial-power-sums.tex) contains the
 bibliography and all three mathematical figures. The
@@ -87,7 +91,7 @@ and the earlier revision cited by the manuscript.
 
 ## Verification
 
-The boundary resolution has a companion build with a pinned formalization of embedded resolution in characteristic zero. Its audit checks the two combined theorems, including their use of the logarithmic comparison and horizontal residue maps. [Build the geometric application](geometry/README.md)
+The boundary resolution has a companion build with a pinned formalization of embedded resolution in characteristic zero. Its audit checks geometric origin, both middle-degree theorems and the exact curvature index, including the logarithmic comparison and horizontal residue maps. [Build the geometric application](geometry/README.md)
 
 The project pins Lean 4.33.1 and the revisions of Mathlib and the prime number theorem dependency. With Lean managed by elan, run these commands at the root of a checkout. [Toolchain](lean-toolchain) · [Dependency manifest](lake-manifest.json)
 
@@ -109,7 +113,7 @@ or partial declarations in the new modules.
 The [component workflow](.github/workflows/verify-components.yml) additionally
 builds the formal local systems, both Bessel Taylor images, finite
 derivative-field towers, and actual joint-field comparison endpoints
-independently. Its matrix includes the mixed derivative fields, the unrestricted classical images, the exact degree of the prescribed jets, the repeated companion families and the filtered curvature calculation. The optional command
+independently. Its matrix includes the mixed derivative fields, the unrestricted classical images, the exact degree of the prescribed jets, the repeated companion families and the two projective curvature theorems. The optional command
 `python3 verification/check_signed_sextic_certificate.py` checks every
 coefficient of the signed determinant by an independent exact expansion.
 The Lean theorem remains the authoritative proof.

@@ -8,12 +8,8 @@ contains the bibliography.
 
 The checked continuation is dated **15 December 2026**.
 
-Cite the [checked proof revision](https://github.com/KhaiHoanMath/binomial-power-sums/tree/339c15b720f886337b9ea4445bbac174982576fa).
-The [theorem guide](docs/revised-results.md) and the
-[continuation report](docs/formalization-joint-images-2026-12-15.md) specify
-the scope of the proofs. The classical images and Theorems 1.5 and 12.1 are
-proved in full. The higher-exponent lower bound in Proposition 11.3
-still needs a geometric comparison.
+Cite the [checked proof revision](https://github.com/KhaiHoanMath/binomial-power-sums/tree/4c395411340a2d0560b693019e54940a43239cc8).
+The [theorem guide](docs/revised-results.md), the [joint image and derivative basis report](docs/formalization-joint-images-2026-12-15.md) and the [middle-degree proof](docs/projective-curvature.md) specify the scope of the formalization. This revision includes Theorems 1.4, 1.5 and 12.1 and Proposition 11.3 for both seed families.
 
 ```bibtex
 @misc{NguyenDangBinomialLean2026,
@@ -22,8 +18,8 @@ still needs a geometric comparison.
            {Lean} formalization},
   year = {2026},
   howpublished = {Software repository},
-  url = {https://github.com/KhaiHoanMath/binomial-power-sums/tree/339c15b720f886337b9ea4445bbac174982576fa},
-  note = {Lean 4.33.1, revision 339c15b720f8}
+  url = {https://github.com/KhaiHoanMath/binomial-power-sums/tree/4c395411340a2d0560b693019e54940a43239cc8},
+  note = {Lean 4.33.1, revision 4c395411340a}
 }
 ```
 
