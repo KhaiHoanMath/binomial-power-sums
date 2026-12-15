@@ -14,20 +14,15 @@ jobs:
       fail-fast: false
       matrix:
         module:
-          - SeedScalarTaylorContinuation
+          - GeneralCompanionAnchorGerms
+          - FifthCompanionRelativeOrbit
+          - QuarticFifthRelativeCompanionSource
           - QuarticFifthRelativeDerivativeField
-          - QuarticFifthRelativeCriterion
-          - GeneralCompanionAnchorTower
-          - MixedCompanionNineGerms
-          - QuarticCompanionFifthJointContinuation
-          - QuarticCompanionFifthRelativeDerivativeField
           - QuarticCompanionFifthActualDerivativeField
-          - GeneralCompanionAnchorInfinite
-          - QuarticFifthRelativeAffineGroup
-          - QuarticFifthRelativeAffineCriterion
           - QuarticFifthAugmentedJointContinuation
           - QuarticFifthRelativeAugmentedAction
-          - PolynomialAffineBoxOrbit
+          - QuarticFifthRelativeAugmentedDerivativeField
+          - QuarticFifthRelativeSeventeenJets
     steps:
       - uses: actions/checkout@v6
       - name: Install pinned Lean
@@ -58,27 +53,14 @@ jobs:
           path: .lake/build
           key: period-lean-v1-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-${{ github.sha }}
           restore-keys: period-lean-v1-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-
-      - name: Prepare relative diagnostic dependencies
-        if: matrix.module == 'QuarticFifthRelativeDerivativeField'
-        run: lake --wfail build BinomialPowerSums.QuarticFifthJointField BinomialPowerSums.FifthDerivativeTranscendenceBasis
-      - name: Check the relative proof bundle for diagnostics
-        if: matrix.module == 'QuarticFifthRelativeDerivativeField'
+      - name: Prepare full affine diagnostic dependencies
+        if: matrix.module == 'QuarticFifthRelativeAugmentedDerivativeField'
+        run: lake --wfail build BinomialPowerSums.QuarticCompanionFifthOriginBridgeContinuation BinomialPowerSums.QuarticFifthRelativeAffineCriterion BinomialPowerSums.FifthCompanionRelativeOrbit
+      - name: Check the full affine proof bundle for diagnostics
+        if: matrix.module == 'QuarticFifthRelativeAugmentedDerivativeField'
         continue-on-error: true
-        run: lake env lean -DwarningAsError=true verification/RelativeDiagnostic.lean
-      - name: Prepare augmented diagnostic dependencies
-        if: matrix.module == 'QuarticCompanionFifthActualDerivativeField'
-        run: lake --wfail build BinomialPowerSums.QuarticFifthJointField BinomialPowerSums.FifthDerivativeTranscendenceBasis BinomialPowerSums.DifferentialAffineMatrix
-      - name: Check the augmented proof bundle for diagnostics
-        if: matrix.module == 'QuarticCompanionFifthActualDerivativeField'
-        continue-on-error: true
-        run: lake env lean -DwarningAsError=true verification/AugmentedDiagnostic.lean
-      - name: Prepare anchor diagnostic dependencies
-        if: matrix.module == 'GeneralCompanionAnchorInfinite'
-        run: lake --wfail build BinomialPowerSums.GeneralCompanionAnchorTower
-      - name: Check the anchor proof bundle for diagnostics
-        if: matrix.module == 'GeneralCompanionAnchorInfinite'
-        continue-on-error: true
-        run: lake env lean -DwarningAsError=true verification/AnchorDiagnostic.lean
+        timeout-minutes: 8
+        run: lake env lean -DwarningAsError=true verification/AffineDiagnostic.lean
       - name: Build the complete component
         run: lake --wfail build BinomialPowerSums.${{ matrix.module }}
       - name: Collect checked continuation modules
@@ -91,13 +73,16 @@ jobs:
           from pathlib import Path
           import hashlib, json, os, re, shutil, subprocess
           modules = [
+              "FifthCompanionRelativeOrbit",
               "FifthConifoldOrdinaryPointContinuation",
               "GeneralCompanionAnchorAllIndices",
               "GeneralCompanionAnchorFirst",
+              "GeneralCompanionAnchorGerms",
               "GeneralCompanionAnchorInfinite",
               "GeneralCompanionAnchorPositive",
               "GeneralCompanionAnchorStage",
               "GeneralCompanionAnchorTower",
+              "InfiniteCompanionGermFields",
               "MixedCompanionGermFields",
               "MixedCompanionNineGerms",
               "PolynomialAffineBoxOrbit",
@@ -119,6 +104,9 @@ jobs:
               "QuarticFifthRelativeAffineCriterion",
               "QuarticFifthRelativeAffineGroup",
               "QuarticFifthRelativeAugmentedAction",
+              "QuarticFifthRelativeAugmentedDerivativeField",
+              "QuarticFifthRelativeAugmentedJets",
+              "QuarticFifthRelativeCompanionSource",
               "QuarticFifthRelativeCore",
               "QuarticFifthRelativeCriterion",
               "QuarticFifthRelativeDerivativeField",
@@ -127,6 +115,7 @@ jobs:
               "QuarticFifthRelativeGroup",
               "QuarticFifthRelativeJets",
               "QuarticFifthRelativeRestriction",
+              "QuarticFifthRelativeSeventeenJets",
               "QuarticFifthRelativeStabilizer",
               "QuarticFifthRelativeSymplectic",
               "QuarticFifthRelativeTranslations",

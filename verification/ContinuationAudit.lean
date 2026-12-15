@@ -1,10 +1,13 @@
+import BinomialPowerSums.FifthCompanionRelativeOrbit
 import BinomialPowerSums.FifthConifoldOrdinaryPointContinuation
 import BinomialPowerSums.GeneralCompanionAnchorAllIndices
 import BinomialPowerSums.GeneralCompanionAnchorFirst
+import BinomialPowerSums.GeneralCompanionAnchorGerms
 import BinomialPowerSums.GeneralCompanionAnchorInfinite
 import BinomialPowerSums.GeneralCompanionAnchorPositive
 import BinomialPowerSums.GeneralCompanionAnchorStage
 import BinomialPowerSums.GeneralCompanionAnchorTower
+import BinomialPowerSums.InfiniteCompanionGermFields
 import BinomialPowerSums.MixedCompanionGermFields
 import BinomialPowerSums.MixedCompanionNineGerms
 import BinomialPowerSums.PolynomialAffineBoxOrbit
@@ -26,6 +29,9 @@ import BinomialPowerSums.QuarticFifthAugmentedJointContinuation
 import BinomialPowerSums.QuarticFifthRelativeAffineCriterion
 import BinomialPowerSums.QuarticFifthRelativeAffineGroup
 import BinomialPowerSums.QuarticFifthRelativeAugmentedAction
+import BinomialPowerSums.QuarticFifthRelativeAugmentedDerivativeField
+import BinomialPowerSums.QuarticFifthRelativeAugmentedJets
+import BinomialPowerSums.QuarticFifthRelativeCompanionSource
 import BinomialPowerSums.QuarticFifthRelativeCore
 import BinomialPowerSums.QuarticFifthRelativeCriterion
 import BinomialPowerSums.QuarticFifthRelativeDerivativeField
@@ -34,6 +40,7 @@ import BinomialPowerSums.QuarticFifthRelativeField
 import BinomialPowerSums.QuarticFifthRelativeGroup
 import BinomialPowerSums.QuarticFifthRelativeJets
 import BinomialPowerSums.QuarticFifthRelativeRestriction
+import BinomialPowerSums.QuarticFifthRelativeSeventeenJets
 import BinomialPowerSums.QuarticFifthRelativeStabilizer
 import BinomialPowerSums.QuarticFifthRelativeSymplectic
 import BinomialPowerSums.QuarticFifthRelativeTranslations
@@ -410,13 +417,16 @@ run_cmd do
   let env := (← getEnv).setExporting false
   let opts ← getOptions
   let targets := #[
+    `BinomialPowerSums.FifthCompanionRelativeOrbit,
     `BinomialPowerSums.FifthConifoldOrdinaryPointContinuation,
     `BinomialPowerSums.GeneralCompanionAnchorAllIndices,
     `BinomialPowerSums.GeneralCompanionAnchorFirst,
+    `BinomialPowerSums.GeneralCompanionAnchorGerms,
     `BinomialPowerSums.GeneralCompanionAnchorInfinite,
     `BinomialPowerSums.GeneralCompanionAnchorPositive,
     `BinomialPowerSums.GeneralCompanionAnchorStage,
     `BinomialPowerSums.GeneralCompanionAnchorTower,
+    `BinomialPowerSums.InfiniteCompanionGermFields,
     `BinomialPowerSums.MixedCompanionGermFields,
     `BinomialPowerSums.MixedCompanionNineGerms,
     `BinomialPowerSums.PolynomialAffineBoxOrbit,
@@ -438,6 +448,9 @@ run_cmd do
     `BinomialPowerSums.QuarticFifthRelativeAffineCriterion,
     `BinomialPowerSums.QuarticFifthRelativeAffineGroup,
     `BinomialPowerSums.QuarticFifthRelativeAugmentedAction,
+    `BinomialPowerSums.QuarticFifthRelativeAugmentedDerivativeField,
+    `BinomialPowerSums.QuarticFifthRelativeAugmentedJets,
+    `BinomialPowerSums.QuarticFifthRelativeCompanionSource,
     `BinomialPowerSums.QuarticFifthRelativeCore,
     `BinomialPowerSums.QuarticFifthRelativeCriterion,
     `BinomialPowerSums.QuarticFifthRelativeDerivativeField,
@@ -446,6 +459,7 @@ run_cmd do
     `BinomialPowerSums.QuarticFifthRelativeGroup,
     `BinomialPowerSums.QuarticFifthRelativeJets,
     `BinomialPowerSums.QuarticFifthRelativeRestriction,
+    `BinomialPowerSums.QuarticFifthRelativeSeventeenJets,
     `BinomialPowerSums.QuarticFifthRelativeStabilizer,
     `BinomialPowerSums.QuarticFifthRelativeSymplectic,
     `BinomialPowerSums.QuarticFifthRelativeTranslations,

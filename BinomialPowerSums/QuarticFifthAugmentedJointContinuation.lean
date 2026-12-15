@@ -14,7 +14,7 @@ fifth-homogeneous joint field, compatibly with their common factors.
 
 namespace BinomialPowerSums.QuarticFifthAugmentedJoint
 
-open RelativePeriodAlgebra FifthComplex DifferentialMatrix
+open PeriodSubquotient RelativePeriodAlgebra FifthComplex DifferentialMatrix
 open scoped Differential RatFunc
 noncomputable section
 attribute [local instance 2000] Ring.toIntAlgebra
@@ -44,7 +44,7 @@ attribute [local instance] QuarticCompanionFifthRelative.differentialAlgebra
 attribute [local instance] DifferentialFraction.differential
 set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 800000
-set_option synthInstance.maxHeartbeats 2000
+set_option synthInstance.maxHeartbeats 30000
 
 local instance : Differential L := ⟨CompanionJets.laurentD⟩
 local instance : Differential E := ⟨QuarticJet.Frobenius.logDerivative⟩
@@ -121,7 +121,9 @@ abbrev Extension := field
 @[instance_reducible] def inclusionAlgebra : Algebra Extension Ambient := field.toAlgebra
 attribute [local instance] baseAlgebra inclusionAlgebra
 
-theorem baseInclusionTower : IsScalarTower K Extension Ambient :=
+theorem baseInclusionTower :
+    @IsScalarTower K Extension Ambient baseAlgebra.toSMul inclusionAlgebra.toSMul
+      QuarticFifthJoint.Origin.algebra.toSMul :=
   IsScalarTower.of_algebraMap_eq fun _ => rfl
 
 attribute [local instance] baseInclusionTower
@@ -251,13 +253,13 @@ theorem copiedFifth_mem (x : E) (hx : x ∈ FifthCompanionField.field) :
     rw [QuarticFifthJoint.Origin.copy.commutes]
     exact field.algebraMap_mem a
   | add x y _ _ hx hy =>
-    rw [map_add]
+    rw [map_add QuarticFifthJoint.Origin.copy x y]
     exact field.add_mem hx hy
   | mul x y _ _ hx hy =>
-    rw [map_mul]
+    rw [map_mul QuarticFifthJoint.Origin.copy x y]
     exact field.mul_mem hx hy
   | inv x _ hx =>
-    rw [map_inv₀]
+    rw [map_inv₀ QuarticFifthJoint.Origin.copy x]
     exact field.inv_mem hx
 
 /-- The literal actual fifth augmented field inside the joint origin field. -/
@@ -320,7 +322,7 @@ theorem oldEmbedding_differential (x : QuarticCompanionFifthRelative.Extension) 
     intro a
     apply QuarticCompanionFifthTransport.jointComparison.injective
     rw [AlgEquiv.apply_symm_apply,
-      ← QuarticCompanionFifthTransport.jointComparison_differential,
+      QuarticCompanionFifthTransport.jointComparison_differential,
       AlgEquiv.apply_symm_apply]
   change oldFractionMap ((DifferentialFraction.equivalence
       QuarticCompanionFifthTransport.jointComparison.symm) x′) = _
@@ -341,34 +343,41 @@ theorem oldEmbedding_factorMap (a : QuarticCompanionFifthTransport.Origin.Quarti
       oldRingMap (QuarticCompanionFifthTransport.Origin.quarticInclusion a) :=
   oldEmbedding_jointMap _
 
+private theorem agree_of_fraction_generators
+    {K R F S : Type*} [CommRing K] [CommRing R] [IsDomain R]
+    [Field F] [Field S] [Algebra K R] [Algebra K F] [Algebra K S]
+    (e : FractionRing R ≃ₐ[K] F) (i : R →ₐ[K] F)
+    (he : ∀ a : R, e (algebraMap R (FractionRing R) a) = i a)
+    (f g : F →ₐ[K] S) (h : ∀ a : R, f (i a) = g (i a))
+    (x : F) : f x = g x := by
+  obtain ⟨y,rfl⟩ := e.surjective x
+  obtain ⟨a,b,_,rfl⟩ := IsFractionRing.div_surjective R y
+  simp only [map_div₀,he,h]
+
+local instance : Algebra FifthSolutionRingComparison.OriginRing
+    (FractionRing FifthSolutionRingComparison.OriginRing) := OreLocalization.instAlgebra
+local instance : Algebra K (FractionRing FifthSolutionRingComparison.OriginRing) :=
+  OreLocalization.instAlgebra (R₀ := K) (R := FifthSolutionRingComparison.OriginRing)
+
+theorem homogeneous_compatibility_ring (a : FifthSolutionRingComparison.OriginRing) :
+    oldEmbedding (QuarticCompanionFifthOriginBridge.actualFifthEmbedding
+      (a : FifthSolutionField.Extension)) =
+    fifthEmbedding (FifthCompanionField.homogeneousEmbedding a) := by
+  rw [QuarticCompanionFifthOriginBridge.actualFifthEmbedding_ring,oldEmbedding_jointMap]
+  apply Subtype.ext
+  rfl
+
 /-- The common homogeneous fifth field has the same image through
 the old joint comparison and the literal fifth augmented embedding. -/
 theorem homogeneous_compatibility (x : FifthSolutionField.Extension) :
     oldEmbedding (QuarticCompanionFifthOriginBridge.actualFifthEmbedding x) =
-      fifthEmbedding (FifthCompanionField.homogeneousEmbedding x) := by
-  have h (a : FifthSolutionRingComparison.OriginRing) :
-      oldEmbedding (QuarticCompanionFifthOriginBridge.actualFifthEmbedding
-        (a : FifthSolutionField.Extension)) =
-      fifthEmbedding (FifthCompanionField.homogeneousEmbedding a) := by
-    rw [QuarticCompanionFifthOriginBridge.actualFifthEmbedding_ring,oldEmbedding_jointMap]
-    apply Subtype.ext
-    rfl
-  obtain ⟨a,ha⟩ := FifthSolutionRingComparison.originFractionEquiv.surjective x
-  obtain ⟨u,v,_,huv⟩ := IsFractionRing.div_surjective
-    FifthSolutionRingComparison.OriginRing a
-  have hu : FifthSolutionRingComparison.originFractionEquiv
-      (algebraMap FifthSolutionRingComparison.OriginRing
-        (FractionRing FifthSolutionRingComparison.OriginRing) u) =
-      (u : FifthSolutionField.Extension) :=
-    FifthSolutionRingComparison.originFractionMap_algebraMap u
-  have hv : FifthSolutionRingComparison.originFractionEquiv
-      (algebraMap FifthSolutionRingComparison.OriginRing
-        (FractionRing FifthSolutionRingComparison.OriginRing) v) =
-      (v : FifthSolutionField.Extension) :=
-    FifthSolutionRingComparison.originFractionMap_algebraMap v
-  rw [← ha,← huv]
-  simp only [map_div₀,hu,hv]
-  rw [h,h]
+      fifthEmbedding (FifthCompanionField.homogeneousEmbedding x) :=
+  agree_of_fraction_generators FifthSolutionRingComparison.originFractionEquiv
+    FifthSolutionRingComparison.OriginRing.val
+    FifthSolutionRingComparison.originFractionMap_algebraMap
+    (oldEmbedding.comp QuarticCompanionFifthOriginBridge.actualFifthEmbedding)
+    (fifthEmbedding.comp FifthCompanionField.homogeneousEmbedding)
+    homogeneous_compatibility_ring x
 
 end
 end BinomialPowerSums.QuarticFifthAugmentedJoint

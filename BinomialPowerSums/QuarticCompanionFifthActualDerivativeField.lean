@@ -50,6 +50,15 @@ quartic factor, using the same original comparison for both families. -/
 def actualDerivativeField : IntermediateField quarticField Extension :=
   IntermediateField.adjoin quarticField (Set.range transportedSeedJet)
 
+def actualSeedJetField : IntermediateField quarticField Extension :=
+  IntermediateField.adjoin quarticField
+    (Set.range (fun i : Fin 4 => transportedSeedJet i.val))
+
+theorem actualSeedJetField_trdeg : Algebra.trdeg quarticField actualSeedJetField = 4 := by
+  simpa only [actualSeedJetField,Fintype.card_fin,Nat.cast_ofNat] using
+    QuarticRepresentativeDerivativeFields.independent_adjoin_trdeg
+      (fun i : Fin 4 => transportedSeedJet i.val) four_actual_fifth_jets_independent
+
 theorem actual_shifted_jets_generate (k : ℕ) :
     IntermediateField.adjoin quarticField
       (Set.range (fun i : Fin 4 => transportedSeedJet (k+i.val))) =
@@ -61,7 +70,6 @@ theorem actual_shifted_jets_generate (k : ℕ) :
   · apply IntermediateField.adjoin_le_iff.mpr
     rintro _ ⟨n,rfl⟩
     obtain ⟨a,ha⟩ := transportedSeedJet_linear_combination k n
-    change transportedSeedJet n ∈ _
     rw [← ha]
     apply IntermediateField.sum_mem
     intro i _
@@ -71,14 +79,17 @@ theorem actual_shifted_jets_generate (k : ℕ) :
       exact IntermediateField.algebraMap_mem _ _
     · exact IntermediateField.subset_adjoin quarticField _ ⟨i,rfl⟩
 
+theorem actualDerivativeField_eq_actualSeedJetField :
+    actualDerivativeField = actualSeedJetField := by
+  rw [← actual_shifted_jets_generate 0]
+  simp only [Nat.zero_add,actualSeedJetField]
+
 /-- The actual original fifth seed contributes exact relative derivative
 transcendence degree four over the transported augmented quartic factor. -/
 theorem actualDerivativeField_trdeg :
     Algebra.trdeg quarticField actualDerivativeField = 4 := by
-  rw [← actual_shifted_jets_generate 0]
-  simpa only [Nat.zero_add,Fintype.card_fin,Nat.cast_ofNat] using
-    QuarticRepresentativeDerivativeFields.independent_adjoin_trdeg
-      (fun i : Fin 4 => transportedSeedJet i.val) four_actual_fifth_jets_independent
+  rw [actualDerivativeField_eq_actualSeedJetField]
+  exact actualSeedJetField_trdeg
 
 local instance : Algebra quarticField actualDerivativeField :=
   actualDerivativeField.toSubalgebra.algebra

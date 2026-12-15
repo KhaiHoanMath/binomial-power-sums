@@ -62,7 +62,7 @@ theorem quarticField_eq_image : quarticField =
     QuarticCompanionFifthRelative.quarticField.map oldEmbedding := by
   have he : oldEmbedding '' Set.range (coordinates QuarticCompanionFifthRelative.quarticUnit) =
       Set.range (coordinates quarticUnit) := by
-    rw [Set.image_range]
+    rw [← Set.range_comp]
     congr 1
     funext i
     exact (coordinates_mapUnit oldEmbedding.toRingHom
