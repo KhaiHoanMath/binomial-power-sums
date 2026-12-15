@@ -41,7 +41,7 @@ theorem coordinate_eq (j s : ℕ) :
     field_simp [h2,ha,hb]
   have h3 : inverse 3*F 2=1 := by rw [seed_eq]; exact inverse_seed 3
   have hs : inverse (s+1)*F s=1 := by rw [seed_eq]; exact inverse_seed (s+1)
-  unfold coordinate HigherIndex.scaling W rowScaling
+  unfold coordinate HigherIndex.scaling SharedPrime.W rowScaling
   rw [first_amplitude,first_amplitude]
   calc
     _ = (C ((2^(2*j)*amplitude 2 j*amplitude s j)⁻¹)*C (2^(2*j)*amplitude 2 j))*
@@ -130,7 +130,7 @@ private theorem independent_sub_reference
   have hamem : a ∈ A := hk ▸ hm (Sum.inr k)
   rintro (i|j)
   · change x i ∈ A
-    simpa only [sub_add_cancel] using A.add_mem (hm (Sum.inl i)) hamem
+    simpa only [Sum.elim_inl,sub_add_cancel] using A.add_mem (hm (Sum.inl i)) hamem
   · exact hm (Sum.inr j)
 
 theorem relative_velocities {ι κ : Type*} [Finite ι] [Finite κ]

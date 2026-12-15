@@ -21,8 +21,9 @@ jobs:
           - MixedCompanionNineGerms
           - QuarticCompanionFifthJointContinuation
           - QuarticCompanionFifthRelativeDerivativeField
-          - QuarticCompanionFifthOriginBridgeContinuation
-          - GeneralCompanionAnchorAllIndices
+          - QuarticCompanionFifthActualDerivativeField
+          - GeneralCompanionAnchorInfinite
+          - QuarticFifthRelativeAffineGroup
     steps:
       - uses: actions/checkout@v6
       - name: Install pinned Lean
@@ -61,17 +62,17 @@ jobs:
         continue-on-error: true
         run: lake env lean -DwarningAsError=true verification/RelativeDiagnostic.lean
       - name: Prepare augmented diagnostic dependencies
-        if: matrix.module == 'QuarticCompanionFifthOriginBridgeContinuation'
+        if: matrix.module == 'QuarticCompanionFifthActualDerivativeField'
         run: lake --wfail build BinomialPowerSums.QuarticFifthJointField BinomialPowerSums.FifthDerivativeTranscendenceBasis BinomialPowerSums.DifferentialAffineMatrix
       - name: Check the augmented proof bundle for diagnostics
-        if: matrix.module == 'QuarticCompanionFifthOriginBridgeContinuation'
+        if: matrix.module == 'QuarticCompanionFifthActualDerivativeField'
         continue-on-error: true
         run: lake env lean -DwarningAsError=true verification/AugmentedDiagnostic.lean
       - name: Prepare anchor diagnostic dependencies
-        if: matrix.module == 'GeneralCompanionAnchorAllIndices'
+        if: matrix.module == 'GeneralCompanionAnchorInfinite'
         run: lake --wfail build BinomialPowerSums.GeneralCompanionAnchorTower
       - name: Check the anchor proof bundle for diagnostics
-        if: matrix.module == 'GeneralCompanionAnchorAllIndices'
+        if: matrix.module == 'GeneralCompanionAnchorInfinite'
         continue-on-error: true
         run: lake env lean -DwarningAsError=true verification/AnchorDiagnostic.lean
       - name: Build the complete component
@@ -89,6 +90,7 @@ jobs:
               "FifthConifoldOrdinaryPointContinuation",
               "GeneralCompanionAnchorAllIndices",
               "GeneralCompanionAnchorFirst",
+              "GeneralCompanionAnchorInfinite",
               "GeneralCompanionAnchorPositive",
               "GeneralCompanionAnchorStage",
               "GeneralCompanionAnchorTower",
@@ -96,6 +98,7 @@ jobs:
               "MixedCompanionNineGerms",
               "QuarticCompanionConifoldContinuation",
               "QuarticCompanionEquationContinuation",
+              "QuarticCompanionFifthActualDerivativeField",
               "QuarticCompanionFifthJointContinuation",
               "QuarticCompanionFifthOriginBridgeContinuation",
               "QuarticCompanionFifthRelativeDerivativeField",
@@ -107,6 +110,7 @@ jobs:
               "QuarticCompanionFifthRelativeTranslations",
               "QuarticCompanionFifthTransportContinuation",
               "QuarticCompanionOriginContinuation",
+              "QuarticFifthRelativeAffineGroup",
               "QuarticFifthRelativeCore",
               "QuarticFifthRelativeCriterion",
               "QuarticFifthRelativeDerivativeField",

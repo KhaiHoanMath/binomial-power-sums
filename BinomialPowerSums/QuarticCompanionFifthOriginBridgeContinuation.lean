@@ -127,7 +127,8 @@ attribute [local instance] QuarticFifthJoint.Origin.differentialAlgebra
 attribute [local instance] QuarticCompanionFifthJoint.Origin.ringDifferential
 attribute [local instance] QuarticCompanionFifthJoint.Conifold.ringDifferential
 attribute [local instance] DifferentialFraction.differential
-attribute [local instance] ringAlgebra baseAlgebra ringTower ringDifferentialAlgebra
+attribute [local instance] ringAlgebra baseAlgebra ringTower
+attribute [local instance] QuarticCompanionFifthRelative.ringDifferentialAlgebra
 attribute [local instance] differentialAlgebra constantAlgebra constantTower
 
 local instance : Algebra Origin.FifthRing (FractionRing Origin.FifthRing) :=

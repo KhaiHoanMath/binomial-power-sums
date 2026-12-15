@@ -174,7 +174,8 @@ attribute [local instance] FifthConifoldComplex.complexAlgebra FifthConifoldComp
 attribute [local instance] FifthConifoldComplex.complexDifferentialAlgebra
 attribute [local instance] FifthConifoldComplex.constantTower
 attribute [local instance] DifferentialFraction.differential
-attribute [local instance] ringAlgebra baseAlgebra ringTower ringDifferentialAlgebra
+attribute [local instance] ringAlgebra baseAlgebra ringTower
+attribute [local instance] QuarticCompanionFifthRelative.ringDifferentialAlgebra
 attribute [local instance] differentialAlgebra constantAlgebra constantTower
 
 local instance : Differential FifthLocal.ConifoldField.Field :=
@@ -207,8 +208,10 @@ theorem jointMap_differential (a : Origin.Ring) : jointMap a′ = (jointMap a)�
 def factorMap : Origin.QuarticRing →ₐ[K] Extension :=
   jointMap.comp Origin.quarticInclusion
 
-theorem factorMap_injective : Function.Injective factorMap :=
-  jointMap_injective.comp Origin.quarticInclusion_injective
+set_option maxHeartbeats 800000 in
+theorem factorMap_injective : Function.Injective factorMap := by
+  intro a b h
+  exact Origin.quarticInclusion_injective (jointMap_injective h)
 
 theorem factorMap_differential (a : Origin.QuarticRing) :
     factorMap a′ = (factorMap a)′ := by
@@ -257,6 +260,7 @@ the complete augmented quartic field in the joint conifold model. -/
 theorem factorFractionMap_fieldRange : factorFractionMap.fieldRange = quarticField := by
   apply le_antisymm
   · rintro _ ⟨a, rfl⟩
+    change factorFractionMap a ∈ quarticField
     obtain ⟨u,v,_,rfl⟩ := IsFractionRing.div_surjective Origin.QuarticRing a
     rw [map_div₀, factorFractionMap_algebraMap, factorFractionMap_algebraMap]
     exact quarticField.div_mem (factorMap_mem_quarticField u) (factorMap_mem_quarticField v)

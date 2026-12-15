@@ -1,6 +1,7 @@
 import BinomialPowerSums.FifthConifoldOrdinaryPointContinuation
 import BinomialPowerSums.GeneralCompanionAnchorAllIndices
 import BinomialPowerSums.GeneralCompanionAnchorFirst
+import BinomialPowerSums.GeneralCompanionAnchorInfinite
 import BinomialPowerSums.GeneralCompanionAnchorPositive
 import BinomialPowerSums.GeneralCompanionAnchorStage
 import BinomialPowerSums.GeneralCompanionAnchorTower
@@ -8,6 +9,7 @@ import BinomialPowerSums.MixedCompanionGermFields
 import BinomialPowerSums.MixedCompanionNineGerms
 import BinomialPowerSums.QuarticCompanionConifoldContinuation
 import BinomialPowerSums.QuarticCompanionEquationContinuation
+import BinomialPowerSums.QuarticCompanionFifthActualDerivativeField
 import BinomialPowerSums.QuarticCompanionFifthJointContinuation
 import BinomialPowerSums.QuarticCompanionFifthOriginBridgeContinuation
 import BinomialPowerSums.QuarticCompanionFifthRelativeDerivativeField
@@ -19,6 +21,7 @@ import BinomialPowerSums.QuarticCompanionFifthRelativeSymplectic
 import BinomialPowerSums.QuarticCompanionFifthRelativeTranslations
 import BinomialPowerSums.QuarticCompanionFifthTransportContinuation
 import BinomialPowerSums.QuarticCompanionOriginContinuation
+import BinomialPowerSums.QuarticFifthRelativeAffineGroup
 import BinomialPowerSums.QuarticFifthRelativeCore
 import BinomialPowerSums.QuarticFifthRelativeCriterion
 import BinomialPowerSums.QuarticFifthRelativeDerivativeField
@@ -405,6 +408,7 @@ run_cmd do
     `BinomialPowerSums.FifthConifoldOrdinaryPointContinuation,
     `BinomialPowerSums.GeneralCompanionAnchorAllIndices,
     `BinomialPowerSums.GeneralCompanionAnchorFirst,
+    `BinomialPowerSums.GeneralCompanionAnchorInfinite,
     `BinomialPowerSums.GeneralCompanionAnchorPositive,
     `BinomialPowerSums.GeneralCompanionAnchorStage,
     `BinomialPowerSums.GeneralCompanionAnchorTower,
@@ -412,6 +416,7 @@ run_cmd do
     `BinomialPowerSums.MixedCompanionNineGerms,
     `BinomialPowerSums.QuarticCompanionConifoldContinuation,
     `BinomialPowerSums.QuarticCompanionEquationContinuation,
+    `BinomialPowerSums.QuarticCompanionFifthActualDerivativeField,
     `BinomialPowerSums.QuarticCompanionFifthJointContinuation,
     `BinomialPowerSums.QuarticCompanionFifthOriginBridgeContinuation,
     `BinomialPowerSums.QuarticCompanionFifthRelativeDerivativeField,
@@ -423,6 +428,7 @@ run_cmd do
     `BinomialPowerSums.QuarticCompanionFifthRelativeTranslations,
     `BinomialPowerSums.QuarticCompanionFifthTransportContinuation,
     `BinomialPowerSums.QuarticCompanionOriginContinuation,
+    `BinomialPowerSums.QuarticFifthRelativeAffineGroup,
     `BinomialPowerSums.QuarticFifthRelativeCore,
     `BinomialPowerSums.QuarticFifthRelativeCriterion,
     `BinomialPowerSums.QuarticFifthRelativeDerivativeField,

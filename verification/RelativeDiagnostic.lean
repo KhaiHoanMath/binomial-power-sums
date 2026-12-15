@@ -1183,7 +1183,10 @@ local instance : Differential L := ⟨CompanionJets.laurentD⟩
 local instance : Differential E := ⟨QuarticJet.Frobenius.logDerivative⟩
 local instance : CharZero L :=
   charZero_of_injective_algebraMap (algebraMap ℂ L).injective
+local instance : Algebra K quarticField := quarticField.toSubalgebra.algebra
 local instance : Algebra quarticField Extension := quarticField.toAlgebra
+local instance : IsScalarTower K quarticField Extension :=
+  IsScalarTower.of_algebraMap_eq fun _ => rfl
 
 def seedVector (n : ℕ) : FifthComplex.Module :=
   (connection.deriv^[n]) (Pi.single 0 1)
@@ -1200,7 +1203,8 @@ def seedFunctional : FifthComplex.Module →ₗ[K] FifthSolutionField.Extension 
   toFun v := (1/6 : FifthSolutionField.Extension) * FifthSolutionField.basisFunctional 3 v
   map_add' v w := by rw [map_add,mul_add]
   map_smul' a v := by
-    simp only [map_smul,RingHom.id_apply,Algebra.smul_def]
+    rw [(FifthSolutionField.basisFunctional 3).map_smul]
+    simp only [RingHom.id_apply,Algebra.smul_def]
     ring
 
 theorem seedFunctional_origin_value (v : FifthComplex.Module) :
