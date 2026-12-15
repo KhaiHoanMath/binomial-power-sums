@@ -14,10 +14,15 @@ jobs:
       fail-fast: false
       matrix:
         module:
+          - ComparisonBoundExclusion
+          - ComparisonDescent
+          - ComparisonPositive
+          - ComparisonProjectiveRows
           - CompleteMixedFull
           - JetAffineSingletonFamilies
           - JetProductExtensions
           - SignedCriticalConjugacy
+          - SignedCriticalProduct
           - SeedClassicalCritical
           - SeedConifoldEquation
           - JetOrbitExact
@@ -103,6 +108,70 @@ jobs:
           from pathlib import Path
           import hashlib, json, os, re, shutil, subprocess
           modules = [
+              "ComparisonBoundCycles",
+              "ComparisonBoundExclusion",
+              "ComparisonBoundLine",
+              "ComparisonBoundOpen",
+              "ComparisonBoundProducts",
+              "ComparisonBoundPunctured",
+              "ComparisonBoundValues",
+              "ComparisonDescent",
+              "ComparisonDescentCompatibility",
+              "ComparisonDescentCover",
+              "ComparisonDescentCriterion",
+              "ComparisonDescentEmpty",
+              "ComparisonDescentEquivariant",
+              "ComparisonDescentInjective",
+              "ComparisonDescentKernel",
+              "ComparisonDescentNaturality",
+              "ComparisonDescentOperations",
+              "ComparisonDescentPull",
+              "ComparisonDescentResolution",
+              "ComparisonDescentSegments",
+              "ComparisonDescentSequence",
+              "ComparisonIntegralEtale",
+              "ComparisonPositive",
+              "ComparisonPositiveAffine",
+              "ComparisonPositiveCech",
+              "ComparisonPositiveConstant",
+              "ComparisonPositiveCoordinates",
+              "ComparisonPositiveCriterion",
+              "ComparisonPositiveCycles",
+              "ComparisonPositiveDegree",
+              "ComparisonPositiveDenominator",
+              "ComparisonPositiveDescent",
+              "ComparisonPositiveDetection",
+              "ComparisonPositiveDual",
+              "ComparisonPositiveEmbedding",
+              "ComparisonPositiveExclusion",
+              "ComparisonPositiveFaces",
+              "ComparisonPositiveFactorial",
+              "ComparisonPositiveFixed",
+              "ComparisonPositiveFlag",
+              "ComparisonPositiveForms",
+              "ComparisonPositiveFormula",
+              "ComparisonPositiveGrowth",
+              "ComparisonPositiveImage",
+              "ComparisonPositiveLaurent",
+              "ComparisonPositiveLayer",
+              "ComparisonPositiveLie",
+              "ComparisonPositiveLinearization",
+              "ComparisonPositiveLocalization",
+              "ComparisonPositiveModel",
+              "ComparisonPositiveNewton",
+              "ComparisonPositivePole",
+              "ComparisonPositiveProducts",
+              "ComparisonPositiveRational",
+              "ComparisonPositiveRepresentatives",
+              "ComparisonPositiveSections",
+              "ComparisonPositiveSheaf",
+              "ComparisonPositiveSplitting",
+              "ComparisonPositiveStandard",
+              "ComparisonPositiveTaylor",
+              "ComparisonPositiveTorus",
+              "ComparisonProjective",
+              "ComparisonProjectiveReduction",
+              "ComparisonProjectiveRows",
               "CompleteMixedBoundary",
               "CompleteMixedCoordinates",
               "CompleteMixedDirections",
@@ -252,6 +321,7 @@ jobs:
               "SignedCriticalImages",
               "SignedCriticalNormal",
               "SignedCriticalPrime",
+              "SignedCriticalProduct",
               "SignedCriticalQuadratic",
               "SignedCriticalRows",
               "SignedCriticalTaylor",

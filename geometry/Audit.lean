@@ -1,3 +1,4 @@
+import BoundaryStrata.ProjectiveDescent
 import BoundaryStrata.QuarticProjectiveDegree
 import BoundaryStrata.SeedProjectiveFiltration
 import BoundaryStrata.ProjectiveCone
@@ -35,7 +36,12 @@ end enforce the exponent range and recurrence hypotheses in the paper.
 open Lean Elab Command in
 run_cmd do
   let env ← getEnv
-  for n in [``BinomialPowerSums.BoundaryResolution.exists_resolution,
+  for n in [``BinomialPowerSums.AffineComparison.projectivizes_charts,
+      ``BinomialPowerSums.AffineComparison.projective_descent,
+      ``BinomialPowerSums.AffineComparison.least_smooth_iff_projective,
+      ``BinomialPowerSums.AffineComparison.seed_sharp_of_projective_curvature,
+      ``BinomialPowerSums.AffineComparison.seed_sharp_of_projective_cochains,
+      ``BinomialPowerSums.BoundaryResolution.exists_resolution,
       ``BinomialPowerSums.BoundaryResolution.face_resolution,
       ``BinomialPowerSums.BoundaryResolution.ResolvedOpen.openIso,
       ``BinomialPowerSums.BoundaryResolution.ResolvedOpen.strata,
@@ -236,7 +242,8 @@ run_cmd do
     `BoundaryStrata.TorusProjectiveModification,
     `BoundaryStrata.ProjectiveCone,
     `BoundaryStrata.TorusProjectiveDegree, `BoundaryStrata.QuarticProjectiveDegree,
-    `BoundaryStrata.SeedProjectiveFiltration]
+    `BoundaryStrata.SeedProjectiveFiltration,
+    `BoundaryStrata.ProjectiveDescent]
   let allowed := #[`propext, `Classical.choice, `Quot.sound]
   let mut found : NameSet := {}
   let mut names : NameSet := {}

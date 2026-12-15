@@ -24,6 +24,7 @@ open BinomialPowerSums
 #check SeedGalois.Frame.rank_one_at_place
 
 /-! ## The independent actions on the joint field -/
+#check JetProduct.homogeneous_product
 #check JetProduct.local_inertia
 #check JetProduct.PV.independentActions
 
@@ -45,7 +46,26 @@ open BinomialPowerSums
 #check CompanionJets.observation_increments
 #check CompanionJets.observation_basis
 #check CompanionJets.observation_independent
+
+/-! ## Proposition 11.3. Scope of the positive-degree comparison -/
+#check AffineComparison.affineEquiv_horizontal
+#check AffineComparison.standard_pole_growth
+#check AffineComparison.standard_seed_growth
+#check AffineComparison.standard_seed_coordinates
+#check AffineComparison.standard_seed_degree
+#check AffineComparison.Logarithmic.Model.pole_reduction
+#check AffineComparison.Logarithmic.HasModels.pole_bound
+#check AffineComparison.PartialFractions.open_excludes
+#check AffineComparison.etale_integral_neighbourhood
+#check AffineComparison.standard_descent
+#check AffineComparison.descend_projective
+#check AffineComparison.sharp_of_projective
+#check AffineComparison.sharp_of_standard
 #check CompleteMixed.thirty_seven
+#check GeometricObstruction.Ramified.Arithmetic.Cochains.divide
+#check GeometricObstruction.Ramified.Arithmetic.Cochains.finiteImage_of_rows
+#check GeometricObstruction.Ramified.Arithmetic.CochainModel.bound
+#check GeometricObstruction.Ramified.Arithmetic.ProjectiveCochainsBelow.curvature
 
 /-! ## Theorem 1.4. Pairings, full classical images and local criteria -/
 #check SeedGalois.ordinary_seed_pairing

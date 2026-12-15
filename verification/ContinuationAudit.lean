@@ -1,3 +1,67 @@
+import BinomialPowerSums.ComparisonBoundCycles
+import BinomialPowerSums.ComparisonBoundExclusion
+import BinomialPowerSums.ComparisonBoundLine
+import BinomialPowerSums.ComparisonBoundOpen
+import BinomialPowerSums.ComparisonBoundProducts
+import BinomialPowerSums.ComparisonBoundPunctured
+import BinomialPowerSums.ComparisonBoundValues
+import BinomialPowerSums.ComparisonDescent
+import BinomialPowerSums.ComparisonDescentCompatibility
+import BinomialPowerSums.ComparisonDescentCover
+import BinomialPowerSums.ComparisonDescentCriterion
+import BinomialPowerSums.ComparisonDescentEmpty
+import BinomialPowerSums.ComparisonDescentEquivariant
+import BinomialPowerSums.ComparisonDescentInjective
+import BinomialPowerSums.ComparisonDescentKernel
+import BinomialPowerSums.ComparisonDescentNaturality
+import BinomialPowerSums.ComparisonDescentOperations
+import BinomialPowerSums.ComparisonDescentPull
+import BinomialPowerSums.ComparisonDescentResolution
+import BinomialPowerSums.ComparisonDescentSegments
+import BinomialPowerSums.ComparisonDescentSequence
+import BinomialPowerSums.ComparisonIntegralEtale
+import BinomialPowerSums.ComparisonPositive
+import BinomialPowerSums.ComparisonPositiveAffine
+import BinomialPowerSums.ComparisonPositiveCech
+import BinomialPowerSums.ComparisonPositiveConstant
+import BinomialPowerSums.ComparisonPositiveCoordinates
+import BinomialPowerSums.ComparisonPositiveCriterion
+import BinomialPowerSums.ComparisonPositiveCycles
+import BinomialPowerSums.ComparisonPositiveDegree
+import BinomialPowerSums.ComparisonPositiveDenominator
+import BinomialPowerSums.ComparisonPositiveDescent
+import BinomialPowerSums.ComparisonPositiveDetection
+import BinomialPowerSums.ComparisonPositiveDual
+import BinomialPowerSums.ComparisonPositiveEmbedding
+import BinomialPowerSums.ComparisonPositiveExclusion
+import BinomialPowerSums.ComparisonPositiveFaces
+import BinomialPowerSums.ComparisonPositiveFactorial
+import BinomialPowerSums.ComparisonPositiveFixed
+import BinomialPowerSums.ComparisonPositiveFlag
+import BinomialPowerSums.ComparisonPositiveForms
+import BinomialPowerSums.ComparisonPositiveFormula
+import BinomialPowerSums.ComparisonPositiveGrowth
+import BinomialPowerSums.ComparisonPositiveImage
+import BinomialPowerSums.ComparisonPositiveLaurent
+import BinomialPowerSums.ComparisonPositiveLayer
+import BinomialPowerSums.ComparisonPositiveLie
+import BinomialPowerSums.ComparisonPositiveLinearization
+import BinomialPowerSums.ComparisonPositiveLocalization
+import BinomialPowerSums.ComparisonPositiveModel
+import BinomialPowerSums.ComparisonPositiveNewton
+import BinomialPowerSums.ComparisonPositivePole
+import BinomialPowerSums.ComparisonPositiveProducts
+import BinomialPowerSums.ComparisonPositiveRational
+import BinomialPowerSums.ComparisonPositiveRepresentatives
+import BinomialPowerSums.ComparisonPositiveSections
+import BinomialPowerSums.ComparisonPositiveSheaf
+import BinomialPowerSums.ComparisonPositiveSplitting
+import BinomialPowerSums.ComparisonPositiveStandard
+import BinomialPowerSums.ComparisonPositiveTaylor
+import BinomialPowerSums.ComparisonPositiveTorus
+import BinomialPowerSums.ComparisonProjective
+import BinomialPowerSums.ComparisonProjectiveReduction
+import BinomialPowerSums.ComparisonProjectiveRows
 import BinomialPowerSums.CompleteMixedBoundary
 import BinomialPowerSums.CompleteMixedCoordinates
 import BinomialPowerSums.CompleteMixedDirections
@@ -147,6 +211,7 @@ import BinomialPowerSums.SignedCriticalHigher
 import BinomialPowerSums.SignedCriticalImages
 import BinomialPowerSums.SignedCriticalNormal
 import BinomialPowerSums.SignedCriticalPrime
+import BinomialPowerSums.SignedCriticalProduct
 import BinomialPowerSums.SignedCriticalQuadratic
 import BinomialPowerSums.SignedCriticalRows
 import BinomialPowerSums.SignedCriticalTaylor
@@ -1001,6 +1066,70 @@ run_cmd do
   let env := (← getEnv).setExporting false
   let opts ← getOptions
   let targets := #[
+    `BinomialPowerSums.ComparisonBoundCycles,
+    `BinomialPowerSums.ComparisonBoundExclusion,
+    `BinomialPowerSums.ComparisonBoundLine,
+    `BinomialPowerSums.ComparisonBoundOpen,
+    `BinomialPowerSums.ComparisonBoundProducts,
+    `BinomialPowerSums.ComparisonBoundPunctured,
+    `BinomialPowerSums.ComparisonBoundValues,
+    `BinomialPowerSums.ComparisonDescent,
+    `BinomialPowerSums.ComparisonDescentCompatibility,
+    `BinomialPowerSums.ComparisonDescentCover,
+    `BinomialPowerSums.ComparisonDescentCriterion,
+    `BinomialPowerSums.ComparisonDescentEmpty,
+    `BinomialPowerSums.ComparisonDescentEquivariant,
+    `BinomialPowerSums.ComparisonDescentInjective,
+    `BinomialPowerSums.ComparisonDescentKernel,
+    `BinomialPowerSums.ComparisonDescentNaturality,
+    `BinomialPowerSums.ComparisonDescentOperations,
+    `BinomialPowerSums.ComparisonDescentPull,
+    `BinomialPowerSums.ComparisonDescentResolution,
+    `BinomialPowerSums.ComparisonDescentSegments,
+    `BinomialPowerSums.ComparisonDescentSequence,
+    `BinomialPowerSums.ComparisonIntegralEtale,
+    `BinomialPowerSums.ComparisonPositive,
+    `BinomialPowerSums.ComparisonPositiveAffine,
+    `BinomialPowerSums.ComparisonPositiveCech,
+    `BinomialPowerSums.ComparisonPositiveConstant,
+    `BinomialPowerSums.ComparisonPositiveCoordinates,
+    `BinomialPowerSums.ComparisonPositiveCriterion,
+    `BinomialPowerSums.ComparisonPositiveCycles,
+    `BinomialPowerSums.ComparisonPositiveDegree,
+    `BinomialPowerSums.ComparisonPositiveDenominator,
+    `BinomialPowerSums.ComparisonPositiveDescent,
+    `BinomialPowerSums.ComparisonPositiveDetection,
+    `BinomialPowerSums.ComparisonPositiveDual,
+    `BinomialPowerSums.ComparisonPositiveEmbedding,
+    `BinomialPowerSums.ComparisonPositiveExclusion,
+    `BinomialPowerSums.ComparisonPositiveFaces,
+    `BinomialPowerSums.ComparisonPositiveFactorial,
+    `BinomialPowerSums.ComparisonPositiveFixed,
+    `BinomialPowerSums.ComparisonPositiveFlag,
+    `BinomialPowerSums.ComparisonPositiveForms,
+    `BinomialPowerSums.ComparisonPositiveFormula,
+    `BinomialPowerSums.ComparisonPositiveGrowth,
+    `BinomialPowerSums.ComparisonPositiveImage,
+    `BinomialPowerSums.ComparisonPositiveLaurent,
+    `BinomialPowerSums.ComparisonPositiveLayer,
+    `BinomialPowerSums.ComparisonPositiveLie,
+    `BinomialPowerSums.ComparisonPositiveLinearization,
+    `BinomialPowerSums.ComparisonPositiveLocalization,
+    `BinomialPowerSums.ComparisonPositiveModel,
+    `BinomialPowerSums.ComparisonPositiveNewton,
+    `BinomialPowerSums.ComparisonPositivePole,
+    `BinomialPowerSums.ComparisonPositiveProducts,
+    `BinomialPowerSums.ComparisonPositiveRational,
+    `BinomialPowerSums.ComparisonPositiveRepresentatives,
+    `BinomialPowerSums.ComparisonPositiveSections,
+    `BinomialPowerSums.ComparisonPositiveSheaf,
+    `BinomialPowerSums.ComparisonPositiveSplitting,
+    `BinomialPowerSums.ComparisonPositiveStandard,
+    `BinomialPowerSums.ComparisonPositiveTaylor,
+    `BinomialPowerSums.ComparisonPositiveTorus,
+    `BinomialPowerSums.ComparisonProjective,
+    `BinomialPowerSums.ComparisonProjectiveReduction,
+    `BinomialPowerSums.ComparisonProjectiveRows,
     `BinomialPowerSums.CompleteMixedBoundary,
     `BinomialPowerSums.CompleteMixedCoordinates,
     `BinomialPowerSums.CompleteMixedDirections,
@@ -1150,6 +1279,7 @@ run_cmd do
     `BinomialPowerSums.SignedCriticalImages,
     `BinomialPowerSums.SignedCriticalNormal,
     `BinomialPowerSums.SignedCriticalPrime,
+    `BinomialPowerSums.SignedCriticalProduct,
     `BinomialPowerSums.SignedCriticalQuadratic,
     `BinomialPowerSums.SignedCriticalRows,
     `BinomialPowerSums.SignedCriticalTaylor,
