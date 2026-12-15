@@ -1,0 +1,79 @@
+name: Bootstrap checked baseline objects
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+concurrency:
+  group: bootstrap-checked-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: fc2013c00a66ab109f0bfb175ee9bfdf59d69620
+      - name: Install pinned Lean
+        uses: leanprover/lean-action@v1
+        with:
+          auto-config: false
+          build: false
+          test: false
+          lint: false
+          use-mathlib-cache: false
+      - name: Check that the library imports every proof module
+        shell: bash
+        run: |
+          diff -u <(find BinomialPowerSums -type f -name '*.lean' | sed 's|/|.|g;s|[.]lean$||' | sort) \
+                  <(sed -n 's/^import //p' BinomialPowerSums.lean | sort)
+          awk '/^import / && ended { print "Import after module documentation at line " NR; exit 1 } /^\/-!/ { ended=1 }' BinomialPowerSums.lean
+      - name: Fetch compiled Mathlib dependencies
+        shell: bash
+        run: |
+          lake env true
+          mapfile -t imports < <(grep -Erh --include='*.lean' '^(public )?import Mathlib' BinomialPowerSums StacksCore StacksFrontier .lake/packages/laguerre/PrimeNumberTheoremAnd | sed -nE 's/^(public )?import (Mathlib([.][A-Za-z0-9_]+)*).*$/\2/p' | sort -u)
+          for attempt in 1 2 3; do
+            if lake exe cache get "${imports[@]}"; then
+              break
+            fi
+            if [ "$attempt" -eq 3 ]; then
+              exit 1
+            fi
+            sleep 5
+          done
+      - name: Restore checked project modules
+        uses: actions/cache@v4
+        with:
+          path: .lake/build
+          key: period-lean-v1-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-${{ github.sha }}
+          restore-keys: period-lean-v1-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-
+      - name: Build proof modules
+        run: lake --wfail build
+      - name: Hash checked sources and compiled objects
+        shell: bash
+        run: |
+          python3 - <<'PYMANIFEST'
+          from pathlib import Path
+          import hashlib, json, subprocess
+          sources = {}
+          for root in [Path('BinomialPowerSums'),Path('StacksCore'),Path('StacksFrontier'),Path('.lake/packages/laguerre/PrimeNumberTheoremAnd')]:
+              for p in root.rglob('*.lean'):
+                  sources[str(p)] = hashlib.sha256(p.read_bytes()).hexdigest()
+          sources['BinomialPowerSums.lean'] = hashlib.sha256(Path('BinomialPowerSums.lean').read_bytes()).hexdigest()
+          objects = {}
+          for root in [Path('.lake/build/lib/lean'),Path('.lake/packages/laguerre/.lake/build/lib/lean')]:
+              for p in root.rglob('*'):
+                  if p.is_file():
+                      objects[str(p)] = hashlib.sha256(p.read_bytes()).hexdigest()
+          Path('checked-bootstrap-manifest.json').write_text(json.dumps({'commit':subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),'sources':sources,'objects':objects},indent=2))
+          PYMANIFEST
+      - name: Upload checked baseline objects
+        uses: actions/upload-artifact@v4
+        with:
+          name: checked-baseline-fc2013c
+          path: |
+            .lake/build/lib/lean
+            .lake/packages/laguerre/.lake/build/lib/lean
+            checked-bootstrap-manifest.json
+          include-hidden-files: true
+          compression-level: 3
+          retention-days: 7
