@@ -1,7 +1,23 @@
+import BinomialPowerSums.FifthConifoldOrdinaryPointContinuation
+import BinomialPowerSums.GeneralCompanionAnchorStage
+import BinomialPowerSums.GeneralCompanionAnchorTower
+import BinomialPowerSums.MixedCompanionGermFields
+import BinomialPowerSums.MixedCompanionNineGerms
+import BinomialPowerSums.QuarticCompanionConifoldContinuation
+import BinomialPowerSums.QuarticCompanionEquationContinuation
+import BinomialPowerSums.QuarticCompanionOriginContinuation
+import BinomialPowerSums.QuarticFifthRelativeDerivativeField
+import BinomialPowerSums.QuarticFifthRelativeEmbedding
 import BinomialPowerSums.QuarticFifthRelativeField
+import BinomialPowerSums.QuarticFifthRelativeJets
 import BinomialPowerSums.QuarticFifthRelativeStabilizer
-import BinomialPowerSums.QuarticFifthRelativeTranslations
 import BinomialPowerSums.QuarticFifthRelativeSymplectic
+import BinomialPowerSums.QuarticFifthRelativeTranslations
+import BinomialPowerSums.SeedScalarCompatibilityContinuation
+import BinomialPowerSums.SeedScalarPrimitiveContinuation
+import BinomialPowerSums.SeedScalarProductRankContinuation
+import BinomialPowerSums.SeedScalarTaylorContinuation
+import BinomialPowerSums.ThirdOrderAffineContinuation
 import BinomialPowerSums.CubicQuarticDixonDerivativeBase
 import BinomialPowerSums.CubicRepresentativeDerivativeFields
 import BinomialPowerSums.ThreeFamilyDerivativeFields
@@ -370,10 +386,27 @@ run_cmd do
   let env := (← getEnv).setExporting false
   let opts ← getOptions
   let targets := #[
+    `BinomialPowerSums.FifthConifoldOrdinaryPointContinuation,
+    `BinomialPowerSums.GeneralCompanionAnchorStage,
+    `BinomialPowerSums.GeneralCompanionAnchorTower,
+    `BinomialPowerSums.MixedCompanionGermFields,
+    `BinomialPowerSums.MixedCompanionNineGerms,
+    `BinomialPowerSums.QuarticCompanionConifoldContinuation,
+    `BinomialPowerSums.QuarticCompanionEquationContinuation,
+    `BinomialPowerSums.QuarticCompanionOriginContinuation,
+    `BinomialPowerSums.QuarticFifthRelativeDerivativeField,
+    `BinomialPowerSums.QuarticFifthRelativeEmbedding,
     `BinomialPowerSums.QuarticFifthRelativeField,
+    `BinomialPowerSums.QuarticFifthRelativeJets,
     `BinomialPowerSums.QuarticFifthRelativeStabilizer,
-    `BinomialPowerSums.QuarticFifthRelativeTranslations,
     `BinomialPowerSums.QuarticFifthRelativeSymplectic,
+    `BinomialPowerSums.QuarticFifthRelativeTranslations,
+    `BinomialPowerSums.SeedScalarCompatibilityContinuation,
+    `BinomialPowerSums.SeedScalarPrimitiveContinuation,
+    `BinomialPowerSums.SeedScalarProductRankContinuation,
+    `BinomialPowerSums.SeedScalarTaylorContinuation,
+    `BinomialPowerSums.ThirdOrderAffineContinuation,
+
     `BinomialPowerSums.CubicQuarticDixonDerivativeBase,
     `BinomialPowerSums.CubicRepresentativeDerivativeFields,
     `BinomialPowerSums.ThreeFamilyDerivativeFields,

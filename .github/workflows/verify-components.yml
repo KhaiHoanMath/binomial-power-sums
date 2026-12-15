@@ -14,7 +14,11 @@ jobs:
       fail-fast: false
       matrix:
         module:
-          - QuarticFifthRelativeSymplectic
+          - SeedScalarTaylorContinuation
+          - QuarticFifthRelativeDerivativeField
+          - GeneralCompanionAnchorTower
+          - MixedCompanionNineGerms
+          - QuarticCompanionConifoldContinuation
     steps:
       - uses: actions/checkout@v6
       - name: Install pinned Lean
@@ -56,10 +60,27 @@ jobs:
           from pathlib import Path
           import hashlib, json, os, re, shutil, subprocess
           modules = [
+              "FifthConifoldOrdinaryPointContinuation",
+              "GeneralCompanionAnchorStage",
+              "GeneralCompanionAnchorTower",
+              "MixedCompanionGermFields",
+              "MixedCompanionNineGerms",
+              "QuarticCompanionConifoldContinuation",
+              "QuarticCompanionEquationContinuation",
+              "QuarticCompanionOriginContinuation",
+              "QuarticFifthRelativeDerivativeField",
+              "QuarticFifthRelativeEmbedding",
               "QuarticFifthRelativeField",
+              "QuarticFifthRelativeJets",
               "QuarticFifthRelativeStabilizer",
-              "QuarticFifthRelativeTranslations",
               "QuarticFifthRelativeSymplectic",
+              "QuarticFifthRelativeTranslations",
+              "SeedScalarCompatibilityContinuation",
+              "SeedScalarPrimitiveContinuation",
+              "SeedScalarProductRankContinuation",
+              "SeedScalarTaylorContinuation",
+              "ThirdOrderAffineContinuation",
+
               "CubicQuarticDixonDerivativeBase",
               "CubicRepresentativeDerivativeFields",
               "ThreeFamilyDerivativeFields",

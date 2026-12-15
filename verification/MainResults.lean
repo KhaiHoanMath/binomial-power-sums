@@ -1554,5 +1554,8 @@ example : AlgebraicIndependent (PrimeJet.field PrimeJet.seeds)
 #check ThreeFamilyDerivativeFields.successive_transcendenceBasis
 #check ThreeFamilyDerivativeFields.sum_lengths
 
-#check BinomialPowerSums.QuarticFifthRelative.exists_supported_fifth_extension
-#check BinomialPowerSums.QuarticFifthRelative.full_relative_symplectic_image
+/-! ## Scalar extensions and relative fifth action -/
+#check SeedScalarTaylorContinuation.ordinary_taylor_iff
+#check SeedScalarTaylorContinuation.alternating_taylor_iff
+#check QuarticFifthRelative.exists_supported_fifth_extension
+#check QuarticFifthRelative.full_relative_symplectic_image

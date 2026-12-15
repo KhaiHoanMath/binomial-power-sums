@@ -88,7 +88,9 @@ def quarticRingMap : QuarticRing →ₐ[K] Ring :=
     QuarticAtFifthConifold.fundamentalUnit FifthConifoldComplex.fundamentalUnit)
 
 theorem quarticRingMap_differential (x : QuarticRing) :
-    quarticRingMap x′ = (quarticRingMap x)′ := rfl
+    quarticRingMap x′ = (quarticRingMap x)′ := by
+  apply Subtype.ext
+  rfl
 
 def quarticToFraction : QuarticRing →ₐ[K] Extension :=
   (DifferentialFraction.inclusion (K := K) (R := Ring)).comp quarticRingMap

@@ -87,6 +87,7 @@ theorem constants (x : Extension) (hx : x′ = 0) :
     rw [← ambientEmbedding_differential,hx,map_zero]
   obtain ⟨c,hc⟩ := FifthConifoldComplex.constants (ambientEmbedding x) hd
   refine ⟨c,ambientEmbedding.injective ?_⟩
+  change ambientEmbedding x = ambientEmbedding (algebraMap ℂ Extension c)
   rw [IsScalarTower.algebraMap_apply ℂ K Extension,ambientEmbedding.commutes]
   exact hc.trans (IsScalarTower.algebraMap_apply ℂ K ConifoldField.Field c)
 
@@ -134,7 +135,9 @@ theorem fifthRingMap_injective : Function.Injective fifthRingMap :=
   Subalgebra.inclusion_injective _
 
 theorem fifthRingMap_differential (a : FifthRing) :
-    fifthRingMap a′ = (fifthRingMap a)′ := rfl
+    fifthRingMap a′ = (fifthRingMap a)′ := by
+  apply Subtype.ext
+  rfl
 
 def fifthToFraction : FifthRing →ₐ[K] Extension :=
   (DifferentialFraction.inclusion (K := K) (R := Ring)).comp fifthRingMap
