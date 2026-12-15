@@ -8,6 +8,26 @@ and its behavior at a Laurent pole. The commands print the public statements.
 
 open BinomialPowerSums
 
+/-! ## Proposition 11.3. Curvature of projective Gauss–Manin cohomology
+
+The geometric application on the two specific resolutions is checked by
+`geometry/Audit.lean` in the package containing resolution of singularities. -/
+#check KatzCech.aug_quasiIso
+#check KatzAbsolute.ordinaryIso
+#check KatzAbsolute.ordinaryIso_deriv
+#check KatzCoherent.Action.Coherent.finite
+#check KatzOrder.restricted_order
+#check KatzOrder.vertical_exists
+#check KatzOrder.cartan_integral
+#check Katz.Operators.divisible
+#check Katz.Operators.finite_image
+#check KatzProjective.absRow_diff
+#check KatzProjective.projectClasses
+#check KatzProjective.realized
+#check KatzProjective.integral
+#check KatzProjective.curvature
+#check AffineComparison.projective_curvature_below
+
 /-! ## Full images for every exponent, including the rank-one cases -/
 #check SeedGalois.ordinary_all_unipotents
 #check SeedGalois.alternating_all_unipotents
