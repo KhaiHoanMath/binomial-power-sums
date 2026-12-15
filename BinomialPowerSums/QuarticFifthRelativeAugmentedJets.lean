@@ -26,9 +26,10 @@ set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 600000
 set_option synthInstance.maxHeartbeats 30000
 
-local instance : Field Extension := inferInstance
-local instance : Field quarticField := inferInstance
-local instance : Algebra quarticField Extension := quarticField.toAlgebra
+local instance augmentedJetsExtensionField : Field Extension := inferInstance
+local instance augmentedJetsQuarticField : Field quarticField := inferInstance
+local instance augmentedJetsQuarticAlgebra : Algebra quarticField Extension :=
+  quarticField.toAlgebra
 
 /-- The actual canonical fifth-power derivatives inside the common field. -/
 def fifthJetTuple (p : Fin 3 × Fin 4) : Extension :=
@@ -54,10 +55,11 @@ theorem fifthJetField_trdeg : Algebra.trdeg quarticField fifthJetField = 12 := b
     using QuarticRepresentativeDerivativeFields.independent_adjoin_trdeg
       fifthJetTuple twelve_fifth_jets_over_quartic
 
-local instance : Algebra quarticField (MvPolynomial (Fin 3 × Fin 4) quarticField) :=
+local instance augmentedJetsPolynomialAlgebra :
+    Algebra quarticField (MvPolynomial (Fin 3 × Fin 4) quarticField) :=
   AddMonoidAlgebra.algebra
 
-local instance : Algebra quarticField
+local instance augmentedJetsFractionAlgebra : Algebra quarticField
     (FractionRing (MvPolynomial (Fin 3 × Fin 4) quarticField)) :=
   OreLocalization.instAlgebra (R₀ := quarticField) (R := MvPolynomial (Fin 3 × Fin 4) quarticField)
 

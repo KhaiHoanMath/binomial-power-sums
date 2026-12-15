@@ -29,13 +29,15 @@ set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 600000
 set_option synthInstance.maxHeartbeats 30000
 
-local instance : Algebra K quarticField := quarticField.toSubalgebra.algebra
-local instance : Algebra quarticField Extension := quarticField.toAlgebra
-local instance : IsScalarTower K quarticField Extension :=
+local instance seventeenJetsQuarticBaseAlgebra : Algebra K quarticField :=
+  quarticField.toSubalgebra.algebra
+local instance seventeenJetsQuarticExtensionAlgebra : Algebra quarticField Extension :=
+  quarticField.toAlgebra
+local instance seventeenJetsQuarticScalarTower : IsScalarTower K quarticField Extension :=
   IsScalarTower.of_algebraMap_eq fun _ => rfl
-local instance : Algebra K (jetField QuarticJet.labels) :=
+local instance seventeenJetsLaurentQuarticAlgebra : Algebra K (jetField QuarticJet.labels) :=
   (jetField QuarticJet.labels).toSubalgebra.algebra
-local instance : CharZero E :=
+local instance seventeenJetsAmbientCharZero : CharZero E :=
   charZero_of_injective_algebraMap (algebraMap ℂ E).injective
 
 abbrev QuarticJetIndex := Fin 2 ⊕ Fin 3
@@ -166,7 +168,8 @@ theorem mixedJetField_trdeg : Algebra.trdeg K mixedJetField = 17 := by
       QuarticRepresentativeDerivativeFields.independent_adjoin_trdeg
         mixedJetTuple seventeen_jets_independent
 
-local instance : Algebra K (FractionRing (MvPolynomial MixedJetIndex K)) :=
+local instance seventeenJetsRationalFunctionAlgebra :
+    Algebra K (FractionRing (MvPolynomial MixedJetIndex K)) :=
   OreLocalization.instAlgebra (R₀ := K) (R := MvPolynomial MixedJetIndex K)
 
 def mixedJetRationalEquiv :

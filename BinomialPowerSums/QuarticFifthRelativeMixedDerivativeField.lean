@@ -55,7 +55,8 @@ canonical companion of the ordinary fourth and fifth powers. -/
 def mixedDerivativeField : IntermediateField K L :=
   FifthCompanionJets.Field ⊔ jetField QuarticJet.labels
 
-local instance : Algebra K mixedDerivativeField := mixedDerivativeField.toSubalgebra.algebra
+local instance mixedDerivativeFieldBaseAlgebra : Algebra K mixedDerivativeField :=
+  mixedDerivativeField.toSubalgebra.algebra
 
 /-- The seventeen prescribed original derivatives generate the full mixed
 canonical derivative field rationally. -/
@@ -65,7 +66,7 @@ theorem mixedLaurentTuple_generates :
     FifthCompanionJets.twelve_laurent_jets_generate,quarticLaurentTuple_generates]
   rfl
 
-local instance : Algebra K
+local instance mixedDerivativeFieldInitialAlgebra : Algebra K
     (IntermediateField.adjoin K (Set.range mixedLaurentTuple)) :=
   (IntermediateField.adjoin K (Set.range mixedLaurentTuple)).toSubalgebra.algebra
 
@@ -81,10 +82,11 @@ theorem mixedDerivativeField_trdeg : Algebra.trdeg K mixedDerivativeField = 17 :
           QuarticRepresentativeDerivativeFields.independent_adjoin_trdeg
             mixedLaurentTuple seventeen_laurent_jets_independent
 
-local instance : Algebra K (MvPolynomial MixedJetIndex K) :=
+local instance mixedDerivativeFieldPolynomialAlgebra : Algebra K (MvPolynomial MixedJetIndex K) :=
   AddMonoidAlgebra.algebra
 
-local instance : Algebra K (FractionRing (MvPolynomial MixedJetIndex K)) :=
+local instance mixedDerivativeFieldRationalFunctionAlgebra :
+    Algebra K (FractionRing (MvPolynomial MixedJetIndex K)) :=
   OreLocalization.instAlgebra (R₀ := K) (R := MvPolynomial MixedJetIndex K)
 
 /-- The complete mixed derivative field is rational in exactly the

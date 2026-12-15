@@ -35,13 +35,16 @@ set_option maxHeartbeats 600000
 set_option synthInstance.maxHeartbeats 30000
 
 local notation "Source" => FifthCompanionJets.Field
-local instance : Field Extension := inferInstance
-local instance : Field quarticField := inferInstance
-local instance : Algebra K quarticField := quarticField.toSubalgebra.algebra
-local instance : Algebra quarticField Extension := quarticField.toAlgebra
-local instance : IsScalarTower K quarticField Extension :=
+local instance augmentedDerivativeExtensionField : Field Extension := inferInstance
+local instance augmentedDerivativeQuarticField : Field quarticField := inferInstance
+local instance augmentedDerivativeBaseAlgebra : Algebra K quarticField :=
+  quarticField.toSubalgebra.algebra
+local instance augmentedDerivativeAmbientAlgebra : Algebra quarticField Extension :=
+  quarticField.toAlgebra
+local instance augmentedDerivativeBaseTower : IsScalarTower K quarticField Extension :=
   IsScalarTower.of_algebraMap_eq fun _ => rfl
-local instance : Algebra K Source := (Source).toSubalgebra.algebra
+local instance augmentedDerivativeSourceAlgebra : Algebra K Source :=
+  (Source).toSubalgebra.algebra
 
 /-- The complete actual fifth derivative field maps into the same common
 origin field as the complete quartic companion factor. -/
@@ -194,9 +197,9 @@ theorem shifted_fifth_jets_generate (k : Fin 3 → ℕ) :
     rintro _ ⟨p,rfl⟩
     exact fifthDerivativeEmbedding_mem_shifted k (sourceDerivativeJet p)
 
-local instance : Algebra quarticField fifthDerivativeField :=
+local instance augmentedDerivativeFieldAlgebra : Algebra quarticField fifthDerivativeField :=
   fifthDerivativeField.toSubalgebra.algebra
-local instance : FaithfulSMul quarticField fifthDerivativeField :=
+local instance augmentedDerivativeFieldFaithfulSMul : FaithfulSMul quarticField fifthDerivativeField :=
   (faithfulSMul_iff_algebraMap_injective quarticField fifthDerivativeField).mpr
     (algebraMap quarticField fifthDerivativeField).injective
 
@@ -238,10 +241,11 @@ theorem twelve_shifted_fifth_jets_over_quartic (k : Fin 3 → ℕ) :
   (shiftedFifthJets_transcendenceBasis k).1.map'
     (f := fifthDerivativeField.val) fifthDerivativeField.val.injective
 
-local instance : Algebra quarticField (MvPolynomial (Fin 3 × Fin 4) quarticField) :=
+local instance augmentedDerivativePolynomialAlgebra :
+    Algebra quarticField (MvPolynomial (Fin 3 × Fin 4) quarticField) :=
   AddMonoidAlgebra.algebra
 
-local instance : Algebra quarticField
+local instance augmentedDerivativeFractionAlgebra : Algebra quarticField
     (FractionRing (MvPolynomial (Fin 3 × Fin 4) quarticField)) :=
   OreLocalization.instAlgebra (R₀ := quarticField)
     (R := MvPolynomial (Fin 3 × Fin 4) quarticField)
@@ -257,8 +261,8 @@ def fifthDerivativeFieldRationalEquiv (k : Fin 3 → ℕ) :
 section DifferentialClosure
 
 attribute [local instance] QuarticFifthJoint.Origin.differential
-local instance : Differential L := ⟨laurentD⟩
-local instance : Differential E := ⟨QuarticJet.Frobenius.logDerivative⟩
+local instance augmentedDerivativeLaurentDifferential : Differential L := ⟨laurentD⟩
+local instance augmentedDerivativeLogDifferential : Differential E := ⟨QuarticJet.Frobenius.logDerivative⟩
 
 theorem fifthDerivativeJet_derivative (p : Fin 3 × ℕ) :
     (fifthDerivativeJet p)′ = fifthDerivativeJet (p.1,p.2+1) := by
