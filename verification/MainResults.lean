@@ -8,6 +8,19 @@ and its behavior at a Laurent pole. The commands print the public statements.
 
 open BinomialPowerSums
 
+/-! ## Uniform curvature and its sharp exponent -/
+#check KatzProjective.common_lattices
+#check KatzProjective.finite_dimensional
+#check KatzProjective.free_model
+#check GeometricObstruction.Ramified.Arithmetic.Model.integralBasis
+#check GeometricObstruction.Ramified.Arithmetic.Model.reducedBasis
+#check GeometricObstruction.Ramified.Arithmetic.Model.reducedEuler_leibniz
+#check GeometricObstruction.Ramified.Arithmetic.Model.pCurvature_apply
+#check Katz.gauss_manin_nilpotence
+#check Katz.projective_nilpotence
+#check Katz.eventual_nonzero
+#check Katz.sharp_of_seed
+
 /-! ## Proposition 11.3. Curvature of projective Gauss–Manin cohomology
 
 The geometric application on the two specific resolutions is checked by

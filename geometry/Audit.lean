@@ -1,3 +1,4 @@
+import BoundaryStrata.SeedSharpEuler
 import BoundaryStrata.SeedSharpProjective
 import BoundaryStrata.ProjectiveDescent
 import BoundaryStrata.QuarticProjectiveDegree
@@ -37,7 +38,9 @@ end enforce the exponent range and recurrence hypotheses in the paper.
 open Lean Elab Command in
 run_cmd do
   let env ← getEnv
-  for n in [``BinomialPowerSums.TorusProjectiveDegree.ordinary_middle,
+  for n in [``BinomialPowerSums.TorusProjectiveDegree.seed_exact_curvature,
+      ``BinomialPowerSums.Katz.smooth_simple_nilpotence,
+      ``BinomialPowerSums.TorusProjectiveDegree.ordinary_middle,
       ``BinomialPowerSums.TorusProjectiveDegree.alternating_middle,
       ``BinomialPowerSums.TorusProjectiveDegree.ordinary_sharp_on_resolution,
       ``BinomialPowerSums.TorusProjectiveDegree.alternating_sharp_on_resolution,
@@ -252,7 +255,8 @@ run_cmd do
     `BoundaryStrata.TorusProjectiveDegree, `BoundaryStrata.QuarticProjectiveDegree,
     `BoundaryStrata.SeedProjectiveFiltration,
     `BoundaryStrata.ProjectiveDescent,
-    `BoundaryStrata.SeedSharpProjective]
+    `BoundaryStrata.SeedSharpProjective,
+    `BoundaryStrata.SeedSharpEuler]
   let allowed := #[`propext, `Classical.choice, `Quot.sound]
   let mut found : NameSet := {}
   let mut names : NameSet := {}

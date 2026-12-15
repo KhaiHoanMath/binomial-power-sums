@@ -1,3 +1,16 @@
+import BinomialPowerSums.KatzCommonLattice
+import BinomialPowerSums.KatzFreeBasis
+import BinomialPowerSums.KatzFreeLattice
+import BinomialPowerSums.KatzIntegralClear
+import BinomialPowerSums.KatzLatticeDegree
+import BinomialPowerSums.KatzLatticeSubquotient
+import BinomialPowerSums.KatzOrderDenominators
+import BinomialPowerSums.KatzProjectiveLattice
+import BinomialPowerSums.KatzProjectiveNilpotence
+import BinomialPowerSums.KatzReduction
+import BinomialPowerSums.KatzReductionBasis
+import BinomialPowerSums.KatzReductionPrimes
+import BinomialPowerSums.KatzSharpCurvature
 import BinomialPowerSums.KatzAbsoluteAcyclic
 import BinomialPowerSums.KatzAbsoluteCells
 import BinomialPowerSums.KatzAbsoluteCocycle
@@ -1148,6 +1161,19 @@ run_cmd do
   let env := (← getEnv).setExporting false
   let opts ← getOptions
   let targets := #[
+    `BinomialPowerSums.KatzCommonLattice,
+    `BinomialPowerSums.KatzFreeBasis,
+    `BinomialPowerSums.KatzFreeLattice,
+    `BinomialPowerSums.KatzIntegralClear,
+    `BinomialPowerSums.KatzLatticeDegree,
+    `BinomialPowerSums.KatzLatticeSubquotient,
+    `BinomialPowerSums.KatzOrderDenominators,
+    `BinomialPowerSums.KatzProjectiveLattice,
+    `BinomialPowerSums.KatzProjectiveNilpotence,
+    `BinomialPowerSums.KatzReduction,
+    `BinomialPowerSums.KatzReductionBasis,
+    `BinomialPowerSums.KatzReductionPrimes,
+    `BinomialPowerSums.KatzSharpCurvature,
     `BinomialPowerSums.KatzAbsoluteAcyclic,
     `BinomialPowerSums.KatzAbsoluteCells,
     `BinomialPowerSums.KatzAbsoluteCocycle,

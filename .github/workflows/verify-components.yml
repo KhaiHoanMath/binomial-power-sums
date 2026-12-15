@@ -14,6 +14,7 @@ jobs:
       fail-fast: false
       matrix:
         module:
+          - KatzProjectiveNilpotence
           - KatzProjectiveCurvature
           - ComparisonBoundExclusion
           - ComparisonDescent
@@ -109,6 +110,19 @@ jobs:
           from pathlib import Path
           import hashlib, json, os, re, shutil, subprocess
           modules = [
+              "KatzCommonLattice",
+              "KatzFreeBasis",
+              "KatzFreeLattice",
+              "KatzIntegralClear",
+              "KatzLatticeDegree",
+              "KatzLatticeSubquotient",
+              "KatzOrderDenominators",
+              "KatzProjectiveLattice",
+              "KatzProjectiveNilpotence",
+              "KatzReduction",
+              "KatzReductionBasis",
+              "KatzReductionPrimes",
+              "KatzSharpCurvature",
               "KatzAbsoluteAcyclic",
               "KatzAbsoluteCells",
               "KatzAbsoluteCocycle",
