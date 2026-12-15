@@ -364,8 +364,10 @@ now excludes the ambient torus term for every nonscalar simple seed
 constituent. The actual projective compactification carrying every
 nonscalar simple constituent is now constructed. The general application
 now uses seed simplicity to give a single projective realization in
-degree $0\le m\le r-2$, positive when $r\ge3$. The [local block and residue obstruction](formalization-derivative-separation-2026-12-15.md)
-still require comparison with the geometry of every smaller smooth degree.
+degree $0\le m\le r-2$, positive when $r\ge3$. For $r\ge3$ the least scalar modules occur in degree $r-2$ on the literal
+smooth affine hypersurfaces. The [local block and residue obstruction](formalization-derivative-separation-2026-12-15.md)
+reduce the remaining assertion about the chosen projective resolutions
+and sharp minimality to the positive-degree residue comparison.
 
 ## Theorems 1.5 and 12.1. Companion derivatives
 

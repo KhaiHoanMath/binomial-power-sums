@@ -91,6 +91,12 @@ The [residue condition](../BinomialPowerSums/GeometricObstruction.lean) uses a b
 
 [SeedSharpMiddle](../BinomialPowerSums/SeedSharpMiddle.lean) isolates one sufficient comparison. For each smooth separated quasi-compact model and each $0<j<r-2$, its degree-$j$ Gauss–Manin connection should admit the normalized residue bound for some $b\le j+1$. This would contradict $r-1\le b$. Degree zero has already been excluded for $r\ge3$. The geometric theorem `seed_sharp_of_residue_bound` concludes both projective realization in degree $r-2$ and minimality among smooth realizations under precisely this additional hypothesis. For $r=2,3$ the comparison is vacuous and `seed_sharp_small` gives the result unconditionally. The positive-degree comparison remains open.
 
+### Which compactification occurs?
+
+For $n=r-2>0$ the results `ordinary_minimal_affine` and `alternating_minimal_affine` put the entire least scalar modules on the specified smooth **affine** torus hypersurfaces, in degree $n$, without a monodromy hypothesis. Indeed, simplicity lets the residue argument apply to the whole module. The ambient torus alternative is scalar and would give a degree-zero realization.
+
+Under the positive-degree residue comparison, `ordinary_minimal_on_resolution` and `alternating_minimal_on_resolution` prove the precise projective assertion for these exponents. A boundary stratum would realize the module in a smaller smooth degree. Excluding this alternative places it on the chosen smooth projective resolution of the original hypersurface, with its dimension and minimal degree both equal to $n$. All four statements are in [SeedProjectiveFiltration](../geometry/BoundaryStrata/SeedProjectiveFiltration.lean).
+
 ## Checking the statements
 
 The [manuscript entry points](../verification/MainResults.lean) list the public results. The [core audit](../verification/ContinuationAudit.lean) and [geometry audit](../geometry/Audit.lean) inspect serialized declarations and their axiom dependencies. The geometry development uses its own Lake environment. See the [build instructions](../README.md) and [geometry guide](../geometry/README.md).

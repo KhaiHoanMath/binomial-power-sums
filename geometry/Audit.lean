@@ -142,6 +142,10 @@ run_cmd do
       ``BinomialPowerSums.TorusProjectiveDegree.seed_minimal_operator_positive_middle,
       ``BinomialPowerSums.TorusProjectiveDegree.seed_sharp_of_residue_bound,
       ``BinomialPowerSums.TorusProjectiveDegree.seed_sharp_small,
+      ``BinomialPowerSums.TorusProjectiveDegree.ordinary_minimal_affine,
+      ``BinomialPowerSums.TorusProjectiveDegree.alternating_minimal_affine,
+      ``BinomialPowerSums.TorusProjectiveDegree.ordinary_minimal_on_resolution,
+      ``BinomialPowerSums.TorusProjectiveDegree.alternating_minimal_on_resolution,
       ``BinomialPowerSums.TorusProjectiveDegree.ordinary_seed_projective_filtration,
       ``BinomialPowerSums.TorusProjectiveDegree.alternating_seed_projective_filtration,
       ``BinomialPowerSums.TorusProjectiveDegree.seed_minimal_operator_projective_filtration] do

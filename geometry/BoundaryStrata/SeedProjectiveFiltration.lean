@@ -238,5 +238,114 @@ theorem seed_sharp_small {r : ℕ} (hr : 2 ≤ r) (hr' : r ≤ 3)
   exact seed_sharp_of_residue_bound hr hu hμ hM hl
     (GeometricObstruction.positiveResidueBoundBelow_small (by omega))
 
+section ActualCompactifications
+
+open BoundaryResolution TorusHypersurface TorusProperDegree
+attribute [local instance] ordinary_smooth alternating_smooth
+set_option maxRecDepth 8000
+set_option maxHeartbeats 1400000
+
+/-- A least seed module at exponent at least three cannot come from
+the scalar coefficient connection, which has a degree-zero model. -/
+private theorem seed_nonscalar {r : ℕ} (hr : 3 ≤ r)
+    {u : ℕ → ℚ}
+    (hu : u ∈ ({fun k => (ordinary r k : ℚ), fun k => (alternating r k : ℚ)} :
+      Set (ℕ → ℚ)))
+    {μ : ℕ} (hμ : IsLeast {j | HasRationalOrderAtMost j (PowerSeries.mk u)} μ)
+    {M : Fin (μ+1) → K} (hM : RationalOperatorAnnihilates M (PowerSeries.mk u))
+    (hl : M (Fin.last μ) ≠ 0) :
+    ¬ (scalarOperatorConnection (differentialCoefficients M)).IsSubquotientOf
+      (TorusResidue.scalarConnection («K» := K)) := by
+  intro h
+  have := MiddleDescent.positive_degree hr hu hμ hM hl
+    (j := 0) (scalar_projective_degree_zero.subquotient h).smooth
+  omega
+
+/-- The actual ordinary scalar module occurs on the literal smooth
+affine hypersurface, unconditionally, in degree n = r−2. -/
+theorem ordinary_minimal_affine {n : ℕ} (hn : 0 < n)
+    {μ : ℕ} (hμ : IsLeast {j | HasRationalOrderAtMost j (SeedSharp.primary (n+2))} μ)
+    {M : Fin (μ+1) → K} (hM : RationalOperatorAnnihilates M (SeedSharp.primary (n+2)))
+    (hl : M (Fin.last μ) ≠ 0) :
+    (scalarOperatorConnection (differentialCoefficients M)).IsSubquotientOf
+      (@gaussManinConnection _ (Spec.map (CommRingCat.ofHom
+        (algebraMap K (OrdinaryRing (n+1))))) (ordinary_scheme_smooth (n+1)) (n : ℤ)) := by
+  have hG := SeedPropagation.minimal_operator_simple hμ
+    (SeedPropagation.ordinary_simple (n+2) (by omega)) hM hl
+  have hns := seed_nonscalar (r := n+2) (by omega)
+    (u := fun k => (ordinary (n+2) k : ℚ)) (Set.mem_insert _ _) hμ hM hl
+  have hf := TorusAmbientCohomology.ordinary_seed_hypersurface _ hG hns n
+    (scalar_module_subquotient hμ hM hl)
+  exact polar_to_coordinates (n+1) (ordinarySymbol (n+1)) (n : ℤ) hG hf
+
+/-- Under the residue comparison the middle degree occurs on the
+chosen resolution of the ordinary hypersurface itself. -/
+theorem ordinary_minimal_on_resolution {n : ℕ} (hn : 0 < n)
+    {μ : ℕ} (hμ : IsLeast {j | HasRationalOrderAtMost j (SeedSharp.primary (n+2))} μ)
+    {M : Fin (μ+1) → K} (hM : RationalOperatorAnnihilates M (SeedSharp.primary (n+2)))
+    (hl : M (Fin.last μ) ≠ 0)
+    (hb : GeometricObstruction.PositiveResidueBoundBelow n) :
+    IsProjective (ordinaryClosureResolution n).resolved.toBase ∧
+    SmoothOfRelativeDimension n (ordinaryClosureResolution n).resolved.toBase ∧
+    (scalarOperatorConnection (differentialCoefficients M)).IsSubquotientOf
+      (@gaussManinConnection _ (ordinaryClosureResolution n).resolved.toBase
+        (ordinaryClosureResolution n).resolved.smooth (n : ℤ)) ∧
+    IsLeast {j | SmoothDegree j (scalarOperatorConnection (differentialCoefficients M))} n := by
+  have hG := SeedPropagation.minimal_operator_simple hμ
+    (SeedPropagation.ordinary_simple (n+2) (by omega)) hM hl
+  have hleast : IsLeast {j | SmoothDegree j
+      (scalarOperatorConnection (differentialCoefficients M))} n :=
+    (seed_sharp_of_residue_bound (r := n+2) (by omega)
+      (u := fun k => (ordinary (n+2) k : ℚ)) (Set.mem_insert _ _) hμ hM hl hb).2
+  refine ⟨(ordinaryClosureResolution n).resolved_projective,
+    ordinary_modification_dimension n, ?_, hleast⟩
+  exact (ordinaryClosureResolution n).resolved.simple_affine_in_ambient_of_minimal
+    (OrdinaryRing (n+1)) (ordinaryClosureResolution n).over_base n hG
+    (ordinary_minimal_affine hn hμ hM hl) (fun _ hj h => hj.not_ge (hleast.2 h))
+
+/-- The actual alternating scalar module occurs on the literal smooth
+affine hypersurface, unconditionally, in degree n = r−2. -/
+theorem alternating_minimal_affine {n : ℕ} (hn : 0 < n)
+    {μ : ℕ} (hμ : IsLeast {j | HasRationalOrderAtMost j (SeedSharp.signedPrimary (n+2))} μ)
+    {M : Fin (μ+1) → K} (hM : RationalOperatorAnnihilates M (SeedSharp.signedPrimary (n+2)))
+    (hl : M (Fin.last μ) ≠ 0) :
+    (scalarOperatorConnection (differentialCoefficients M)).IsSubquotientOf
+      (@gaussManinConnection _ (Spec.map (CommRingCat.ofHom
+        (algebraMap K (AlternatingRing (n+1))))) (alternating_scheme_smooth (n+1)) (n : ℤ)) := by
+  have hG := SeedPropagation.minimal_operator_simple hμ
+    (SeedPropagation.alternating_simple (n+2) (by omega)) hM hl
+  have hns := seed_nonscalar (r := n+2) (by omega)
+    (u := fun k => (alternating (n+2) k : ℚ)) (Set.mem_insert_of_mem _ (Set.mem_singleton _)) hμ hM hl
+  have hf := TorusAmbientCohomology.alternating_seed_hypersurface _ hG hns n
+    (scalar_module_subquotient hμ hM hl)
+  exact polar_to_coordinates (n+1) (alternatingSymbol (n+1)) (n : ℤ) hG hf
+
+/-- Under the residue comparison the middle degree occurs on the
+chosen resolution of the alternating hypersurface itself. -/
+theorem alternating_minimal_on_resolution {n : ℕ} (hn : 0 < n)
+    {μ : ℕ} (hμ : IsLeast {j | HasRationalOrderAtMost j (SeedSharp.signedPrimary (n+2))} μ)
+    {M : Fin (μ+1) → K} (hM : RationalOperatorAnnihilates M (SeedSharp.signedPrimary (n+2)))
+    (hl : M (Fin.last μ) ≠ 0)
+    (hb : GeometricObstruction.PositiveResidueBoundBelow n) :
+    IsProjective (alternatingClosureResolution n).resolved.toBase ∧
+    SmoothOfRelativeDimension n (alternatingClosureResolution n).resolved.toBase ∧
+    (scalarOperatorConnection (differentialCoefficients M)).IsSubquotientOf
+      (@gaussManinConnection _ (alternatingClosureResolution n).resolved.toBase
+        (alternatingClosureResolution n).resolved.smooth (n : ℤ)) ∧
+    IsLeast {j | SmoothDegree j (scalarOperatorConnection (differentialCoefficients M))} n := by
+  have hG := SeedPropagation.minimal_operator_simple hμ
+    (SeedPropagation.alternating_simple (n+2) (by omega)) hM hl
+  have hleast : IsLeast {j | SmoothDegree j
+      (scalarOperatorConnection (differentialCoefficients M))} n :=
+    (seed_sharp_of_residue_bound (r := n+2) (by omega)
+      (u := fun k => (alternating (n+2) k : ℚ)) (Set.mem_insert_of_mem _ (Set.mem_singleton _)) hμ hM hl hb).2
+  refine ⟨(alternatingClosureResolution n).resolved_projective,
+    alternating_modification_dimension n, ?_, hleast⟩
+  exact (alternatingClosureResolution n).resolved.simple_affine_in_ambient_of_minimal
+    (AlternatingRing (n+1)) (alternatingClosureResolution n).over_base n hG
+    (alternating_minimal_affine hn hμ hM hl) (fun _ hj h => hj.not_ge (hleast.2 h))
+
+end ActualCompactifications
+
 end
 end BinomialPowerSums.TorusProjectiveDegree
