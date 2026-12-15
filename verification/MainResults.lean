@@ -1578,3 +1578,7 @@ example : AlgebraicIndependent (PrimeJet.field PrimeJet.seeds)
 #check QuarticCompanionFifthOriginBridge.actualDerivativeField_trdeg
 #check QuarticCompanionFifthOriginBridge.shiftedActualSeedJets_transcendenceBasis
 #check FifthCompanionGalois.subgroup_eq_top_of_full_restriction
+#check FifthAffineRelativeCriterion.full_relative_action
+#check QuarticFifthAugmentedJoint.homogeneous_compatibility
+#check QuarticFifthAugmentedRelative.every_fifth_supported
+#check PolynomialOrbit.independent_of_affine_constant_box_orbit

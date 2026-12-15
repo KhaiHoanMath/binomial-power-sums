@@ -13,7 +13,7 @@ jointly with all of their values over `C(z)`.
 
 namespace BinomialPowerSums.Coincident.GeneralCompanionAnchor.Positive
 
-open CompanionJets Companions
+open PrimeJet CompanionJets Companions
 open scoped PowerSeries LaurentSeries RatFunc
 noncomputable section
 set_option backward.isDefEq.respectTransparency false

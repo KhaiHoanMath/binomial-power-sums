@@ -133,7 +133,7 @@ theorem shifted_seed_jets_generate (k : ℕ) :
     intro i _
     rw [Algebra.smul_def,map_mul,fifthEmbedding.commutes]
     apply IntermediateField.mul_mem
-    · rw [← IsScalarTower.algebraMap_apply K quarticField Extension]
+    · rw [IsScalarTower.algebraMap_apply K quarticField Extension]
       exact IntermediateField.algebraMap_mem _ _
     · exact IntermediateField.subset_adjoin quarticField _ ⟨i,rfl⟩
 

@@ -24,6 +24,10 @@ jobs:
           - QuarticCompanionFifthActualDerivativeField
           - GeneralCompanionAnchorInfinite
           - QuarticFifthRelativeAffineGroup
+          - QuarticFifthRelativeAffineCriterion
+          - QuarticFifthAugmentedJointContinuation
+          - QuarticFifthRelativeAugmentedAction
+          - PolynomialAffineBoxOrbit
     steps:
       - uses: actions/checkout@v6
       - name: Install pinned Lean
@@ -96,6 +100,7 @@ jobs:
               "GeneralCompanionAnchorTower",
               "MixedCompanionGermFields",
               "MixedCompanionNineGerms",
+              "PolynomialAffineBoxOrbit",
               "QuarticCompanionConifoldContinuation",
               "QuarticCompanionEquationContinuation",
               "QuarticCompanionFifthActualDerivativeField",
@@ -110,7 +115,10 @@ jobs:
               "QuarticCompanionFifthRelativeTranslations",
               "QuarticCompanionFifthTransportContinuation",
               "QuarticCompanionOriginContinuation",
+              "QuarticFifthAugmentedJointContinuation",
+              "QuarticFifthRelativeAffineCriterion",
               "QuarticFifthRelativeAffineGroup",
+              "QuarticFifthRelativeAugmentedAction",
               "QuarticFifthRelativeCore",
               "QuarticFifthRelativeCriterion",
               "QuarticFifthRelativeDerivativeField",
@@ -118,6 +126,7 @@ jobs:
               "QuarticFifthRelativeField",
               "QuarticFifthRelativeGroup",
               "QuarticFifthRelativeJets",
+              "QuarticFifthRelativeRestriction",
               "QuarticFifthRelativeStabilizer",
               "QuarticFifthRelativeSymplectic",
               "QuarticFifthRelativeTranslations",

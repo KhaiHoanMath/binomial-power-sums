@@ -83,6 +83,7 @@ theorem subgroup_eq_top_of_full_restriction
     obtain ⟨σ,rfl⟩ := e.surjective g
     refine ⟨σ*τ*σ⁻¹,hconj σ τ hτ,?_⟩
     rw [map_mul,map_mul,map_inv]
+    rfl
   have hjfull (q : FifthSolutionField.symplecticGroup) :
       ∃ g ∈ J, g.right = q := by
     obtain ⟨τ,hτ,heτ⟩ := hfull (FifthSolutionField.differentialGaloisEquiv.symm q)
