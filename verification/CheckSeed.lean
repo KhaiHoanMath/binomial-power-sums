@@ -8,12 +8,15 @@ import Mathlib.LinearAlgebra.Matrix.Trace
 import Mathlib.LinearAlgebra.FreeModule.PID
 import Mathlib.LinearAlgebra.Matrix.Rank
 import Mathlib.Algebra.Polynomial.FieldDivision
-import Mathlib.Algebra.Polynomial.Roots
 import Mathlib.Algebra.Group.Fin.Basic
-import BinomialPowerSums.RationalDifferentialOrder
-import BinomialPowerSums.SeedAlternatingTaylorContinuation
-import BinomialPowerSums.MinimalDerivativeBasis
 import BinomialPowerSums.SeedBesselProductContinuation
+import Mathlib.Algebra.Polynomial.Roots
+import BinomialPowerSums.SeedAlternatingTaylorContinuation
+import BinomialPowerSums.SeedScalarTaylorContinuation
+import BinomialPowerSums.RationalDifferentialOrder
+import BinomialPowerSums.MinimalDerivativeBasis
+import BinomialPowerSums.MinimalOperatorQuotient
+import BinomialPowerSums.MiddleConstituent
 import BinomialPowerSums.SeedJetEquation
 
 -- SOURCE: BinomialPowerSums/SeedJetEvaluation.lean
@@ -1256,303 +1259,6 @@ end
 end BinomialPowerSums.SeedJetEvaluation
 
 
--- SOURCE: BinomialPowerSums/GeometricObstructionIndicial.lean
-
-
-/-! # Indicial bounds for the full logarithmic solution space
-
-A nonzero polynomial-coefficient Euler operator has at most its order
-many independent solutions in K[log x][[x]]. Its first nonzero row q
-gives a finer bound. At a natural exponent n the only free data are
-the coefficients of log degrees below the multiplicity of n as a root
-of q. We retain these jets at every natural root and prove uniqueness
-by induction on n, without imposing a uniform bound on log degrees.
--/
-
-
-
-namespace BinomialPowerSums.SeedIndicialBound
-
-open SeedFactorialContinuation Polynomial
-noncomputable section
-
-variable {K : Type*} [Field K] {d m : ℕ} {Q : Fin (d+1) → K[X]}
-
-/-- All logarithmic solutions of the given Euler operator. -/
-def solutionSpace (Q : Fin (d+1) → K[X]) : Submodule K (LogSeries K) where
-  carrier := {f | applyOperator Q f = 0}
-  zero_mem' := by
-    change applyOperator Q 0 = 0
-    funext n
-    simp [applyOperator,shift,eulerAction]
-  add_mem' := by
-    intro f g hf hg
-    change applyOperator Q f = 0 at hf
-    change applyOperator Q g = 0 at hg
-    change applyOperator Q (f+g) = 0
-    have he : applyOperator Q (f+g) = applyOperator Q f + applyOperator Q g := by
-      funext n
-      simp only [applyOperator,Pi.add_apply,← Finset.sum_add_distrib]
-      apply Finset.sum_congr rfl
-      intro i _
-      by_cases hi : i.val ≤ n <;> simp [shift,hi,eulerAction]
-    rw [he,hf,hg,zero_add]
-  smul_mem' := by
-    intro a f hf
-    change applyOperator Q f = 0 at hf
-    change applyOperator Q (a • f) = 0
-    have he : applyOperator Q (a • f) = a • applyOperator Q f := by
-      funext n
-      simp only [applyOperator,Pi.smul_apply,Finset.smul_sum]
-      apply Finset.sum_congr rfl
-      intro i _
-      by_cases hi : i.val ≤ n <;> simp [shift,hi,eulerAction]
-    rw [he,hf,smul_zero]
-
-@[simp] theorem mem_solutionSpace {f : LogSeries K} :
-    f ∈ solutionSpace Q ↔ applyOperator Q f = 0 := Iff.rfl
-
-/-- The shifted indicial action has the same kernel as a pure derivative. -/
-theorem indicial_kernel {q : K[X]} (hq : q ≠ 0) (a : K) (p : K[X]) :
-    action (q.comp (X + C a)) p = 0 ↔ derivative^[rootMultiplicity a q] p = 0 := by
-  obtain ⟨r,he,hr⟩ := q.exists_eq_pow_rootMultiplicity_mul_and_not_dvd hq a
-  have hr0 : (r.comp (X + C a)).coeff 0 ≠ 0 := by
-    rw [coeff_zero_eq_eval_zero,eval_comp,eval_add,eval_X,eval_C,zero_add]
-    exact fun h => hr (dvd_iff_isRoot.mpr h)
-  have hq' : q.comp (X + C a) = r.comp (X + C a) * X ^ rootMultiplicity a q := by
-    conv_lhs => rw [he,mul_comp,pow_comp,sub_comp,X_comp,C_comp,add_sub_cancel_right,mul_comm]
-  rw [hq',action_mul,action_X_pow]
-  exact map_eq_zero_iff _ (action_injective _ hr0)
-
-/-- When lower coefficients vanish, just one row contributes to the
-coefficient at n plus the first nonzero operator index. -/
-theorem first_row {k : Fin (d+1)} (hk : ∀ i < k, Q i = 0)
-    {f : LogSeries K} (hf : applyOperator Q f = 0)
-    (n : ℕ) (h : ∀ j < n, f j = 0) :
-    action ((Q k).comp (X + C (n : K))) (f n) = 0 := by
-  have he := congrFun hf (n+k.val)
-  rw [applyOperator,Finset.sum_eq_single k] at he
-  · simpa only [shift,if_pos (Nat.le_add_left k.val n),eulerAction,
-      Nat.add_sub_cancel,Pi.zero_apply] using he
-  · intro i _ hi
-    rcases lt_or_gt_of_ne hi with hlt | hgt
-    · simp [hk i hlt,shift,eulerAction,action]
-    · by_cases he' : i.val ≤ n+k.val
-      · rw [shift,if_pos he',eulerAction,h _ (by omega),map_zero]
-      · rw [shift,if_neg he']
-  · simp
-
-variable [CharZero K]
-
-/-- The restriction to the indicial jets is injective. -/
-theorem zero_of_jets {k : Fin (d+1)} (hne : Q k ≠ 0) (hk : ∀ i < k, Q i = 0)
-    {f : LogSeries K} (hf : applyOperator Q f = 0)
-    (hj : ∀ n : ℕ, ∀ i < rootMultiplicity (n : K) (Q k), (f n).coeff i = 0) :
-    f = 0 := by
-  funext n
-  change f n = 0
-  induction n using Nat.strong_induction_on with
-  | h n ih =>
-    have hder := (indicial_kernel hne (n : K) (f n)).mp (first_row hk hf n ih)
-    rcases (iterate_derivative_zero_iff _ _).mp hder with he | hd
-    · exact he
-    · exact leadingCoeff_eq_zero.mp (hj n (f n).natDegree hd)
-
-section Coordinates
-
-variable [DecidableEq K]
-
-private abbrev Jets (q : K[X]) :=
-  Σ a : ↥q.roots.toFinset, Fin (rootMultiplicity a.val q)
-
-omit [CharZero K] in
-private theorem card_jets (q : K[X]) : Fintype.card (Jets q) = q.roots.card := by
-  unfold Jets
-  rw [Fintype.card_sigma]
-  simp only [Fintype.card_fin,← count_roots]
-  rw [Finset.sum_coe_sort q.roots.toFinset (fun a => q.roots.count a)]
-  exact Multiset.toFinset_sum_count_eq q.roots
-
-private def jetMap (Q : Fin (d+1) → K[X]) (k : Fin (d+1)) :
-    solutionSpace Q →ₗ[K] (Jets (Q k) → K) where
-  toFun f j := (f.val (Function.invFun (Nat.cast : ℕ → K) j.1.val)).coeff j.2.val
-  map_add' f g := by funext j; simp
-  map_smul' a f := by funext j; simp
-
-private theorem jetMap_injective {k : Fin (d+1)} (hne : Q k ≠ 0)
-    (hk : ∀ i < k, Q i = 0) : Function.Injective (jetMap Q k) := by
-  apply (injective_iff_map_eq_zero _).mpr
-  intro f hf
-  apply Subtype.ext
-  apply zero_of_jets hne hk f.property
-  intro n i hi
-  have hroot : (n : K) ∈ (Q k).roots.toFinset := by
-    rw [Multiset.mem_toFinset,mem_roots',← rootMultiplicity_pos']
-    exact Nat.zero_lt_of_lt hi
-  have he := congrFun hf ⟨⟨(n : K),hroot⟩,⟨i,hi⟩⟩
-  change (f.val (Function.invFun (Nat.cast : ℕ → K) (n : K))).coeff i = 0 at he
-  rwa [Function.leftInverse_invFun (Nat.cast_injective (R := K)) n] at he
-
-end Coordinates
-
-/-- A fine bound counting roots with multiplicity of the first nonzero
-row. Only natural roots enter the injectivity argument. -/
-theorem first_row_bound {k : Fin (d+1)} (hne : Q k ≠ 0) (hk : ∀ i < k, Q i = 0) :
-    FiniteDimensional K (solutionSpace Q) ∧
-      Module.finrank K (solutionSpace Q) ≤ (Q k).roots.card := by
-  classical
-  have hi := jetMap_injective hne hk
-  refine ⟨FiniteDimensional.of_injective (jetMap Q k) hi,?_⟩
-  simpa only [Module.finrank_pi,card_jets] using LinearMap.finrank_le_finrank_of_injective hi
-
-/-- A nonzero Euler operator of order at most m admits at most m
-independent logarithmic solutions. -/
-theorem dimension_bound (hne : Q ≠ 0) (ho : ∀ j, (Q j).natDegree ≤ m) :
-    FiniteDimensional K (solutionSpace Q) ∧ Module.finrank K (solutionSpace Q) ≤ m := by
-  classical
-  let s := Finset.univ.filter (fun i => Q i ≠ 0)
-  have hs : s.Nonempty := by
-    obtain ⟨i,hi⟩ := Function.ne_iff.mp hne
-    exact ⟨i,Finset.mem_filter.mpr ⟨Finset.mem_univ _,hi⟩⟩
-  let k := s.min' hs
-  have hk : Q k ≠ 0 := (Finset.mem_filter.mp (s.min'_mem hs)).2
-  have hmin (i) (hi : i < k) : Q i = 0 := by
-    by_contra h
-    exact hi.not_ge (Finset.min'_le s i (Finset.mem_filter.mpr ⟨Finset.mem_univ _,h⟩))
-  obtain ⟨hfd,hb⟩ := first_row_bound hk hmin
-  exact ⟨hfd,hb.trans ((Polynomial.card_roots' _).trans (ho k))⟩
-
-/-- A full-dimensional family of solutions exhausts the solution space. -/
-theorem eq_of_le {W : Submodule K (LogSeries K)} (hne : Q ≠ 0)
-    (ho : ∀ j, (Q j).natDegree ≤ m) (h : W ≤ solutionSpace Q)
-    (hr : Module.finrank K W = m) : W = solutionSpace Q := by
-  obtain ⟨hfd,hb⟩ := dimension_bound hne ho
-  exact Submodule.eq_of_le_of_finrank_le h (hb.trans_eq hr.symm)
-
-end
-end BinomialPowerSums.SeedIndicialBound
-
-
--- SOURCE: BinomialPowerSums/SeedPropagationFactors.lean
-
-/-!
-# Composition and detection of proper right factors
-
-Distribute two polynomial Euler operators, translating each left symbol
-by the shift contributed by the right symbol. On a full space of formal
-logarithmic solutions, a left factor of smaller order cannot annihilate
-the image of an injective right factor.
--/
-
-namespace BinomialPowerSums.SeedPropagation
-
-open SeedIndicialBound SeedFactorialContinuation Polynomial Finset
-noncomputable section
-
-variable {K : Type*} [Field K] {d e : ℕ}
-
-/-- The linear action of a polynomial Euler operator. -/
-def evaluate (P : Fin (d+1) → K[X]) : Module.End K (LogSeries K) where
-  toFun := applyOperator P
-  map_add' f g := by
-    funext n
-    simp only [applyOperator, Pi.add_apply, ← sum_add_distrib]
-    refine sum_congr rfl fun i _ => ?_
-    by_cases hi : i.val ≤ n <;> simp [shift, hi, eulerAction]
-  map_smul' a f := by
-    funext n
-    simp only [applyOperator, Pi.smul_apply, Finset.smul_sum, RingHom.id_apply]
-    refine sum_congr rfl fun i _ => ?_
-    by_cases hi : i.val ≤ n <;> simp [shift, hi, eulerAction]
-
-theorem euler_shift (q p : K[X]) (i j : ℕ) (f : LogSeries K) :
-    shift i (eulerAction q (shift j (eulerAction p f))) =
-      shift (i+j) (eulerAction (q.comp (X+C (j : K)) * p) f) := by
-  funext n
-  by_cases hn : i+j ≤ n
-  · have hc : ((n-i-j : ℕ) : K) + (j : K) = ((n-i : ℕ) : K) := by
-      rw [Nat.cast_sub (by omega : j ≤ n-i), sub_add_cancel]
-    simp only [shift, if_pos (by omega : i ≤ n), if_pos (by omega : j ≤ n-i),
-      if_pos hn, eulerAction, ← Nat.sub_sub, mul_comp, comp_assoc,
-      add_comp, X_comp, C_comp, add_assoc, ← map_add, hc, action_mul]
-  · by_cases hi : i ≤ n
-    · simp [shift, hi, hn, show ¬ j ≤ n-i by omega, eulerAction]
-    · simp [shift, hi, hn]
-
-theorem shift_sum {J : Type*} [Fintype J] (i : ℕ) (f : J → LogSeries K) :
-    shift i (∑ j, f j) = ∑ j, shift i (f j) := by
-  funext n
-  by_cases hi : i ≤ n <;> simp [shift, hi, Finset.sum_apply]
-
-theorem row_sum {J : Type*} [Fintype J] (p : J → K[X]) (f : LogSeries K) :
-    eulerAction (∑ j, p j) f = ∑ j, eulerAction (p j) f := by
-  funext n
-  simp only [eulerAction, Polynomial.sum_comp, action, map_sum, LinearMap.sum_apply,
-    Finset.sum_apply]
-
-/-- Coefficients in the normal form of `Q ∘ P`. -/
-def compose (Q : Fin (e+1) → K[X]) (P : Fin (d+1) → K[X]) (k : Fin (e+d+1)) : K[X] :=
-  ∑ i, ∑ j, if i.val+j.val = k.val then (Q i).comp (X+C (j.val : K)) * P j else 0
-
-theorem as_sum (P : Fin (d+1) → K[X]) (f : LogSeries K) :
-    applyOperator P f = ∑ j, shift j.val (eulerAction (P j) f) := by
-  funext n
-  simp only [applyOperator, Finset.sum_apply]
-
-theorem composition (Q : Fin (e+1) → K[X]) (P : Fin (d+1) → K[X]) (f : LogSeries K) :
-    applyOperator (compose Q P) f = applyOperator Q (applyOperator P f) := by
-  rw [as_sum, as_sum Q, as_sum P]
-  simp only [compose, row_sum, shift_sum]
-  rw [sum_comm]
-  refine sum_congr rfl fun i _ => ?_
-  have he : eulerAction (Q i) (∑ j, shift j.val (eulerAction (P j) f)) =
-      ∑ j, eulerAction (Q i) (shift j.val (eulerAction (P j) f)) := by
-    funext n
-    simp only [eulerAction, Finset.sum_apply, map_sum]
-  rw [he, shift_sum, sum_comm]
-  refine sum_congr rfl fun j _ => ?_
-  let k : Fin (e+d+1) := ⟨i.val+j.val, by omega⟩
-  rw [sum_eq_single k]
-  · rw [if_pos (show i.val+j.val = k.val from rfl), euler_shift]
-  · intro l _ hl
-    rw [if_neg (show i.val+j.val ≠ l.val from fun h => hl (Fin.ext h.symm))]
-    funext n
-    simp [shift, eulerAction, action]
-  · exact fun h => (h (mem_univ _)).elim
-
-/-- Two-way transfer of annihilators between one seed and each nonzero
-member of the candidate full logarithmic solution space. -/
-structure CommonEquations (f : LogSeries K) (W : Submodule K (LogSeries K)) : Prop where
-  forward : ∀ {d : ℕ} (P : Fin (d+1) → K[X]), applyOperator P f = 0 → W ≤ solutionSpace P
-  backward : ∀ {d : ℕ} (P : Fin (d+1) → K[X]) (w : LogSeries K),
-    w ∈ W → w ≠ 0 → applyOperator P w = 0 → applyOperator P f = 0
-
-/-- If a left factor of order less than the solution rank kills the image
-of the seed under the right factor, the right factor already kills the seed. -/
-theorem CommonEquations.factor [CharZero K] {f : LogSeries K} {W : Submodule K (LogSeries K)}
-    (h : CommonEquations f W) {m : ℕ} (hm : m < Module.finrank K W)
-    (Q : Fin (e+1) → K[X]) (hQ : Q ≠ 0) (hd : ∀ i, (Q i).natDegree ≤ m)
-    (P : Fin (d+1) → K[X]) (hQP : applyOperator Q (applyOperator P f) = 0) :
-    applyOperator P f = 0 := by
-  have hall := h.forward (compose Q P) ((composition Q P f).trans hQP)
-  let F : W →ₗ[K] solutionSpace Q :=
-    ((evaluate P).comp W.subtype).codRestrict _ (fun w => by
-      change applyOperator Q (applyOperator P w.val) = 0
-      rw [← composition]
-      exact hall w.prop)
-  by_contra hne
-  have hi : Function.Injective F := by
-    apply (injective_iff_map_eq_zero _).mpr
-    intro w hw
-    by_contra hne'
-    exact hne (h.backward P w.val w.prop (fun hz => hne' (Subtype.ext hz)) (congrArg Subtype.val hw))
-  obtain ⟨hfin, hb⟩ := dimension_bound hQ hd
-  exact hm.not_ge ((LinearMap.finrank_le_finrank_of_injective hi).trans hb)
-
-end
-end BinomialPowerSums.SeedPropagation
-
-
 -- SOURCE: BinomialPowerSums/SeedPropagationTensor.lean
 
 /-!
@@ -1818,6 +1524,919 @@ theorem column {V : Type*} [AddCommGroup V] [Module K V]
 
 end
 end BinomialPowerSums.SeedPropagation.Pair
+
+
+-- SOURCE: BinomialPowerSums/SeedPropagationVector.lean
+
+/-!
+# Horizontal jet columns for actual logarithmic Bessel products
+
+All pairs of members of the two canonical Bessel bases give horizontal
+columns of the same polynomial system. The holomorphic pair singles
+out the coordinate `(0,0)` at the origin.
+-/
+
+namespace BinomialPowerSums.SeedPropagation.Pair
+
+open Polynomial Finset SeedFactorialContinuation SeedBesselContinuation
+  SeedBesselBasisContinuation SeedBesselProductContinuation
+
+noncomputable section
+variable {K : Type*} [Field K] {s : ℕ}
+
+theorem euler_convolution (f g : LogSeries K) :
+    eulerAction X (convolution f g) =
+      convolution (eulerAction X f) g + convolution f (eulerAction X g) := by
+  funext n
+  simp only [eulerAction, convolution, map_sum, Pi.add_apply, ← sum_add_distrib]
+  refine sum_congr rfl fun ij hij => ?_
+  have he : (n : K) = (ij.1 : K) + (ij.2 : K) := by
+    have hadd : ij.1 + ij.2 = n := by simpa using hij
+    rw [← hadd, Nat.cast_add]
+  rw [he]
+  simp only [X_comp, action_add, action_C, action_X, derivative_mul, smul_eq_C_mul, map_add]
+  ring
+
+theorem shift_convolution_left (f g : LogSeries K) :
+    convolution (shift 1 f) g = shift 1 (convolution f g) := by
+  funext n
+  cases n with
+  | zero => simp [convolution, shift]
+  | succ n =>
+    rw [convolution, Finset.Nat.sum_antidiagonal_succ]
+    simp [shift, convolution]
+
+theorem shift_convolution_right (f g : LogSeries K) :
+    convolution f (shift 1 g) = shift 1 (convolution f g) := by
+  funext n
+  cases n with
+  | zero => simp [convolution, shift]
+  | succ n =>
+    rw [convolution, Finset.Nat.sum_antidiagonal_succ']
+    simp [shift, convolution]
+
+theorem euler_one (f : LogSeries K) : eulerAction (X^0) f = f := by
+  funext n
+  simp [eulerAction, action]
+
+theorem jet_step {ε : K} {f : LogSeries K} (hf : BesselSolution (s+1) ε f)
+    (a : Fin (s+1)) :
+    eulerAction X (eulerAction (X^a.val) f) =
+      if a+1 = 0 then ε • shift 1 (eulerAction (X^(a+1 : Fin (s+1)).val) f)
+      else eulerAction (X^(a+1 : Fin (s+1)).val) f := by
+  have he : eulerAction X (eulerAction (X^a.val) f) = eulerAction (X^(a.val+1)) f := by
+    funext n
+    rw [eulerAction, eulerAction, eulerAction, pow_succ', mul_comp, action_mul]
+  rw [he]
+  rcases eq_or_lt_of_le (Fin.le_last a) with ha | ha
+  · subst a
+    rw [Fin.last_add_one, if_pos rfl, Fin.val_zero, euler_one, Fin.val_last,
+      (bessel_iff_euler_equation _ _ _).mp hf]
+    funext n
+    simp [shift, smul_ite]
+  · rw [if_neg (Fin.add_one_pos a ha).ne', Fin.val_add_one_of_lt ha]
+
+variable [CharZero K]
+
+/-- A full horizontal column, one for each pair of local basis solutions. -/
+def vector (ε : K) (a b : Fin (s+1)) (i : Index s) : LogSeries K :=
+  convolution (eulerAction (X ^ i.1.val) (basisSeries (s+1) 1 a.val))
+    (eulerAction (X ^ i.2.val) (basisSeries (s+1) ε b.val))
+
+theorem vector_zero (ε : K) (a b : Fin (s+1)) :
+    vector ε a b (0,0) = convolution (basisSeries (s+1) 1 a.val)
+      (basisSeries (s+1) ε b.val) := by
+  simp only [vector, Fin.val_zero, euler_one]
+
+theorem vector_equation (ε : K) (a b : Fin (s+1)) (i : Index s) :
+    eulerAction X (vector ε a b i) =
+      ∑ j, (raise s ε j i • vector ε a b j + wrap s ε j i • shift 1 (vector ε a b j)) := by
+  obtain ⟨u,v⟩ := i
+  rw [column ε (vector ε a b) (fun j => shift 1 (vector ε a b j)) u v]
+  simp only [vector, euler_convolution,
+    jet_step (basisSeries_solution (1 : K) a.isLt), jet_step (basisSeries_solution ε b.isLt)]
+  split_ifs <;> simp only [one_smul, convolution_smul_right,
+    shift_convolution_left, shift_convolution_right]
+
+theorem vector_initial (s : ℕ) (ε : K) (i : Index s) :
+    vector ε 0 0 i 0 = if i = (0,0) then 1 else 0 := by
+  have he (e : K) (j : Fin (s+1)) :
+      eulerAction (X^j.val) (basisSeries (s+1) e 0) 0 =
+      if j = 0 then 1 else 0 := by
+    simp only [eulerAction, Nat.cast_zero, map_zero, add_zero, comp_X,
+      basisSeries_initial, dividedPower_zero, action_X_pow]
+    by_cases hj : j = 0
+    · simp [hj]
+    rw [if_neg hj]
+    exact iterate_derivative_eq_zero (by
+      rw [natDegree_one]
+      exact Nat.pos_of_ne_zero
+        (Fin.val_ne_zero_iff.mpr hj))
+  simp only [vector, convolution, Finset.Nat.antidiagonal_zero, sum_singleton,
+    Fin.val_zero, he, Prod.ext_iff]
+  split_ifs <;> simp_all
+
+end
+end BinomialPowerSums.SeedPropagation.Pair
+
+
+-- SOURCE: BinomialPowerSums/GeometricObstructionIndicial.lean
+
+
+/-! # Indicial bounds for the full logarithmic solution space
+
+A nonzero polynomial-coefficient Euler operator has at most its order
+many independent solutions in K[log x][[x]]. Its first nonzero row q
+gives a finer bound. At a natural exponent n the only free data are
+the coefficients of log degrees below the multiplicity of n as a root
+of q. We retain these jets at every natural root and prove uniqueness
+by induction on n, without imposing a uniform bound on log degrees.
+-/
+
+
+
+namespace BinomialPowerSums.SeedIndicialBound
+
+open SeedFactorialContinuation Polynomial
+noncomputable section
+
+variable {K : Type*} [Field K] {d m : ℕ} {Q : Fin (d+1) → K[X]}
+
+/-- All logarithmic solutions of the given Euler operator. -/
+def solutionSpace (Q : Fin (d+1) → K[X]) : Submodule K (LogSeries K) where
+  carrier := {f | applyOperator Q f = 0}
+  zero_mem' := by
+    change applyOperator Q 0 = 0
+    funext n
+    simp [applyOperator,shift,eulerAction]
+  add_mem' := by
+    intro f g hf hg
+    change applyOperator Q f = 0 at hf
+    change applyOperator Q g = 0 at hg
+    change applyOperator Q (f+g) = 0
+    have he : applyOperator Q (f+g) = applyOperator Q f + applyOperator Q g := by
+      funext n
+      simp only [applyOperator,Pi.add_apply,← Finset.sum_add_distrib]
+      apply Finset.sum_congr rfl
+      intro i _
+      by_cases hi : i.val ≤ n <;> simp [shift,hi,eulerAction]
+    rw [he,hf,hg,zero_add]
+  smul_mem' := by
+    intro a f hf
+    change applyOperator Q f = 0 at hf
+    change applyOperator Q (a • f) = 0
+    have he : applyOperator Q (a • f) = a • applyOperator Q f := by
+      funext n
+      simp only [applyOperator,Pi.smul_apply,Finset.smul_sum]
+      apply Finset.sum_congr rfl
+      intro i _
+      by_cases hi : i.val ≤ n <;> simp [shift,hi,eulerAction]
+    rw [he,hf,smul_zero]
+
+@[simp] theorem mem_solutionSpace {f : LogSeries K} :
+    f ∈ solutionSpace Q ↔ applyOperator Q f = 0 := Iff.rfl
+
+/-- The shifted indicial action has the same kernel as a pure derivative. -/
+theorem indicial_kernel {q : K[X]} (hq : q ≠ 0) (a : K) (p : K[X]) :
+    action (q.comp (X + C a)) p = 0 ↔ derivative^[rootMultiplicity a q] p = 0 := by
+  obtain ⟨r,he,hr⟩ := q.exists_eq_pow_rootMultiplicity_mul_and_not_dvd hq a
+  have hr0 : (r.comp (X + C a)).coeff 0 ≠ 0 := by
+    rw [coeff_zero_eq_eval_zero,eval_comp,eval_add,eval_X,eval_C,zero_add]
+    exact fun h => hr (dvd_iff_isRoot.mpr h)
+  have hq' : q.comp (X + C a) = r.comp (X + C a) * X ^ rootMultiplicity a q := by
+    conv_lhs => rw [he,mul_comp,pow_comp,sub_comp,X_comp,C_comp,add_sub_cancel_right,mul_comm]
+  rw [hq',action_mul,action_X_pow]
+  exact map_eq_zero_iff _ (action_injective _ hr0)
+
+/-- When lower coefficients vanish, just one row contributes to the
+coefficient at n plus the first nonzero operator index. -/
+theorem first_row {k : Fin (d+1)} (hk : ∀ i < k, Q i = 0)
+    {f : LogSeries K} (hf : applyOperator Q f = 0)
+    (n : ℕ) (h : ∀ j < n, f j = 0) :
+    action ((Q k).comp (X + C (n : K))) (f n) = 0 := by
+  have he := congrFun hf (n+k.val)
+  rw [applyOperator,Finset.sum_eq_single k] at he
+  · simpa only [shift,if_pos (Nat.le_add_left k.val n),eulerAction,
+      Nat.add_sub_cancel,Pi.zero_apply] using he
+  · intro i _ hi
+    rcases lt_or_gt_of_ne hi with hlt | hgt
+    · simp [hk i hlt,shift,eulerAction,action]
+    · by_cases he' : i.val ≤ n+k.val
+      · rw [shift,if_pos he',eulerAction,h _ (by omega),map_zero]
+      · rw [shift,if_neg he']
+  · simp
+
+variable [CharZero K]
+
+/-- The restriction to the indicial jets is injective. -/
+theorem zero_of_jets {k : Fin (d+1)} (hne : Q k ≠ 0) (hk : ∀ i < k, Q i = 0)
+    {f : LogSeries K} (hf : applyOperator Q f = 0)
+    (hj : ∀ n : ℕ, ∀ i < rootMultiplicity (n : K) (Q k), (f n).coeff i = 0) :
+    f = 0 := by
+  funext n
+  change f n = 0
+  induction n using Nat.strong_induction_on with
+  | h n ih =>
+    have hder := (indicial_kernel hne (n : K) (f n)).mp (first_row hk hf n ih)
+    rcases (iterate_derivative_zero_iff _ _).mp hder with he | hd
+    · exact he
+    · exact leadingCoeff_eq_zero.mp (hj n (f n).natDegree hd)
+
+section Coordinates
+
+variable [DecidableEq K]
+
+private abbrev Jets (q : K[X]) :=
+  Σ a : ↥q.roots.toFinset, Fin (rootMultiplicity a.val q)
+
+omit [CharZero K] in
+private theorem card_jets (q : K[X]) : Fintype.card (Jets q) = q.roots.card := by
+  unfold Jets
+  rw [Fintype.card_sigma]
+  simp only [Fintype.card_fin,← count_roots]
+  rw [Finset.sum_coe_sort q.roots.toFinset (fun a => q.roots.count a)]
+  exact Multiset.toFinset_sum_count_eq q.roots
+
+private def jetMap (Q : Fin (d+1) → K[X]) (k : Fin (d+1)) :
+    solutionSpace Q →ₗ[K] (Jets (Q k) → K) where
+  toFun f j := (f.val (Function.invFun (Nat.cast : ℕ → K) j.1.val)).coeff j.2.val
+  map_add' f g := by funext j; simp
+  map_smul' a f := by funext j; simp
+
+private theorem jetMap_injective {k : Fin (d+1)} (hne : Q k ≠ 0)
+    (hk : ∀ i < k, Q i = 0) : Function.Injective (jetMap Q k) := by
+  apply (injective_iff_map_eq_zero _).mpr
+  intro f hf
+  apply Subtype.ext
+  apply zero_of_jets hne hk f.property
+  intro n i hi
+  have hroot : (n : K) ∈ (Q k).roots.toFinset := by
+    rw [Multiset.mem_toFinset,mem_roots',← rootMultiplicity_pos']
+    exact Nat.zero_lt_of_lt hi
+  have he := congrFun hf ⟨⟨(n : K),hroot⟩,⟨i,hi⟩⟩
+  change (f.val (Function.invFun (Nat.cast : ℕ → K) (n : K))).coeff i = 0 at he
+  rwa [Function.leftInverse_invFun (Nat.cast_injective (R := K)) n] at he
+
+end Coordinates
+
+/-- A fine bound counting roots with multiplicity of the first nonzero
+row. Only natural roots enter the injectivity argument. -/
+theorem first_row_bound {k : Fin (d+1)} (hne : Q k ≠ 0) (hk : ∀ i < k, Q i = 0) :
+    FiniteDimensional K (solutionSpace Q) ∧
+      Module.finrank K (solutionSpace Q) ≤ (Q k).roots.card := by
+  classical
+  have hi := jetMap_injective hne hk
+  refine ⟨FiniteDimensional.of_injective (jetMap Q k) hi,?_⟩
+  simpa only [Module.finrank_pi,card_jets] using LinearMap.finrank_le_finrank_of_injective hi
+
+/-- A nonzero Euler operator of order at most m admits at most m
+independent logarithmic solutions. -/
+theorem dimension_bound (hne : Q ≠ 0) (ho : ∀ j, (Q j).natDegree ≤ m) :
+    FiniteDimensional K (solutionSpace Q) ∧ Module.finrank K (solutionSpace Q) ≤ m := by
+  classical
+  let s := Finset.univ.filter (fun i => Q i ≠ 0)
+  have hs : s.Nonempty := by
+    obtain ⟨i,hi⟩ := Function.ne_iff.mp hne
+    exact ⟨i,Finset.mem_filter.mpr ⟨Finset.mem_univ _,hi⟩⟩
+  let k := s.min' hs
+  have hk : Q k ≠ 0 := (Finset.mem_filter.mp (s.min'_mem hs)).2
+  have hmin (i) (hi : i < k) : Q i = 0 := by
+    by_contra h
+    exact hi.not_ge (Finset.min'_le s i (Finset.mem_filter.mpr ⟨Finset.mem_univ _,h⟩))
+  obtain ⟨hfd,hb⟩ := first_row_bound hk hmin
+  exact ⟨hfd,hb.trans ((Polynomial.card_roots' _).trans (ho k))⟩
+
+/-- A full-dimensional family of solutions exhausts the solution space. -/
+theorem eq_of_le {W : Submodule K (LogSeries K)} (hne : Q ≠ 0)
+    (ho : ∀ j, (Q j).natDegree ≤ m) (h : W ≤ solutionSpace Q)
+    (hr : Module.finrank K W = m) : W = solutionSpace Q := by
+  obtain ⟨hfd,hb⟩ := dimension_bound hne ho
+  exact Submodule.eq_of_le_of_finrank_le h (hb.trans_eq hr.symm)
+
+end
+end BinomialPowerSums.SeedIndicialBound
+
+
+-- SOURCE: BinomialPowerSums/SeedSharpPropagation.lean
+
+/-!
+# Every seed equation propagates to the restored product space
+
+After flattening an Euler operator, vanishing on the initial Bessel product
+forces its polynomial jet row to vanish. Apply the same row to every pair
+of Frobenius vectors, then restore the factorials on the image of logarithmic
+differentiation.
+-/
+
+namespace BinomialPowerSums.SeedSharp
+
+open Polynomial Companions TensorChains SeedFactorialContinuation SeedBesselBasisContinuation
+  SeedBesselProductContinuation SeedBesselTensorContinuation SeedBesselCompanionContinuation
+  SeedOrdinaryProductRankContinuation SeedAlternatingProductRankContinuation
+  SeedRestoredTaylorContinuation SeedAlternatingTaylorContinuation SeedIndicialBound
+noncomputable section
+set_option backward.isDefEq.respectTransparency false
+set_option maxHeartbeats 600000
+
+open SeedPropagation
+
+theorem primitive_zero (r : ℕ) (ε : ℚ) :
+    primitive r ε 0 = convolution (basisSeries r 1 0) (basisSeries r ε 0) := by
+  simp [primitive]
+
+variable {s d : ℕ}
+
+theorem on_basis (hs : 0 < s) (ε : ℚ) (hε : ε*ε = 1)
+    (Q : Fin (d+1) → ℚ[X]) (h : applyOperator Q (primitive (s+1) ε 0) = 0)
+    (a b : Fin (s+1)) :
+    applyOperator Q (convolution (basisSeries (s+1) 1 a.val)
+      (basisSeries (s+1) ε b.val)) = 0 := by
+  rw [primitive_zero] at h
+  have h0 : applyOperator Q (Pair.vector ε (0 : Fin (s+1)) 0 (0,0)) = 0 := by
+    rw [Pair.vector_zero]
+    exact h
+  rw [← Pair.vector_zero]
+  exact SeedJetEvaluation.propagate (Pair.grading hs ε) (Pair.normal s ε hε)
+    (Pair.vector_equation ε 0 0) (0,0) (Pair.vector_initial s ε) Q h0
+    (Pair.vector_equation ε a b)
+
+theorem on_products (hs : 0 < s) (ε : ℚ) (hε : ε*ε = 1)
+    (Q : Fin (d+1) → ℚ[X]) (h : applyOperator Q (primitive (s+1) ε 0) = 0)
+    (v : Space ℚ (s+1)) :
+    applyOperator Q (productMap (s+1) ε v) = 0 := by
+  change productMap (s+1) ε v ∈ solutionSpace Q
+  rw [productMap_apply]
+  refine Submodule.sum_mem _ (fun a _ => Submodule.sum_mem _ fun b _ => ?_)
+  exact Submodule.smul_mem _ _ (on_basis hs ε hε Q h a b)
+
+/-- Propagation for either sign at every exponent at least two. -/
+theorem restored_equation (hs : 0 < s) (ε : ℚ) (hε : ε*ε = 1)
+    (Q : Fin (d+1) → ℚ[X])
+    (h : applyOperator Q (restore (s+1) (primitive (s+1) ε 0)) = 0)
+    (v : Space ℚ (s+1)) :
+    applyOperator Q (restore (s+1) (logDerivative^[s+1] (productMap (s+1) ε v))) = 0 := by
+  apply restored_derivatives_solution
+  apply on_products hs ε hε
+  apply restore_injective (s+1)
+  rw [restore_intertwining,h]
+  funext n
+  simp [restore,eulerAction]
+
+theorem ordinary_inclusion (hs : 0 < s) (Q : Fin (d+1) → ℚ[X])
+    (h : applyOperator Q (restore (s+1) (primitive (s+1) (1 : ℚ) 0)) = 0) :
+    restoredProductSpace (s+1) ≤ solutionSpace Q := by
+  intro f hf
+  obtain ⟨v,_,rfl⟩ := (mem_restoredProductSpace_iff _ _).mp hf
+  exact restored_equation hs 1 (by norm_num) Q h v
+
+theorem alternating_inclusion (hs : 0 < s) (Q : Fin (d+1) → ℚ[X])
+    (h : applyOperator Q (restore (s+1) (primitive (s+1) (-1 : ℚ) 0)) = 0) :
+    restoredAlternatingProductSpace (s+1) ≤ solutionSpace Q := by
+  intro f hf
+  obtain ⟨v,rfl⟩ := (mem_restoredAlternatingProductSpace_iff _ _).mp hf
+  exact restored_equation hs (-1) (by norm_num) Q h v
+
+end
+end BinomialPowerSums.SeedSharp
+
+
+-- SOURCE: BinomialPowerSums/GeometricObstructionIndicialPropagation.lean
+
+/-! # Detection from any nonzero scalar Bessel product
+
+The raising operator applied 2s times carries the distinguished entry
+to the opposite corner with a positive integral multiplicity. Two wrap
+steps send that corner back to the distinguished coordinate and kill
+all other entries. Constant relations are stable under both operations.
+Thus a nonzero distinguished series detects the distinguished coordinate
+of every constant relation, without any normalization of its initial jets.
+-/
+
+namespace BinomialPowerSums.SeedPropagation.Pair
+
+open Polynomial Matrix Finset SeedFactorialContinuation SeedJetEvaluation
+noncomputable section
+
+variable {K : Type*} [Field K] {s : ℕ}
+
+private theorem raise_vec (ε : K) (v : Index s → K) (a b : Fin (s+1)) :
+    (raise s ε *ᵥ v) (a,b) =
+      (if a = 0 then 0 else v (a-1,b)) + (if b = 0 then 0 else v (a,b-1)) := by
+  by_cases ha : a = 0 <;> by_cases hb : b = 0 <;>
+    simp [Matrix.mulVec,dotProduct,raise_apply,ha,hb,ite_mul,add_mul,sum_add_distrib]
+
+private theorem wrap_vec (ε : K) (v : Index s → K) (a b : Fin (s+1)) :
+    (wrap s ε *ᵥ v) (a,b) =
+      (if a = 0 then v (a-1,b) else 0) + (if b = 0 then ε * v (a,b-1) else 0) := by
+  by_cases ha : a = 0 <;> by_cases hb : b = 0 <;>
+    simp [Matrix.mulVec,dotProduct,wrap_apply,ha,hb,ite_mul,add_mul,sum_add_distrib]
+
+/-- Exactly the initial scalar coordinate reaches a given index after
+the minimum number of raises. Its multiplicity counts directed paths. -/
+theorem raise_paths (ε : K) (c : Index s → K) (n : ℕ) (a b : Fin (s+1))
+    (h : a.val + b.val = n) :
+    ∃ m : ℕ, 0 < m ∧ ((raise s ε).mulVec^[n] c) (a,b) = (m : K) * c (0,0) := by
+  have hz : (0 : Fin (s+1)).val = 0 := rfl
+  induction n generalizing a b with
+  | zero =>
+    have ha : a = 0 := Fin.ext (by simp; omega)
+    have hb : b = 0 := Fin.ext (by simp; omega)
+    exact ⟨1,one_pos,by simp [ha,hb]⟩
+  | succ n ih =>
+    rw [Function.iterate_succ_apply',raise_vec]
+    by_cases ha : a = 0
+    · have hb : b ≠ 0 := by intro he; simp [ha,he] at h
+      rw [if_pos ha,if_neg hb,zero_add]
+      exact ih a (b-1) (by rw [Fin.val_sub_one_of_ne_zero hb]; omega)
+    by_cases hb : b = 0
+    · rw [if_neg ha,if_pos hb,add_zero]
+      exact ih (a-1) b (by rw [Fin.val_sub_one_of_ne_zero ha]; omega)
+    obtain ⟨m,hm,he⟩ := ih (a-1) b (by rw [Fin.val_sub_one_of_ne_zero ha]; omega)
+    obtain ⟨l,hl,hf⟩ := ih a (b-1) (by rw [Fin.val_sub_one_of_ne_zero hb]; omega)
+    exact ⟨m+l,by omega,by rw [if_neg ha,if_neg hb,he,hf,Nat.cast_add,add_mul]⟩
+
+/-- Two wrap steps extract the opposite corner, even with an arbitrary
+vector in the remaining coordinates. -/
+theorem wrap_twice (hs : 0 < s) (ε : K) (v : Index s → K) :
+    wrap s ε *ᵥ (wrap s ε *ᵥ v) =
+      Pi.single (0,0) (2 * ε * v (Fin.last s,Fin.last s)) := by
+  have hlast : (0 : Fin (s+1)) - 1 = Fin.last s := by
+    apply Fin.ext
+    rw [zero_sub,Fin.coe_neg_one,Fin.val_last]
+  have hn : Fin.last s ≠ 0 := by
+    intro h
+    have he := congrArg Fin.val h
+    simp only [Fin.val_last,Fin.val_zero] at he
+    omega
+  funext ⟨a,b⟩
+  by_cases ha : a = 0 <;> by_cases hb : b = 0
+  · subst a b
+    simp only [wrap_vec,hlast,if_true,if_neg hn,zero_add,add_zero,Pi.single_eq_same]
+    ring
+  · rw [Pi.single_eq_of_ne (by simp [ha,hb])]
+    simp [wrap_vec,ha,hb,hlast,hn]
+  · rw [Pi.single_eq_of_ne (by simp [ha,hb])]
+    simp [wrap_vec,ha,hb,hlast,hn]
+  · rw [Pi.single_eq_of_ne (by simp [ha,hb])]
+    simp [wrap_vec,ha,hb]
+
+variable [LinearOrder K] [IsStrictOrderedRing K] {ε : K} {H : Index s → LogSeries K}
+
+/-- Every horizontal vector with a nonzero scalar entry detects every
+constant relation at the distinguished index. -/
+theorem detect_nonzero (hs : 0 < s) (hε : ε * ε = 1)
+    (h : Horizontal (raise s ε) (wrap s ε) H) (h₀ : H (0,0) ≠ 0)
+    (c : Index s → K) (hc : (fun i => C (c i)) ∈ relations H) : c (0,0) = 0 := by
+  have hrel := h.stable.constant_shifts (grading hs ε) (normal s ε hε)
+  have ha (n : ℕ) : (fun i => C (((raise s ε).mulVec^[n] c) i)) ∈ relations H := by
+    induction n with
+    | zero => exact hc
+    | succ n ih =>
+      rw [Function.iterate_succ_apply']
+      exact (hrel _ ih).1
+  obtain ⟨m,hm,he⟩ := raise_paths ε c (2*s) (Fin.last s) (Fin.last s)
+    (by rw [Fin.val_last,two_mul])
+  have hw := (hrel _ (hrel _ (ha (2*s))).2).2
+  rw [wrap_twice hs,he] at hw
+  let u := 2 * ε * ((m : K) * c (0,0))
+  have hval : u • H (0,0) = 0 := by
+    change (∑ i, act (C ((Pi.single (0,0) u : Index s → K) i)) (H i)) = 0 at hw
+    rw [Finset.sum_eq_single (0,0)] at hw
+    · simpa only [Pi.single_eq_same,act_C] using hw
+    · intro i _ hi
+      simp [Pi.single_eq_of_ne hi]
+    · simp
+  have hε' : ε ≠ 0 := by intro hz; simp [hz] at hε
+  by_contra hne
+  have hu : u ≠ 0 := mul_ne_zero (mul_ne_zero two_ne_zero hε')
+    (mul_ne_zero (Nat.cast_ne_zero.mpr hm.ne') hne)
+  exact h₀ ((smul_eq_zero.mp hval).resolve_left hu)
+
+end
+end BinomialPowerSums.SeedPropagation.Pair
+
+
+-- SOURCE: BinomialPowerSums/SeedSharpReverse.lean
+
+/-!
+# The same annihilator for every nonzero restored solution
+
+Given a nonzero restored product in the kernel, flatten the operator and
+apply the detection theorem to a linear combination of Bessel vectors.
+This gives the equation on the entire restored image, including the seed.
+-/
+
+namespace BinomialPowerSums.SeedSharp
+
+open Polynomial Companions TensorChains SeedFactorialContinuation SeedBesselBasisContinuation
+  SeedBesselProductContinuation SeedBesselTensorContinuation SeedBesselCompanionContinuation
+  SeedOrdinaryProductRankContinuation SeedAlternatingProductRankContinuation
+  SeedRestoredTaylorContinuation SeedAlternatingTaylorContinuation SeedIndicialBound
+noncomputable section
+set_option backward.isDefEq.respectTransparency false
+set_option maxHeartbeats 600000
+
+open SeedJetEvaluation SeedPropagation SeedLowerImageContinuation SeedChainKernelContinuation
+
+variable {s d : ℕ}
+
+theorem horizontal_sum {K : Type*} [Field K] {ι α : Type*} [Fintype ι] [Fintype α]
+    {A B : Matrix ι ι K} (c : α → K) (H : α → ι → LogSeries K)
+    (h : ∀ a, Horizontal A B (H a)) :
+    Horizontal A B (fun i => ∑ a, c a • H a i) := by
+  intro i
+  change delta (∑ a, c a • H a i) =
+    ∑ j, (A j i • (∑ a, c a • H a j) + B j i • move (∑ a, c a • H a j))
+  have he (a : α) : delta (H a i) = ∑ j, (A j i • H a j + B j i • move (H a j)) :=
+    h a i
+  rw [map_sum]
+  simp only [map_smul,he,Finset.smul_sum,smul_add,map_sum]
+  rw [Finset.sum_comm]
+  apply Finset.sum_congr rfl
+  intro j _
+  rw [← Finset.sum_add_distrib]
+  apply Finset.sum_congr rfl
+  intro a _
+  rw [smul_comm (c a) (A j i),smul_comm (c a) (B j i)]
+
+theorem vector_of_product {K : Type*} [Field K] [CharZero K] (ε : K) (v : Space K (s+1)) :
+    ∃ H : Pair.Index s → LogSeries K,
+      Horizontal (Pair.raise s ε) (Pair.wrap s ε) H ∧ H (0,0) = productMap (s+1) ε v := by
+  let F (a : Fin (s+1)) (i : Pair.Index s) := ∑ b, v a b • Pair.vector ε a b i
+  have hF (a) : Horizontal (Pair.raise s ε) (Pair.wrap s ε) (F a) :=
+    horizontal_sum (v a) (Pair.vector ε a) (Pair.vector_equation ε a)
+  refine ⟨_,horizontal_sum (fun _ => 1) F hF,?_⟩
+  simp only [one_smul,F,Pair.vector_zero,productMap_apply]
+
+theorem reverse_product (hs : 0 < s) (ε : ℚ) (hε : ε*ε = 1)
+    (P : Fin (d+1) → ℚ[X]) (v : Space ℚ (s+1))
+    (hne : restore (s+1) (productMap (s+1) ε v) ≠ 0)
+    (hp : applyOperator P (restore (s+1) (productMap (s+1) ε v)) = 0) :
+    applyOperator (flatten (s+1) P) (primitive (s+1) ε 0) = 0 := by
+  obtain ⟨H,hH,he⟩ := vector_of_product ε v
+  have hn : H (0,0) ≠ 0 := by
+    intro hz
+    apply hne
+    rw [← he,hz]
+    funext n
+    simp [restore]
+  have hflat : applyOperator (flatten (s+1) P) (H (0,0)) = 0 := by
+    apply restore_injective (s+1)
+    rw [he,restore_intertwining,hp]
+    funext n
+    simp [restore,eulerAction]
+  have hz := hH.stable.operatorRow_zero (Pair.grading hs ε) (Pair.normal s ε hε)
+    (0,0) (Pair.detect_nonzero hs hε hH hn) (flatten (s+1) P)
+    ((hH.operator _ _).trans hflat)
+  have h0 : Horizontal (Pair.raise s ε) (Pair.wrap s ε)
+      (Pair.vector ε (0 : Fin (s+1)) 0) := Pair.vector_equation ε 0 0
+  have h := h0.operator (0,0) (flatten (s+1) P)
+  rw [hz,map_zero,Pair.vector_zero] at h
+  rw [primitive_zero]
+  exact h.symm
+
+theorem reverse_equation (hs : 0 < s) (ε : ℚ) (hε : ε*ε = 1)
+    (P : Fin (d+1) → ℚ[X]) (v : Space ℚ (s+1))
+    (hne : restore (s+1) (logDerivative^[s+1] (productMap (s+1) ε v)) ≠ 0)
+    (hp : applyOperator P (restore (s+1)
+      (logDerivative^[s+1] (productMap (s+1) ε v))) = 0)
+    (u : Space ℚ (s+1)) :
+    applyOperator P (restore (s+1) (logDerivative^[s+1] (productMap (s+1) ε u))) = 0 := by
+  rw [productMap_iterate] at hne hp
+  exact restored_derivatives_solution _ _ _ (on_products hs ε hε _
+    (reverse_product hs ε hε P _ hne hp) u)
+
+theorem ordinary_reverse {r : ℕ} (hr : 2 ≤ r) {d : ℕ}
+    (P : Fin (d+1) → ℚ[X]) (w : LogSeries ℚ)
+    (hw : w ∈ restoredProductSpace r) (hne : w ≠ 0) (hp : applyOperator P w = 0) :
+    applyOperator P (restore r (primitive r 1 0)) = 0 := by
+  obtain ⟨s,rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : r ≠ 0)
+  obtain ⟨v,_,rfl⟩ := (mem_restoredProductSpace_iff _ _).mp hw
+  have hk : 0 < symmetricRemaining (s+1) (s+1) (0 : Fin (s+1)) := by
+    simp [symmetricRemaining,len]
+    omega
+  have ht := ((ordinary_log_free_iff s _).mpr
+    (Submodule.subset_span (Set.mem_range_self
+      (⟨0,hk⟩ : OrdinaryBottom (s+1))))).1
+  obtain ⟨u,_,hu⟩ := (mem_restoredProductSpace_iff _ _).mp ht
+  have h := reverse_equation (s := s) (by omega) 1 (by norm_num) P v hne hp u
+  rw [hu] at h
+  exact h
+
+theorem alternating_reverse {r : ℕ} (hr : 2 ≤ r) {d : ℕ}
+    (P : Fin (d+1) → ℚ[X]) (w : LogSeries ℚ)
+    (hw : w ∈ restoredAlternatingProductSpace r) (hne : w ≠ 0) (hp : applyOperator P w = 0) :
+    applyOperator P (restore r (primitive r (-1) 0)) = 0 := by
+  obtain ⟨s,rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : r ≠ 0)
+  obtain ⟨v,rfl⟩ := (mem_restoredAlternatingProductSpace_iff _ _).mp hw
+  have hk : 0 < remainingHeights (s+1) (s+1) (0 : Fin (s+1)) := by
+    dsimp [remainingHeights,len]
+    omega
+  have ht := ((alternating_log_free_iff s _).mpr
+    (Submodule.subset_span (Set.mem_range_self
+      (⟨0,hk⟩ : AlternatingBottom (s+1))))).1
+  obtain ⟨u,hu⟩ := (mem_restoredAlternatingProductSpace_iff _ _).mp ht
+  have h := reverse_equation (s := s) (by omega) (-1) (by norm_num) P v hne hp u
+  rw [hu] at h
+  exact h
+
+end
+end BinomialPowerSums.SeedSharp
+
+
+-- SOURCE: BinomialPowerSums/SeedPropagationFactors.lean
+
+/-!
+# Composition and detection of proper right factors
+
+Distribute two polynomial Euler operators, translating each left symbol
+by the shift contributed by the right symbol. On a full space of formal
+logarithmic solutions, a left factor of smaller order cannot annihilate
+the image of an injective right factor.
+-/
+
+namespace BinomialPowerSums.SeedPropagation
+
+open SeedIndicialBound SeedFactorialContinuation Polynomial Finset
+noncomputable section
+
+variable {K : Type*} [Field K] {d e : ℕ}
+
+/-- The linear action of a polynomial Euler operator. -/
+def evaluate (P : Fin (d+1) → K[X]) : Module.End K (LogSeries K) where
+  toFun := applyOperator P
+  map_add' f g := by
+    funext n
+    simp only [applyOperator, Pi.add_apply, ← sum_add_distrib]
+    refine sum_congr rfl fun i _ => ?_
+    by_cases hi : i.val ≤ n <;> simp [shift, hi, eulerAction]
+  map_smul' a f := by
+    funext n
+    simp only [applyOperator, Pi.smul_apply, Finset.smul_sum, RingHom.id_apply]
+    refine sum_congr rfl fun i _ => ?_
+    by_cases hi : i.val ≤ n <;> simp [shift, hi, eulerAction]
+
+theorem euler_shift (q p : K[X]) (i j : ℕ) (f : LogSeries K) :
+    shift i (eulerAction q (shift j (eulerAction p f))) =
+      shift (i+j) (eulerAction (q.comp (X+C (j : K)) * p) f) := by
+  funext n
+  by_cases hn : i+j ≤ n
+  · have hc : ((n-i-j : ℕ) : K) + (j : K) = ((n-i : ℕ) : K) := by
+      rw [Nat.cast_sub (by omega : j ≤ n-i), sub_add_cancel]
+    simp only [shift, if_pos (by omega : i ≤ n), if_pos (by omega : j ≤ n-i),
+      if_pos hn, eulerAction, ← Nat.sub_sub, mul_comp, comp_assoc,
+      add_comp, X_comp, C_comp, add_assoc, ← map_add, hc, action_mul]
+  · by_cases hi : i ≤ n
+    · simp [shift, hi, hn, show ¬ j ≤ n-i by omega, eulerAction]
+    · simp [shift, hi, hn]
+
+theorem shift_sum {J : Type*} [Fintype J] (i : ℕ) (f : J → LogSeries K) :
+    shift i (∑ j, f j) = ∑ j, shift i (f j) := by
+  funext n
+  by_cases hi : i ≤ n <;> simp [shift, hi, Finset.sum_apply]
+
+theorem row_sum {J : Type*} [Fintype J] (p : J → K[X]) (f : LogSeries K) :
+    eulerAction (∑ j, p j) f = ∑ j, eulerAction (p j) f := by
+  funext n
+  simp only [eulerAction, Polynomial.sum_comp, action, map_sum, LinearMap.sum_apply,
+    Finset.sum_apply]
+
+/-- Coefficients in the normal form of `Q ∘ P`. -/
+def compose (Q : Fin (e+1) → K[X]) (P : Fin (d+1) → K[X]) (k : Fin (e+d+1)) : K[X] :=
+  ∑ i, ∑ j, if i.val+j.val = k.val then (Q i).comp (X+C (j.val : K)) * P j else 0
+
+theorem as_sum (P : Fin (d+1) → K[X]) (f : LogSeries K) :
+    applyOperator P f = ∑ j, shift j.val (eulerAction (P j) f) := by
+  funext n
+  simp only [applyOperator, Finset.sum_apply]
+
+theorem composition (Q : Fin (e+1) → K[X]) (P : Fin (d+1) → K[X]) (f : LogSeries K) :
+    applyOperator (compose Q P) f = applyOperator Q (applyOperator P f) := by
+  rw [as_sum, as_sum Q, as_sum P]
+  simp only [compose, row_sum, shift_sum]
+  rw [sum_comm]
+  refine sum_congr rfl fun i _ => ?_
+  have he : eulerAction (Q i) (∑ j, shift j.val (eulerAction (P j) f)) =
+      ∑ j, eulerAction (Q i) (shift j.val (eulerAction (P j) f)) := by
+    funext n
+    simp only [eulerAction, Finset.sum_apply, map_sum]
+  rw [he, shift_sum, sum_comm]
+  refine sum_congr rfl fun j _ => ?_
+  let k : Fin (e+d+1) := ⟨i.val+j.val, by omega⟩
+  rw [sum_eq_single k]
+  · rw [if_pos (show i.val+j.val = k.val from rfl), euler_shift]
+  · intro l _ hl
+    rw [if_neg (show i.val+j.val ≠ l.val from fun h => hl (Fin.ext h.symm))]
+    funext n
+    simp [shift, eulerAction, action]
+  · exact fun h => (h (mem_univ _)).elim
+
+/-- Two-way transfer of annihilators between one seed and each nonzero
+member of the candidate full logarithmic solution space. -/
+structure CommonEquations (f : LogSeries K) (W : Submodule K (LogSeries K)) : Prop where
+  forward : ∀ {d : ℕ} (P : Fin (d+1) → K[X]), applyOperator P f = 0 → W ≤ solutionSpace P
+  backward : ∀ {d : ℕ} (P : Fin (d+1) → K[X]) (w : LogSeries K),
+    w ∈ W → w ≠ 0 → applyOperator P w = 0 → applyOperator P f = 0
+
+/-- If a left factor of order less than the solution rank kills the image
+of the seed under the right factor, the right factor already kills the seed. -/
+theorem CommonEquations.factor [CharZero K] {f : LogSeries K} {W : Submodule K (LogSeries K)}
+    (h : CommonEquations f W) {m : ℕ} (hm : m < Module.finrank K W)
+    (Q : Fin (e+1) → K[X]) (hQ : Q ≠ 0) (hd : ∀ i, (Q i).natDegree ≤ m)
+    (P : Fin (d+1) → K[X]) (hQP : applyOperator Q (applyOperator P f) = 0) :
+    applyOperator P f = 0 := by
+  have hall := h.forward (compose Q P) ((composition Q P f).trans hQP)
+  let F : W →ₗ[K] solutionSpace Q :=
+    ((evaluate P).comp W.subtype).codRestrict _ (fun w => by
+      change applyOperator Q (applyOperator P w.val) = 0
+      rw [← composition]
+      exact hall w.prop)
+  by_contra hne
+  have hi : Function.Injective F := by
+    apply (injective_iff_map_eq_zero _).mpr
+    intro w hw
+    by_contra hne'
+    exact hne (h.backward P w.val w.prop (fun hz => hne' (Subtype.ext hz)) (congrArg Subtype.val hw))
+  obtain ⟨hfin, hb⟩ := dimension_bound hQ hd
+  exact hm.not_ge ((LinearMap.finrank_le_finrank_of_injective hi).trans hb)
+
+end
+end BinomialPowerSums.SeedPropagation
+
+
+-- SOURCE: BinomialPowerSums/SeedJetCommon.lean
+
+/-!
+# From polynomial jet propagation to irreducibility for Euler operators
+
+The argument applies in characteristic zero over any field for which the
+two-factor jet propagation property is proved. Both signs are handled on
+the Bessel variable, before quadratic descent.
+-/
+
+namespace BinomialPowerSums.SeedJetCommon
+
+open Polynomial TensorChains SeedFactorialContinuation SeedBesselProductContinuation
+  SeedBesselTensorContinuation SeedScalarProductRankContinuation SeedScalarTaylorContinuation
+  SeedIndicialBound SeedPropagation SeedJetEvaluation
+  SeedLowerImageContinuation SeedChainKernelContinuation
+
+noncomputable section
+set_option backward.isDefEq.respectTransparency false
+set_option maxHeartbeats 500000
+
+variable {K : Type*} [Field K] [CharZero K] {s : ℕ} {ε : K}
+
+def Transfers (s : ℕ) (ε : K) : Prop :=
+  ∀ {d : ℕ} {H G : Pair.Index s → LogSeries K},
+    Horizontal (Pair.raise s ε) (Pair.wrap s ε) H → H (0,0) ≠ 0 →
+    ∀ Q : Fin (d+1) → K[X], applyOperator Q (H (0,0)) = 0 →
+      Horizontal (Pair.raise s ε) (Pair.wrap s ε) G → applyOperator Q (G (0,0)) = 0
+
+def image (ε : K) (v : Space K (s+1)) :=
+  restore (s+1) (logDerivative^[s+1] (productMap (s+1) ε v))
+
+theorem transfer (ht : Transfers s ε) {d : ℕ} (Q : Fin (d+1) → K[X])
+    (v w : Space K (s+1)) (hne : image ε v ≠ 0)
+    (hp : applyOperator Q (image ε v) = 0) : applyOperator Q (image ε w) = 0 := by
+  obtain ⟨H,hH,he⟩ := SeedSharp.vector_of_product ε ((lower K (s+1) ^ (s+1)) v)
+  obtain ⟨G,hG,hg⟩ := SeedSharp.vector_of_product ε w
+  rw [← productMap_iterate] at he
+  have hn : H (0,0) ≠ 0 := by
+    intro hz
+    apply hne
+    rw [image,← he,hz]
+    funext n
+    simp [restore]
+  have hflat : applyOperator (flatten (s+1) Q) (H (0,0)) = 0 := by
+    apply restore_injective (s+1)
+    rw [he,restore_intertwining,show applyOperator Q (restore (s+1)
+      (logDerivative^[s+1] (productMap (s+1) ε v))) = 0 from hp]
+    funext n
+    simp [restore,eulerAction]
+  have hf := ht hH hn _ hflat hG
+  rw [hg] at hf
+  exact restored_derivatives_solution _ _ _ hf
+
+theorem common (ht : Transfers s ε) (W : Submodule K (LogSeries K))
+    (hw : ∀ f ∈ W, ∃ v : Space K (s+1), image ε v = f)
+    (f : LogSeries K) (hf : f ∈ W) (hne : f ≠ 0) :
+    CommonEquations f W := by
+  obtain ⟨v,rfl⟩ := hw f hf
+  constructor
+  · intro d Q h w hw'
+    obtain ⟨u,rfl⟩ := hw w hw'
+    exact transfer ht Q v u hne h
+  · intro d Q w hw' hn h
+    obtain ⟨u,rfl⟩ := hw w hw'
+    exact transfer ht Q u v hn h
+
+def seed (r : ℕ) (ε : K) := restore r (primitive r ε 0)
+
+theorem seed_ne_zero (r : ℕ) (ε : K) : seed r ε ≠ 0 := by
+  intro hz
+  have h := congrFun hz 0
+  simp [seed,SeedBesselContinuation.restore_zero,primitive,convolution,
+    basisSeries_zero_coefficient] at h
+
+theorem ordinary_common (hs : 0 < s) (ht : Transfers s (1 : K)) :
+    CommonEquations (seed (s+1) (1 : K)) (restoredProductSpace (s+1)) := by
+  refine common ht _ ?_ _ ?_ (seed_ne_zero _ _)
+  · intro f hf
+    obtain ⟨v,_,hv⟩ := (mem_restoredProductSpace_iff _ _).mp hf
+    exact ⟨v,hv⟩
+  · have hk : 0 < symmetricRemaining (s+1) (s+1) (0 : Fin (s+1)) := by
+      simp [symmetricRemaining,len]
+      omega
+    exact ((ordinary_log_free_iff s _).mpr
+      (Submodule.subset_span ⟨⟨0,hk⟩,rfl⟩)).1
+
+theorem alternating_common (hs : 0 < s) (ht : Transfers s (-1 : K)) :
+    CommonEquations (seed (s+1) (-1 : K)) (restoredAlternatingProductSpace (s+1)) := by
+  refine common ht _ ?_ _ ?_ (seed_ne_zero _ _)
+  · intro f hf
+    exact (mem_restoredAlternatingProductSpace_iff _ _).mp hf
+  · have hk : 0 < remainingHeights (s+1) (s+1) (0 : Fin (s+1)) := by
+      dsimp [remainingHeights,len]
+      omega
+    exact ((alternating_log_free_iff s _).mpr
+      (Submodule.subset_span ⟨⟨0,hk⟩,rfl⟩)).1
+
+/-- No composition of two nonzero lower-order polynomial Euler operators
+annihilates the series. No restriction is placed on the shift degrees. -/
+def NoFactorization (f : LogSeries K) (r : ℕ) : Prop :=
+  ∀ {e d : ℕ} (Q : Fin (e+1) → K[X]) (P : Fin (d+1) → K[X]),
+    Q ≠ 0 → P ≠ 0 → (∀ j, (Q j).natDegree < r) → (∀ i, (P i).natDegree < r) →
+    applyOperator Q (applyOperator P f) ≠ 0
+
+theorem noFactorization {W : Submodule K (LogSeries K)} {f : LogSeries K}
+    (hf : CommonEquations f W) :
+    NoFactorization f (Module.finrank K W) := by
+  intro e d Q P hn hp hqord hpord he
+  let r := Module.finrank K W
+  have hr : r - 1 < r := by have := hqord 0; dsimp [r]; omega
+  have hP := hf.factor hr Q hn (fun j => Nat.le_sub_one_of_lt (hqord j)) P he
+  obtain ⟨hfd,hb⟩ := dimension_bound hp (m := r - 1)
+    (fun i => Nat.le_sub_one_of_lt (hpord i))
+  exact hr.not_ge ((Submodule.finrank_mono (hf.forward P hP)).trans hb)
+
+theorem ordinary_noFactorization (hs : 0 < s) (ht : Transfers s (1 : K)) :
+    NoFactorization (seed (s+1) (1 : K)) ((s+2)^2/8) := by
+  rw [← restoredProductSpace_finrank (K := K) s]
+  exact noFactorization (ordinary_common hs ht)
+
+theorem alternating_noFactorization (hs : 0 < s) (ht : Transfers s (-1 : K)) :
+    NoFactorization (seed (s+1) (-1 : K)) ((s+1)^2/4) := by
+  rw [← restoredAlternatingProductSpace_finrank (K := K) s]
+  exact noFactorization (alternating_common hs ht)
+
+end
+end BinomialPowerSums.SeedJetCommon
+
+
+-- SOURCE: BinomialPowerSums/SeedJetOrdered.lean
+
+/-!
+# Irreducibility in polynomial Euler normal form over ordered fields
+
+Every nonzero restored logarithmic solution has the same annihilating
+Euler operators. In particular neither seed can satisfy a composition
+of two nonzero operators each of order below the seed order.
+-/
+
+namespace BinomialPowerSums.SeedJetCommon
+
+open Polynomial SeedFactorialContinuation SeedPropagation SeedJetEvaluation
+  SeedScalarProductRankContinuation
+noncomputable section
+
+variable {K : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
+
+theorem ordered_transfers {s : ℕ} (hs : 0 < s) (ε : K) (hε : ε * ε = 1) :
+    Transfers s ε := by
+  intro d H G h hh Q hp hG
+  have hz := h.stable.operatorRow_zero (Pair.grading hs ε) (Pair.normal s ε hε)
+    (0,0) (Pair.detect_nonzero hs hε h hh) Q ((h.operator _ Q).trans hp)
+  rw [← hG.operator,hz,map_zero]
+
+theorem ordered_ordinary (r : ℕ) (hr : 2 ≤ r) :
+    CommonEquations (seed r (1 : K)) (restoredProductSpace r) ∧
+      NoFactorization (seed r (1 : K)) ((r+1)^2/8) := by
+  obtain ⟨s,rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : r ≠ 0)
+  have hs : 0 < s := by omega
+  have ht := ordered_transfers hs (1 : K) (by simp)
+  exact ⟨ordinary_common hs ht,ordinary_noFactorization hs ht⟩
+
+theorem ordered_alternating (r : ℕ) (hr : 2 ≤ r) :
+    CommonEquations (seed r (-1 : K)) (restoredAlternatingProductSpace r) ∧
+      NoFactorization (seed r (-1 : K)) (r^2/4) := by
+  obtain ⟨s,rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : r ≠ 0)
+  have hs : 0 < s := by omega
+  have ht := ordered_transfers hs (-1 : K) (by simp)
+  exact ⟨alternating_common hs ht,alternating_noFactorization hs ht⟩
+
+end
+end BinomialPowerSums.SeedJetCommon
 
 
 -- SOURCE: BinomialPowerSums/CompanionBlocksEuler.lean
@@ -2140,8 +2759,7 @@ theorem combine_term (u : ℕ → ℚ) (m k : ℕ) (hk : k ≤ m) (p : ℚ[X]) :
       ring
     ext n
     rw [hm, PowerSeries.coeff_C_mul, PowerSeries.coeff_X_pow_mul']
-    change PowerSeries.coeff n (PowerSeries.mk _) = _
-    rw [PowerSeries.coeff_mk]
+    simp only [combine, AddMonoidHom.coe_mk, ZeroHom.coe_mk, PowerSeries.coeff_mk]
     by_cases hi : i ≤ n
     · rw [sum_eq_single_of_mem i (mem_range_succ_iff.mpr hi)]
       · simp only [Finsupp.single_eq_same, q, eval_mul, eval_C, eval_comp,
@@ -2172,7 +2790,6 @@ theorem scaled_value (u : ℕ → ℚ) {m : ℕ} (R : Fin (m+1) → F) :
     (mul_ne_zero (pow_ne_zero _ X_ne_zero) hD), d, Q, ?_⟩
   have hp (p : ℚ[X]) : HahnSeries.ofPowerSeries ℤ ℚ (p : Series) = ψ (φ p) :=
     RatFunc.coe_coe p
-  rw [← hQ, map_sum, map_sum, Finset.smul_sum]
   refine sum_congr rfl fun i _ => ?_
   rw [hT, ← Polynomial.coe_X, ← Polynomial.coe_pow, map_mul, map_mul, hp, hp,
     smul_smul, Algebra.smul_def]
@@ -2186,8 +2803,7 @@ theorem scaled_vector {m : ℕ} {u : ℕ → ℚ}
     (x : (formalJetMap (PowerSeries.mk u)).range) :
     ∃ c : F, c ≠ 0 ∧ ∃ (d : ℕ) (Q : Fin (d+1) → ℚ[X]),
       (HahnSeries.ofPowerSeries ℤ ℚ) (PowerSeries.mk (outputs Q u)) = c • x.val := by
-  have hx := x.prop
-  rw [← span_jets_eq_range_of_least hm] at hx
+  have hx := (span_jets_eq_range_of_least hm).ge x.prop
   obtain ⟨a, ha⟩ := (Submodule.mem_span_range_iff_exists_fun F).mp hx
   let R : Fin (m+1) → F := Fin.snoc (α := fun _ => F) a 0
   have he : ∑ i, R i • laurentJet (PowerSeries.mk u) i.val = x.val := by
@@ -2200,200 +2816,156 @@ end
 end BinomialPowerSums.SeedPropagation
 
 
--- SOURCE: BinomialPowerSums/SeedPropagationVector.lean
+-- SOURCE: BinomialPowerSums/SeedPropagationSimple.lean
 
 /-!
-# Horizontal jet columns for actual logarithmic Bessel products
+# Simplicity of the Laurent derivative span from two-way propagation
 
-All pairs of members of the two canonical Bessel bases give horizontal
-columns of the same polynomial system. The holomorphic pair singles
-out the coordinate `(0,0)` at the origin.
+Any nonzero vector of a proper differential submodule scales to a
+nonzero polynomial Euler transform. This transform has differential order
+at most the dimension of the submodule. A common space of logarithmic
+solutions of full rank excludes such an order drop.
 -/
 
-namespace BinomialPowerSums.SeedPropagation.Pair
+namespace BinomialPowerSums.SeedPropagation
 
-open Polynomial Finset SeedFactorialContinuation SeedBesselContinuation
-  SeedBesselBasisContinuation SeedBesselProductContinuation
-
+open PeriodSubquotient RelativePeriodAlgebra DifferentialBound DifferentialEquation
+  HarmonicPeriods CentralBinomialGeometry SeedEulerTransfer SeedFactorialContinuation
+  SeedRestoredTaylorContinuation SeedAlternatingTaylorContinuation
+open scoped LaurentSeries RatFunc HahnSeries PowerSeries
 noncomputable section
-variable {K : Type*} [Field K] {s : ℕ}
+attribute [local instance 2000] Ring.toIntAlgebra
+attribute [local instance] rationalParameter
 
-theorem euler_convolution (f g : LogSeries K) :
-    eulerAction X (convolution f g) =
-      convolution (eulerAction X f) g + convolution f (eulerAction X g) := by
-  funext n
-  simp only [eulerAction, convolution, map_sum, Pi.add_apply, ← sum_add_distrib]
-  refine sum_congr rfl fun ij hij => ?_
-  have he : (n : K) = (ij.1 : K) + (ij.2 : K) := by
-    rw [← Finset.mem_antidiagonal.mp hij, Nat.cast_add]
-  rw [he]
-  simp only [X_comp, action_add, action_C, action_X, derivative_mul, smul_eq_C_mul, map_add]
-  ring
-
-theorem shift_convolution_left (f g : LogSeries K) :
-    convolution (shift 1 f) g = shift 1 (convolution f g) := by
-  funext n
-  cases n with
-  | zero => simp [convolution, shift]
-  | succ n =>
-    rw [convolution, Finset.Nat.sum_antidiagonal_succ]
-    simp [shift, convolution]
-
-theorem shift_convolution_right (f g : LogSeries K) :
-    convolution f (shift 1 g) = shift 1 (convolution f g) := by
-  funext n
-  cases n with
-  | zero => simp [convolution, shift]
-  | succ n =>
-    rw [convolution, Finset.Nat.sum_antidiagonal_succ']
-    simp [shift, convolution]
-
-theorem euler_one (f : LogSeries K) : eulerAction (X^0) f = f := by
-  funext n
-  simp [eulerAction, action]
-
-theorem jet_step {ε : K} {f : LogSeries K} (hf : BesselSolution (s+1) ε f)
-    (a : Fin (s+1)) :
-    eulerAction X (eulerAction (X^a.val) f) =
-      if a+1 = 0 then ε • shift 1 (eulerAction (X^(a+1 : Fin (s+1)).val) f)
-      else eulerAction (X^(a+1 : Fin (s+1)).val) f := by
-  have he : eulerAction X (eulerAction (X^a.val) f) = eulerAction (X^(a.val+1)) f := by
-    funext n
-    rw [eulerAction, eulerAction, eulerAction, pow_succ', mul_comp, action_mul]
-  rw [he]
-  rcases eq_or_lt_of_le (Fin.le_last a) with ha | ha
-  · subst a
-    rw [Fin.last_add_one, if_pos rfl, Fin.val_zero, euler_one, Fin.val_last,
-      (bessel_iff_euler_equation _ _ _).mp hf]
-    funext n
-    simp [shift, smul_ite]
-  · rw [if_neg (Fin.add_one_pos a ha).ne', Fin.val_add_one_of_lt ha]
-
-variable [CharZero K]
-
-/-- A full horizontal column, one for each pair of local basis solutions. -/
-def vector (ε : K) (a b : Fin (s+1)) (i : Index s) : LogSeries K :=
-  convolution (eulerAction (X ^ i.1.val) (basisSeries (s+1) 1 a.val))
-    (eulerAction (X ^ i.2.val) (basisSeries (s+1) ε b.val))
-
-theorem vector_zero (ε : K) (a b : Fin (s+1)) :
-    vector ε a b (0,0) = convolution (basisSeries (s+1) 1 a.val)
-      (basisSeries (s+1) ε b.val) := by
-  simp only [vector, Fin.val_zero, euler_one]
-
-theorem vector_equation (ε : K) (a b : Fin (s+1)) (i : Index s) :
-    eulerAction X (vector ε a b i) =
-      ∑ j, (raise s ε j i • vector ε a b j + wrap s ε j i • shift 1 (vector ε a b j)) := by
-  obtain ⟨u,v⟩ := i
-  rw [column ε (vector ε a b) (fun j => shift 1 (vector ε a b j)) u v]
-  simp only [vector, euler_convolution,
-    jet_step (basisSeries_solution (1 : K) a.isLt), jet_step (basisSeries_solution ε b.isLt)]
-  split_ifs <;> simp only [one_smul, convolution_smul_right,
-    shift_convolution_left, shift_convolution_right]
-
-theorem vector_initial (s : ℕ) (ε : K) (i : Index s) :
-    vector ε 0 0 i 0 = if i = (0,0) then 1 else 0 := by
-  have he (e : K) (j : Fin (s+1)) :
-      eulerAction (X^j.val) (basisSeries (s+1) e 0) 0 =
-      if j = 0 then 1 else 0 := by
-    simp only [eulerAction, Nat.cast_zero, map_zero, add_zero, comp_X,
-      basisSeries_initial, dividedPower_zero, action_X_pow]
-    by_cases hj : j = 0
-    · simp [hj]
-    rw [if_neg hj]
-    exact iterate_derivative_eq_zero (by
-      rw [natDegree_one]
-      exact Nat.pos_of_ne_zero
-        (Fin.val_ne_zero_iff.mpr hj))
-  simp only [vector, convolution, Finset.Nat.antidiagonal_zero, sum_singleton,
-    Fin.val_zero, he, Prod.ext_iff]
-  split_ifs <;> simp_all
-
-end
-end BinomialPowerSums.SeedPropagation.Pair
-
-
--- SOURCE: BinomialPowerSums/SeedSharpPropagation.lean
-
-/-!
-# Every seed equation propagates to the restored product space
-
-After flattening an Euler operator, vanishing on the initial Bessel product
-forces its polynomial jet row to vanish. Apply the same row to every pair
-of Frobenius vectors, then restore the factorials on the image of logarithmic
-differentiation.
--/
-
-namespace BinomialPowerSums.SeedSharp
-
-open Polynomial Companions TensorChains SeedFactorialContinuation SeedBesselBasisContinuation
-  SeedBesselProductContinuation SeedBesselTensorContinuation SeedBesselCompanionContinuation
-  SeedOrdinaryProductRankContinuation SeedAlternatingProductRankContinuation
-  SeedRestoredTaylorContinuation SeedAlternatingTaylorContinuation SeedIndicialBound
-noncomputable section
 set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 600000
+set_option maxHeartbeats 1000000
 
-open SeedPropagation
+local notation "F" => RatFunc ℚ
+local notation "L" => LaurentSeries ℚ
 
-theorem primitive_zero (r : ℕ) (ε : ℚ) :
-    primitive r ε 0 = convolution (basisSeries r 1 0) (basisSeries r ε 0) := by
-  simp [primitive]
+theorem order_in_stable {f : Series} {S : Submodule F (formalJetMap f).range}
+    (hS : (formalDerivativeConnection f).Stable S) [FiniteDimensional F S]
+    (y : (formalJetMap f).range) (hy : y ∈ S) (g : Series)
+    (he : HahnSeries.ofPowerSeries ℤ ℚ g = y.val) :
+    HasRationalOrderAtMost (Module.finrank F S) g := by
+  let k := Module.finrank F S
+  let D := formalDerivativeConnection f
+  have hs (n : ℕ) : (D.deriv^[n]) y ∈ S :=
+    Set.MapsTo.iterate (s := (S : Set _)) (fun v hv => hS v hv) n hy
+  let v (i : Fin (k+1)) : S := ⟨_, hs i.val⟩
+  have hdep : ¬ LinearIndependent F v := by
+    intro h
+    have hh := h.fintype_card_le_finrank
+    rw [Fintype.card_fin] at hh
+    exact Nat.not_succ_le_self k hh
+  obtain ⟨R, hR, i, hi⟩ := Fintype.not_linearIndependent_iff.mp hdep
+  refine ⟨R, ⟨i, hi⟩, ?_⟩
+  let π : S →ₗ[F] L := (formalJetMap f).range.subtype.comp S.subtype
+  have hv (j : Fin (k+1)) : π (v j) = laurentJet g j.val := by
+    have ht (n : ℕ) : ((D.deriv^[n]) y).val = (expansionConnection.deriv^[n]) y.val := by
+      induction n with
+      | zero => rfl
+      | succ n ih =>
+        rw [Function.iterate_succ_apply', Function.iterate_succ_apply', ← ih]
+        rfl
+    change ((D.deriv^[j.val]) y).val = _
+    rw [ht, ← he, expansionConnection_iterate_ofPowerSeries]
+    rfl
+  have hπ := congrArg π hR
+  simp only [map_sum, map_smul, hv, map_zero] at hπ
+  exact hπ
 
-variable {s d : ℕ}
+theorem simple_of_outputs {u : ℕ → ℚ} {m : ℕ}
+    (hm : IsLeast {k | HasRationalOrderAtMost k (PowerSeries.mk u)} m)
+    (hm0 : 0 < m)
+    (hout : ∀ {d : ℕ} (P : Fin (d+1) → Polynomial ℚ) {k : ℕ}, k < m →
+      HasRationalOrderAtMost k (PowerSeries.mk (outputs P u)) → outputs P u = 0) :
+    (formalDerivativeConnection (PowerSeries.mk u)).Simple := by
+  have hdim := finrank_formalJetMap_range_of_least hm
+  have hpos := hm0.trans_eq hdim.symm
+  have hfinite := Module.finite_of_finrank_pos hpos
+  refine ⟨Module.nontrivial_of_finrank_pos hpos, fun S hS => ?_⟩
+  by_cases hb : S = ⊥
+  · exact Or.inl hb
+  right
+  by_contra ht
+  have hk : Module.finrank F S < m := (Submodule.finrank_lt ht).trans_eq hdim
+  obtain ⟨x, hx, hx0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hb
+  obtain ⟨c, hc, d, P, hp⟩ := scaled_vector hm x
+  have hq := hout P hk (order_in_stable hS (c • x) (S.smul_mem c hx) _ hp)
+  have hz : PowerSeries.mk (outputs P u) = 0 := by
+    ext n
+    simp [hq]
+  rw [hz, map_zero] at hp
+  exact smul_ne_zero hc hx0 (Subtype.ext hp.symm)
 
-theorem on_basis (hs : 0 < s) (ε : ℚ) (hε : ε*ε = 1)
-    (Q : Fin (d+1) → ℚ[X]) (h : applyOperator Q (primitive (s+1) ε 0) = 0)
-    (a b : Fin (s+1)) :
-    applyOperator Q (convolution (basisSeries (s+1) 1 a.val)
-      (basisSeries (s+1) ε b.val)) = 0 := by
-  rw [primitive_zero] at h
-  have h0 : applyOperator Q (Pair.vector ε (0 : Fin (s+1)) 0 (0,0)) = 0 := by
-    rw [Pair.vector_zero]
-    exact h
-  rw [← Pair.vector_zero]
-  exact SeedJetEvaluation.propagate (Pair.grading hs ε) (Pair.normal s ε hε)
-    (Pair.vector_equation ε 0 0) (0,0) (Pair.vector_initial s ε) Q h0
-    (Pair.vector_equation ε a b)
+variable {W : Submodule ℚ (LogSeries ℚ)} {u : ℕ → ℚ} {m : ℕ}
 
-theorem on_products (hs : 0 < s) (ε : ℚ) (hε : ε*ε = 1)
-    (Q : Fin (d+1) → ℚ[X]) (h : applyOperator Q (primitive (s+1) ε 0) = 0)
-    (v : Space ℚ (s+1)) :
-    applyOperator Q (productMap (s+1) ε v) = 0 := by
-  change productMap (s+1) ε v ∈ solutionSpace Q
-  rw [productMap_apply]
-  refine Submodule.sum_mem _ (fun a _ => Submodule.sum_mem _ fun b _ => ?_)
-  exact Submodule.smul_mem _ _ (on_basis hs ε hε Q h a b)
+theorem ordinary_simple_of_common (h : CommonEquations (constantSeries u) W)
+    (hr : Module.finrank ℚ W = m)
+    (hm : IsLeast {k | HasRationalOrderAtMost k (PowerSeries.mk u)} m)
+    (hm0 : 0 < m) : (formalDerivativeConnection (PowerSeries.mk u)).Simple := by
+  apply simple_of_outputs hm hm0
+  rintro d P k hk ⟨R, hn, he⟩
+  obtain ⟨e, Q, hQ, hd, ht⟩ := ordinary_of_ne R hn
+  have hs := (ht _).mp he
+  rw [← translate_apply] at hs
+  have hz := h.factor (hk.trans_eq hr.symm) Q hQ hd (translate P) hs
+  rw [translate_apply, ← map_zero constantSeries, constantSeries_injective.eq_iff] at hz
+  exact hz
 
-/-- Propagation for either sign at every exponent at least two. -/
-theorem restored_equation (hs : 0 < s) (ε : ℚ) (hε : ε*ε = 1)
-    (Q : Fin (d+1) → ℚ[X])
-    (h : applyOperator Q (restore (s+1) (primitive (s+1) ε 0)) = 0)
-    (v : Space ℚ (s+1)) :
-    applyOperator Q (restore (s+1) (logDerivative^[s+1] (productMap (s+1) ε v))) = 0 := by
-  apply restored_derivatives_solution
-  apply on_products hs ε hε
-  apply restore_injective (s+1)
-  rw [restore_intertwining,h]
-  funext n
-  simp [restore,eulerAction]
+theorem alternating_simple_of_common (h : CommonEquations (evenInput u) W)
+    (hr : Module.finrank ℚ W = m)
+    (hm : IsLeast {k | HasRationalOrderAtMost k (PowerSeries.mk u)} m)
+    (hm0 : 0 < m) : (formalDerivativeConnection (PowerSeries.mk u)).Simple := by
+  apply simple_of_outputs hm hm0
+  rintro d P k hk ⟨R, hn, he⟩
+  obtain ⟨e, Q, hQ, hd, ht⟩ := alternating_of_ne R hn
+  have hs := (ht _).mp he
+  have hp : applyOperator (translate (double P)) (evenInput u) = evenInput (outputs P u) := by
+    rw [evenInput, translate_apply, double_outputs]
+    rfl
+  rw [← hp] at hs
+  have hz := h.factor (hk.trans_eq hr.symm) Q hQ hd (translate (double P)) hs
+  rw [hp] at hz
+  have hz' := congrArg evenPullback hz
+  rw [evenPullback_evenInput, map_zero, ← map_zero constantSeries, constantSeries_injective.eq_iff] at hz'
+  exact hz'
 
-theorem ordinary_inclusion (hs : 0 < s) (Q : Fin (d+1) → ℚ[X])
-    (h : applyOperator Q (restore (s+1) (primitive (s+1) (1 : ℚ) 0)) = 0) :
-    restoredProductSpace (s+1) ≤ solutionSpace Q := by
-  intro f hf
-  obtain ⟨v,_,rfl⟩ := (mem_restoredProductSpace_iff _ _).mp hf
-  exact restored_equation hs 1 (by norm_num) Q h v
+/-- A horizontal linear equivalence transports simplicity without
+changing the coefficient field. -/
+theorem simple_of_equiv {V W : Type*} [AddCommGroup V] [Module F V]
+    [AddCommGroup W] [Module F W] {D : Connection F V} {E : Connection F W}
+    (e : V ≃ₗ[F] W) (he : D.Horizontal E e.toLinearMap) (h : E.Simple) : D.Simple := by
+  haveI := h.1
+  refine ⟨e.surjective.nontrivial, ?_⟩
+  intro S hS
+  have ht : E.Stable (S.map e.toLinearMap) := by
+    rintro _ ⟨x,hx,rfl⟩
+    exact ⟨_, hS x hx, he x⟩
+  rcases h.2 _ ht with hb | ht'
+  · left
+    apply eq_bot_iff.mpr
+    intro x hx
+    have h0 : e.toLinearMap x ∈ S.map e.toLinearMap := ⟨x,hx,rfl⟩
+    rw [hb, Submodule.mem_bot] at h0
+    exact Submodule.mem_bot.mpr (e.injective (h0.trans (map_zero e).symm))
+  · right
+    apply top_unique
+    intro x _
+    have hx : e.toLinearMap x ∈ S.map e.toLinearMap := ht' ▸ Submodule.mem_top
+    obtain ⟨y, hy, hxy⟩ := hx
+    exact e.injective hxy ▸ hy
 
-theorem alternating_inclusion (hs : 0 < s) (Q : Fin (d+1) → ℚ[X])
-    (h : applyOperator Q (restore (s+1) (primitive (s+1) (-1 : ℚ) 0)) = 0) :
-    restoredAlternatingProductSpace (s+1) ≤ solutionSpace Q := by
-  intro f hf
-  obtain ⟨v,rfl⟩ := (mem_restoredAlternatingProductSpace_iff _ _).mp hf
-  exact restored_equation hs (-1) (by norm_num) Q h v
+theorem minimal_operator_simple {f : Series}
+    (hm : IsLeast {k | HasRationalOrderAtMost k f} m)
+    (hs : (formalDerivativeConnection f).Simple)
+    {R : Fin (m+1) → F} (hR : RationalOperatorAnnihilates R f) (hl : R (Fin.last m) ≠ 0) :
+    (scalarOperatorConnection (differentialCoefficients R)).Simple :=
+  simple_of_equiv (minimalOperatorEquiv hm hR hl) (minimalOperatorEquiv_horizontal hm hR hl) hs
 
 end
-end BinomialPowerSums.SeedSharp
+end BinomialPowerSums.SeedPropagation
 
 
 -- SOURCE: BinomialPowerSums/SeedSharpOrders.lean
@@ -2497,248 +3069,72 @@ end
 end BinomialPowerSums.SeedSharp
 
 
--- SOURCE: BinomialPowerSums/GeometricObstructionIndicialPropagation.lean
-
-/-! # Detection from any nonzero scalar Bessel product
-
-The raising operator applied 2s times carries the distinguished entry
-to the opposite corner with a positive integral multiplicity. Two wrap
-steps send that corner back to the distinguished coordinate and kill
-all other entries. Constant relations are stable under both operations.
-Thus a nonzero distinguished series detects the distinguished coordinate
-of every constant relation, without any normalization of its initial jets.
--/
-
-namespace BinomialPowerSums.SeedPropagation.Pair
-
-open Polynomial Matrix Finset SeedFactorialContinuation SeedJetEvaluation
-noncomputable section
-
-variable {K : Type*} [Field K] {s : ℕ}
-
-private theorem raise_vec (ε : K) (v : Index s → K) (a b : Fin (s+1)) :
-    (raise s ε *ᵥ v) (a,b) =
-      (if a = 0 then 0 else v (a-1,b)) + (if b = 0 then 0 else v (a,b-1)) := by
-  by_cases ha : a = 0 <;> by_cases hb : b = 0 <;>
-    simp [Matrix.mulVec,dotProduct,raise_apply,ha,hb,ite_mul,add_mul,sum_add_distrib]
-
-private theorem wrap_vec (ε : K) (v : Index s → K) (a b : Fin (s+1)) :
-    (wrap s ε *ᵥ v) (a,b) =
-      (if a = 0 then v (a-1,b) else 0) + (if b = 0 then ε * v (a,b-1) else 0) := by
-  by_cases ha : a = 0 <;> by_cases hb : b = 0 <;>
-    simp [Matrix.mulVec,dotProduct,wrap_apply,ha,hb,ite_mul,add_mul,sum_add_distrib]
-
-/-- Exactly the initial scalar coordinate reaches a given index after
-the minimum number of raises. Its multiplicity counts directed paths. -/
-theorem raise_paths (ε : K) (c : Index s → K) (n : ℕ) (a b : Fin (s+1))
-    (h : a.val + b.val = n) :
-    ∃ m : ℕ, 0 < m ∧ ((raise s ε).mulVec^[n] c) (a,b) = (m : K) * c (0,0) := by
-  have hz : (0 : Fin (s+1)).val = 0 := rfl
-  induction n generalizing a b with
-  | zero =>
-    have ha : a = 0 := Fin.ext (by simp; omega)
-    have hb : b = 0 := Fin.ext (by simp; omega)
-    exact ⟨1,one_pos,by simp [ha,hb]⟩
-  | succ n ih =>
-    rw [Function.iterate_succ_apply',raise_vec]
-    by_cases ha : a = 0
-    · have hb : b ≠ 0 := by intro he; simp [ha,he] at h
-      rw [if_pos ha,if_neg hb,zero_add]
-      exact ih a (b-1) (by rw [Fin.val_sub_one_of_ne_zero hb]; omega)
-    by_cases hb : b = 0
-    · rw [if_neg ha,if_pos hb,add_zero]
-      exact ih (a-1) b (by rw [Fin.val_sub_one_of_ne_zero ha]; omega)
-    obtain ⟨m,hm,he⟩ := ih (a-1) b (by rw [Fin.val_sub_one_of_ne_zero ha]; omega)
-    obtain ⟨l,hl,hf⟩ := ih a (b-1) (by rw [Fin.val_sub_one_of_ne_zero hb]; omega)
-    exact ⟨m+l,by omega,by rw [if_neg ha,if_neg hb,he,hf,Nat.cast_add,add_mul]⟩
-
-/-- Two wrap steps extract the opposite corner, even with an arbitrary
-vector in the remaining coordinates. -/
-theorem wrap_twice (hs : 0 < s) (ε : K) (v : Index s → K) :
-    wrap s ε *ᵥ (wrap s ε *ᵥ v) =
-      Pi.single (0,0) (2 * ε * v (Fin.last s,Fin.last s)) := by
-  have hlast : (0 : Fin (s+1)) - 1 = Fin.last s := by
-    apply Fin.ext
-    rw [zero_sub,Fin.coe_neg_one,Fin.val_last]
-  have hn : Fin.last s ≠ 0 := by
-    intro h
-    have he := congrArg Fin.val h
-    simp only [Fin.val_last,Fin.val_zero] at he
-    omega
-  funext ⟨a,b⟩
-  by_cases ha : a = 0 <;> by_cases hb : b = 0
-  · subst a b
-    simp only [wrap_vec,hlast,if_true,if_neg hn,zero_add,add_zero,Pi.single_eq_same]
-    ring
-  · rw [Pi.single_eq_of_ne (by simp [ha,hb])]
-    simp [wrap_vec,ha,hb,hlast,hn]
-  · rw [Pi.single_eq_of_ne (by simp [ha,hb])]
-    simp [wrap_vec,ha,hb,hlast,hn]
-  · rw [Pi.single_eq_of_ne (by simp [ha,hb])]
-    simp [wrap_vec,ha,hb]
-
-variable [LinearOrder K] [IsStrictOrderedRing K] {ε : K} {H : Index s → LogSeries K}
-
-/-- Every horizontal vector with a nonzero scalar entry detects every
-constant relation at the distinguished index. -/
-theorem detect_nonzero (hs : 0 < s) (hε : ε * ε = 1)
-    (h : Horizontal (raise s ε) (wrap s ε) H) (h₀ : H (0,0) ≠ 0)
-    (c : Index s → K) (hc : (fun i => C (c i)) ∈ relations H) : c (0,0) = 0 := by
-  have hrel := h.stable.constant_shifts (grading hs ε) (normal s ε hε)
-  have ha (n : ℕ) : (fun i => C (((raise s ε).mulVec^[n] c) i)) ∈ relations H := by
-    induction n with
-    | zero => exact hc
-    | succ n ih =>
-      rw [Function.iterate_succ_apply']
-      exact (hrel _ ih).1
-  obtain ⟨m,hm,he⟩ := raise_paths ε c (2*s) (Fin.last s) (Fin.last s)
-    (by rw [Fin.val_last,two_mul])
-  have hw := (hrel _ (hrel _ (ha (2*s))).2).2
-  rw [wrap_twice hs,he] at hw
-  let u := 2 * ε * ((m : K) * c (0,0))
-  have hval : u • H (0,0) = 0 := by
-    change (∑ i, act (C ((Pi.single (0,0) u : Index s → K) i)) (H i)) = 0 at hw
-    rw [Finset.sum_eq_single (0,0)] at hw
-    · simpa only [Pi.single_eq_same,act_C] using hw
-    · intro i _ hi
-      simp [Pi.single_eq_of_ne hi]
-    · simp
-  have hε' : ε ≠ 0 := by intro hz; simp [hz] at hε
-  by_contra hne
-  have hu : u ≠ 0 := mul_ne_zero (mul_ne_zero two_ne_zero hε')
-    (mul_ne_zero (Nat.cast_ne_zero.mpr hm.ne') hne)
-  exact h₀ ((smul_eq_zero.mp hval).resolve_left hu)
-
-end
-end BinomialPowerSums.SeedPropagation.Pair
-
-
--- SOURCE: BinomialPowerSums/SeedSharpReverse.lean
+-- SOURCE: BinomialPowerSums/SeedPropagationSeeds.lean
 
 /-!
-# The same annihilator for every nonzero restored solution
+# Simplicity of every rational seed differential module
 
-Given a nonzero restored product in the kernel, flatten the operator and
-apply the detection theorem to a linear combination of Bessel vectors.
-This gives the equation on the entire restored image, including the seed.
+For both signs and every exponent at least two the actual Laurent
+derivative module and the quotient by any minimal differential equation
+are simple over the original rational function field. The alternating
+statement concerns the normalized seed, before quadratic substitution.
 -/
 
-namespace BinomialPowerSums.SeedSharp
+namespace BinomialPowerSums.SeedPropagation
 
-open Polynomial Companions TensorChains SeedFactorialContinuation SeedBesselBasisContinuation
-  SeedBesselProductContinuation SeedBesselTensorContinuation SeedBesselCompanionContinuation
-  SeedOrdinaryProductRankContinuation SeedAlternatingProductRankContinuation
-  SeedRestoredTaylorContinuation SeedAlternatingTaylorContinuation SeedIndicialBound
+open SeedSharp SeedEulerTransfer SeedOrdinaryProductRankContinuation
+  SeedAlternatingProductRankContinuation SeedRestoredTaylorContinuation
+  HarmonicPeriods DifferentialBound DifferentialEquation RelativePeriodAlgebra
+
+open scoped LaurentSeries RatFunc PowerSeries
+attribute [local instance 2000] Ring.toIntAlgebra
+attribute [local instance] rationalParameter
 noncomputable section
 set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 600000
 
-open SeedJetEvaluation SeedPropagation SeedLowerImageContinuation SeedChainKernelContinuation
-
-variable {s d : ℕ}
-
-theorem horizontal_sum {ι α : Type*} [Fintype ι] [Fintype α]
-    {A B : Matrix ι ι ℚ} (c : α → ℚ) (H : α → ι → LogSeries ℚ)
-    (h : ∀ a, Horizontal A B (H a)) :
-    Horizontal A B (fun i => ∑ a, c a • H a i) := by
-  intro i
-  change delta (∑ a, c a • H a i) =
-    ∑ j, (A j i • (∑ a, c a • H a j) + B j i • move (∑ a, c a • H a j))
-  have he (a : α) : delta (H a i) = ∑ j, (A j i • H a j + B j i • move (H a j)) :=
-    h a i
-  rw [map_sum]
-  simp only [map_smul,he,Finset.smul_sum,smul_add,map_sum]
-  rw [Finset.sum_comm]
-  apply Finset.sum_congr rfl
-  intro j _
-  rw [← Finset.sum_add_distrib]
-  apply Finset.sum_congr rfl
-  intro a _
-  rw [smul_comm (c a) (A j i),smul_comm (c a) (B j i)]
-
-theorem vector_of_product (ε : ℚ) (v : Space ℚ (s+1)) :
-    ∃ H : Pair.Index s → LogSeries ℚ,
-      Horizontal (Pair.raise s ε) (Pair.wrap s ε) H ∧ H (0,0) = productMap (s+1) ε v := by
-  let F (a : Fin (s+1)) (i : Pair.Index s) := ∑ b, v a b • Pair.vector ε a b i
-  have hF (a) : Horizontal (Pair.raise s ε) (Pair.wrap s ε) (F a) :=
-    horizontal_sum (v a) (Pair.vector ε a) (Pair.vector_equation ε a)
-  refine ⟨_,horizontal_sum (fun _ => 1) F hF,?_⟩
-  simp only [one_smul,F,Pair.vector_zero,productMap_apply]
-
-theorem reverse_product (hs : 0 < s) (ε : ℚ) (hε : ε*ε = 1)
-    (P : Fin (d+1) → ℚ[X]) (v : Space ℚ (s+1))
-    (hne : restore (s+1) (productMap (s+1) ε v) ≠ 0)
-    (hp : applyOperator P (restore (s+1) (productMap (s+1) ε v)) = 0) :
-    applyOperator (flatten (s+1) P) (primitive (s+1) ε 0) = 0 := by
-  obtain ⟨H,hH,he⟩ := vector_of_product ε v
-  have hn : H (0,0) ≠ 0 := by
-    intro hz
-    apply hne
-    rw [← he,hz]
-    funext n
-    simp [restore]
-  have hflat : applyOperator (flatten (s+1) P) (H (0,0)) = 0 := by
-    apply restore_injective (s+1)
-    rw [he,restore_intertwining,hp]
-    funext n
-    simp [restore,eulerAction]
-  have hz := hH.stable.operatorRow_zero (Pair.grading hs ε) (Pair.normal s ε hε)
-    (0,0) (Pair.detect_nonzero hs hε hH hn) (flatten (s+1) P)
-    ((hH.operator _ _).trans hflat)
-  have h0 : Horizontal (Pair.raise s ε) (Pair.wrap s ε)
-      (Pair.vector ε (0 : Fin (s+1)) 0) := Pair.vector_equation ε 0 0
-  have h := h0.operator (0,0) (flatten (s+1) P)
-  rw [hz,map_zero,Pair.vector_zero] at h
-  rw [primitive_zero]
-  exact h.symm
-
-theorem reverse_equation (hs : 0 < s) (ε : ℚ) (hε : ε*ε = 1)
-    (P : Fin (d+1) → ℚ[X]) (v : Space ℚ (s+1))
-    (hne : restore (s+1) (logDerivative^[s+1] (productMap (s+1) ε v)) ≠ 0)
-    (hp : applyOperator P (restore (s+1)
-      (logDerivative^[s+1] (productMap (s+1) ε v))) = 0)
-    (u : Space ℚ (s+1)) :
-    applyOperator P (restore (s+1) (logDerivative^[s+1] (productMap (s+1) ε u))) = 0 := by
-  rw [productMap_iterate] at hne hp
-  exact restored_derivatives_solution _ _ _ (on_products hs ε hε _
-    (reverse_product hs ε hε P _ hne hp) u)
-
-theorem ordinary_reverse {r : ℕ} (hr : 2 ≤ r) {d : ℕ}
-    (P : Fin (d+1) → ℚ[X]) (w : LogSeries ℚ)
-    (hw : w ∈ restoredProductSpace r) (hne : w ≠ 0) (hp : applyOperator P w = 0) :
-    applyOperator P (restore r (primitive r 1 0)) = 0 := by
+theorem ordinary_common (r : ℕ) (hr : 2 ≤ r) :
+    CommonEquations (constantSeries (fun n => (ordinary r n : ℚ))) (restoredProductSpace r) := by
+  rw [ordinary_input]
   obtain ⟨s,rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : r ≠ 0)
-  obtain ⟨v,_,rfl⟩ := (mem_restoredProductSpace_iff _ _).mp hw
-  have hk : 0 < symmetricRemaining (s+1) (s+1) (0 : Fin (s+1)) := by
-    simp [symmetricRemaining,len]
-    omega
-  have ht := ((ordinary_log_free_iff s _).mpr
-    (Submodule.subset_span (Set.mem_range_self
-      (⟨0,hk⟩ : OrdinaryBottom (s+1))))).1
-  obtain ⟨u,_,hu⟩ := (mem_restoredProductSpace_iff _ _).mp ht
-  have h := reverse_equation (s := s) (by omega) 1 (by norm_num) P v hne hp u
-  rw [hu] at h
-  exact h
+  exact ⟨fun P => ordinary_inclusion (by omega : 0 < s) P, fun P => ordinary_reverse hr P⟩
 
-theorem alternating_reverse {r : ℕ} (hr : 2 ≤ r) {d : ℕ}
-    (P : Fin (d+1) → ℚ[X]) (w : LogSeries ℚ)
-    (hw : w ∈ restoredAlternatingProductSpace r) (hne : w ≠ 0) (hp : applyOperator P w = 0) :
-    applyOperator P (restore r (primitive r (-1) 0)) = 0 := by
+theorem alternating_common (r : ℕ) (hr : 2 ≤ r) :
+    CommonEquations (evenInput (fun n => (alternating r n : ℚ)))
+      (restoredAlternatingProductSpace r) := by
+  rw [alternating_input]
   obtain ⟨s,rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : r ≠ 0)
-  obtain ⟨v,rfl⟩ := (mem_restoredAlternatingProductSpace_iff _ _).mp hw
-  have hk : 0 < remainingHeights (s+1) (s+1) (0 : Fin (s+1)) := by
-    dsimp [remainingHeights,len]
-    omega
-  have ht := ((alternating_log_free_iff s _).mpr
-    (Submodule.subset_span (Set.mem_range_self
-      (⟨0,hk⟩ : AlternatingBottom (s+1))))).1
-  obtain ⟨u,hu⟩ := (mem_restoredAlternatingProductSpace_iff _ _).mp ht
-  have h := reverse_equation (s := s) (by omega) (-1) (by norm_num) P v hne hp u
-  rw [hu] at h
-  exact h
+  exact ⟨fun P => alternating_inclusion (by omega : 0 < s) P, fun P => alternating_reverse hr P⟩
+
+/-- The actual ordinary Laurent derivative module is simple over ℚ(z). -/
+theorem ordinary_simple (r : ℕ) (hr : 2 ≤ r) :
+    (formalDerivativeConnection (primary r)).Simple := by
+  obtain ⟨s,rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : r ≠ 0)
+  apply ordinary_simple_of_common (ordinary_common (s+1) hr)
+    (restoredProductSpace_finrank s) (ordinary_least (s+1) hr)
+  exact Nat.div_pos (by nlinarith) (by decide)
+
+/-- The normalized alternating Laurent derivative module is simple over ℚ(z). -/
+theorem alternating_simple (r : ℕ) (hr : 2 ≤ r) :
+    (formalDerivativeConnection (signedPrimary r)).Simple := by
+  obtain ⟨s,rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : r ≠ 0)
+  apply alternating_simple_of_common (alternating_common (s+1) hr)
+    (restoredAlternatingProductSpace_finrank s) (alternating_least (s+1) hr)
+  exact Nat.div_pos (by nlinarith) (by decide)
+
+theorem ordinary_quotient_simple (r : ℕ) (hr : 2 ≤ r)
+    (R : Fin ((r+1)^2/8+1) → RatFunc ℚ) (hR : RationalOperatorAnnihilates R (primary r))
+    (hl : R (Fin.last _) ≠ 0) :
+    (scalarOperatorConnection (differentialCoefficients R)).Simple :=
+  minimal_operator_simple (ordinary_least r hr) (ordinary_simple r hr) hR hl
+
+theorem alternating_quotient_simple (r : ℕ) (hr : 2 ≤ r)
+    (R : Fin (r^2/4+1) → RatFunc ℚ) (hR : RationalOperatorAnnihilates R (signedPrimary r))
+    (hl : R (Fin.last _) ≠ 0) :
+    (scalarOperatorConnection (differentialCoefficients R)).Simple :=
+  minimal_operator_simple (alternating_least r hr) (alternating_simple r hr) hR hl
 
 end
-end BinomialPowerSums.SeedSharp
+end BinomialPowerSums.SeedPropagation
 
 
 -- SOURCE: BinomialPowerSums/SeedSharpTaylor.lean
@@ -2863,6 +3259,115 @@ theorem alternating_seedSolutionSpan {r : ℕ} (hr : 2 ≤ r)
   intro u
   rw [alternating_formal_solutions (s := s) (by omega) R hne hann hm]
   exact pad_iff (by omega) (by omega) (alternatingCompanion (s+1)) u
+
+end
+end BinomialPowerSums.SeedSharp
+
+
+-- SOURCE: BinomialPowerSums/SeedSharpRepresentatives.lean
+
+/-!
+# Exact orders for every rational representative
+
+A single least recurrence with complex rational-function coefficients
+may be chosen arbitrarily. The exact expansion records the polynomial
+of finite changes, including all exceptional indices. The order jump is
+determined by this polynomial and the last nonzero companion coefficient.
+-/
+
+namespace BinomialPowerSums.SeedSharp
+
+open DifferentialBound DifferentialEquation Polynomial Companions FactorCriterion Filter
+open scoped LaurentSeries RatFunc Classical
+noncomputable section
+attribute [local instance 2000] Ring.toIntAlgebra
+set_option backward.isDefEq.respectTransparency false
+set_option maxHeartbeats 500000
+
+def Canonical {q : ℕ} (p : (Fin q → ℚ) × ℚ[X]) (b : ℕ) : Prop :=
+  p.2 = 0 ∧ ∀ j, p.1 j ≠ 0 → j.val ≤ b
+
+theorem canonical_iff {q : ℕ} {p : (Fin q → ℚ) × ℚ[X]} {J : Fin q}
+    (hJ : p.1 J ≠ 0) (hm : ∀ j, p.1 j ≠ 0 → j.val ≤ J.val) (b : ℕ) :
+    Canonical p b ↔ p.2 = 0 ∧ J.val ≤ b :=
+  ⟨fun h => ⟨h.1,h.2 J hJ⟩,fun h => ⟨h.1,fun j hj => (hm j hj).trans h.2⟩⟩
+
+theorem output_criterion {q m b : ℕ} {A : Fin q → ℕ → ℚ} {u : ℕ → ℚ}
+    {f : Series} {L : Fin (m+1) → RatFunc ℚ} {z : RatFunc ℚ}
+    (h : InhomogeneousFormula f (PowerSeries.mk u) m L z)
+    (hs : SeedSolutionSpan A L b) (hu : ∃! p, ExactExpansion A u p)
+    {p : (Fin q → ℚ) × ℚ[X]} (hp : ExactExpansion A u p) :
+    z = 0 ↔ Canonical p b := by
+  constructor
+  · intro hz
+    obtain ⟨c,hc,he⟩ := (hs u).mp (h.homogeneous hz).2
+    have hpc : p = (c,0) := hu.unique hp (by intro n; simpa using he n)
+    rw [hpc]
+    exact ⟨rfl,hc⟩
+  · rintro ⟨h0,hb⟩
+    have he : operatorValue L (PowerSeries.mk u) = 0 := by
+      apply (hs u).mpr
+      exact ⟨p.1,hb,fun n => by simpa [h0] using hp n⟩
+    exact (map_eq_zero_iff _ (algebraMap (RatFunc ℚ) (LaurentSeries ℚ)).injective).mp
+      (h.residual.symm.trans he)
+
+/-- Includes existence and uniqueness of the complete expansion.
+The same seed operator gives the rational output on the representative. -/
+def RepresentativeResult {q : ℕ} (A : Fin q → ℕ → ℚ) (u : ℕ → ℚ)
+    (f : Series) (m b : ℕ) : Prop :=
+  (∃! p, ExactExpansion A u p) ∧
+  ∃ (L : Fin (m+1) → RatFunc ℚ) (z : RatFunc ℚ),
+    InhomogeneousFormula f (PowerSeries.mk u) m L z ∧
+    ∀ p, ExactExpansion A u p →
+      (z = 0 ↔ Canonical p b) ∧
+      IsLeast {k | HasRationalOrderAtMost k (PowerSeries.mk u)}
+        (if Canonical p b then m else m+1) ∧
+      IsLeast {k | HasComplexOrderAtMost k (PowerSeries.mk u)}
+        (if Canonical p b then m else m+1)
+
+theorem representative_result {q m b : ℕ} {A : Fin q → ℕ → ℚ} {u : ℕ → ℚ}
+    {f : Series} {L : Fin (m+1) → RatFunc ℚ} {z : RatFunc ℚ}
+    (h : InhomogeneousFormula f (PowerSeries.mk u) m L z)
+    (hs : SeedSolutionSpan A L b) (hu : ∃! p, ExactExpansion A u p) :
+    RepresentativeResult A u f m b := by
+  refine ⟨hu,L,z,h,?_⟩
+  intro p hp
+  have iff0 := output_criterion h hs hu hp
+  refine ⟨iff0,?_⟩
+  rw [least_complex_order_iff,and_self]
+  split_ifs with hc
+  · exact (h.homogeneous (iff0.mpr hc)).1
+  · exact (h.inhomogeneous (mt iff0.mp hc)).1
+
+/-- The ordinary order dichotomy for every nonzero rational recurrence germ. -/
+theorem ordinary_representative {r d : ℕ} (hr : 2 ≤ r)
+    (Q : Fin (d+1) → RatFunc ℂ) (hl : Q (Fin.last d) ≠ 0)
+    (hm : HasLeastRecurrenceOrder (fun n => (ordinary r n : ℂ)) d)
+    (hf : Ann Q (fun n => (ordinary r n : ℂ)))
+    (u : ℕ → ℚ) (hu : Ann Q (fun n => (u n : ℂ))) (hn : ¬∀ᶠ n in atTop, u n = 0) :
+    RepresentativeResult (fun j : Fin ((r+1)/2) => ordinaryCompanion r j.val)
+      u (primary r) ((r+1)^2/8) ((r-2)/4) := by
+  obtain ⟨m,L,z,h⟩ := ordinary_inhomogeneous_formula hr Q hl hm hf u hu hn
+  have he := h.seedOrder.unique (ordinary_least r hr)
+  have hs := ordinary_seedSolutionSpan hr L
+    ⟨_,h.seedMonic.trans_ne one_ne_zero⟩ h.seedEquation he
+  rw [← he]
+  exact representative_result h hs (ordinary_exactExpansion hr Q hl hm hf u hu)
+
+/-- The alternating order dichotomy for every nonzero rational recurrence germ. -/
+theorem alternating_representative {r d : ℕ} (hr : 2 ≤ r)
+    (Q : Fin (d+1) → RatFunc ℂ) (hl : Q (Fin.last d) ≠ 0)
+    (hm : HasLeastRecurrenceOrder (fun n => (alternating r n : ℂ)) d)
+    (hf : Ann Q (fun n => (alternating r n : ℂ)))
+    (u : ℕ → ℚ) (hu : Ann Q (fun n => (u n : ℂ))) (hn : ¬∀ᶠ n in atTop, u n = 0) :
+    RepresentativeResult (fun j : Fin (r/2) => alternatingCompanion r j.val)
+      u (signedPrimary r) (r^2/4) ((r-2)/4) := by
+  obtain ⟨m,L,z,h⟩ := alternating_inhomogeneous_formula hr Q hl hm hf u hu hn
+  have he := h.seedOrder.unique (alternating_least r hr)
+  have hs := alternating_seedSolutionSpan hr L
+    ⟨_,h.seedMonic.trans_ne one_ne_zero⟩ h.seedEquation he
+  rw [← he]
+  exact representative_result h hs (alternating_exactExpansion hr Q hl hm hf u hu)
 
 end
 end BinomialPowerSums.SeedSharp

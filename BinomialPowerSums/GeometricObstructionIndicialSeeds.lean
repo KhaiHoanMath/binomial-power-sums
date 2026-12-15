@@ -109,7 +109,7 @@ theorem alternating_indicial {r : ℕ} (hr : 2 ≤ r)
     rw [mul_comp,C_comp,X_comp,← mul_assoc,← map_mul]
     norm_num
   simp only [comp_assoc,hx,comp_X,mul_comp,pow_comp,X_comp,mul_pow] at hc
-  rw [Nat.add_sub_cancel,hc]
+  rw [Nat.succ_sub_one,hc]
   exact dvd_mul_of_dvd_left (dvd_mul_left _ _) _
 
 end

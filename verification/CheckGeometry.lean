@@ -2487,7 +2487,8 @@ theorem euler_convolution (f g : LogSeries K) :
   simp only [eulerAction, convolution, map_sum, Pi.add_apply, ← sum_add_distrib]
   refine sum_congr rfl fun ij hij => ?_
   have he : (n : K) = (ij.1 : K) + (ij.2 : K) := by
-    rw [← Finset.mem_antidiagonal.mp hij, Nat.cast_add]
+    have hadd : ij.1 + ij.2 = n := by simpa using hij
+    rw [← hadd, Nat.cast_add]
   rw [he]
   simp only [X_comp, action_add, action_C, action_X, derivative_mul, smul_eq_C_mul, map_add]
   ring
@@ -3118,7 +3119,7 @@ theorem alternating_indicial {r : ℕ} (hr : 2 ≤ r)
     rw [mul_comp,C_comp,X_comp,← mul_assoc,← map_mul]
     norm_num
   simp only [comp_assoc,hx,comp_X,mul_comp,pow_comp,X_comp,mul_pow] at hc
-  rw [Nat.add_sub_cancel,hc]
+  rw [Nat.succ_sub_one,hc]
   exact dvd_mul_of_dvd_left (dvd_mul_left _ _) _
 
 end
@@ -3158,18 +3159,18 @@ private theorem realization_C (a : L) : realization (C a) = coefficient a :=
 
 private theorem realization_X : realization X = logarithm := RatFunc.algebraMap_X
 
-private theorem realization_scalar (a : QK) :
+theorem realization_scalar (a : QK) :
     realization (algebraMap QK L[X] a) = algebraMap QK LogField a := by
   rw [Polynomial.algebraMap_apply,realization_C]
   rfl
 
-private theorem realization_derivative (p : L[X]) :
+theorem realization_derivative (p : L[X]) :
     realization (Differential.implicitDeriv (C x⁻¹) p) = logDerivative (realization p) :=
   (FormalLog.derivative_polynomial L x⁻¹ p).symm
 
 /-- The coefficientwise logarithmic derivative defines a connection before
 passing to the field of rational functions in the logarithm. -/
-private def polynomialConnection : Connection QK L[X] where
+def polynomialConnection : Connection QK L[X] where
   deriv := (Differential.implicitDeriv (C x⁻¹)).toAddMonoidHom
   leibniz a p := by
     change Differential.implicitDeriv (C x⁻¹) (a • p) =
@@ -3286,6 +3287,7 @@ open DifferentialBound DifferentialEquation HarmonicPeriods FrobeniusVariations 
 open scoped Differential PowerSeries LaurentSeries RatFunc Polynomial
 noncomputable section
 attribute [local instance 2000] Ring.toIntAlgebra
+attribute [local instance 2000] Semiring.toNatAlgebra AddCommMonoid.nat_isScalarTower
 attribute [local instance] rationalParameter baseAlgebra
 set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 3000000
@@ -3333,6 +3335,7 @@ private theorem quartic_equation
     map_one,map_mul,map_pow,map_ofNat,map_add,map_sub,map_neg,RatFunc.algebraMap_X,
     Function.iterate_succ_apply',Function.iterate_zero_apply,euler,D.leibniz,
     show Differential.deriv z = 1 from rationalParameter_X,one_smul]
+  trace_state
   module
 
 /-- A lattice realizing the least normalized origin bound of the
@@ -3361,6 +3364,7 @@ private theorem fifth_equation
   simp [Fin.sum_univ_succ,FifthFrobenius.rationalOperator,FifthLocal.ordinaryPolynomials,
     fifthLeading,fifthTail,Function.iterate_succ_apply',euler,D.leibniz,
     show Differential.deriv z = 1 from rationalParameter_X]
+  trace_state
   module
 
 /-- Exact least normalized origin bound of the ordinary fifth power. -/

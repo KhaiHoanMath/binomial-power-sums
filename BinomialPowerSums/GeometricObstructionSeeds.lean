@@ -32,18 +32,18 @@ private theorem realization_C (a : L) : realization (C a) = coefficient a :=
 
 private theorem realization_X : realization X = logarithm := RatFunc.algebraMap_X
 
-private theorem realization_scalar (a : QK) :
+theorem realization_scalar (a : QK) :
     realization (algebraMap QK L[X] a) = algebraMap QK LogField a := by
   rw [Polynomial.algebraMap_apply,realization_C]
   rfl
 
-private theorem realization_derivative (p : L[X]) :
+theorem realization_derivative (p : L[X]) :
     realization (Differential.implicitDeriv (C x⁻¹) p) = logDerivative (realization p) :=
   (FormalLog.derivative_polynomial L x⁻¹ p).symm
 
 /-- The coefficientwise logarithmic derivative defines a connection before
 passing to the field of rational functions in the logarithm. -/
-private def polynomialConnection : Connection QK L[X] where
+def polynomialConnection : Connection QK L[X] where
   deriv := (Differential.implicitDeriv (C x⁻¹)).toAddMonoidHom
   leibniz a p := by
     change Differential.implicitDeriv (C x⁻¹) (a • p) =

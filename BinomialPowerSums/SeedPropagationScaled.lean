@@ -71,8 +71,7 @@ theorem combine_term (u : ℕ → ℚ) (m k : ℕ) (hk : k ≤ m) (p : ℚ[X]) :
       ring
     ext n
     rw [hm, PowerSeries.coeff_C_mul, PowerSeries.coeff_X_pow_mul']
-    change PowerSeries.coeff n (PowerSeries.mk _) = _
-    rw [PowerSeries.coeff_mk]
+    simp only [combine, AddMonoidHom.coe_mk, ZeroHom.coe_mk, PowerSeries.coeff_mk]
     by_cases hi : i ≤ n
     · rw [sum_eq_single_of_mem i (mem_range_succ_iff.mpr hi)]
       · simp only [Finsupp.single_eq_same, q, eval_mul, eval_C, eval_comp,
@@ -103,7 +102,6 @@ theorem scaled_value (u : ℕ → ℚ) {m : ℕ} (R : Fin (m+1) → F) :
     (mul_ne_zero (pow_ne_zero _ X_ne_zero) hD), d, Q, ?_⟩
   have hp (p : ℚ[X]) : HahnSeries.ofPowerSeries ℤ ℚ (p : Series) = ψ (φ p) :=
     RatFunc.coe_coe p
-  rw [← hQ, map_sum, map_sum, Finset.smul_sum]
   refine sum_congr rfl fun i _ => ?_
   rw [hT, ← Polynomial.coe_X, ← Polynomial.coe_pow, map_mul, map_mul, hp, hp,
     smul_smul, Algebra.smul_def]
@@ -117,8 +115,7 @@ theorem scaled_vector {m : ℕ} {u : ℕ → ℚ}
     (x : (formalJetMap (PowerSeries.mk u)).range) :
     ∃ c : F, c ≠ 0 ∧ ∃ (d : ℕ) (Q : Fin (d+1) → ℚ[X]),
       (HahnSeries.ofPowerSeries ℤ ℚ) (PowerSeries.mk (outputs Q u)) = c • x.val := by
-  have hx := x.prop
-  rw [← span_jets_eq_range_of_least hm] at hx
+  have hx := (span_jets_eq_range_of_least hm).ge x.prop
   obtain ⟨a, ha⟩ := (Submodule.mem_span_range_iff_exists_fun F).mp hx
   let R : Fin (m+1) → F := Fin.snoc (α := fun _ => F) a 0
   have he : ∑ i, R i • laurentJet (PowerSeries.mk u) i.val = x.val := by

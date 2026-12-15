@@ -3,8 +3,10 @@ import BinomialPowerSums.CompanionBlocksDirections
 import BinomialPowerSums.CompanionBlocksEuler
 import BinomialPowerSums.CompanionBlocksInfinite
 import BinomialPowerSums.CompanionBlocksMixed
+import BinomialPowerSums.CompanionBlocksRotating
 import BinomialPowerSums.CompanionBlocksSignedBatches
 import BinomialPowerSums.CompanionBlocksSignedExtension
+import BinomialPowerSums.CompanionBlocksSignedInfinite
 import BinomialPowerSums.CompanionBlocksSignedPairs
 import BinomialPowerSums.CompanionBlocksSignedTower
 import BinomialPowerSums.CompanionBlocksStage
@@ -23,7 +25,9 @@ import BinomialPowerSums.GeometricObstructionSharp
 import BinomialPowerSums.QuarticFifthMixtureTower
 import BinomialPowerSums.QuarticFifthMixtures
 import BinomialPowerSums.QuarticFifthSpans
+import BinomialPowerSums.SeedJetCommon
 import BinomialPowerSums.SeedJetEvaluation
+import BinomialPowerSums.SeedJetOrdered
 import BinomialPowerSums.SeedJetRelations
 import BinomialPowerSums.SeedPropagationCyclic
 import BinomialPowerSums.SeedPropagationFactors
@@ -35,10 +39,13 @@ import BinomialPowerSums.SeedPropagationNormal
 import BinomialPowerSums.SeedPropagationOperator
 import BinomialPowerSums.SeedPropagationPair
 import BinomialPowerSums.SeedPropagationScaled
+import BinomialPowerSums.SeedPropagationSeeds
+import BinomialPowerSums.SeedPropagationSimple
 import BinomialPowerSums.SeedPropagationTensor
 import BinomialPowerSums.SeedPropagationVector
 import BinomialPowerSums.SeedSharpOrders
 import BinomialPowerSums.SeedSharpPropagation
+import BinomialPowerSums.SeedSharpRepresentatives
 import BinomialPowerSums.SeedSharpReverse
 import BinomialPowerSums.SeedSharpTaylor
 import BinomialPowerSums.FifthCompanionRelativeOrbit
@@ -468,8 +475,10 @@ run_cmd do
     `BinomialPowerSums.CompanionBlocksEuler,
     `BinomialPowerSums.CompanionBlocksInfinite,
     `BinomialPowerSums.CompanionBlocksMixed,
+    `BinomialPowerSums.CompanionBlocksRotating,
     `BinomialPowerSums.CompanionBlocksSignedBatches,
     `BinomialPowerSums.CompanionBlocksSignedExtension,
+    `BinomialPowerSums.CompanionBlocksSignedInfinite,
     `BinomialPowerSums.CompanionBlocksSignedPairs,
     `BinomialPowerSums.CompanionBlocksSignedTower,
     `BinomialPowerSums.CompanionBlocksStage,
@@ -488,7 +497,9 @@ run_cmd do
     `BinomialPowerSums.QuarticFifthMixtureTower,
     `BinomialPowerSums.QuarticFifthMixtures,
     `BinomialPowerSums.QuarticFifthSpans,
+    `BinomialPowerSums.SeedJetCommon,
     `BinomialPowerSums.SeedJetEvaluation,
+    `BinomialPowerSums.SeedJetOrdered,
     `BinomialPowerSums.SeedJetRelations,
     `BinomialPowerSums.SeedPropagationCyclic,
     `BinomialPowerSums.SeedPropagationFactors,
@@ -500,10 +511,13 @@ run_cmd do
     `BinomialPowerSums.SeedPropagationOperator,
     `BinomialPowerSums.SeedPropagationPair,
     `BinomialPowerSums.SeedPropagationScaled,
+    `BinomialPowerSums.SeedPropagationSeeds,
+    `BinomialPowerSums.SeedPropagationSimple,
     `BinomialPowerSums.SeedPropagationTensor,
     `BinomialPowerSums.SeedPropagationVector,
     `BinomialPowerSums.SeedSharpOrders,
     `BinomialPowerSums.SeedSharpPropagation,
+    `BinomialPowerSums.SeedSharpRepresentatives,
     `BinomialPowerSums.SeedSharpReverse,
     `BinomialPowerSums.SeedSharpTaylor,
 

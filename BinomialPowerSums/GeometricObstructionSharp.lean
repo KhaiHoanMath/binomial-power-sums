@@ -14,6 +14,7 @@ open DifferentialBound DifferentialEquation HarmonicPeriods FrobeniusVariations 
 open scoped Differential PowerSeries LaurentSeries RatFunc Polynomial
 noncomputable section
 attribute [local instance 2000] Ring.toIntAlgebra
+attribute [local instance 2000] Semiring.toNatAlgebra AddCommMonoid.nat_isScalarTower
 attribute [local instance] rationalParameter baseAlgebra
 set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 3000000
@@ -61,6 +62,7 @@ private theorem quartic_equation
     map_one,map_mul,map_pow,map_ofNat,map_add,map_sub,map_neg,RatFunc.algebraMap_X,
     Function.iterate_succ_apply',Function.iterate_zero_apply,euler,D.leibniz,
     show Differential.deriv z = 1 from rationalParameter_X,one_smul]
+  trace_state
   module
 
 /-- A lattice realizing the least normalized origin bound of the
@@ -89,6 +91,7 @@ private theorem fifth_equation
   simp [Fin.sum_univ_succ,FifthFrobenius.rationalOperator,FifthLocal.ordinaryPolynomials,
     fifthLeading,fifthTail,Function.iterate_succ_apply',euler,D.leibniz,
     show Differential.deriv z = 1 from rationalParameter_X]
+  trace_state
   module
 
 /-- Exact least normalized origin bound of the ordinary fifth power. -/

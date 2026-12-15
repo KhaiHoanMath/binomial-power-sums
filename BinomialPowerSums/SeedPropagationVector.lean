@@ -24,7 +24,8 @@ theorem euler_convolution (f g : LogSeries K) :
   simp only [eulerAction, convolution, map_sum, Pi.add_apply, ← sum_add_distrib]
   refine sum_congr rfl fun ij hij => ?_
   have he : (n : K) = (ij.1 : K) + (ij.2 : K) := by
-    rw [← Finset.mem_antidiagonal.mp hij, Nat.cast_add]
+    have hadd : ij.1 + ij.2 = n := by simpa using hij
+    rw [← hadd, Nat.cast_add]
   rw [he]
   simp only [X_comp, action_add, action_C, action_X, derivative_mul, smul_eq_C_mul, map_add]
   ring

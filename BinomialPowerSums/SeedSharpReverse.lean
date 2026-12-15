@@ -23,8 +23,8 @@ open SeedJetEvaluation SeedPropagation SeedLowerImageContinuation SeedChainKerne
 
 variable {s d : ℕ}
 
-theorem horizontal_sum {ι α : Type*} [Fintype ι] [Fintype α]
-    {A B : Matrix ι ι ℚ} (c : α → ℚ) (H : α → ι → LogSeries ℚ)
+theorem horizontal_sum {K : Type*} [Field K] {ι α : Type*} [Fintype ι] [Fintype α]
+    {A B : Matrix ι ι K} (c : α → K) (H : α → ι → LogSeries K)
     (h : ∀ a, Horizontal A B (H a)) :
     Horizontal A B (fun i => ∑ a, c a • H a i) := by
   intro i
@@ -42,8 +42,8 @@ theorem horizontal_sum {ι α : Type*} [Fintype ι] [Fintype α]
   intro a _
   rw [smul_comm (c a) (A j i),smul_comm (c a) (B j i)]
 
-theorem vector_of_product (ε : ℚ) (v : Space ℚ (s+1)) :
-    ∃ H : Pair.Index s → LogSeries ℚ,
+theorem vector_of_product {K : Type*} [Field K] [CharZero K] (ε : K) (v : Space K (s+1)) :
+    ∃ H : Pair.Index s → LogSeries K,
       Horizontal (Pair.raise s ε) (Pair.wrap s ε) H ∧ H (0,0) = productMap (s+1) ε v := by
   let F (a : Fin (s+1)) (i : Pair.Index s) := ∑ b, v a b • Pair.vector ε a b i
   have hF (a) : Horizontal (Pair.raise s ε) (Pair.wrap s ε) (F a) :=

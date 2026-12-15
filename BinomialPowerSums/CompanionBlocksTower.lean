@@ -35,18 +35,18 @@ def family {ι κ : Type*} (p q : ℕ) (r j : ι → ℕ) (v : κ → ℚ⟦X⟧
   fun o => o.elim (retained p q k)
     (Sum.elim (Sum.elim (stage p q r j k) v) (fun z => pair p q z.1.val z.2))
 
-private def splitIndex {ι : Type*} (s : Set ι) (κ : Type*) (k : ℕ) [DecidablePred (· ∈ s)] :
+def splitIndex {ι : Type*} (s : Set ι) (κ : Type*) (k : ℕ) [DecidablePred (· ∈ s)] :
     Index (s ⊕ (sᶜ : Set ι)) κ k ≃ Index ι κ k :=
   Equiv.optionCongr (Equiv.sumCongr
     (Equiv.sumCongr (Equiv.Set.sumCompl s) (Equiv.refl κ)) (Equiv.refl _))
 
-private def select {ι : Type*} (s : Set ι) (κ : Type*) (k : ℕ) :
+def selectStage {ι : Type*} (s : Set ι) (κ : Type*) (k : ℕ) :
     s ⊕ Index (sᶜ : Set ι) κ k → Index ι κ k :=
   Sum.elim (fun i => some (Sum.inl (Sum.inl i.val)))
     (Option.map (Sum.map (Sum.map Subtype.val id) id))
 
-private theorem select_injective {ι : Type*} (s : Set ι) (κ : Type*) (k : ℕ) :
-    Function.Injective (select s κ k) := by
+theorem selectStage_injective {ι : Type*} (s : Set ι) (κ : Type*) (k : ℕ) :
+    Function.Injective (selectStage s κ k) := by
   classical
   let t : Set ι := sᶜ
   let f : Index (s ⊕ t) κ k → s ⊕ Index t κ k
@@ -60,13 +60,13 @@ private theorem select_injective {ι : Type*} (s : Set ι) (κ : Type*) (k : ℕ
       (Option.map (Sum.map (Sum.map Sum.inr id) id))
   have hf : Function.LeftInverse f g := by
     rintro (i | (_ | ((a|b)|z))) <;> rfl
-  have he : select s κ k=(splitIndex s κ k) ∘ g := by
+  have he : selectStage s κ k=(splitIndex s κ k) ∘ g := by
     funext x
     rcases x with i | (_ | ((a|b)|z)) <;> rfl
   rw [he]
   exact (splitIndex s κ k).injective.comp hf.injective
 
-private def insertPair (σ τ κ : Type*) (k : ℕ) :
+def insertPair (σ τ κ : Type*) (k : ℕ) :
     Index (σ ⊕ τ) κ (k+1) → Option (Option σ) ⊕ Index τ κ k
   | none => Sum.inr none
   | some (.inl (.inl (.inl i))) => Sum.inl (some (some i))
@@ -76,7 +76,7 @@ private def insertPair (σ τ κ : Type*) (k : ℕ) :
       (if b then Sum.inl none else Sum.inl (some none))
       (fun m => Sum.inr (some (Sum.inr (m,b))))
 
-private theorem insertPair_injective (σ τ κ : Type*) (k : ℕ) :
+theorem insertPair_injective (σ τ κ : Type*) (k : ℕ) :
     Function.Injective (insertPair σ τ κ k) := by
   let f : Option (Option σ) ⊕ Index τ κ k → Index (σ ⊕ τ) κ (k+1)
     | .inl none => some (Sum.inr (Fin.last k,true))
@@ -127,7 +127,7 @@ theorem stages {ι κ : Type*} [Finite ι] [Finite κ]
     have hold : AlgebraicIndependent (field seeds)
         (Sum.elim (fun i : s => rationalLift (remainder p q (r i.val)))
           (fun o : Index t κ k => rationalLift (o.elim (retained p q k) rest))) := by
-      convert ih.comp (select s κ k) (select_injective s κ k) using 1
+      convert ih.comp (selectStage s κ k) (selectStage_injective s κ k) using 1
       funext z
       rcases z with i | (_ | ((i|b)|a))
       · change rationalLift (remainder p q (r i.val)) = rationalLift (stage p q r j k i.val)
