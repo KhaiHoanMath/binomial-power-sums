@@ -5,6 +5,10 @@ does not add an assumed geometric theorem to the Lean development. The
 current unconditional bounds remain degree one or two for the ordinary
 quartic and degree one, two or three for the ordinary fifth-power seed.
 
+## Reduction to positive projective degrees
+
+[Projective descent](../geometry/BoundaryStrata/ProjectiveDescent.lean) now shows that the least smooth and projective degrees of a simple connection coincide. It uses a horizontal Mayer–Vietoris sequence, integral standard smooth charts and the resolution of their boundaries. The [latest comparison](formalization-joint-images-2026-12-15.md#proposition-113) reduces the lower bound to a curvature estimate for smooth projective cohomology. The [cochain calculation](../BinomialPowerSums/ComparisonProjectiveReduction.lean) proves divisibility without assuming that cohomology commutes with reduction. Constructing the requisite integral filtered complexes in general is still open.
+
 ## 15 December 2026 update on both seed families
 
 [Seed simplicity](../BinomialPowerSums/SeedPropagationSeeds.lean) now

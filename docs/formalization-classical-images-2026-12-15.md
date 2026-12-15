@@ -1,5 +1,7 @@
 # Invariant forms and the number of independent derivatives
 
+This report describes an earlier proof revision. The [joint image and derivative basis report](formalization-joint-images-2026-12-15.md) supersedes the ranges and open questions below for Theorems 1.4, 1.5 and 12.1.
+
 [Checked proof revision](https://github.com/KhaiHoanMath/binomial-power-sums/tree/25bcb48604c67aa12313c8774d9ebd93176a9a34) · [Lean statements](../verification/MainResults.lean) · [Guide by theorem number](revised-results.md)
 
 A label $f$ specifies the sign and exponent $r\ge3$. In Lean the constructor argument is $r-3$, so `Label.alternating 1` denotes $T_4$. The seed of a recurrence space is its original binomial sum. Throughout this note, $K=\mathbb C(z)$ and $y_{f,j}$ is the ordinary generating series of the $j$-th canonical companion, numbered from zero. For a fixed label, let $m$ be the recurrence order and $d$ the seed differential order. Put
