@@ -21,6 +21,8 @@ jobs:
           - MixedCompanionNineGerms
           - QuarticCompanionFifthJointContinuation
           - QuarticCompanionFifthRelativeDerivativeField
+          - QuarticCompanionFifthTransportContinuation
+          - GeneralCompanionAnchorFirst
     steps:
       - uses: actions/checkout@v6
       - name: Install pinned Lean
@@ -51,6 +53,13 @@ jobs:
           path: .lake/build
           key: period-lean-v1-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-${{ github.sha }}
           restore-keys: period-lean-v1-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-
+      - name: Prepare relative diagnostic dependencies
+        if: matrix.module == 'QuarticFifthRelativeDerivativeField'
+        run: lake --wfail build BinomialPowerSums.QuarticFifthJointField BinomialPowerSums.FifthDerivativeTranscendenceBasis
+      - name: Check the relative proof bundle for diagnostics
+        if: matrix.module == 'QuarticFifthRelativeDerivativeField'
+        continue-on-error: true
+        run: lake env lean -DwarningAsError=true verification/RelativeDiagnostic.lean
       - name: Build the complete component
         run: lake --wfail build BinomialPowerSums.${{ matrix.module }}
       - name: Collect checked continuation modules
@@ -64,6 +73,7 @@ jobs:
           import hashlib, json, os, re, shutil, subprocess
           modules = [
               "FifthConifoldOrdinaryPointContinuation",
+              "GeneralCompanionAnchorFirst",
               "GeneralCompanionAnchorStage",
               "GeneralCompanionAnchorTower",
               "MixedCompanionGermFields",
@@ -78,11 +88,14 @@ jobs:
               "QuarticCompanionFifthRelativeStabilizer",
               "QuarticCompanionFifthRelativeSymplectic",
               "QuarticCompanionFifthRelativeTranslations",
+              "QuarticCompanionFifthTransportContinuation",
               "QuarticCompanionOriginContinuation",
+              "QuarticFifthRelativeCore",
               "QuarticFifthRelativeCriterion",
               "QuarticFifthRelativeDerivativeField",
               "QuarticFifthRelativeEmbedding",
               "QuarticFifthRelativeField",
+              "QuarticFifthRelativeGroup",
               "QuarticFifthRelativeJets",
               "QuarticFifthRelativeStabilizer",
               "QuarticFifthRelativeSymplectic",

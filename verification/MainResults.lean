@@ -1565,3 +1565,4 @@ example : AlgebraicIndependent (PrimeJet.field PrimeJet.seeds)
 #check QuarticCompanionFifthJoint.origin_conifold_fraction_equivalence
 #check QuarticCompanionFifthRelative.exists_supported_fifth_extension
 #check QuarticCompanionFifthRelative.allDerivativeField_trdeg
+#check QuarticCompanionFifthTransport.factorFractionMap_fieldRange

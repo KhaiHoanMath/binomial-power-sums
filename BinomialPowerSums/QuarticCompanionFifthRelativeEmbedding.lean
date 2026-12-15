@@ -1,4 +1,4 @@
-import BinomialPowerSums.QuarticFifthRelativeEmbedding
+import BinomialPowerSums.QuarticFifthRelativeCore
 import BinomialPowerSums.QuarticCompanionFifthRelativeSymplectic
 
 /-! # Relative action for every embedding over the augmented quartic factor -/

@@ -4,8 +4,9 @@ import BinomialPowerSums.QuarticFifthJointComparison
 /-!
 # Comparing the actual augmented quartic and fifth systems simultaneously
 
-Both local systems now include the actual quartic particular companion.
-The differential comparison is obtained from their complete invertible
+The origin system includes the actual canonical quartic particular companion.
+At the conifold we construct a normalized full basis of the same augmented
+equation. The differential comparison uses their complete invertible
 fundamental matrices, without assuming a comparison of individual columns.
 -/
 

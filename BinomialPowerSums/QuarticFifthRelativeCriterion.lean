@@ -1,4 +1,5 @@
-import BinomialPowerSums.QuarticFifthRelativeSymplectic
+import BinomialPowerSums.QuarticFifthRelativeCore
+import BinomialPowerSums.QuarticFifthRelativeGroup
 
 /-!
 # A relative fifth-action criterion for complete additional factors

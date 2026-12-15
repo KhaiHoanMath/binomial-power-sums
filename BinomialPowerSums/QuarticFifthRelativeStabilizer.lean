@@ -8,43 +8,7 @@ fundamental matrix. Conjugating a lift which fixes the quartic factor by
 an arbitrary joint differential automorphism still fixes that factor.
 -/
 
-namespace BinomialPowerSums.DifferentialMatrix
 
-open scoped Differential
-noncomputable section
-attribute [local instance 2000] Ring.toIntAlgebra
-
-theorem differential_solutionRing_map_eq
-    {C K S n : Type*} [Field C] [Field K] [Field S]
-    [Algebra C K] [Algebra K S] [Algebra C S] [IsScalarTower C K S]
-    [Differential K] [Differential S] [DifferentialAlgebra K S]
-    [Fintype n] [DecidableEq n]
-    (hc : ∀ a : S, a′ = 0 → ∃ c : C, a = algebraMap C S c)
-    (A : Matrix n n K) (Y : (Matrix n n S)ˣ)
-    (hY : derivative Y.val = A.map (algebraMap K S)*Y.val)
-    (σ : S ≃ₐ[K] S) (hσ : ∀ x, σ x′ = (σ x)′) :
-    (solutionRing (K := K) Y).map σ.toAlgHom = solutionRing (K := K) Y := by
-  let Z := mapUnit σ.toRingHom Y
-  let M := Y⁻¹*Z
-  have hZ : derivative Z.val = A.map (algebraMap K S)*Z.val := by
-    rw [mapUnit_val,derivative_map σ.toRingHom (fun x => (hσ x).symm),hY]
-    change σ.toRingHom.mapMatrix (_*_) = _
-    rw [map_mul]
-    congr 1
-    ext i j
-    exact σ.commutes (A i j)
-  have hM : derivative M.val = 0 := transition_horizontal Y Z _ hY hZ
-  have hm : ∀ i, ∃ a : K, coordinates M i = algebraMap K S a := by
-    intro i
-    obtain ⟨c,he⟩ := hc (coordinates M i) (coordinates_horizontal M hM i)
-    exact ⟨algebraMap C K c,he.trans (IsScalarTower.algebraMap_apply C K S c)⟩
-  have hZM : Z = Y*M := by dsimp [M]; group
-  rw [image_solutionRing]
-  change solutionRing (K := K) Z = solutionRing (K := K) Y
-  rw [hZM,solutionRing_mul_eq Y M hm]
-
-end
-end BinomialPowerSums.DifferentialMatrix
 
 namespace BinomialPowerSums.QuarticFifthRelative
 
@@ -89,10 +53,11 @@ def quarticRingMap : QuarticRing →ₐ[K] Ring :=
 
 theorem quarticRingMap_differential (x : QuarticRing) :
     quarticRingMap x′ = (quarticRingMap x)′ :=
-  solutionRing_inclusion_differential
-    QuarticSolutionField.systemMatrix QuarticAtFifthConifold.fundamentalUnit
-    QuarticFifthJoint.systemMatrix QuarticFifthJoint.Conifold.fundamentalUnit
-    quarticOriginal_equation QuarticFifthJoint.Conifold.equation
+  subalgebra_inclusion_differential QuarticRing Ring
+    (solutionRing_derivative_coe QuarticSolutionField.systemMatrix
+      QuarticAtFifthConifold.fundamentalUnit quarticOriginal_equation)
+    (solutionRing_derivative_coe QuarticFifthJoint.systemMatrix
+      QuarticFifthJoint.Conifold.fundamentalUnit QuarticFifthJoint.Conifold.equation)
     (solutionRing_directSum_left QuarticAtFifthConifold.fundamentalUnit
       FifthConifoldComplex.fundamentalUnit) x
 

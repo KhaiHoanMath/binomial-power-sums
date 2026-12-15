@@ -1,4 +1,4 @@
-import BinomialPowerSums.QuarticFifthRelativeStabilizer
+import BinomialPowerSums.QuarticFifthRelativeCore
 import BinomialPowerSums.QuarticCompanionFifthRelativeField
 
 /-! # The actual augmented quartic factor in the joint fifth field -/
@@ -45,10 +45,11 @@ def quarticRingMap : QuarticRing →ₐ[K] Ring :=
 
 theorem quarticRingMap_differential (x : QuarticRing) :
     quarticRingMap x′ = (quarticRingMap x)′ :=
-  solutionRing_inclusion_differential
-    QuarticCompanionAffine.augmentedMatrix QuarticCompanionAffine.Conifold.fundamentalUnit
-    QuarticCompanionFifthJoint.systemMatrix QuarticCompanionFifthJoint.Conifold.fundamentalUnit
-    quarticOriginal_equation QuarticCompanionFifthJoint.Conifold.equation
+  subalgebra_inclusion_differential QuarticRing Ring
+    (solutionRing_derivative_coe QuarticCompanionAffine.augmentedMatrix
+      QuarticCompanionAffine.Conifold.fundamentalUnit quarticOriginal_equation)
+    (solutionRing_derivative_coe QuarticCompanionFifthJoint.systemMatrix
+      QuarticCompanionFifthJoint.Conifold.fundamentalUnit QuarticCompanionFifthJoint.Conifold.equation)
     (solutionRing_directSum_left QuarticCompanionAffine.Conifold.fundamentalUnit
       FifthConifoldComplex.fundamentalUnit) x
 

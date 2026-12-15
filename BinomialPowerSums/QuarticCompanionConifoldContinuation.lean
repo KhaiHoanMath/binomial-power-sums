@@ -67,7 +67,7 @@ def forcingSeries : ℂ⟦X⟧ :=
 theorem forcing_map : algebraMap K LocalField (forcingPolynomial 1) =
     ConifoldField.embed forcingSeries := by
   have he : forcingPolynomial 1 = (RatFunc.X : K) * algebraMap ℂ K (discrepancy 1 : ℂ) := by
-    simp [forcingPolynomial, RatFunc.algebraMap_eq_C]
+    simp [forcingPolynomial, RatFunc.algebraMap_eq_C, mul_comm]
   rw [he, map_mul, parameter_map, ← IsScalarTower.algebraMap_apply ℂ K LocalField]
   simp only [forcingSeries, map_mul, embed_C]
 
@@ -104,14 +104,14 @@ theorem localMatrix_map :
       fin_cases i <;> fin_cases j <;>
         simp [QuarticAtFifthConifold.localMatrix, systemMatrix, ThirdOrderAffine.system,
           map_mul, map_neg, map_inv₀, map_div₀, map_ofNat, embed_C, coefficients_map,
-          leading_inverse_map] <;> field_simp [leading_embed_ne_zero] <;> ring
+          leading_inverse_map] <;> field_simp [leading_embed_ne_zero]
     | inr j =>
       change 32 * ConifoldField.embed (localForcing i j) =
         algebraMap K LocalField (forcingColumn i j)
       fin_cases i <;>
         simp [localForcing, forcingColumn, ThirdOrderAffine.forcing, map_mul, map_div₀,
-          map_ofNat, embed_C, coefficients_map, forcing_map, leading_inverse_map] <;>
-        field_simp [leading_embed_ne_zero] <;> ring
+          map_ofNat, embed_C, coefficients_map, forcing_map, leading_inverse_map]
+      field_simp [leading_embed_ne_zero]
   | inr i =>
     cases j <;> simp [localMatrix, augmentedMatrix, Matrix.map_apply, Matrix.smul_apply,
       Matrix.fromBlocks, smul_eq_mul]

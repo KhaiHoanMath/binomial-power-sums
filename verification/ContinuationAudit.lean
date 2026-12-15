@@ -1,4 +1,5 @@
 import BinomialPowerSums.FifthConifoldOrdinaryPointContinuation
+import BinomialPowerSums.GeneralCompanionAnchorFirst
 import BinomialPowerSums.GeneralCompanionAnchorStage
 import BinomialPowerSums.GeneralCompanionAnchorTower
 import BinomialPowerSums.MixedCompanionGermFields
@@ -13,11 +14,14 @@ import BinomialPowerSums.QuarticCompanionFifthRelativeJets
 import BinomialPowerSums.QuarticCompanionFifthRelativeStabilizer
 import BinomialPowerSums.QuarticCompanionFifthRelativeSymplectic
 import BinomialPowerSums.QuarticCompanionFifthRelativeTranslations
+import BinomialPowerSums.QuarticCompanionFifthTransportContinuation
 import BinomialPowerSums.QuarticCompanionOriginContinuation
+import BinomialPowerSums.QuarticFifthRelativeCore
 import BinomialPowerSums.QuarticFifthRelativeCriterion
 import BinomialPowerSums.QuarticFifthRelativeDerivativeField
 import BinomialPowerSums.QuarticFifthRelativeEmbedding
 import BinomialPowerSums.QuarticFifthRelativeField
+import BinomialPowerSums.QuarticFifthRelativeGroup
 import BinomialPowerSums.QuarticFifthRelativeJets
 import BinomialPowerSums.QuarticFifthRelativeStabilizer
 import BinomialPowerSums.QuarticFifthRelativeSymplectic
@@ -396,6 +400,7 @@ run_cmd do
   let opts ← getOptions
   let targets := #[
     `BinomialPowerSums.FifthConifoldOrdinaryPointContinuation,
+    `BinomialPowerSums.GeneralCompanionAnchorFirst,
     `BinomialPowerSums.GeneralCompanionAnchorStage,
     `BinomialPowerSums.GeneralCompanionAnchorTower,
     `BinomialPowerSums.MixedCompanionGermFields,
@@ -410,11 +415,14 @@ run_cmd do
     `BinomialPowerSums.QuarticCompanionFifthRelativeStabilizer,
     `BinomialPowerSums.QuarticCompanionFifthRelativeSymplectic,
     `BinomialPowerSums.QuarticCompanionFifthRelativeTranslations,
+    `BinomialPowerSums.QuarticCompanionFifthTransportContinuation,
     `BinomialPowerSums.QuarticCompanionOriginContinuation,
+    `BinomialPowerSums.QuarticFifthRelativeCore,
     `BinomialPowerSums.QuarticFifthRelativeCriterion,
     `BinomialPowerSums.QuarticFifthRelativeDerivativeField,
     `BinomialPowerSums.QuarticFifthRelativeEmbedding,
     `BinomialPowerSums.QuarticFifthRelativeField,
+    `BinomialPowerSums.QuarticFifthRelativeGroup,
     `BinomialPowerSums.QuarticFifthRelativeJets,
     `BinomialPowerSums.QuarticFifthRelativeStabilizer,
     `BinomialPowerSums.QuarticFifthRelativeSymplectic,

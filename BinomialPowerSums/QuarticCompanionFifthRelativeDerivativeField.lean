@@ -96,7 +96,7 @@ theorem allSeedJet_linear_combination (k n : ℕ) :
   simpa only [map_sum,map_smul,allSeedJet] using congrArg seedFunctional ha
 
 /-- The field of all fifth seed derivatives over the entire quartic
-homogeneous solution field, in the actual joint differential field. -/
+augmented solution field, in the actual joint differential field. -/
 def allDerivativeField : IntermediateField quarticField Extension :=
   IntermediateField.adjoin quarticField (Set.range (fun n : ℕ => fifthEmbedding (allSeedJet n)))
 
@@ -156,7 +156,7 @@ private theorem shiftedSeedJets_algebraic (k : ℕ) :
     (⟨x,hx⟩ : IntermediateField.adjoin quarticField (Set.range (shiftedSeedJets k)))
 
 /-- Every four consecutive fifth derivatives are a transcendence basis
-over the whole quartic homogeneous field. -/
+over the whole augmented quartic field. -/
 theorem shiftedSeedJets_transcendenceBasis (k : ℕ) :
     IsTranscendenceBasis quarticField (shiftedSeedJets k) := by
   let := shiftedSeedJets_algebraic k

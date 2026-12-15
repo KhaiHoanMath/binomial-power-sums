@@ -124,7 +124,7 @@ theorem seedJet_origin_value (i : Fin 4) :
   norm_num [← mul_assoc]
 
 /-- Four actual fifth seed jets are independent over the entire quartic
-homogeneous solution field in the common differential field. -/
+augmented solution field in the common differential field. -/
 theorem four_seed_jets_of_embedding
     (f : FifthSolutionField.Extension →ₐ[K] Extension) (hf : ∀ x, f x′ = (f x)′) :
     AlgebraicIndependent quarticField (fun i : Fin 4 => f (seedJet i)) := by

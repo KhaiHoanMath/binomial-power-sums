@@ -1,4 +1,4 @@
-import BinomialPowerSums.QuarticFifthRelativeSymplectic
+import BinomialPowerSums.QuarticFifthRelativeGroup
 import BinomialPowerSums.QuarticCompanionFifthRelativeTranslations
 import BinomialPowerSums.FifthFullGalois
 import BinomialPowerSums.SymplecticTransvectionGeneration
@@ -41,7 +41,7 @@ theorem supported_eq_top : supported = ⊤ := by
   exact every_fifth_supported σ
 
 /-- Every fifth automorphism has an actual joint differential lift fixing
-the entire homogeneous quartic solution field pointwise. -/
+the entire augmented quartic solution field pointwise. -/
 theorem exists_supported_fifth_extension (σ : FifthSolutionField.Automorphism) :
     ∃ τ : Extension ≃ₐ[FifthComplex.K] Extension,
       IsDifferential τ ∧
