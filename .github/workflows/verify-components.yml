@@ -14,6 +14,14 @@ jobs:
       fail-fast: false
       matrix:
         module:
+          - SeedScalarTaylorContinuation
+          - QuarticFifthRelativeDerivativeField
+          - QuarticFifthRelativeCriterion
+          - GeneralCompanionAnchorGerms
+          - MixedCompanionNineGerms
+          - QuarticCompanionFifthActualDerivativeField
+          - QuarticFifthRelativeAugmentedDerivativeField
+          - QuarticFifthRelativeMixedDerivativeIncrements
           - FormalNilpotentTaylor
           - SeedAlternatingTaylorContinuation
           - SeedBesselMomentContinuation
@@ -63,6 +71,61 @@ jobs:
           from pathlib import Path
           import hashlib, json, os, re, shutil, subprocess
           modules = [
+              "FifthCompanionRelativeOrbit",
+              "FifthConifoldOrdinaryPointContinuation",
+              "GeneralCompanionAnchorAllIndices",
+              "GeneralCompanionAnchorFirst",
+              "GeneralCompanionAnchorGerms",
+              "GeneralCompanionAnchorInfinite",
+              "GeneralCompanionAnchorPositive",
+              "GeneralCompanionAnchorStage",
+              "GeneralCompanionAnchorTower",
+              "IndependentDerivativeBlocks",
+              "InfiniteCompanionGermFields",
+              "MixedCompanionGermFields",
+              "MixedCompanionNineGerms",
+              "PolynomialAffineBoxOrbit",
+              "QuarticCompanionConifoldContinuation",
+              "QuarticCompanionEquationContinuation",
+              "QuarticCompanionFifthActualDerivativeField",
+              "QuarticCompanionFifthJointContinuation",
+              "QuarticCompanionFifthOriginBridgeContinuation",
+              "QuarticCompanionFifthRelativeDerivativeField",
+              "QuarticCompanionFifthRelativeEmbedding",
+              "QuarticCompanionFifthRelativeField",
+              "QuarticCompanionFifthRelativeJets",
+              "QuarticCompanionFifthRelativeStabilizer",
+              "QuarticCompanionFifthRelativeSymplectic",
+              "QuarticCompanionFifthRelativeTranslations",
+              "QuarticCompanionFifthTransportContinuation",
+              "QuarticCompanionOriginContinuation",
+              "QuarticFifthAugmentedJointContinuation",
+              "QuarticFifthRelativeAffineCriterion",
+              "QuarticFifthRelativeAffineGroup",
+              "QuarticFifthRelativeAugmentedAction",
+              "QuarticFifthRelativeAugmentedDerivativeField",
+              "QuarticFifthRelativeAugmentedJets",
+              "QuarticFifthRelativeCompanionSource",
+              "QuarticFifthRelativeCore",
+              "QuarticFifthRelativeCriterion",
+              "QuarticFifthRelativeDerivativeField",
+              "QuarticFifthRelativeEmbedding",
+              "QuarticFifthRelativeField",
+              "QuarticFifthRelativeGroup",
+              "QuarticFifthRelativeJets",
+              "QuarticFifthRelativeMixedDerivativeField",
+              "QuarticFifthRelativeMixedDerivativeIncrements",
+              "QuarticFifthRelativeRestriction",
+              "QuarticFifthRelativeSeventeenJets",
+              "QuarticFifthRelativeStabilizer",
+              "QuarticFifthRelativeSymplectic",
+              "QuarticFifthRelativeTranslations",
+              "SeedScalarCompatibilityContinuation",
+              "SeedScalarPrimitiveContinuation",
+              "SeedScalarProductRankContinuation",
+              "SeedScalarTaylorContinuation",
+              "ThirdOrderAffineContinuation",
+
               "CubicQuarticDixonDerivativeBase",
               "CubicRepresentativeDerivativeFields",
               "ThreeFamilyDerivativeFields",
@@ -136,6 +199,10 @@ jobs:
               source = Path("BinomialPowerSums") / (name + ".lean")
               build = Path(".lake/build/lib/lean/BinomialPowerSums")
               if not source.exists() or not (build / (name + ".olean")).exists():
+                  continue
+              # Only certify objects rebuilt after this source checkout.
+              # Unrelated restored cache entries may belong to an older source.
+              if (build / (name + ".olean")).stat().st_mtime < source.stat().st_mtime:
                   continue
               manifest["modules"][name] = hashlib.sha256(source.read_bytes()).hexdigest()
               for artifact in build.glob(name + ".*"):
