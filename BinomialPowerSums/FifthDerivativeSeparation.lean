@@ -95,13 +95,14 @@ theorem recover_short (E : IntermediateField K L) (hd : ∀ x ∈ E, laurentD x 
   have hw : w ≠ 0 := by
     intro hz
     have h := congrFun hz (e (Fin.last m))
-    have hinj : Function.Injective e := fun _ _ h => Fin.ext (congrArg Fin.val h)
+    have hinj : Function.Injective e := fun _ _ h => Fin.ext (congrArg (fun a : Fin 4 => a.val) h)
     simp only [w,Finset.sum_apply,Pi.smul_apply,Pi.single_apply,hinj.eq_iff,
       smul_eq_mul,Pi.zero_apply] at h
     apply ha
     simpa using h
   refine recover E hd v hv w hw ?_
-  simp only [w,map_sum,map_smul,jetFunctional_single,Algebra.smul_def]
+  simp only [w,map_sum,map_smul,jetFunctional_single]
+  simp only [Algebra.smul_def]
   exact he
 
 /-- Extract both derivative rows from the derivatives of their sum. -/
@@ -138,7 +139,8 @@ theorem field_of_sums {ι : Type*} (U V : ι → ℕ → ℚ)
   apply le_antisymm
   · apply IntermediateField.adjoin_le_iff.mpr
     rintro _ ⟨⟨i,n⟩,rfl⟩
-    rw [Pi.add_apply,jet_sum]
+    change jet (U i + V i) n ∈ field U ⊔ field V
+    rw [jet_sum]
     exact (field U ⊔ field V).add_mem
       ((show field U ≤ field U ⊔ field V from le_sup_left)
         (IntermediateField.subset_adjoin K _ ⟨(i,n),rfl⟩))

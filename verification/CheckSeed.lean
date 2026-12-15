@@ -1,8 +1,13 @@
 import Mathlib.LinearAlgebra.Matrix.DotProduct
 import Mathlib.Algebra.Polynomial.Derivative
 import Mathlib.Tactic.Ring
-import Mathlib.Data.Fin.Basic
 import Mathlib.Data.Matrix.Basic
+import Mathlib.LinearAlgebra.Matrix.Adjugate
+import Mathlib.LinearAlgebra.Matrix.Trace
+import Mathlib.LinearAlgebra.FreeModule.PID
+import Mathlib.LinearAlgebra.Matrix.Rank
+import Mathlib.Algebra.Polynomial.FieldDivision
+import Mathlib.Algebra.Group.Fin.Basic
 
 -- SOURCE: BinomialPowerSums/SeedPropagationLine.lean
 
@@ -112,12 +117,13 @@ theorem LineEquation.scalar_zero (h : LineEquation A B p q)
   rw [eq_C_of_natDegree_eq_zero hq, (mul_eq_zero.mp he').resolve_right (mem_filter.mp hi).2,
     map_zero]
 
+open scoped Classical in
 /-- The coefficient at a specified total weight, extended by zero in each
 coordinate whose grade or congruence class prevents it from occurring. -/
-open scoped Classical in
 def piece (g : ι → ℕ) (r : ℕ) (p : ι → K[X]) (d : ℕ) (i : ι) : K :=
   if h : ∃ n, g i + r * n = d then (p i).coeff h.choose else 0
 
+omit [Fintype ι] in
 theorem piece_eq (hr : 0 < r) (d : ℕ) (i : ι) (n : ℕ) (he : g i + r * n = d) :
     piece g r p d i = (p i).coeff n := by
   have h : ∃ m, g i + r * m = d := ⟨n, he⟩
@@ -258,6 +264,508 @@ end
 end BinomialPowerSums.SeedPropagation
 
 
+-- SOURCE: BinomialPowerSums/SeedPropagationLift.lean
+
+/-!
+# Passing the normal grading to the action on minors
+
+A connection on row relations induces a connection on all maximal minors
+of a matrix of relations. We keep ordered tuples of columns, including
+repetitions, so that the induced coefficient matrices are ordinary sums
+of one-factor actions. Normality and the weight restrictions are preserved.
+-/
+
+namespace BinomialPowerSums.SeedPropagation
+
+open Function Matrix Finset
+noncomputable section
+
+variable {ι J K : Type*} [Fintype ι] [DecidableEq ι] [Fintype J] [DecidableEq J] [Field K]
+
+def slot (j : J) (M : Matrix ι ι K) : Matrix (J → ι) (J → ι) K :=
+  Matrix.of fun a b => if update a j (b j) = b then M (a j) (b j) else 0
+
+theorem slot_apply (j : J) (M : Matrix ι ι K) (v : (J → ι) → K) (a : J → ι) :
+    (slot j M *ᵥ v) a = ∑ k, M (a j) k * v (update a j k) := by
+  have he (b : J → ι) :
+      slot j M a b = ∑ k, if update a j k = b then M (a j) k else 0 := by
+    rw [sum_eq_single (b j)]
+    · simp only [slot, Matrix.of_apply]
+    · intro k _ hk
+      exact if_neg (fun he => hk (by simpa using congrFun he j))
+    · exact fun h => (h (mem_univ _)).elim
+  simp only [Matrix.mulVec, dotProduct, he, Finset.sum_mul]
+  rw [Finset.sum_comm]
+  simp [ite_mul]
+
+omit [Fintype ι] in
+theorem slot_transpose (j : J) (M : Matrix ι ι K) : (slot j M)ᵀ = slot j Mᵀ := by
+  ext a b
+  have he : update b j (a j) = a ↔ update a j (b j) = b := by
+    constructor
+    · intro h
+      conv_lhs => arg 1; rw [← h]
+      simp
+    · intro h
+      conv_lhs => arg 1; rw [← h]
+      simp
+  simp only [slot, Matrix.transpose_apply, Matrix.of_apply, he]
+
+theorem slot_mul (j : J) (M N : Matrix ι ι K) :
+    slot j M * slot j N = slot j (M*N) := by
+  apply Matrix.mulVec_injective
+  funext v a
+  rw [← mulVec_mulVec, slot_apply, slot_apply]
+  simp only [slot_apply, update_self, update_idem, Matrix.mul_apply,
+    Finset.sum_mul, Finset.mul_sum, mul_assoc]
+  rw [Finset.sum_comm]
+
+theorem slot_commute {i j : J} (h : i ≠ j) (M N : Matrix ι ι K) :
+    slot i M * slot j N = slot j N * slot i M := by
+  apply Matrix.mulVec_injective
+  funext v a
+  rw [← mulVec_mulVec, ← mulVec_mulVec]
+  simp only [slot_apply, update_of_ne h, update_of_ne h.symm, Finset.mul_sum]
+  rw [Finset.sum_comm]
+  refine sum_congr rfl fun k _ => sum_congr rfl fun l _ => ?_
+  rw [update_comm h, mul_left_comm]
+
+def liftMatrix (J : Type*) [Fintype J] [DecidableEq J] (M : Matrix ι ι K) :
+    Matrix (J → ι) (J → ι) K := ∑ j, slot j M
+
+omit [Fintype ι] in
+theorem liftMatrix_add (A B : Matrix ι ι K) :
+    liftMatrix J (A+B) = liftMatrix J A + liftMatrix J B := by
+  unfold liftMatrix
+  rw [← sum_add_distrib]
+  refine sum_congr rfl fun i _ => ?_
+  ext a b
+  simp only [slot, Matrix.of_apply, Matrix.add_apply]
+  split <;> simp
+
+theorem liftMatrix_normal {M : Matrix ι ι K} (hn : M * Mᵀ = Mᵀ * M) :
+    liftMatrix J M * (liftMatrix J M)ᵀ = (liftMatrix J M)ᵀ * liftMatrix J M := by
+  unfold liftMatrix
+  rw [transpose_sum, Finset.sum_mul, Finset.mul_sum]
+  refine sum_congr rfl fun i _ => ?_
+  rw [Finset.mul_sum, Finset.sum_mul]
+  refine sum_congr rfl fun j _ => ?_
+  rw [slot_transpose]
+  by_cases h : i = j
+  · subst j
+    rw [slot_mul, slot_mul, hn]
+  · exact slot_commute h _ _
+
+def tupleGrade (g : ι → ℕ) (a : J → ι) : ℕ := ∑ i, g (a i)
+
+omit [Fintype ι] in
+theorem grade_change {g : ι → ℕ} {M : Matrix ι ι K} {c : ℕ}
+    (hM : ∀ a b, M a b ≠ 0 → g b + 1 = g a + c) (a b : J → ι)
+    (hne : liftMatrix J M a b ≠ 0) : tupleGrade g b + 1 = tupleGrade g a + c := by
+  by_contra h
+  apply hne
+  rw [liftMatrix, Matrix.sum_apply]
+  refine sum_eq_zero fun j _ => ?_
+  rw [slot, Matrix.of_apply]
+  split
+  next he =>
+    by_contra hne'
+    have hc := hM _ _ hne'
+    have heq : ∑ i ∈ univ.erase j, g (a i) = ∑ i ∈ univ.erase j, g (b i) := by
+      refine sum_congr rfl fun i hi => ?_
+      exact congrArg g (by simpa only [update_of_ne (mem_erase.mp hi).1] using congrFun he i)
+    apply h
+    unfold tupleGrade
+    rw [← sum_erase_add _ (fun i => g (a i)) (mem_univ j), heq,
+      ← sum_erase_add _ (fun i => g (b i)) (mem_univ j)]
+    omega
+  next => rfl
+
+omit [Fintype ι] in
+theorem Grading.lift {g : ι → ℕ} {r : ℕ} {A B : Matrix ι ι K} (hg : Grading g r A B) :
+    Grading (tupleGrade g) r (liftMatrix J A) (liftMatrix J B) := by
+  refine ⟨hg.order, ?_, grade_change hg.wrap⟩
+  intro a b hab
+  exact grade_change (c := 0) (g := g) (M := A) hg.raise a b hab
+
+end
+end BinomialPowerSums.SeedPropagation
+
+
+-- SOURCE: BinomialPowerSums/SeedPropagationMinors.lean
+
+/-!
+# The determinant line of polynomial jet relations
+
+The connection on a stable family of rows gives a scalar connection
+on their maximal minors, with scalar the trace of the change-of-basis
+matrix. This is proved directly by differentiating determinants. We do
+not require any minor to be invertible for that calculation.
+-/
+
+namespace BinomialPowerSums.SeedPropagation
+
+open Function Matrix Finset Polynomial
+noncomputable section
+
+variable {J K : Type*} [Fintype J] [DecidableEq J] [Field K]
+
+theorem derivative_det (M : Matrix J J K[X]) :
+    derivative M.det = ∑ j, M.cramer (fun k => derivative (M k j)) j := by
+  simp only [Matrix.cramer_apply, Matrix.det_apply', map_sum, derivative_mul, derivative_intCast,
+    zero_mul, zero_add, derivative_prod_finset, Finset.mul_sum]
+  rw [Finset.sum_comm]
+  refine sum_congr rfl fun j _ => sum_congr rfl fun σ _ => ?_
+  rw [← prod_erase_mul _ (fun i => (M.updateCol j _) (σ i) i) (mem_univ j),
+    Matrix.updateCol_self]
+  congr 2
+  refine prod_congr rfl fun i hi => ?_
+  rw [Matrix.updateCol_ne (mem_erase.mp hi).1]
+
+theorem cramer_trace (M Q : Matrix J J K[X]) :
+    (∑ j, M.cramer (fun i => (Q*M) i j) j) = Q.trace * M.det := by
+  have ht : (∑ j, M.cramer (fun i => (Q*M) i j) j) = (M.adjugate * (Q*M)).trace := by
+    simp only [Matrix.trace, Matrix.diag_apply, Matrix.cramer_eq_adjugate_mulVec,
+      Matrix.mul_apply, Matrix.mulVec, dotProduct]
+  rw [ht, Matrix.trace_mul_comm, Matrix.mul_assoc, Matrix.mul_adjugate, Matrix.mul_smul,
+    Matrix.mul_one, Matrix.trace_smul, smul_eq_mul, mul_comm]
+
+variable {ι : Type*} [Fintype ι] [DecidableEq ι]
+
+/-- The rows of `E` span a polynomial module of jet relations preserved
+by the Euler connection. The rows of `Q` give the corresponding combinations. -/
+def StableRows (A B : Matrix ι ι K) (E : Matrix J ι K[X]) (Q : Matrix J J K[X]) : Prop :=
+  ∀ i k, X * derivative (E i k) +
+    ∑ l, (C (A k l) * E i l + C (B k l) * (X * E i l)) = (Q*E) i k
+
+def minor (E : Matrix J ι K[X]) (a : J → ι) : K[X] := (E.submatrix id a).det
+
+omit [Fintype ι] [DecidableEq ι] in
+theorem minor_update (E : Matrix J ι K[X]) (a : J → ι) (j : J) (l : ι) :
+    minor E (update a j l) = (E.submatrix id a).cramer (fun i => E i l) j := by
+  rw [minor, Matrix.cramer_apply]
+  congr 1
+  ext i k
+  by_cases h : k = j
+  · subst k
+    simp
+  · simp [h, Matrix.updateCol_ne]
+
+theorem liftMatrix_sum (A : Matrix ι ι K) (w : (J → ι) → K[X]) (a : J → ι) :
+    ∑ b, C (liftMatrix J A a b) * w b =
+      ∑ j, ∑ l, C (A (a j) l) * w (update a j l) := by
+  simp only [liftMatrix, Matrix.sum_apply, map_sum, Finset.sum_mul]
+  rw [Finset.sum_comm]
+  refine sum_congr rfl fun j _ => ?_
+  have he (b : J → ι) :
+      slot j A a b = ∑ k, if update a j k = b then A (a j) k else 0 := by
+    rw [sum_eq_single (b j)]
+    · simp only [slot, Matrix.of_apply]
+    · intro k _ hk
+      exact if_neg (fun he => hk (by simpa using congrFun he j))
+    · exact fun h => (h (mem_univ _)).elim
+  simp only [he, map_sum, Finset.sum_mul]
+  rw [Finset.sum_comm]
+  simp [ite_mul, apply_ite C]
+
+theorem StableRows.minors {A B : Matrix ι ι K} {E : Matrix J ι K[X]} {Q : Matrix J J K[X]}
+    (h : StableRows A B E Q) :
+    LineEquation (liftMatrix J A) (liftMatrix J B) (minor E) Q.trace := by
+  intro a
+  let M := E.submatrix id a
+  change X * derivative M.det + _ = Q.trace * M.det
+  rw [derivative_det, Finset.sum_add_distrib, liftMatrix_sum A (minor E),
+    liftMatrix_sum B (fun b => X * minor E b), ← cramer_trace,
+    Finset.mul_sum, ← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
+  refine sum_congr rfl fun j _ => ?_
+  have he : (fun i => (Q*M) i j) =
+      (X : K[X]) • (fun i => derivative (M i j)) +
+      ((∑ l, C (A (a j) l) • (fun i => E i l)) +
+       (∑ l, C (B (a j) l) • ((X : K[X]) • (fun i => E i l)))) := by
+    funext i
+    simp only [M, Matrix.submatrix_apply, id_eq, Pi.add_apply, Pi.smul_apply, smul_eq_mul,
+      Finset.sum_apply, ← sum_add_distrib]
+    exact (h i (a j)).symm
+  rw [he]
+  simp only [map_add, map_sum, map_smul, Pi.add_apply, Pi.smul_apply, smul_eq_mul,
+    Finset.sum_apply, minor_update, M]
+
+theorem StableRows.constant_minors [LinearOrder K] [IsStrictOrderedRing K]
+    {A B : Matrix ι ι K} {E : Matrix J ι K[X]} {Q : Matrix J J K[X]}
+    {r : ℕ} {g : ι → ℕ} (h : StableRows A B E Q)
+    (hg : Grading g r A B) (hn : (A+B) * (A+B)ᵀ = (A+B)ᵀ * (A+B))
+    (hp : ∃ a, (minor E a).coeff 0 ≠ 0) :
+    Q.trace = 0 ∧ ∀ a, minor E a = C ((minor E a).coeff 0) := by
+  apply hg.lift.constant h.minors _ hp
+  rw [← liftMatrix_add]
+  exact liftMatrix_normal hn
+
+end
+end BinomialPowerSums.SeedPropagation
+
+
+-- SOURCE: BinomialPowerSums/SeedPropagationModule.lean
+
+/-!
+# Saturated polynomial relation modules are constant
+
+A polynomial submodule stable under the jet connection and saturated
+with respect to `X` has a basis independent after reduction modulo `X`.
+The maximal-minor argument then shows that every individual coefficient
+of every relation is itself a constant relation.
+-/
+
+namespace BinomialPowerSums.SeedPropagation
+
+open Function Matrix Finset Polynomial Module
+noncomputable section
+
+variable {ι K : Type*} [Fintype ι] [Field K]
+
+def connection (A B : Matrix ι ι K) (p : ι → K[X]) (k : ι) : K[X] :=
+  X * derivative (p k) + ∑ l, (C (A k l) * p l + C (B k l) * (X * p l))
+
+/-- These two conditions hold for kernels of evaluations on horizontal
+formal jets. Only saturation at the origin is needed. -/
+structure Stable (A B : Matrix ι ι K) (N : Submodule K[X] (ι → K[X])) : Prop where
+  saturated : ∀ p, (X : K[X]) • p ∈ N → p ∈ N
+  closed : ∀ p ∈ N, connection A B p ∈ N
+
+variable {N : Submodule K[X] (ι → K[X])} {A B : Matrix ι ι K} {m : ℕ}
+
+def rows (b : Basis (Fin m) K[X] N) : Matrix (Fin m) ι K[X] :=
+  Matrix.of fun j => (b j).val
+
+omit [Fintype ι] in
+theorem rows_repr (b : Basis (Fin m) K[X] N) (p : N) (k : ι) :
+    ∑ j, b.repr p j * rows b j k = p.val k := by
+  have he := congrArg (fun u : ι → K[X] => u k) (congrArg N.subtype (b.sum_repr p))
+  simpa only [map_sum, map_smul, Submodule.subtype_apply, Finset.sum_apply,
+    Pi.smul_apply, smul_eq_mul, rows, Matrix.of_apply] using he
+
+theorem Stable.rows_stable (h : Stable A B N) (b : Basis (Fin m) K[X] N) :
+    ∃ Q, StableRows A B (rows b) Q := by
+  let D : Fin m → N := fun i => ⟨_, h.closed _ (b i).prop⟩
+  refine ⟨Matrix.of fun i j => b.repr (D i) j, fun i k => ?_⟩
+  exact (rows_repr b (D i) k).symm
+
+theorem Stable.independent (h : Stable A B N) (b : Basis (Fin m) K[X] N) :
+    LinearIndependent K (fun i k => (rows b i k).coeff 0) := by
+  rw [Fintype.linearIndependent_iff]
+  intro c hc
+  let p : N := ∑ i, C (c i) • b i
+  have hd (k : ι) : X ∣ p.val k := by
+    rw [X_dvd_iff]
+    have hk := congrFun hc k
+    change (N.subtype (∑ i, C (c i) • b i) k).coeff 0 = 0
+    simpa only [map_sum, map_smul, Submodule.subtype_apply, Finset.sum_apply,
+      Pi.smul_apply, smul_eq_mul, finsetSum_coeff, coeff_C_mul, rows,
+      Matrix.of_apply, Pi.zero_apply] using hk
+  choose t ht using hd
+  have he : p.val = (X : K[X]) • t := funext ht
+  have htN : t ∈ N := h.saturated t (he ▸ p.prop)
+  have he' : p = (X : K[X]) • (⟨t, htN⟩ : N) := Subtype.ext he
+  intro i
+  have hp : b.repr p i = C (c i) := by simp [p, Finsupp.single_apply]
+  rw [he', map_smul, Finsupp.smul_apply, smul_eq_mul] at hp
+  simpa only [coeff_C_zero, coeff_X_mul_zero] using congrArg (fun f : K[X] => f.coeff 0) hp.symm
+
+theorem Stable.nonzero_minor (h : Stable A B N) (b : Basis (Fin m) K[X] N) :
+    ∃ a, (minor (rows b) a).coeff 0 ≠ 0 := by
+  classical
+  let M : Matrix (Fin m) ι K := Matrix.of fun i k => (rows b i k).coeff 0
+  have hi : LinearIndependent K M.row := h.independent b
+  have hr : finrank K (Submodule.span K (Set.range M.col)) = m := by
+    rw [← M.rank_eq_finrank_span_cols, hi.rank_matrix, Fintype.card_fin]
+  have hs := Submodule.exists_fun_fin_finrank_span_eq K (Set.range M.col)
+  rw [hr] at hs
+  obtain ⟨f, hf, _, hli⟩ := hs
+  choose a ha using hf
+  have hc : LinearIndependent K (M.submatrix id a).col := by
+    have he : (M.submatrix id a).col = f := funext ha
+    rw [he]
+    exact hli
+  have hd := ((M.submatrix id a).isUnit_iff_isUnit_det.mp
+    (Matrix.linearIndependent_cols_iff_isUnit.mp hc)).ne_zero
+  refine ⟨a, ?_⟩
+  rw [minor, coeff_zero_eq_eval_zero, ← Polynomial.coe_evalRingHom, RingHom.map_det]
+  have he : (evalRingHom (0 : K)).mapMatrix ((rows b).submatrix id a) = M.submatrix id a := by
+    ext i j
+    simp [M, coeff_zero_eq_eval_zero]
+  rwa [he]
+
+
+omit [Fintype ι] in
+/-- The row of minors obtained by replacing one selected column by
+each possible column is an actual polynomial relation. -/
+theorem minors_mem (b : Basis (Fin m) K[X] N) (a : Fin m → ι) (j : Fin m) :
+    (fun k => minor (rows b) (update a j k)) ∈ N := by
+  let M := (rows b).submatrix id a
+  have he : (fun k => minor (rows b) (update a j k)) =
+      ∑ i, M.adjugate j i • (b i).val := by
+    funext k
+    rw [minor_update, Matrix.cramer_eq_adjugate_mulVec]
+    simp only [Matrix.mulVec, dotProduct, Finset.sum_apply, Pi.smul_apply, smul_eq_mul,
+      M, rows, Matrix.of_apply]
+  rw [he]
+  exact N.sum_mem (fun i _ => N.smul_mem _ (b i).prop)
+
+omit [Fintype ι] in
+theorem minors_identity (b : Basis (Fin m) K[X] N) (a : Fin m → ι) (p : N) (k : ι) :
+    ∑ j, p.val (a j) * minor (rows b) (update a j k) = minor (rows b) a * p.val k := by
+  let M := (rows b).submatrix id a
+  let v := fun i => rows b i k
+  calc
+    _ = ∑ j, (∑ i, b.repr p i * M i j) * (M.cramer v j) := by
+      refine sum_congr rfl fun j _ => ?_
+      rw [minor_update]
+      exact congrArg (fun z => z * M.cramer v j) (rows_repr b p (a j)).symm
+    _ = ∑ i, b.repr p i * (M *ᵥ M.cramer v) i := by
+      simp only [Finset.sum_mul, Matrix.mulVec, dotProduct, Finset.mul_sum, mul_assoc]
+      rw [Finset.sum_comm]
+    _ = _ := by
+      rw [Matrix.mulVec_cramer, ← rows_repr b p k, Finset.mul_sum]
+      refine sum_congr rfl fun i _ => ?_
+      exact mul_left_comm _ _ _
+
+/-- Projection to any single coefficient preserves an entire saturated
+stable module. No choice of a frame or nonvanishing minors is assumed. -/
+theorem Stable.coefficient [LinearOrder K] [IsStrictOrderedRing K]
+    {g : ι → ℕ} {r : ℕ} (h : Stable A B N) (hg : Grading g r A B)
+    (hn : (A+B) * (A+B)ᵀ = (A+B)ᵀ * (A+B))
+    (p : ι → K[X]) (hp : p ∈ N) (n : ℕ) :
+    (fun k => C ((p k).coeff n)) ∈ N := by
+  classical
+  obtain ⟨m, b⟩ := Submodule.basisOfPid (Pi.basisFun K[X] ι) N
+  obtain ⟨Q, hQ⟩ := h.rows_stable b
+  obtain ⟨a, ha⟩ := h.nonzero_minor b
+  have hm := (hQ.constant_minors hg hn ⟨a, ha⟩).2
+  let w := fun u => (minor (rows b) u).coeff 0
+  have hw (u : Fin m → ι) : minor (rows b) u = C (w u) := hm u
+  let d := w a
+  have he : (fun k => C ((p k).coeff n)) =
+      C d⁻¹ • ∑ j, C ((p (a j)).coeff n) • (fun k => minor (rows b) (update a j k)) := by
+    funext k
+    have hc := congrArg (fun f : K[X] => f.coeff n) (minors_identity b a ⟨p, hp⟩ k)
+    simp only [hw, finsetSum_coeff, coeff_mul_C, coeff_C_mul] at hc
+    simp only [Pi.smul_apply, smul_eq_mul, Finset.sum_apply, hw, ← map_mul, ← map_sum]
+    apply congrArg C
+    rw [hc, ← mul_assoc, inv_mul_cancel₀ (show w a ≠ 0 from ha), one_mul]
+  rw [he]
+  exact N.smul_mem _ (N.sum_mem fun j _ => N.smul_mem _ (minors_mem b a j))
+
+end
+end BinomialPowerSums.SeedPropagation
+
+
+-- SOURCE: BinomialPowerSums/SeedPropagationNormal.lean
+
+/-!
+# Invariant subspaces of a normal matrix over an ordered field
+
+For the explicit projection onto a subspace use its Gram matrix.
+If the subspace is invariant and the matrix is normal, the commutator
+with this projection has squared Frobenius norm zero. This proof works
+over the rationals, without passing to an algebraic closure.
+-/
+
+namespace BinomialPowerSums.SeedPropagation
+
+open Matrix Finset Module
+noncomputable section
+
+variable {ι K : Type*} [Fintype ι] [Field K] [LinearOrder K] [IsStrictOrderedRing K]
+
+theorem trace_zero (Q : Matrix ι ι K) (h : (Q * Qᵀ).trace = 0) : Q = 0 := by
+  have hp (i : ι) (_ : i ∈ (univ : Finset ι)) : 0 ≤ (Q * Qᵀ) i i := by
+    rw [Matrix.mul_apply]
+    exact sum_nonneg fun j _ => mul_self_nonneg _
+  ext i j
+  have hi := (sum_eq_zero_iff_of_nonneg hp).mp h i (mem_univ _)
+  have hz : Q i ⬝ᵥ Q i = 0 := hi
+  exact congrFun (dotProduct_self_eq_zero.mp hz) j
+
+theorem projection_commutes (P M : Matrix ι ι K) (hs : Pᵀ = P) (hp : P * P = P)
+    (hn : M * Mᵀ = Mᵀ * M) (hc : P * M * P = M * P) : P * M = M * P := by
+  have hc' : P * Mᵀ * P = P * Mᵀ := by
+    have ht := congrArg Matrix.transpose hc
+    rw [Matrix.transpose_mul, Matrix.transpose_mul, Matrix.transpose_mul, hs,
+      ← Matrix.mul_assoc] at ht
+    exact ht
+  apply sub_eq_zero.mp
+  apply trace_zero
+  rw [Matrix.transpose_sub, Matrix.transpose_mul, Matrix.transpose_mul, hs,
+    Matrix.sub_mul, Matrix.mul_sub, Matrix.mul_sub]
+  have h₁ : P * M * (P * Mᵀ) = M * P * Mᵀ := by rw [← Matrix.mul_assoc, hc]
+  have h₂ : M * P * (Mᵀ * P) = M * P * Mᵀ := by
+    rw [Matrix.mul_assoc, ← Matrix.mul_assoc P, hc', Matrix.mul_assoc]
+  have h₃ : M * P * (P * Mᵀ) = M * P * Mᵀ := by
+    rw [Matrix.mul_assoc, ← Matrix.mul_assoc P, hp, Matrix.mul_assoc]
+  rw [h₁, h₂, h₃, sub_self, sub_zero, Matrix.trace_sub,
+    Matrix.mul_assoc, ← Matrix.mul_assoc M, hn, ← Matrix.mul_assoc Mᵀ,
+    Matrix.trace_mul_comm P, Matrix.mul_assoc, hp]
+  rw [Matrix.trace_mul_comm Mᵀ, ← Matrix.mul_assoc]
+  exact sub_self _
+
+/-- A symmetric projection with the specified image, constructed
+over the base field even when the basis cannot be normalized there. -/
+theorem exists_projection (U : Submodule K (ι → K)) :
+    ∃ P : Matrix ι ι K, Pᵀ = P ∧ (∀ v, P *ᵥ v ∈ U) ∧ ∀ v ∈ U, P *ᵥ v = v := by
+  classical
+  let b := Module.finBasis K U
+  let E : Matrix ι (Fin (finrank K U)) K := Matrix.of fun i j => (b j).val i
+  have hi : LinearIndependent K E.col :=
+    b.linearIndependent.map' U.subtype (Submodule.ker_subtype U)
+  have hu : IsUnit (Eᵀ * E).det := by
+    rw [← Matrix.isUnit_iff_isUnit_det, ← Matrix.mulVec_injective_iff_isUnit]
+    change Function.Injective (Eᵀ * E).mulVecLin
+    rw [← LinearMap.ker_eq_bot, Matrix.ker_mulVecLin_transpose_mul_self, LinearMap.ker_eq_bot]
+    exact Matrix.mulVec_injective_iff.mpr hi
+  let P := E * (Eᵀ * E)⁻¹ * Eᵀ
+  have he : P * E = E := by
+    unfold P
+    rw [Matrix.mul_assoc, Matrix.mul_assoc, Matrix.nonsing_inv_mul _ hu, Matrix.mul_one]
+  refine ⟨P, ?_, ?_, ?_⟩
+  · unfold P
+    rw [Matrix.transpose_mul, Matrix.transpose_mul, Matrix.transpose_transpose,
+      Matrix.transpose_nonsing_inv, Matrix.transpose_mul, Matrix.transpose_transpose,
+      Matrix.mul_assoc]
+  · intro v
+    unfold P
+    rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, Matrix.mulVec_eq_sum]
+    exact U.sum_mem fun j _ => U.smul_mem _ (b j).prop
+  · intro v hv
+    let w := (⟨v, hv⟩ : U)
+    have hw : E *ᵥ (fun i => b.repr w i) = v := by
+      rw [Matrix.mulVec_eq_sum]
+      simpa only [map_sum, map_smul, Submodule.subtype_apply] using
+        congrArg U.subtype (b.sum_repr w)
+    rw [← hw, Matrix.mulVec_mulVec, he]
+
+/-- Every invariant subspace of a finite normal matrix is also invariant
+under its transpose. -/
+theorem transpose_invariant {M : Matrix ι ι K} (hn : M * Mᵀ = Mᵀ * M)
+    (U : Submodule K (ι → K)) (hU : ∀ v ∈ U, M *ᵥ v ∈ U) (v : ι → K) (hv : v ∈ U) :
+    Mᵀ *ᵥ v ∈ U := by
+  obtain ⟨P, hs, hm, hf⟩ := exists_projection U
+  have hp : P * P = P := by
+    apply Matrix.mulVec_injective
+    funext x
+    rw [← Matrix.mulVec_mulVec, hf _ (hm x)]
+  have hc : P * M * P = M * P := by
+    apply Matrix.mulVec_injective
+    funext x
+    rw [Matrix.mul_assoc, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, hf _ (hU _ (hm x))]
+  have he := congrArg Matrix.transpose (projection_commutes P M hs hp hn hc)
+  rw [Matrix.transpose_mul, Matrix.transpose_mul, hs] at he
+  have hz := hm (Mᵀ *ᵥ v)
+  rw [Matrix.mulVec_mulVec, ← he, ← Matrix.mulVec_mulVec, hf _ hv] at hz
+  exact hz
+
+end
+end BinomialPowerSums.SeedPropagation
+
+
 -- SOURCE: BinomialPowerSums/SeedPropagationTensor.lean
 
 /-!
@@ -285,12 +793,15 @@ def grade (a : Index J s) : ℕ := ∑ j, (a j).val
 def prev (j : J) (a : Index J s) : Index J s := update a j (a j - 1)
 def next (j : J) (a : Index J s) : Index J s := update a j (a j + 1)
 
+omit [Fintype J] in
 @[simp] theorem next_prev (j : J) (a : Index J s) : next j (prev j a) = a := by
   simp [prev, next]
 
+omit [Fintype J] in
 @[simp] theorem prev_next (j : J) (a : Index J s) : prev j (next j a) = a := by
   simp [prev, next]
 
+omit [Fintype J] in
 theorem commute {i j : J} (h : i ≠ j) (a : Index J s) :
     next j (prev i a) = prev i (next j a) := by
   simp only [next, prev, update_of_ne h, update_of_ne h.symm, update_comm h]
@@ -327,7 +838,7 @@ theorem cycle_commutes_transpose (s : ℕ) (ε : J → K) (hε : ∀ j, ε j * �
   · have h1 : next j a i = a i := update_of_ne hij _ _
     have h2 : next j (prev i a) j = next j a j := by
       rw [commute hij]
-      exact update_of_ne hij.symm _ _
+      exact update_of_ne (Ne.symm hij) _ _
     rw [h1, h2, commute hij, mul_left_comm]
 
 theorem cycles_normal (s : ℕ) (ε : J → K) (hε : ∀ j, ε j * ε j = 1) :

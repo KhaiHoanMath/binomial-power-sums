@@ -136,6 +136,7 @@ theorem second_coordinate (s : ℕ) (hs : 1 ≤ s) :
   have ht : inverse (s+1)*F s=1 := by rw [seed_eq]; exact inverse_seed (s+1)
   rw [hc]
   convert second.mul (second_scaling s) hw using 1
+  · rfl
   rw [zero_mul,zero_add,HarmonicDigits.scaling,← hv,map_mul C ((4*α 2*α s)⁻¹)]
   calc
     _ = C ((4*α 2*α s)⁻¹)*C (2*γ 2 s-δ 2 s)*

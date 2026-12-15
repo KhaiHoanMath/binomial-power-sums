@@ -24,7 +24,7 @@ local notation "QK" => RatFunc ℚ
 local instance : Differential L := ⟨laurentD⟩
 local instance : CharZero L := charZero_of_injective_algebraMap (algebraMap ℂ L).injective
 
-private def realization : L[X] →+* LogField := algebraMap L[X] LogField
+local notation "realization" => (algebraMap (Polynomial L) (RatFunc L))
 
 private theorem realization_C (a : L) : realization (C a) = coefficient a :=
   RatFunc.algebraMap_C _
@@ -48,8 +48,9 @@ private def polynomialConnection : Connection QK L[X] where
     change Differential.implicitDeriv (C x⁻¹) (a • p) =
       a′ • p + a • Differential.implicitDeriv (C x⁻¹) p
     have ha : (algebraMap QK L a)′ = algebraMap QK L a′ := baseMap_derivative a
-    simp only [Algebra.smul_def,Polynomial.algebraMap_apply,Derivation.leibniz,
-      Differential.implicitDeriv_C,ha,smul_eq_mul]
+    rw [Algebra.smul_def,Algebra.smul_def a′,Algebra.smul_def a,
+      Polynomial.algebraMap_apply,Polynomial.algebraMap_apply,Derivation.leibniz,
+      Differential.implicitDeriv_C,ha,smul_eq_mul,smul_eq_mul]
     ring
 
 /-- A scalar logarithmic solution yields a polynomial-valued horizontal
@@ -86,14 +87,14 @@ theorem scalar_log_solution {d : ℕ} {P : Fin (d+1) → QK} (p : L[X])
       change (operatorConnection.deriv^[n+1]) M ∈ LinearMap.ker g
       rw [Function.iterate_succ_apply']
       exact hg.ker_stable _ ih
-  refine ⟨(differentialRightProduct M).range.liftQ g hk,?_,?_⟩
+  refine ⟨(differentialRightProduct M).range.liftQ (M₂ := Polynomial L) (τ₁₂ := RingHom.id QK) g hk,?_,?_⟩
   · intro y
     obtain ⟨R,rfl⟩ := Submodule.Quotient.mk_surjective _ y
     exact hg R
   · rw [Submodule.liftQ_apply]
     simp [g,classJetMap]
 
-variable {V : Type*} [AddCommGroup V] [Module QK V] {D : Connection QK V} {b : ℕ}
+variable {V : Type} [AddCommGroup V] [Module QK V] {D : Connection QK V} {b : ℕ}
 
 /-- Every ambient realization of the ordinary quartic minimal module
 forces a block of size at least three at exponent zero. -/
@@ -108,7 +109,8 @@ theorem quartic_residue_lower_bound (h : ResidueBound D b)
     (P := QuarticJet.Frobenius.rationalOperator) p (by
       rw [he,rationalOperator_action,logarithmicSolution_equation])
   by_contra! hb
-  have hz := (h.subquotient hsub).coeff_eq_zero hf _ 2 (by omega)
+  have hz := (h.subquotient hsub).coeff_eq_zero hf
+    (Submodule.Quotient.mk (Finsupp.single 0 (1 : QK))) 2 (by omega)
   rw [hev] at hz
   have hp : p.coeff 2 = emb f₀ := by simp [p,Polynomial.coeff_X_pow]
   rw [hp,emb_f] at hz
@@ -127,13 +129,16 @@ theorem fifth_residue_lower_bound (h : ResidueBound D b)
   obtain ⟨f,hf,hev⟩ := scalar_log_solution (P := FifthFrobenius.rationalOperator) p
     (by rw [he]; exact FifthFrobenius.logarithmicSolution_equation)
   by_contra! hb
-  have hz := (h.subquotient hsub).coeff_eq_zero hf _ 3 (by omega)
+  have hz := (h.subquotient hsub).coeff_eq_zero hf
+    (Submodule.Quotient.mk (Finsupp.single 0 (1 : QK))) 3 (by omega)
   rw [hev] at hz
   have hp : p.coeff 3 = u 3 := by simp [p,Polynomial.coeff_X_pow]
   rw [hp] at hz
-  exact FifthFrobenius.leading_ne_zero
-    ((map_eq_zero_iff _ (emb_injective.comp
-      (PowerSeries.map_injective (Rat.castHom ℂ) (Rat.castHom ℂ).injective))).mp hz)
+  apply FifthFrobenius.leading_ne_zero
+  apply PowerSeries.map_injective (Rat.castHom ℂ) (Rat.castHom ℂ).injective
+  apply emb_injective
+  rw [map_zero,map_zero]
+  exact hz
 
 end
 end BinomialPowerSums.GeometricObstruction

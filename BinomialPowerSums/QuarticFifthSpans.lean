@@ -24,7 +24,7 @@ set_option synthInstance.maxHeartbeats 10000
 local notation "K" => RatFunc ℂ
 local notation "L" => LaurentSeries ℂ
 local notation "V" => Label.solutions (Label.ordinary 1)
-local notation "S" => Label.solutions (Label.ordinary 2)
+local notation "F5" => Label.solutions (Label.ordinary 2)
 local notation "Q" => jetField QuarticJet.labels
 
 local instance spansAlgebra (E : IntermediateField K L) : Algebra K E :=
@@ -39,20 +39,20 @@ theorem canonical_over_quartic :
   exact h
 
 theorem initial_over_quartic {ι : Type*} [Fintype ι]
-    (U : ι → ℕ → ℚ) (hU : ∀ i, (U i : SequenceGerm) ∈ S)
+    (U : ι → ℕ → ℚ) (hU : ∀ i, (U i : SequenceGerm) ∈ F5)
     (hi : LinearIndependent ℚ (fun i => (U i : SequenceGerm))) :
     AlgebraicIndependent Q (fun p : ι × Fin 4 => jet (U p.1) p.2.val) := by
-  let x (i : ι) : S := ⟨(U i : SequenceGerm),hU i⟩
-  have hx : LinearIndependent ℚ x := LinearIndependent.of_comp (S).subtype hi
+  let x (i : ι) : F5 := ⟨(U i : SequenceGerm),hU i⟩
+  have hx : LinearIndependent ℚ x := LinearIndependent.of_comp (F5).subtype hi
   obtain ⟨B,e,he,hB⟩ := FifthPartialRepresentatives.extend_to_basis x hx
   have rep (i : Fin 3) : ∃ u : ℕ → ℚ, (u : SequenceGerm) = (B i).val := by
     induction (B i).val using Germ.inductionOn with
     | _ u => exact ⟨u,rfl⟩
   choose W hW using rep
-  have hspan : germSpan W = S := by
-    change Submodule.span ℚ (range fun i => (W i : SequenceGerm)) = S
+  have hspan : germSpan W = F5 := by
+    change Submodule.span ℚ (range fun i => (W i : SequenceGerm)) = F5
     simp only [hW]
-    change Submodule.span ℚ (range ((S).subtype ∘ B)) = S
+    change Submodule.span ℚ (range ((F5).subtype ∘ B)) = F5
     rw [range_comp,← Submodule.map_span,B.span_eq,Submodule.map_top,
       Submodule.range_subtype]
   have hfull := CubicRepresentativeDerivativeFields.jets_independent_over_of_germ_span Q
@@ -73,7 +73,7 @@ theorem initial_over_quartic {ι : Type*} [Fintype ι]
 
 /-- Independent shifts are allowed even after the complete quartic extension. -/
 theorem shifted_over_quartic {ι : Type*} [Fintype ι]
-    (U : ι → ℕ → ℚ) (hU : ∀ i, (U i : SequenceGerm) ∈ S)
+    (U : ι → ℕ → ℚ) (hU : ∀ i, (U i : SequenceGerm) ∈ F5)
     (hi : LinearIndependent ℚ (fun i => (U i : SequenceGerm))) (k : ι → ℕ) :
     AlgebraicIndependent Q (fun p : ι × Fin 4 => jet (U p.1) (k p.1+p.2.val)) := by
   let E := jetField QuarticJet.labels

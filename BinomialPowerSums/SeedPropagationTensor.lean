@@ -1,5 +1,5 @@
 import BinomialPowerSums.SeedPropagationLine
-import Mathlib.Data.Fin.Basic
+import Mathlib.Algebra.Group.Fin.Basic
 import Mathlib.Data.Matrix.Basic
 
 /-!
@@ -27,12 +27,15 @@ def grade (a : Index J s) : ℕ := ∑ j, (a j).val
 def prev (j : J) (a : Index J s) : Index J s := update a j (a j - 1)
 def next (j : J) (a : Index J s) : Index J s := update a j (a j + 1)
 
+omit [Fintype J] in
 @[simp] theorem next_prev (j : J) (a : Index J s) : next j (prev j a) = a := by
   simp [prev, next]
 
+omit [Fintype J] in
 @[simp] theorem prev_next (j : J) (a : Index J s) : prev j (next j a) = a := by
   simp [prev, next]
 
+omit [Fintype J] in
 theorem commute {i j : J} (h : i ≠ j) (a : Index J s) :
     next j (prev i a) = prev i (next j a) := by
   simp only [next, prev, update_of_ne h, update_of_ne h.symm, update_comm h]
@@ -69,7 +72,7 @@ theorem cycle_commutes_transpose (s : ℕ) (ε : J → K) (hε : ∀ j, ε j * �
   · have h1 : next j a i = a i := update_of_ne hij _ _
     have h2 : next j (prev i a) j = next j a j := by
       rw [commute hij]
-      exact update_of_ne hij.symm _ _
+      exact update_of_ne (Ne.symm hij) _ _
     rw [h1, h2, commute hij, mul_left_comm]
 
 theorem cycles_normal (s : ℕ) (ε : J → K) (hε : ∀ j, ε j * ε j = 1) :

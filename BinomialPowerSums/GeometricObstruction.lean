@@ -23,12 +23,13 @@ noncomputable section
 attribute [local instance 2000] Ring.toIntAlgebra
 attribute [local instance] rationalParameter baseAlgebra
 set_option backward.isDefEq.respectTransparency false
+set_option backward.isDefEq.respectTransparency.types false
 set_option maxHeartbeats 600000
 local notation "QK" => RatFunc ℚ
 local instance : Differential L := ⟨laurentD⟩
 local instance : CharZero L := charZero_of_injective_algebraMap (algebraMap ℂ L).injective
 
-variable {V W : Type*} [AddCommGroup V] [Module QK V] [AddCommGroup W] [Module QK W]
+variable {V W : Type} [AddCommGroup V] [Module QK V] [AddCommGroup W] [Module QK W]
 
 /-- Euler derivative with a rational scalar subtracted. -/
 def shift (D : Connection QK V) (a : ℚ) (v : V) : V :=
@@ -63,22 +64,26 @@ theorem factors_horizontal {π : V →ₗ[QK] W} (hπ : D.Horizontal E π)
     (s : List ℚ) (v : V) : π (factors D s v) = factors E s (π v) := by
   induction s with
   | nil => rfl
-  | cons a s ih => rw [factors, shift, map_sub, map_smul, map_smul, hπ, ih]; rfl
+  | cons a s ih => simp only [factors,shift,map_sub,map_smul,hπ _,ih]
 
 theorem ResidueBound.restrict (h : ResidueBound D b) {S : Submodule QK V}
     (hS : D.Stable S) : ResidueBound (D.restrict S hS) b := by
   obtain ⟨M,s,hM,hspan,hs,hres⟩ := h
   refine ⟨S.subtype ⁻¹' M, s, ?_, fun v => hspan v.val, hs, ?_⟩
   · intro f
-    obtain ⟨g, rfl⟩ := f.exists_extend
-    obtain ⟨m,hm⟩ := hM g
-    exact ⟨m,fun v hv => hm v.val hv⟩
+    obtain ⟨p,hp⟩ := S.subtype.exists_leftInverse_of_injective S.ker_subtype
+    obtain ⟨m,hm⟩ := hM (f.comp p)
+    refine ⟨m,fun v hv => ?_⟩
+    have he : p (S.subtype v) = v := DFunLike.congr_fun hp v
+    simpa only [LinearMap.comp_apply,he] using hm (S.subtype v) hv
   · intro v hv
     obtain ⟨w,hw,he⟩ := hres v.val hv
     have hsub : (D.restrict S hS).Horizontal D S.subtype := fun _ => rfl
     have ht := (factors_horizontal hsub (List.replicate b 0 ++ s) v).trans he
     have hwS : w ∈ S := by
-      have hw' : (RatFunc.X : QK) • w ∈ S := ht ▸ (factors _ _ v).property
+      have hw' : (RatFunc.X : QK) • w ∈ S := by
+        rw [← ht]
+        exact Subtype.property _
       simpa [smul_smul, RatFunc.X_ne_zero] using S.smul_mem (RatFunc.X : QK)⁻¹ hw'
     exact ⟨⟨w,hwS⟩,hw,Subtype.ext ht⟩
 
@@ -154,7 +159,7 @@ private theorem below_shift (hf : LogSolution D f) {v : V} {a : ℚ} {n : ℤ} {
   · rw [Polynomial.coeff_eq_zero_of_natDegree_lt hd,HahnSeries.coeff_zero]
   suffices ∀ j ≤ d+1, k ≤ j → ((f v).coeff j).coeff n = 0 from this i (by omega) hi
   intro j hj
-  induction j, hj using Nat.decreasingInduction with
+  induction hj using Nat.decreasingInduction with
   | self =>
     intro _
     rw [Polynomial.coeff_eq_zero_of_natDegree_lt (show (f v).natDegree < d+1 from Nat.lt_succ_self _),

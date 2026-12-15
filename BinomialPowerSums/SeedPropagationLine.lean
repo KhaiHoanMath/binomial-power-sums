@@ -108,12 +108,13 @@ theorem LineEquation.scalar_zero (h : LineEquation A B p q)
   rw [eq_C_of_natDegree_eq_zero hq, (mul_eq_zero.mp he').resolve_right (mem_filter.mp hi).2,
     map_zero]
 
+open scoped Classical in
 /-- The coefficient at a specified total weight, extended by zero in each
 coordinate whose grade or congruence class prevents it from occurring. -/
-open scoped Classical in
 def piece (g : ι → ℕ) (r : ℕ) (p : ι → K[X]) (d : ℕ) (i : ι) : K :=
   if h : ∃ n, g i + r * n = d then (p i).coeff h.choose else 0
 
+omit [Fintype ι] in
 theorem piece_eq (hr : 0 < r) (d : ℕ) (i : ι) (n : ℕ) (he : g i + r * n = d) :
     piece g r p d i = (p i).coeff n := by
   have h : ∃ m, g i + r * m = d := ⟨n, he⟩
