@@ -1,6 +1,6 @@
 # Lean proofs for the revised manuscript
 
-For the current statements, go to the [report on Galois actions and simultaneous derivatives](formalization-seed-actions-2026-12-15.md) or the [table of results](#scope-of-the-lean-proofs).
+For the current statements, go to the [report on invariant forms and derivative bases](formalization-classical-images-2026-12-15.md) or the [table of results](#scope-of-the-lean-proofs).
 
 The [13 December formalization update](formalization-2026-12-13.md)
 records the new cubic compactifications, unrestricted companion linear
@@ -50,6 +50,8 @@ including any remaining hypotheses.
 
 The [sharp-order continuation](formalization-derivative-separation-2026-12-15.md) proves the lower bounds by propagating a scalar equation to every factorial-restored logarithmic product, then bounding the kernel using its first nonzero Euler row. It also covers simplicity, variable ordinary pairs, arbitrary quartic–fifth sums and single projective realizations.
 
+The [preceding seed action report](formalization-seed-actions-2026-12-15.md) gives the formal origin action, unipotent irreducibility tests and ramified index.
+
 ## Scope of the Lean proofs
 
 A label means one family and one exponent $r\ge 3$. The parameter
@@ -57,10 +59,10 @@ in `Label.ordinary s` or `Label.alternating s` is $s=r-3$.
 
 | Revised result | What Lean proves without additional mathematical hypotheses |
 | --- | --- |
-| Theorem 1.4 | Exact grades and geometric origin, sharp seed orders, both canonical Taylor spans, the rational representative dichotomy and seed simplicity. Both signs have faithful irreducible Galois representations and complete Jordan bases at zero for every $r\ge2$. Full groups are proved for both signs at $r=2,3$ and for the ordinary quartic and fifth-power equations. The remaining higher-rank identifications are open. |
-| Theorem 1.5 | Every last companion, two changing ordinary rows per positive index with compatible extra rows, and complete bases in nine simultaneous spaces. One signed row per distinct exponent can be included with the ordinary family. For signed rows over the seed derivative field, all first rows and all terminal rows are allowed, with at most two nonterminal exponents per fixed index above one. Complete signed bases at exponents three through seven and any two larger exponents are covered. Ordinary quotient coordinates are independent across distinct exponents. Arbitrary repeated intermediate indices across both signs remain open. |
-| Proposition 11.3 | Full smooth affine seed realizations in degree $r-2$, a single smooth projective realization in degree at most $r-2$, and sharp geometric degrees for $r=2,3$. The exact ramified local index is $r-1$ for both signs. The geometric lower bound for $r\ge4$ retains the positive-degree comparison. |
-| Theorem 12.1 | Arbitrary derivative pairs of each seed, all consecutive pairs for every nonzero homogeneous solution, and simultaneous first pairs of all odd ordinary seeds, the ordinary quartic and the alternating cubic. Arbitrary mixtures admit exact linear ranks modulo rational functions and separation of differential fields. Complete transcendence bases and successive degrees hold for quartic–fifth mixtures and for three-family mixtures of the two cubics and ordinary quartic. The full general tuple is linearly independent. Its algebraic independence and general higher relative degrees remain open. |
+| Theorem 1.4 | Exact grades, geometric origin, sharp seed orders, both canonical Taylor spans, the rational representative dichotomy and seed simplicity. Both signs have faithful irreducible representations with complete Jordan bases at zero and a nondegenerate pairing of sign $(-1)^r$. Lean proves the full images for both signs at $r=2,3,4$ and for the ordinary fifth powers. Identification in all higher ranks remains open. |
+| Theorem 1.5 | All ordinary spaces for $3\le r\le7$ together, at least 24 of 25 canonical entries for both signs in that range, every last companion and arbitrary pairs of positive alternating indices at distinct exponents. The signed schedule restriction need only be tested on exponents with at least three selected positive indices. General repeated intermediate positions across both signs remain open. |
+| Proposition 11.3 | Smooth affine seed realizations in degree $r-2$, a smooth projective realization in degree at most $r-2$, and sharp degrees for $r=2,3$. The ramified local index is $r-1$ for both signs. Every lower power of Euler curvature has a unit Laurent coefficient for all sufficiently large primes, in any fixed basis of a connection with the seed as a subquotient. The geometric comparison in positive degree remains open. |
+| Theorem 12.1 | The prescribed tuple contains a transcendence basis for every label set. Its length bounds the transcendence degree from above in finite selections. Complete degrees and bases hold for $F_3,F_4,F_5,T_3$ together, with 23 independent jets. The $T_4$ seed has transcendence degree three. A matching lower bound for arbitrary finite sets is equivalent to the full theorem. |
 | Theorem A.3 | The four degree bounds, existence at degree $D_*$ with all required row factors, and the upper bound for the primitive degree. |
 | Proposition A.4 | The prescribed coefficient and certificate divisibilities at all negative rows and the support of the pure row factors. |
 
@@ -68,6 +70,8 @@ The results on the cubics and Appendix A do not require the general
 monodromy or relative transcendence degree hypotheses.
 
 ## Section 9. Jordan chains
+
+[SeedDualInvariant](../BinomialPowerSums/SeedDualInvariant.lean) supplies the invariant form for every exponent. [SeedClassical](../BinomialPowerSums/SeedClassical.lean) proves the full $\mathrm O_4(\mathbb C)$ image for $T_4$ and recovers $\mathrm{Sp}_4(\mathbb C)$ for $F_5$ in the same representation. [SeedClassicalCritical](../BinomialPowerSums/SeedClassicalCritical.lean) gives a polynomial test at a singularity of the minimal equation. Its general use still requires the indicated polynomial data and irreducibility. See [the group argument](formalization-classical-images-2026-12-15.md#the-pairing-and-the-classical-images).
 
 [SeedJordanKernel](../BinomialPowerSums/SeedJordanKernel.lean) gives the full Jordan bases on the formal solution kernels. [SeedGaloisOrigin](../BinomialPowerSums/SeedGaloisOrigin.lean) realizes the same block patterns inside the differential automorphisms of the generated fields. For ordinary rows the blocks have lengths $r-1-2j>0$ at even $j$, all with eigenvalue one. Alternating rows have all positive lengths with eigenvalue $(-1)^j$. [SeedJordanCriterion](../BinomialPowerSums/SeedJordanCriterion.lean) isolates the remaining hypotheses for a symplectic image. [SeedJordanPrime](../BinomialPowerSums/SeedJordanPrime.lean) and [SeedJordanTwicePrime](../BinomialPowerSums/SeedJordanTwicePrime.lean) prove irreducibility under the unipotents for ordinary $r=4p-1$ and alternating $r=2p$ with $p$ prime.
 
@@ -195,6 +199,8 @@ also proves bijective factorial restoration and the complete formal local
 Bessel classification for every exponent. The general solution-space proof now uses polynomial jet relations and the indicial dimension bound.
 
 ## Proposition 11.3. Middle cohomology
+
+[GeometricDegreeFree](../BinomialPowerSums/GeometricDegreeFree.lean) gives an arithmetic alternative to the local monodromy comparison. For every $0<j<r-2$ it requires a free model for the geometric connection with compatible reduction detecting boundaries at arbitrarily large primes. The [obstruction on the seed](../BinomialPowerSums/GeometricDegreePrimes.lean), the [filtered cochain argument](../BinomialPowerSums/GeometricDegreeFiltered.lean) and the [two-chart calculation](../BinomialPowerSums/GeometricDegreeCurve.lean) are proved. The existence of the required reductions for general smooth models is still open.
 
 For either minimal seed equation the least exponent annihilating the nilpotent residue after ramification is $r-1$. On the cover $z=t^e$ the ordinary equation has a full logarithmic solution system for every $e>0$. For the alternating equation this holds exactly when $r\le3$ or $e$ is even. [SeedRamifiedClassification](../BinomialPowerSums/SeedRamifiedClassification.lean) proves both directions. [SeedRamifiedMiddle](../BinomialPowerSums/SeedRamifiedMiddle.lean) spells out the required geometric monodromy bound in degrees $0<j<r-2$.
 
@@ -379,6 +385,13 @@ and sharp minimality to the positive-degree residue comparison.
 
 ## Theorems 1.5 and 12.1. Companion derivatives
 
+### The general upper bound and the four-label basis
+
+[JetOrbitSharp](../BinomialPowerSums/JetOrbitSharp.lean) proves algebraicity of the derivative field over the prescribed jets for every label set. For a finite set, [JetOrbitTotals](../BinomialPowerSums/JetOrbitTotals.lean) bounds each increment and the total. [JetOrbitExact](../BinomialPowerSums/JetOrbitExact.lean) proves that equality of the total implies all the prescribed increments in every ordering that respects the homogeneous indices. [JetOrbitColumnsBasis](../BinomialPowerSums/JetOrbitColumnsBasis.lean) proves exact results for complex linear combinations of homogeneous Taylor solutions under the full image hypothesis for that label.
+
+For $F_3,F_4,F_5,T_3$, [JetExtensionPrescribed](../BinomialPowerSums/JetExtensionPrescribed.lean) proves independence, rational generation and exact increments without an additional hypothesis. [JetExtensionMixtures](../BinomialPowerSums/JetExtensionMixtures.lean) treats sums of representatives from these spaces. [JetExtensionGlobal](../BinomialPowerSums/JetExtensionGlobal.lean) preserves the calculated beginning in a larger enumeration. [JetOrbitDepth](../BinomialPowerSums/JetOrbitDepth.lean) determines the first three jets of $T_4$ as a transcendence basis for its seed field.
+
+[SignedComplete](../BinomialPowerSums/SignedComplete.lean) allows two arbitrary positive signed companions at every distinct exponent. For larger selections one applies the schedule condition below only to exponents carrying at least three positions. [OrdinaryCompleteSpaces](../BinomialPowerSums/OrdinaryCompleteSpaces.lean) gives the five full ordinary spaces through seven. [OrdinaryCompleteSeven](../BinomialPowerSums/OrdinaryCompleteSeven.lean) gives at least 24 independent entries for both signs in this range. [OrdinaryCompleteCross](../BinomialPowerSums/OrdinaryCompleteCross.lean) gives a mixed extension with at most one alternating omission.
 
 ### Prescribed rows and simultaneous derivatives
 
@@ -458,7 +471,7 @@ The five fixed initial exponents need not lie above the cutoff.
 retains the quintuple with every admissible ordinary exponent at one
 positive index and a prescribed pair of ordinary companions at every
 higher index. The complete assertion across every prescribed sign,
-exponent, and intermediate index remains open. The newer signed schedule theorem removes the cutoff and cardinality bound for one choice per distinct exponent.
+exponent, and intermediate index remains open. The signed pair theorem removes the cutoff and cardinality bound for up to two choices per distinct exponent.
 
 ### Three ordinary first companions and the larger mixed family
 
@@ -989,7 +1002,8 @@ includes every admissible exponent, including $3,4$ at index one.
 also holds for both signs after adjoining any finite independent family.
 The fully prescribed simultaneous statement across all signs and indices
 remains unproved.
-The remaining input `CompanionJets.DegreeSteps` says that, for every
+
+[JetOrbitExact](../BinomialPowerSums/JetOrbitExact.lean) identifies the missing input with a lower bound on the total transcendence degree. In its earlier formulation, `CompanionJets.DegreeSteps` says that, for every
 finite selection of labels, one can order the companions so that the
 successive relative transcendence degrees of the fields generated by
 all derivatives are exactly these lengths. Given this input, Lean proves
@@ -1006,9 +1020,7 @@ all derivatives are exactly these lengths. Given this input, Lean proves
 proves the separation of the leading spectral values for $r\ge 3$.
 It also proves the group product criterion, the stabilizer dimension
 calculation and a criterion for fullness of the translation space.
-These lemmas have explicit representation-theoretic hypotheses. Applying
-them to the actual monodromy groups and computing the Picard–Vessiot
-increments remain necessary to discharge `DegreeSteps`.
+These lemmas have explicit representation-theoretic hypotheses. A monodromy approach to the remaining lower bound would require a uniform calculation of the actual joint image and its translations.
 
 ## Proposition A.1. Bivariate certificates
 
