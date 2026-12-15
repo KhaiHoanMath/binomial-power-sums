@@ -78,7 +78,7 @@ theorem operator_value (a : ℕ → ℚ) :
   norm_num [QuarticOrthogonal.coefficients, Matrix.cons_val_two,
     Matrix.cons_val_three, Matrix.vecHead, Matrix.vecTail, map_mul, map_pow,
     map_ofNat, map_neg, map_add, map_sub, map_one, hx, p, u, w]
-  <;> ring
+  ring
 
 theorem companion_scalar_equation (i : ℕ) (hi : i < 2) :
     (∑ k : Fin 4, inc (QuarticOrthogonal.coefficients (RatFunc.X : K) k) *

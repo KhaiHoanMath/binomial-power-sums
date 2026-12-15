@@ -5,7 +5,9 @@ import BinomialPowerSums.MixedCompanionGermFields
 import BinomialPowerSums.MixedCompanionNineGerms
 import BinomialPowerSums.QuarticCompanionConifoldContinuation
 import BinomialPowerSums.QuarticCompanionEquationContinuation
+import BinomialPowerSums.QuarticCompanionFifthJointContinuation
 import BinomialPowerSums.QuarticCompanionOriginContinuation
+import BinomialPowerSums.QuarticFifthRelativeCriterion
 import BinomialPowerSums.QuarticFifthRelativeDerivativeField
 import BinomialPowerSums.QuarticFifthRelativeEmbedding
 import BinomialPowerSums.QuarticFifthRelativeField
@@ -393,7 +395,9 @@ run_cmd do
     `BinomialPowerSums.MixedCompanionNineGerms,
     `BinomialPowerSums.QuarticCompanionConifoldContinuation,
     `BinomialPowerSums.QuarticCompanionEquationContinuation,
+    `BinomialPowerSums.QuarticCompanionFifthJointContinuation,
     `BinomialPowerSums.QuarticCompanionOriginContinuation,
+    `BinomialPowerSums.QuarticFifthRelativeCriterion,
     `BinomialPowerSums.QuarticFifthRelativeDerivativeField,
     `BinomialPowerSums.QuarticFifthRelativeEmbedding,
     `BinomialPowerSums.QuarticFifthRelativeField,

@@ -57,6 +57,35 @@ theorem valueField_eq_of_germSpan_eq {ι κ : Type*} [Fintype ι] [Fintype κ]
   le_antisymm (valueField_le_of_germSpan_le U V h.le)
     (valueField_le_of_germSpan_le V U h.ge)
 
+/-- The canonical germ span is the actual rational solution space
+attached to a label, for both signs and every exponent. -/
+theorem label_germSpan (f : Label) : germSpan f.companion = f.solutions := by
+  apply le_antisymm
+  · apply Submodule.span_le.mpr
+    rintro _ ⟨i,rfl⟩
+    exact f.companion_mem i
+  · cases f with
+    | ordinary s =>
+      rintro x ⟨c,rfl⟩
+      apply (Submodule.mem_span_range_iff_exists_fun ℚ).mpr
+      refine ⟨c,?_⟩
+      change (∑ i, (Germ.coeAddHom (atTop : Filter ℕ))
+        (c i • (Label.ordinary s).companion i)) = _
+      rw [← map_sum]
+      apply Germ.coe_eq.mpr
+      filter_upwards with n
+      simp [Label.companion,Finset.sum_apply,smul_eq_mul]
+    | alternating s =>
+      rintro x ⟨c,rfl⟩
+      apply (Submodule.mem_span_range_iff_exists_fun ℚ).mpr
+      refine ⟨c,?_⟩
+      change (∑ i, (Germ.coeAddHom (atTop : Filter ℕ))
+        (c i • (Label.alternating s).companion i)) = _
+      rw [← map_sum]
+      apply Germ.coe_eq.mpr
+      filter_upwards with n
+      simp [Label.companion,Finset.sum_apply,smul_eq_mul]
+
 private theorem series_zero : series (0 : ℕ → ℚ) = 0 := by
   have h : (PowerSeries.mk fun n => ((0 : ℕ → ℚ) n : ℂ)) = 0 := by
     ext n
@@ -101,7 +130,8 @@ theorem germ_independent_of_series_independent {ι : Type*} [Fintype ι]
     (fun i => (Polynomial.C (a i : ℂ) : K)) (p : K) hrel
   intro i
   have hpoly : Polynomial.C (a i : ℂ) = 0 :=
-    RatFunc.algebraMap_injective ℂ (by simpa only [map_zero] using hz i)
+    RatFunc.algebraMap_injective ℂ (by
+      simpa only [RatFunc.coePolynomial_eq_algebraMap,map_zero] using hz i)
   have hc : (a i : ℂ) = 0 := Polynomial.C_eq_zero.mp hpoly
   exact_mod_cast hc
 
@@ -242,8 +272,12 @@ theorem germSpan_sum {ι κ : Type*} (U : ι → ℕ → ℚ) (V : κ → ℕ �
   · apply Submodule.span_le.mpr
     rintro _ ⟨i,rfl⟩
     cases i with
-    | inl i => exact le_sup_left (Submodule.subset_span (mem_range_self i))
-    | inr i => exact le_sup_right (Submodule.subset_span (mem_range_self i))
+    | inl i =>
+      exact (show germSpan U ≤ germSpan U ⊔ germSpan V from le_sup_left)
+        (Submodule.subset_span (mem_range_self i))
+    | inr i =>
+      exact (show germSpan V ≤ germSpan U ⊔ germSpan V from le_sup_right)
+        (Submodule.subset_span (mem_range_self i))
   · apply sup_le
     · apply Submodule.span_le.mpr
       rintro _ ⟨i,rfl⟩
@@ -258,8 +292,12 @@ theorem valueField_sum {ι κ : Type*} (U : ι → ℕ → ℚ) (V : κ → ℕ 
   · apply IntermediateField.adjoin_le_iff.mpr
     rintro _ ⟨i,rfl⟩
     cases i with
-    | inl i => exact le_sup_left (IntermediateField.subset_adjoin K _ (mem_range_self i))
-    | inr i => exact le_sup_right (IntermediateField.subset_adjoin K _ (mem_range_self i))
+    | inl i =>
+      exact (show valueField U ≤ valueField U ⊔ valueField V from le_sup_left)
+        (IntermediateField.subset_adjoin K _ (mem_range_self i))
+    | inr i =>
+      exact (show valueField V ≤ valueField U ⊔ valueField V from le_sup_right)
+        (IntermediateField.subset_adjoin K _ (mem_range_self i))
   · apply sup_le
     · apply IntermediateField.adjoin_le_iff.mpr
       rintro _ ⟨i,rfl⟩

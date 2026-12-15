@@ -52,11 +52,11 @@ theorem index_card : Fintype.card Index = 4 := by decide
 theorem scalarCoefficients_rational (i : Fin 4) :
     scalarCoefficients i = algebraMap QK K (QuarticJet.Frobenius.rationalOperator i) := by
   have hx : algebraMap QK K (RatFunc.X : QK) = (RatFunc.X : K) := by
-    change PrincipalAnnihilator.ofRational (algebraMap ℚ[X] QK Polynomial.X) = _
+    change PrincipalAnnihilator.ofRational (algebraMap (Polynomial ℚ) QK Polynomial.X) = _
     rw [PrincipalAnnihilator.ofRational_poly]
     simp
   rw [QuarticOrthogonal.operator_as_values]
-  fin_cases i <;> simp [scalarCoefficients, QuarticOrthogonal.coefficients, hx]
+  fin_cases i <;> simp [scalarCoefficients, QuarticOrthogonal.coefficients, hx, map_ofNat]
 
 theorem scalarCoefficients_leading_ne_zero : scalarCoefficients 3 ≠ 0 := by
   rw [scalarCoefficients_rational]
@@ -128,7 +128,7 @@ theorem originCompanion_scalar_equation :
   simp only [map_sum, map_mul, hc] at h
   change (∑ k : Fin 4, algebraMap K E (scalarCoefficients k) * originCompanionJet k.val) =
     algebraMap K E (forcingPolynomial 1) at h
-  simpa only [ThirdConcomitant.equation, originCompanionJet_derivative,
+  simpa [ThirdConcomitant.equation, originCompanionJet_derivative,
     Fin.sum_univ_four] using h
 
 theorem originColumn_equation :
@@ -160,6 +160,20 @@ theorem origin_equation : derivative (originUnit : Matrix Index Index E) =
     augmentedMatrix.map (algebraMap K E) * originUnit :=
   affineUnit_equation systemMatrix forcingColumn homogeneousOriginUnit originColumn
     homogeneousOrigin_equation originColumn_equation
+
+/-- The actual companion and every successive derivative already belong
+to the generated differential solution ring. -/
+theorem originCompanionJet_mem_solutionRing (n : ℕ) :
+    originCompanionJet n ∈ solutionRing (K := K) originUnit := by
+  induction n with
+  | zero =>
+    have h := coordinate_mem_solutionRing (K := K) originUnit
+      (.inl (.inl (0 : Fin 3), .inr (0 : Fin 1)))
+    change originCompanionJet (0 : Fin 3).val ∈ solutionRing (K := K) originUnit at h
+    simpa using h
+  | succ n ih =>
+    rw [← originCompanionJet_derivative]
+    exact derivative_mem_solutionRing augmentedMatrix originUnit origin_equation _ ih
 
 /-- Its field is generated exactly by the homogeneous fundamental coordinates
 and the three actual companion derivatives. -/

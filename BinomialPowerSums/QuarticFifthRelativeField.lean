@@ -12,6 +12,51 @@ embeds through its proved conifold comparison.  Every fifth automorphism
 extends to this actual joint field; no extension assumption is introduced.
 -/
 
+namespace BinomialPowerSums.DifferentialMatrix
+
+open scoped Differential
+noncomputable section
+attribute [local instance 2000] Ring.toIntAlgebra
+
+/-- Restriction to a solution ring retains the ambient derivative after
+coercion. Stating this generically keeps large concrete matrix proofs
+opaque when comparing differential structures. -/
+theorem solutionRing_derivative_coe
+    {K S n : Type*} [Field K] [Field S] [Algebra K S]
+    [Differential K] [Differential S] [DifferentialAlgebra K S]
+    [Fintype n] [DecidableEq n]
+    (A : Matrix n n K) (Y : (Matrix n n S)ˣ)
+    (hY : derivative Y.val = A.map (algebraMap K S)*Y.val) :
+    letI := ringDifferential A Y hY
+    ∀ x : solutionRing (K := K) Y, ((x′ : solutionRing (K := K) Y) : S) = (x : S)′ := by
+  letI := ringDifferential A Y hY
+  intro x
+  rfl
+
+/-- Inclusions of two actual solution rings commute with their restricted
+derivations, independently of the defining differential equations. -/
+theorem solutionRing_inclusion_differential
+    {K S n m : Type*} [Field K] [Field S] [Algebra K S]
+    [Differential K] [Differential S] [DifferentialAlgebra K S]
+    [Fintype n] [DecidableEq n] [Fintype m] [DecidableEq m]
+    (A : Matrix n n K) (Y : (Matrix n n S)ˣ)
+    (B : Matrix m m K) (Z : (Matrix m m S)ˣ)
+    (hY : derivative Y.val = A.map (algebraMap K S)*Y.val)
+    (hZ : derivative Z.val = B.map (algebraMap K S)*Z.val)
+    (h : solutionRing (K := K) Y ≤ solutionRing (K := K) Z) :
+    letI := ringDifferential A Y hY
+    letI := ringDifferential B Z hZ
+    ∀ x : solutionRing (K := K) Y,
+      Subalgebra.inclusion h x′ = (Subalgebra.inclusion h x)′ := by
+  letI := ringDifferential A Y hY
+  letI := ringDifferential B Z hZ
+  intro x
+  apply Subtype.ext
+  rfl
+
+end
+end BinomialPowerSums.DifferentialMatrix
+
 namespace BinomialPowerSums.QuarticFifthRelative
 
 open RelativePeriodAlgebra FifthComplex DifferentialMatrix FifthLocal
@@ -135,9 +180,13 @@ theorem fifthRingMap_injective : Function.Injective fifthRingMap :=
   Subalgebra.inclusion_injective _
 
 theorem fifthRingMap_differential (a : FifthRing) :
-    fifthRingMap a′ = (fifthRingMap a)′ := by
-  apply Subtype.ext
-  rfl
+    fifthRingMap a′ = (fifthRingMap a)′ :=
+  solutionRing_inclusion_differential
+    FifthSolutionField.systemMatrix FifthConifoldComplex.fundamentalUnit
+    QuarticFifthJoint.systemMatrix QuarticFifthJoint.Conifold.fundamentalUnit
+    FifthSolutionRingComparison.conifold_equation QuarticFifthJoint.Conifold.equation
+    (solutionRing_directSum_right QuarticAtFifthConifold.fundamentalUnit
+      FifthConifoldComplex.fundamentalUnit) a
 
 def fifthToFraction : FifthRing →ₐ[K] Extension :=
   (DifferentialFraction.inclusion (K := K) (R := Ring)).comp fifthRingMap

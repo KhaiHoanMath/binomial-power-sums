@@ -16,9 +16,10 @@ jobs:
         module:
           - SeedScalarTaylorContinuation
           - QuarticFifthRelativeDerivativeField
+          - QuarticFifthRelativeCriterion
           - GeneralCompanionAnchorTower
           - MixedCompanionNineGerms
-          - QuarticCompanionConifoldContinuation
+          - QuarticCompanionFifthJointContinuation
     steps:
       - uses: actions/checkout@v6
       - name: Install pinned Lean
@@ -67,7 +68,9 @@ jobs:
               "MixedCompanionNineGerms",
               "QuarticCompanionConifoldContinuation",
               "QuarticCompanionEquationContinuation",
+              "QuarticCompanionFifthJointContinuation",
               "QuarticCompanionOriginContinuation",
+              "QuarticFifthRelativeCriterion",
               "QuarticFifthRelativeDerivativeField",
               "QuarticFifthRelativeEmbedding",
               "QuarticFifthRelativeField",

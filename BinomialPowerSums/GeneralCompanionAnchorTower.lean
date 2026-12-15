@@ -1,4 +1,6 @@
 import BinomialPowerSums.GeneralCompanionAnchorStage
+import BinomialPowerSums.OrdinaryPrescribedComplete
+import Mathlib.Logic.Equiv.Set
 
 /-!
 # One complete ordinary companion block with prescribed other indices
@@ -103,6 +105,7 @@ theorem finite_stages {ι : Type*} [Finite ι]
     (hr : ∀ i,5 ≤ r i) (hinj : Function.Injective r)
     (hne : ∀ i,r i ≠ anchor) (hj : ∀ i,2 ≤ j i) (k : ℕ) :
     AlgebraicIndependent (field seeds) (fun z => rationalLift (family anchor r j k z)) := by
+  classical
   induction k with
   | zero =>
     have h := (harmonic_start anchor hanchor r hr hinj hne).comp
@@ -231,6 +234,7 @@ theorem finite_block_and_variable_indices {ι : Type*} [Finite ι]
     AlgebraicIndependent (field seeds)
       (Sum.elim (fun q : Fin n => rationalLift (U (anchor-1) (q.val+1)))
         (fun i => rationalLift (U (r i-1) (j i)))) := by
+  classical
   let : Fintype ι := Fintype.ofFinite ι
   let N := max n (Finset.univ.sup j)
   have hn : n ≤ N := le_max_left _ _

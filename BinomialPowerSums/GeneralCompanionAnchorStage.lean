@@ -1,4 +1,4 @@
-import BinomialPowerSums.OrdinaryVariableAllIndices
+import BinomialPowerSums.OrdinaryVariableStage
 
 /-!
 # Recovering a companion stage while preserving one exponent's velocity
@@ -22,11 +22,11 @@ set_option maxHeartbeats 600000
 local notation "L" => LaurentSeries ℂ
 
 theorem velocity_decomposition (r : ℕ) :
-    normalized r-normalized 3 = affineHarmonic r+C ((r:ℚ)-3)*HarmonicDigits.a := by
+    HarmonicDigits.normalized r-HarmonicDigits.normalized 3 = affineHarmonic r+C ((r:ℚ)-3)*HarmonicDigits.a := by
   simp only [affineHarmonic,HarmonicDigits.a,map_sub,map_natCast,map_ofNat]
   ring
 
-theorem velocity_ne_zero (r : ℕ) (hr : 5 ≤ r) : normalized r-normalized 3 ≠ 0 := by
+theorem velocity_ne_zero (r : ℕ) (hr : 5 ≤ r) : HarmonicDigits.normalized r-HarmonicDigits.normalized 3 ≠ 0 := by
   intro h
   have hc := congrArg (coeff 1) h
   rw [map_sub,normalized_one,normalized_one,map_zero] at hc
@@ -47,21 +47,21 @@ theorem uncorrected_velocities {ι κ : Type*} [Finite ι] [Finite κ]
       (Sum.elim (fun i => rationalLift (affineHarmonic (r i)))
         (fun k => rationalLift (v k)))) :
     AlgebraicIndependent (field seeds)
-      (Sum.elim (fun i => rationalLift (normalized (r i)-normalized 3))
+      (Sum.elim (fun i => rationalLift (HarmonicDigits.normalized (r i)-HarmonicDigits.normalized 3))
         (fun k => rationalLift (v k))) := by
   apply independent_of_mem_adjoin hi
   let A := Algebra.adjoin (field seeds) (Set.range
-    (Sum.elim (fun i => rationalLift (normalized (r i)-normalized 3))
+    (Sum.elim (fun i => rationalLift (HarmonicDigits.normalized (r i)-HarmonicDigits.normalized 3))
       (fun k => rationalLift (v k))))
   have hm (i : ι ⊕ κ) :
-      Sum.elim (fun i => rationalLift (normalized (r i)-normalized 3))
+      Sum.elim (fun i => rationalLift (HarmonicDigits.normalized (r i)-HarmonicDigits.normalized 3))
         (fun k => rationalLift (v k)) i ∈ A :=
     Algebra.subset_adjoin (Set.mem_range_self i)
   obtain ⟨a,ha⟩ := ha
   have hamem : rationalLift HarmonicDigits.a ∈ A := ha ▸ hm (Sum.inr a)
   rintro (i|k)
   · have he : affineHarmonic (r i) =
-        (normalized (r i)-normalized 3)-C ((r i:ℚ)-3)*HarmonicDigits.a := by
+        (HarmonicDigits.normalized (r i)-HarmonicDigits.normalized 3)-C ((r i:ℚ)-3)*HarmonicDigits.a := by
       rw [velocity_decomposition]
       ring
     change rationalLift (affineHarmonic (r i)) ∈ A
@@ -93,28 +93,28 @@ theorem recover_stage {ι κ : Type*} [Finite ι] [Finite κ]
     obtain ⟨k,hk⟩ := hanchorv
     rw [← hk]
     exact SeedInvariantScalars.invariant_mem v k
-  have hvelmem : liftQ (normalized anchor-normalized 3) ∈
+  have hvelmem : liftQ (HarmonicDigits.normalized anchor-HarmonicDigits.normalized 3) ∈
       SeedInvariantScalars.coefficientRing v := by
     rw [velocity_decomposition,map_add,map_mul]
     exact add_mem hhmem (mul_mem (by
       rw [liftQ,PowerSeries.map_C]
       exact (SeedInvariantScalars.coefficientRing v).algebraMap_mem _) hamem)
-  have hvel0 : WeightedPrimeBlocks.First (2*j-1) (normalized anchor-normalized 3) 0 := by
+  have hvel0 : WeightedPrimeBlocks.First (2*j-1) (HarmonicDigits.normalized anchor-HarmonicDigits.normalized 3) 0 := by
     rw [velocity_decomposition]
     simpa only [zero_mul,mul_zero,zero_add,add_zero] using
       (harmonic_invariant j anchor hj (by omega)).add
         ((WeightedPrimeBlocks.First.rational_constant (by omega : 0 < 2*j-1)
           ((anchor:ℚ)-3)).mul (reference_invariant j hj))
   have hx : WeightedPrimeBlocks.First (2*j-1) (coordinate j (anchor-1))
-      (normalized anchor-normalized 3) := by
+      (HarmonicDigits.normalized anchor-HarmonicDigits.normalized 3) := by
     simpa only [Nat.sub_add_cancel (by omega : 1 ≤ anchor)] using
       coordinate_first j (anchor-1) (by omega) (by omega)
   have hy (i : ι) : WeightedPrimeBlocks.First (2*j-1) (coordinate j (r i-1))
-      (normalized (r i)-normalized 3) := by
+      (HarmonicDigits.normalized (r i)-HarmonicDigits.normalized 3) := by
     simpa only [Nat.sub_add_cancel (by have := hr i; omega : 1 ≤ r i)] using
       coordinate_first j (r i-1) (by omega) (by have := hr i; omega)
   have hb (i : ι) : WeightedPrimeBlocks.First (2*j-1)
-      (normalized (r i)-normalized 3) 0 := by
+      (HarmonicDigits.normalized (r i)-HarmonicDigits.normalized 3) 0 := by
     rw [velocity_decomposition]
     simpa only [zero_mul,mul_zero,zero_add,add_zero] using
       (harmonic_invariant j (r i) hj (by have := hr i; omega)).add
@@ -122,8 +122,8 @@ theorem recover_stage {ι κ : Type*} [Finite ι] [Finite κ]
           ((r i:ℚ)-3)).mul (reference_invariant j hj))
   have hodd := GradedPrimeFlow.affine_replace
     (operation (2*j-1) (by omega)) (operation_silent _ (by omega))
-    (coordinate j (anchor-1)) (normalized anchor-normalized 3)
-    (fun i => coordinate j (r i-1)) (fun i => normalized (r i)-normalized 3) v
+    (coordinate j (anchor-1)) (HarmonicDigits.normalized anchor-HarmonicDigits.normalized 3)
+    (fun i => coordinate j (r i-1)) (fun i => HarmonicDigits.normalized (r i)-HarmonicDigits.normalized 3) v
     hx hvel0 hy hb hv hvelmem (velocity_ne_zero anchor hanchor)
     (uncorrected_velocities r v ha hi)
   let z : Option ι ⊕ κ → ℚ⟦X⟧ :=

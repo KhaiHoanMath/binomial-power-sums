@@ -46,7 +46,8 @@ theorem equation (A : Matrix n n ℂ⟦X⟧) :
       (32 : LocalField) • A.map ConifoldField.embed * fundamentalMatrix A := by
   have hd : derivative (fundamentalMatrix A) =
       (32 : LocalField) •
-        (fun i j => PowerSeries.derivative ℂ (OrdinaryPoint.fundamental A i j)).map
+        (fun i j => PowerSeries.derivative ℂ (OrdinaryPoint.fundamental A i j) :
+          Matrix n n ℂ⟦X⟧).map
           ConifoldField.embed := by
     ext i j
     exact derivative_embed _

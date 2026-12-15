@@ -45,6 +45,25 @@ different labels and signs. -/
 def jointSpace (s t u v : ℕ) : Submodule ℚ SequenceGerm :=
   germSpan (canonical s t u v)
 
+theorem label_solutions_le_jointSpace (s t u v : ℕ) (k : Fin 9) :
+    (labels s t u v k).solutions ≤ jointSpace s t u v := by
+  rw [← label_germSpan]
+  apply Submodule.span_le.mpr
+  rintro _ ⟨i,rfl⟩
+  exact Submodule.subset_span (mem_range_self (⟨k,i⟩ :
+    Σ k : Fin 9, Fin (labels s t u v k).width))
+
+/-- The joint span is exactly the sum of the nine actual rational
+solution spaces, without choosing a basis separately in each summand. -/
+theorem jointSpace_eq_iSup (s t u v : ℕ) :
+    jointSpace s t u v = ⨆ k : Fin 9, (labels s t u v k).solutions := by
+  apply le_antisymm
+  · apply Submodule.span_le.mpr
+    rintro _ ⟨i,rfl⟩
+    exact (le_iSup (fun k : Fin 9 => (labels s t u v k).solutions) i.1)
+      ((labels s t u v i.1).companion_mem i.2)
+  · exact iSup_le (label_solutions_le_jointSpace s t u v)
+
 theorem canonical_independent {s t u v : ℕ} (hst : s < t) (huv : u < v) :
     AlgebraicIndependent K (fun i => series (canonical s t u v i)) :=
   labels_independent hst huv

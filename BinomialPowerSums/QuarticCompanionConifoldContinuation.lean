@@ -43,7 +43,7 @@ theorem embed_C (c : ℂ) :
 theorem parameter_map : algebraMap K LocalField (RatFunc.X : K) =
     ConifoldField.embed QuarticAtFifthConifold.parameterSeries := by
   have hx : algebraMap QK K (RatFunc.X : QK) = (RatFunc.X : K) := by
-    change PrincipalAnnihilator.ofRational (algebraMap ℚ[X] QK Polynomial.X) = _
+    change PrincipalAnnihilator.ofRational (algebraMap (Polynomial ℚ) QK Polynomial.X) = _
     rw [PrincipalAnnihilator.ofRational_poly]
     simp
   rw [← hx, ← IsScalarTower.algebraMap_apply QK K LocalField]
