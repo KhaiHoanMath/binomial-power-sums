@@ -64,11 +64,11 @@ theorem translate_iff (P : Fin (d+1) → ℚ[X]) (u : ℕ → ℚ) :
 
 /-- A fixed nonzero rational differential operator on ordinary Taylor
 series has one nonzero Euler operator of no greater order. -/
-theorem ordinary (R : Fin (m+1) → RatFunc ℚ) (hR : R (Fin.last m) ≠ 0) :
-    ∃ d (Q : Fin (d+1) → ℚ[X]), Q ≠ 0 ∧ (∀ i,(Q i).natDegree ≤ m) ∧
+theorem ordinary_of_ne (R : Fin (m+1) → RatFunc ℚ) (hR : ∃ i,R i ≠ 0) :
+    ∃ (d : ℕ) (Q : Fin (d+1) → ℚ[X]), Q ≠ 0 ∧ (∀ i,(Q i).natDegree ≤ m) ∧
       (∀ u : ℕ → ℚ, RationalOperatorAnnihilates R (PowerSeries.mk u) ↔
         applyOperator Q (constantSeries u) = 0) := by
-  obtain ⟨d,P,hP,hdeg,h⟩ := eulerEquation_of_rational_operator R ⟨_,hR⟩
+  obtain ⟨d,P,hP,hdeg,h⟩ := eulerEquation_of_rational_operator R hR
   exact ⟨d,translate P,translate_ne P hP,translate_bound P hdeg,
     fun u => (h u).trans (translate_iff P u)⟩
 
@@ -201,7 +201,7 @@ theorem double_outputs (P : Fin (d+1) → ℚ[X]) (u : ℕ → ℚ) :
         _ = ((-1:ℚ)^i.val*(-1:ℚ)^(a-i.val))*((P i).eval (a:ℚ)*u (a-i.val)) := by ring
         _ = _ := by rw [hs]
     · rw [if_neg (by omega),if_neg hi,mul_zero]
-  · rw [signed (outputs P u) n,if_neg hn]
+  · rw [show signed (outputs P u) n=0 from if_neg hn]
     apply Finset.sum_eq_zero
     intro i _
     split
@@ -222,14 +222,26 @@ theorem double_iff (P : Fin (d+1) → ℚ[X]) (u : ℕ → ℚ) :
 
 /-- The signed Taylor input is transported by -x². Its Euler degree
 is unchanged because the Euler variable is merely divided by two. -/
-theorem alternating (R : Fin (m+1) → RatFunc ℚ) (hR : R (Fin.last m) ≠ 0) :
-    ∃ d (Q : Fin (d+1) → ℚ[X]), Q ≠ 0 ∧ (∀ i,(Q i).natDegree ≤ m) ∧
+theorem alternating_of_ne (R : Fin (m+1) → RatFunc ℚ) (hR : ∃ i,R i ≠ 0) :
+    ∃ (d : ℕ) (Q : Fin (d+1) → ℚ[X]), Q ≠ 0 ∧ (∀ i,(Q i).natDegree ≤ m) ∧
       (∀ u : ℕ → ℚ, RationalOperatorAnnihilates R (PowerSeries.mk u) ↔
         applyOperator Q (evenInput u) = 0) := by
-  obtain ⟨d,P,hP,hdeg,h⟩ := eulerEquation_of_rational_operator R ⟨_,hR⟩
+  obtain ⟨d,P,hP,hdeg,h⟩ := eulerEquation_of_rational_operator R hR
   exact ⟨2*d,translate (double P),translate_ne _ (double_ne P hP),
     translate_bound _ (double_bound P hdeg),
     fun u => (h u).trans ((double_iff P u).trans (translate_iff _ _))⟩
+
+theorem ordinary (R : Fin (m+1) → RatFunc ℚ) (hR : R (Fin.last m) ≠ 0) :
+    ∃ (d : ℕ) (Q : Fin (d+1) → ℚ[X]), Q ≠ 0 ∧ (∀ i,(Q i).natDegree ≤ m) ∧
+      (∀ u : ℕ → ℚ, RationalOperatorAnnihilates R (PowerSeries.mk u) ↔
+        applyOperator Q (constantSeries u) = 0) :=
+  ordinary_of_ne R ⟨_,hR⟩
+
+theorem alternating (R : Fin (m+1) → RatFunc ℚ) (hR : R (Fin.last m) ≠ 0) :
+    ∃ (d : ℕ) (Q : Fin (d+1) → ℚ[X]), Q ≠ 0 ∧ (∀ i,(Q i).natDegree ≤ m) ∧
+      (∀ u : ℕ → ℚ, RationalOperatorAnnihilates R (PowerSeries.mk u) ↔
+        applyOperator Q (evenInput u) = 0) :=
+  alternating_of_ne R ⟨_,hR⟩
 
 end
 end BinomialPowerSums.SeedEulerTransfer

@@ -27,9 +27,9 @@ local instance tailSeedBaseTower : IsScalarTower (RatFunc ℂ) (field seeds) L :
 
 variable {σ : Type*} {ι : Type}
 
-theorem append_pairs {n : ℕ}
+theorem append_pairs {τ : Type*}
     (p q : ℕ) (hp : 3 ≤ p) (hpq : p < q) (r d : σ → ℕ)
-    (hr : ∀ i,3 ≤ r i) (e j : Fin n → ℕ)
+    (hr : ∀ i,3 ≤ r i) (e j : τ → ℕ)
     (hj : ∀ i,0 < j i) (hje : ∀ i,j i < e i/2)
     (hbase : AlgebraicIndependent (field seeds)
       (Sum.elim (fun i => series (alternatingCompanion (e i) (j i)))

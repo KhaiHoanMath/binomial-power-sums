@@ -6,6 +6,9 @@ import BinomialPowerSums.RationalDifferentialOrder
 import BinomialPowerSums.SeedAlternatingTaylorContinuation
 import Mathlib.Logic.Equiv.Set
 import BinomialPowerSums.MixedTowerVariableIndices
+import BinomialPowerSums.SignedPrescribedUniform
+import BinomialPowerSums.DiscreteChebyshevExtension
+import BinomialPowerSums.SignedPrescribedSextic
 import BinomialPowerSums.HalfTower
 import BinomialPowerSums.CoincidentCrossConstants
 
@@ -474,11 +477,11 @@ theorem translate_iff (P : Fin (d+1) → ℚ[X]) (u : ℕ → ℚ) :
 
 /-- A fixed nonzero rational differential operator on ordinary Taylor
 series has one nonzero Euler operator of no greater order. -/
-theorem ordinary (R : Fin (m+1) → RatFunc ℚ) (hR : R (Fin.last m) ≠ 0) :
-    ∃ d (Q : Fin (d+1) → ℚ[X]), Q ≠ 0 ∧ (∀ i,(Q i).natDegree ≤ m) ∧
+theorem ordinary_of_ne (R : Fin (m+1) → RatFunc ℚ) (hR : ∃ i,R i ≠ 0) :
+    ∃ (d : ℕ) (Q : Fin (d+1) → ℚ[X]), Q ≠ 0 ∧ (∀ i,(Q i).natDegree ≤ m) ∧
       (∀ u : ℕ → ℚ, RationalOperatorAnnihilates R (PowerSeries.mk u) ↔
         applyOperator Q (constantSeries u) = 0) := by
-  obtain ⟨d,P,hP,hdeg,h⟩ := eulerEquation_of_rational_operator R ⟨_,hR⟩
+  obtain ⟨d,P,hP,hdeg,h⟩ := eulerEquation_of_rational_operator R hR
   exact ⟨d,translate P,translate_ne P hP,translate_bound P hdeg,
     fun u => (h u).trans (translate_iff P u)⟩
 
@@ -611,7 +614,7 @@ theorem double_outputs (P : Fin (d+1) → ℚ[X]) (u : ℕ → ℚ) :
         _ = ((-1:ℚ)^i.val*(-1:ℚ)^(a-i.val))*((P i).eval (a:ℚ)*u (a-i.val)) := by ring
         _ = _ := by rw [hs]
     · rw [if_neg (by omega),if_neg hi,mul_zero]
-  · rw [signed (outputs P u) n,if_neg hn]
+  · rw [show signed (outputs P u) n=0 from if_neg hn]
     apply Finset.sum_eq_zero
     intro i _
     split
@@ -632,14 +635,26 @@ theorem double_iff (P : Fin (d+1) → ℚ[X]) (u : ℕ → ℚ) :
 
 /-- The signed Taylor input is transported by -x². Its Euler degree
 is unchanged because the Euler variable is merely divided by two. -/
-theorem alternating (R : Fin (m+1) → RatFunc ℚ) (hR : R (Fin.last m) ≠ 0) :
-    ∃ d (Q : Fin (d+1) → ℚ[X]), Q ≠ 0 ∧ (∀ i,(Q i).natDegree ≤ m) ∧
+theorem alternating_of_ne (R : Fin (m+1) → RatFunc ℚ) (hR : ∃ i,R i ≠ 0) :
+    ∃ (d : ℕ) (Q : Fin (d+1) → ℚ[X]), Q ≠ 0 ∧ (∀ i,(Q i).natDegree ≤ m) ∧
       (∀ u : ℕ → ℚ, RationalOperatorAnnihilates R (PowerSeries.mk u) ↔
         applyOperator Q (evenInput u) = 0) := by
-  obtain ⟨d,P,hP,hdeg,h⟩ := eulerEquation_of_rational_operator R ⟨_,hR⟩
+  obtain ⟨d,P,hP,hdeg,h⟩ := eulerEquation_of_rational_operator R hR
   exact ⟨2*d,translate (double P),translate_ne _ (double_ne P hP),
     translate_bound _ (double_bound P hdeg),
     fun u => (h u).trans ((double_iff P u).trans (translate_iff _ _))⟩
+
+theorem ordinary (R : Fin (m+1) → RatFunc ℚ) (hR : R (Fin.last m) ≠ 0) :
+    ∃ (d : ℕ) (Q : Fin (d+1) → ℚ[X]), Q ≠ 0 ∧ (∀ i,(Q i).natDegree ≤ m) ∧
+      (∀ u : ℕ → ℚ, RationalOperatorAnnihilates R (PowerSeries.mk u) ↔
+        applyOperator Q (constantSeries u) = 0) :=
+  ordinary_of_ne R ⟨_,hR⟩
+
+theorem alternating (R : Fin (m+1) → RatFunc ℚ) (hR : R (Fin.last m) ≠ 0) :
+    ∃ (d : ℕ) (Q : Fin (d+1) → ℚ[X]), Q ≠ 0 ∧ (∀ i,(Q i).natDegree ≤ m) ∧
+      (∀ u : ℕ → ℚ, RationalOperatorAnnihilates R (PowerSeries.mk u) ↔
+        applyOperator Q (evenInput u) = 0) :=
+  alternating_of_ne R ⟨_,hR⟩
 
 end
 end BinomialPowerSums.SeedEulerTransfer
@@ -1382,6 +1397,304 @@ end
 end BinomialPowerSums.Coincident.CompanionBlocks.Mixed
 
 
+-- SOURCE: BinomialPowerSums/CompanionBlocksSignedExtension.lean
+
+/-!
+# Extending every finite independent block of signed harmonic velocities
+
+The initial determinant need not use consecutive coefficients. Extract
+an invertible minor from the given finite independent family, sort its
+columns, and continue with higher indices. The exponential rates remain
+strictly increasing, so the Schur complement argument applies again.
+This permits arbitrarily many successive extensions.
+-/
+
+namespace BinomialPowerSums.Coincident.CompanionBlocks.SignedExtension
+
+open Finset Filter PowerSeries SignedHarmonicDigits OddHarmonicRank HarmonicRank
+open scoped Topology PowerSeries
+noncomputable section
+set_option maxHeartbeats 800000
+set_option backward.isDefEq.respectTransparency false
+
+/-- A coefficient minor witnessing independence always exists. The
+increasing index sequence is defined on all naturals for subsequent use. -/
+theorem coefficient_minor {m : ℕ} (w : Fin m → ℚ⟦X⟧) (hw : LinearIndependent ℚ w) :
+    ∃ c : ℕ → ℕ, StrictMono c ∧
+      Matrix.det (fun i j : Fin m => -((coeff (c j.val) (w i):ℚ):ℝ)) ≠ 0 := by
+  classical
+  let u : ℕ → Fin m → ℚ := fun n i => -coeff n (w i)
+  have hspan : Submodule.span ℚ (Set.range u) = ⊤ := by
+    by_contra h
+    obtain ⟨l,hl,hker⟩ := Submodule.exists_le_ker_of_lt_top _ (lt_top_iff_ne_top.mpr h)
+    let b := Pi.basisFun ℚ (Fin m)
+    let a : Fin m → ℚ := fun i => l (b i)
+    have he (v : Fin m → ℚ) : ∑ i,v i*a i=l v := by
+      simpa only [map_sum,map_smul,smul_eq_mul,b,a,Pi.basisFun_repr] using
+        congrArg l (b.sum_repr v)
+    have hz : ∑ i,a i • w i=0 := by
+      ext n
+      have h0 : l (u n)=0 := hker (Submodule.subset_span (Set.mem_range_self n))
+      rw [← he] at h0
+      simpa only [u,map_sum,coeff_smul,smul_eq_mul,map_zero,neg_mul,
+        Finset.sum_neg_distrib,neg_eq_zero,mul_comm] using h0
+    have ha := Fintype.linearIndependent_iff.mp hw a hz
+    apply hl
+    apply LinearMap.ext
+    intro v
+    rw [← he]
+    simp only [ha,mul_zero,Finset.sum_const_zero,LinearMap.zero_apply]
+  obtain ⟨κ,a,ha,hsp,hli⟩ := exists_linearIndependent' ℚ u
+  let : Finite κ := hli.finite
+  let := Fintype.ofFinite κ
+  let S : Finset ℕ := univ.image a
+  have hcard : S.card=m := by
+    have h := finrank_span_eq_card hli
+    rw [hsp,hspan] at h
+    rw [show S=univ.image a by rfl,card_image_of_injective _ ha,card_univ]
+    simpa using h.symm
+  let e : Fin m → ℕ := S.orderEmbOfFin hcard
+  have hm : StrictMono e := (S.orderEmbOfFin hcard).strictMono
+  have hex (i : Fin m) : ∃ y,a y=e i := by
+    obtain ⟨j,_,hj⟩ := Finset.mem_image.mp (Finset.orderEmbOfFin_mem S hcard i)
+    exact ⟨j,hj⟩
+  choose f hf using hex
+  have hinj : Function.Injective f := by
+    intro i j hij
+    apply hm.injective
+    rw [← hf,← hf,hij]
+  let N := S.sup id
+  let c : ℕ → ℕ := fun n => if h : n<m then e ⟨n,h⟩ else N+n+1
+  have hc (i : Fin m) : c i.val=e i := dif_pos i.isLt
+  have hmono : StrictMono c := by
+    intro i j hij
+    dsimp only [c]
+    split_ifs with hi hj hj
+    · exact hm (show (⟨i,hi⟩ : Fin m) < ⟨j,hj⟩ from hij)
+    · have hle : e ⟨i,hi⟩ ≤ N := Finset.le_sup (f:=id)
+        (Finset.orderEmbOfFin_mem S hcard ⟨i,hi⟩)
+      omega
+    · omega
+    · omega
+  let A : Matrix (Fin m) (Fin m) ℚ := fun i j => -coeff (c j.val) (w i)
+  have hl : LinearIndependent ℚ A.col := by
+    have he : A.col=(u ∘ a) ∘ f := by
+      funext j i
+      change -coeff (c j.val) (w i) = -coeff (a (f j)) (w i)
+      rw [hc,hf]
+    rw [he]
+    exact hli.comp f hinj
+  have hd : A.det ≠ 0 := isUnit_iff_ne_zero.mp
+    ((Matrix.isUnit_iff_isUnit_det A).mp (Matrix.linearIndependent_cols_iff_isUnit.mp hl))
+  refine ⟨c,hmono,?_⟩
+  have hdet : (A.det : ℝ) ≠ 0 := by exact_mod_cast hd
+  rw [show (A.det : ℝ)=(Rat.castHom ℝ) A.det by rfl, RingHom.map_det] at hdet
+  have he : (Rat.castHom ℝ).mapMatrix A =
+      (fun i j : Fin m => -((coeff (c j.val) (w i):ℚ):ℝ)) := by
+    ext i j
+    exact Rat.cast_neg _
+  rw [he] at hdet
+  exact hdet
+
+private theorem coefficient_limit (k : ℕ) :
+    Tendsto (fun s : ℕ => -((coeff k (halfReduced s) : ℚ) : ℝ) /
+      (peak (2*k+1) : ℝ)^s) atTop
+      (𝓝 (-(OddHarmonicRank.leading k*(peak (2*k+1) : ℝ)))) := by
+  have hp : (peak (2*k+1) : ℝ) ≠ 0 := by
+    exact_mod_cast (peak_pos (2*k+1)).ne'
+  have h := ((OddHarmonicRank.quotient_limit k).mul_const (peak (2*k+1) : ℝ)).neg
+  convert h using 1
+  funext s
+  rw [halfReduced_eq,pow_succ]
+  field_simp [hp]
+
+/-- A fixed independent family admits a uniform extension by every
+increasing tuple of the requested size above one threshold. -/
+theorem extend {m : ℕ} (s : Fin m → ℕ)
+    (hs : LinearIndependent ℚ (fun i => halfReduced (s i))) (n : ℕ) :
+    ∃ N : ℕ,∀ t : Fin n → ℕ,StrictMono t → (∀ i,N ≤ t i) →
+      LinearIndependent ℚ (fun z : Fin m ⊕ Fin n => halfReduced (Sum.elim s t z)) := by
+  obtain ⟨c,hc,hdet⟩ := coefficient_minor _ hs
+  let f : ℕ → ℕ → ℝ := fun k x => -((coeff (c k) (halfReduced x) : ℚ) : ℝ)
+  let ρ : ℕ → ℝ := fun k => (peak (2*c k+1) : ℝ)
+  let a : ℕ → ℝ := fun k => -(OddHarmonicRank.leading (c k)*ρ k)
+  have hρ : StrictMono ρ := by
+    intro i j hij
+    change (peak (2*c i+1) : ℝ) < peak (2*c j+1)
+    exact_mod_cast peak_strictMonoOn (by change 1 ≤ 2*c i+1; omega)
+      (by change 1 ≤ 2*c j+1; omega) (by have := hc hij; omega : 2*c i+1 < 2*c j+1)
+  have hρpos (k : ℕ) : 0 < ρ k := by
+    change (0 : ℝ) < peak (2*c k+1)
+    exact_mod_cast peak_pos (2*c k+1)
+  have hapos (k : ℕ) : 0 < a k :=
+    neg_pos.mpr (mul_neg_of_neg_of_pos (OddHarmonicRank.leading_neg _) (hρpos k))
+  obtain ⟨N,hN⟩ := DiscreteChebyshev.uniform_extension f ρ a hρ hρpos hapos
+    (fun k => coefficient_limit (c k)) m n s hdet
+  refine ⟨N,fun t ht hT => ?_⟩
+  let P : ℚ⟦X⟧ →ₗ[ℚ] (ℕ → ℝ) :=
+    LinearMap.pi fun k => -((Algebra.linearMap ℚ ℝ).comp (coeff (c k)))
+  apply LinearIndependent.of_comp P
+  exact (hN t ht hT).restrict_scalars' ℚ
+
+end
+end BinomialPowerSums.Coincident.CompanionBlocks.SignedExtension
+
+
+-- SOURCE: BinomialPowerSums/CompanionBlocksSignedBatches.lean
+
+/-!
+# Arbitrary successive finite blocks of signed exponents
+
+A threshold depending on the length and maximum of the old tuple and
+the length of the new one suffices. No spacing is required *within*
+a block. A sequence of blocks of arbitrary positive lengths starting
+with at most six terms is admissible when each new block starts above
+the corresponding threshold.
+-/
+
+namespace BinomialPowerSums.Coincident.CompanionBlocks.SignedExtension
+
+open SignedHarmonicDigits
+noncomputable section
+set_option backward.isDefEq.respectTransparency false
+
+theorem uniform_extend (m M n : ℕ) :
+    ∃ N : ℕ,∀ s : Fin m → ℕ,(∀ i,s i ≤ M) →
+      LinearIndependent ℚ (fun i => halfReduced (s i)) →
+      ∀ t : Fin n → ℕ,StrictMono t → (∀ i,N ≤ t i) →
+        LinearIndependent ℚ (fun z : Fin m ⊕ Fin n => halfReduced (Sum.elim s t z)) := by
+  classical
+  let A := Fin m → Fin (M+1)
+  have h (a : A) : ∃ N : ℕ,
+      LinearIndependent ℚ (fun i => halfReduced (a i).val) →
+      ∀ t : Fin n → ℕ,StrictMono t → (∀ i,N ≤ t i) →
+        LinearIndependent ℚ (fun z : Fin m ⊕ Fin n =>
+          halfReduced (Sum.elim (fun i => (a i).val) t z)) := by
+    by_cases ha : LinearIndependent ℚ (fun i => halfReduced (a i).val)
+    · obtain ⟨N,hN⟩ := extend (fun i => (a i).val) ha n
+      exact ⟨N,fun _ => hN⟩
+    · exact ⟨0,fun hl => (ha hl).elim⟩
+  choose f hf using h
+  refine ⟨Finset.univ.sup f,?_⟩
+  intro s hs hl t ht hN
+  let a : A := fun i => ⟨s i,Nat.lt_succ_of_le (hs i)⟩
+  exact hf a hl t ht (fun i => (Finset.le_sup (f:=f) (Finset.mem_univ a)).trans (hN i))
+
+/-- The cutoff is for the shifted signed parameter (exponent minus one). -/
+def cutoff (m M n : ℕ) : ℕ := (uniform_extend m M n).choose
+
+/-- The first `b 0` exponents are free. Each subsequent block begins
+above the cutoff for the preceding prefix and the next block length. -/
+def Spacing (b e : ℕ → ℕ) : Prop :=
+  ∀ k,cutoff (b k) (e (b k-1)) (b (k+1)-b k) < e (b k)
+
+/-- Independence of the signed velocities up to every block boundary. -/
+theorem prefixes (b e : ℕ → ℕ) (hb : StrictMono b) (hfirst : b 0 ≤ 6)
+    (he : StrictMono e) (hmin : ∀ i,4 ≤ e i) (hgap : Spacing b e) (k : ℕ) :
+    LinearIndependent ℚ (fun i : Fin (b k) => halfReduced (e i.val-1)) := by
+  have hs : StrictMono (fun i => e i-1) := by
+    intro i j hij
+    have := he hij
+    have := hmin i
+    dsimp
+    omega
+  induction k with
+  | zero =>
+    apply SignedPrescribed.reduced_at_most_six hfirst (fun i => e i.val-1)
+    · exact hs.injective.comp Fin.val_injective
+    · intro i
+      have := hmin i.val
+      omega
+  | succ k ih =>
+    let m := b k
+    let n := b (k+1)-b k
+    let s : Fin m → ℕ := fun i => e i.val-1
+    let t : Fin n → ℕ := fun i => e (m+i.val)-1
+    have hbound (i : Fin m) : s i ≤ e (b k-1) := by
+      have h : i.val < b k := i.isLt
+      exact (Nat.sub_le _ _).trans (he.monotone (by omega))
+    have ht : StrictMono t := by
+      intro i j hij
+      exact hs (Nat.add_lt_add_left hij m)
+    have hN (i : Fin n) : cutoff m (e (b k-1)) n ≤ t i := by
+      have hlo : e (b k) ≤ e (m+i.val) := he.monotone (Nat.le_add_right _ _)
+      have hcut : cutoff m (e (b k-1)) n < e (b k) := hgap k
+      dsimp only [t]
+      omega
+    have h := (uniform_extend m (e (b k-1)) n).choose_spec s hbound ih t ht hN
+    have hmn : m+n=b (k+1) := Nat.add_sub_of_le (hb.monotone (Nat.le_succ k))
+    let E : Fin m ⊕ Fin n ≃ Fin (b (k+1)) := finSumFinEquiv.trans (finCongr hmn)
+    apply (linearIndependent_equiv E).mp
+    have heq : (fun i : Fin (b (k+1)) => halfReduced (e i.val-1)) ∘ E =
+        (fun z : Fin m ⊕ Fin n => halfReduced (Sum.elim s t z)) := by
+      funext z
+      cases z <;> simp [E,s,t]
+    rw [heq]
+    exact h
+
+theorem independent (b e : ℕ → ℕ) (hb : StrictMono b) (hfirst : b 0 ≤ 6)
+    (he : StrictMono e) (hmin : ∀ i,4 ≤ e i) (hgap : Spacing b e) :
+    LinearIndependent ℚ (fun i => halfReduced (e i-1)) := by
+  apply linearIndependent_iff_finset_linearIndependent.mpr
+  intro s
+  let k := s.sup id+1
+  have hlt (i : s) : i.val < b k := by
+    have h : i.val ≤ s.sup id := Finset.le_sup (f:=id) i.property
+    exact lt_of_lt_of_le (Nat.lt_succ_of_le h) (hb.id_le k)
+  let a : s → Fin (b k) := fun i => ⟨i.val,hlt i⟩
+  have ha : Function.Injective a := fun i j hij => Subtype.ext (congrArg Fin.val hij)
+  exact (prefixes b e hb hfirst he hmin hgap k).comp a ha
+
+/-- Prescribe the first block exactly and an arbitrary infinite set of
+allowed choices at each later position. The spacing conditions are
+simultaneously attainable for every increasing boundary sequence. -/
+theorem realize (b : ℕ → ℕ) (hb : StrictMono b) (hb0 : 0 < b 0)
+    (a : Fin (b 0) → ℕ) (ha : StrictMono a) (hmin : ∀ i,4 ≤ a i)
+    (T : ℕ → Set ℕ) (hT : ∀ n,(T n).Infinite) :
+    ∃ e : ℕ → ℕ, StrictMono e ∧ (∀ i,4 ≤ e i) ∧ Spacing b e ∧
+      (∀ i : Fin (b 0),e i.val=a i) ∧ ∀ n,b 0 ≤ n → e n ∈ T n := by
+  classical
+  have hx (n N : ℕ) : ∃ x ∈ T n,N < x := (hT n).exists_gt N
+  choose nextVal hmem hgt using hx
+  let length : ℕ → ℕ := fun m => b (Function.invFun b m+1)-m
+  let bound : ℕ → ℕ → ℕ := fun n x => max x (cutoff n x (length n))
+  let step : ℕ → ℕ → ℕ := fun n x =>
+    if h : n+1 < b 0 then a ⟨n+1,h⟩ else nextVal (n+1) (bound (n+1) x)
+  let e : ℕ → ℕ := Nat.rec (motive:=fun _ => ℕ) (a ⟨0,hb0⟩) step
+  have hstep (n : ℕ) : e (n+1)=step n (e n) := rfl
+  have hinit (n : ℕ) (hn : n < b 0) : e n=a ⟨n,hn⟩ := by
+    cases n with
+    | zero => rfl
+    | succ n => rw [hstep]; exact dif_pos hn
+  have hlater (n : ℕ) (hn : b 0 ≤ n+1) :
+      e (n+1) ∈ T (n+1) ∧ bound (n+1) (e n) < e (n+1) := by
+    rw [hstep,show step n (e n)=nextVal (n+1) (bound (n+1) (e n)) from dif_neg (not_lt.mpr hn)]
+    exact ⟨hmem _ _,hgt _ _⟩
+  have hm : StrictMono e := by
+    apply strictMono_nat_of_lt_succ
+    intro n
+    by_cases hn : n+1 < b 0
+    · rw [hinit n (by omega),hinit _ hn]
+      exact ha (show (⟨n,_⟩ : Fin (b 0)) < ⟨n+1,hn⟩ from Nat.lt_succ_self n)
+    · exact lt_of_le_of_lt (le_max_left _ _) (hlater n (le_of_not_gt hn)).2
+  refine ⟨e,hm,fun i => (hmin ⟨0,hb0⟩).trans (hm.monotone (Nat.zero_le i)),
+    ?_,fun i => hinit i.val i.isLt,?_⟩
+  · intro k
+    have hlen : length (b k)=b (k+1)-b k := by
+      simp only [length,Function.leftInverse_invFun hb.injective k]
+    have hk := hb.monotone (Nat.zero_le k)
+    have h := (hlater (b k-1) (by omega)).2
+    rw [Nat.sub_add_cancel (by omega : 1 ≤ b k)] at h
+    rw [← hlen]
+    exact lt_of_le_of_lt (le_max_right _ _) h
+  · rintro (_|n) hn
+    · omega
+    · exact (hlater n hn).1
+
+end
+end BinomialPowerSums.Coincident.CompanionBlocks.SignedExtension
+
+
 -- SOURCE: BinomialPowerSums/CompanionBlocksSignedPairs.lean
 
 /-!
@@ -1558,9 +1871,9 @@ local instance tailSeedBaseTower : IsScalarTower (RatFunc ℂ) (field seeds) L :
 
 variable {σ : Type*} {ι : Type}
 
-theorem append_pairs {n : ℕ}
+theorem append_pairs {τ : Type*}
     (p q : ℕ) (hp : 3 ≤ p) (hpq : p < q) (r d : σ → ℕ)
-    (hr : ∀ i,3 ≤ r i) (e j : Fin n → ℕ)
+    (hr : ∀ i,3 ≤ r i) (e j : τ → ℕ)
     (hj : ∀ i,0 < j i) (hje : ∀ i,j i < e i/2)
     (hbase : AlgebraicIndependent (field seeds)
       (Sum.elim (fun i => series (alternatingCompanion (e i) (j i)))

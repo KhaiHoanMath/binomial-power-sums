@@ -71,7 +71,8 @@ theorem Horizontal.operator (h : Horizontal A B H) (i : ι) {d : ℕ}
   rw [he]
   apply Finset.sum_congr rfl
   intro j _
-  simp only [value_smul,act_X_pow,Polynomial.sum,map_sum,act_C,hi,euler_expansion]
+  rw [value_smul,act_X_pow]
+  simp only [Polynomial.sum,map_sum,value_smul,act_C,hi,euler_expansion]
 
 theorem initial_detects (i : ι) (hi : ∀ j, H j 0 = if j = i then 1 else 0)
     (c : ι → K) (hc : (fun j => C (c j)) ∈ relations H) : c i = 0 := by

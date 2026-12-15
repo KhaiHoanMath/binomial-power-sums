@@ -3,6 +3,8 @@ import BinomialPowerSums.CompanionBlocksDirections
 import BinomialPowerSums.CompanionBlocksEuler
 import BinomialPowerSums.CompanionBlocksInfinite
 import BinomialPowerSums.CompanionBlocksMixed
+import BinomialPowerSums.CompanionBlocksSignedBatches
+import BinomialPowerSums.CompanionBlocksSignedExtension
 import BinomialPowerSums.CompanionBlocksSignedPairs
 import BinomialPowerSums.CompanionBlocksSignedTower
 import BinomialPowerSums.CompanionBlocksStage
@@ -13,14 +15,18 @@ import BinomialPowerSums.FifthTaylorCriterion
 import BinomialPowerSums.GeometricObstruction
 import BinomialPowerSums.GeometricObstructionEuler
 import BinomialPowerSums.GeometricObstructionIndicial
+import BinomialPowerSums.GeometricObstructionIndicialPropagation
+import BinomialPowerSums.GeometricObstructionIndicialSeeds
 import BinomialPowerSums.GeometricObstructionLattice
 import BinomialPowerSums.GeometricObstructionSeeds
+import BinomialPowerSums.GeometricObstructionSharp
 import BinomialPowerSums.QuarticFifthMixtureTower
 import BinomialPowerSums.QuarticFifthMixtures
 import BinomialPowerSums.QuarticFifthSpans
 import BinomialPowerSums.SeedJetEvaluation
 import BinomialPowerSums.SeedJetRelations
 import BinomialPowerSums.SeedPropagationCyclic
+import BinomialPowerSums.SeedPropagationFactors
 import BinomialPowerSums.SeedPropagationLift
 import BinomialPowerSums.SeedPropagationLine
 import BinomialPowerSums.SeedPropagationMinors
@@ -28,7 +34,13 @@ import BinomialPowerSums.SeedPropagationModule
 import BinomialPowerSums.SeedPropagationNormal
 import BinomialPowerSums.SeedPropagationOperator
 import BinomialPowerSums.SeedPropagationPair
+import BinomialPowerSums.SeedPropagationScaled
 import BinomialPowerSums.SeedPropagationTensor
+import BinomialPowerSums.SeedPropagationVector
+import BinomialPowerSums.SeedSharpOrders
+import BinomialPowerSums.SeedSharpPropagation
+import BinomialPowerSums.SeedSharpReverse
+import BinomialPowerSums.SeedSharpTaylor
 import BinomialPowerSums.FifthCompanionRelativeOrbit
 import BinomialPowerSums.FifthConifoldOrdinaryPointContinuation
 import BinomialPowerSums.GeneralCompanionAnchorAllIndices
@@ -456,6 +468,8 @@ run_cmd do
     `BinomialPowerSums.CompanionBlocksEuler,
     `BinomialPowerSums.CompanionBlocksInfinite,
     `BinomialPowerSums.CompanionBlocksMixed,
+    `BinomialPowerSums.CompanionBlocksSignedBatches,
+    `BinomialPowerSums.CompanionBlocksSignedExtension,
     `BinomialPowerSums.CompanionBlocksSignedPairs,
     `BinomialPowerSums.CompanionBlocksSignedTower,
     `BinomialPowerSums.CompanionBlocksStage,
@@ -466,14 +480,18 @@ run_cmd do
     `BinomialPowerSums.GeometricObstruction,
     `BinomialPowerSums.GeometricObstructionEuler,
     `BinomialPowerSums.GeometricObstructionIndicial,
+    `BinomialPowerSums.GeometricObstructionIndicialPropagation,
+    `BinomialPowerSums.GeometricObstructionIndicialSeeds,
     `BinomialPowerSums.GeometricObstructionLattice,
     `BinomialPowerSums.GeometricObstructionSeeds,
+    `BinomialPowerSums.GeometricObstructionSharp,
     `BinomialPowerSums.QuarticFifthMixtureTower,
     `BinomialPowerSums.QuarticFifthMixtures,
     `BinomialPowerSums.QuarticFifthSpans,
     `BinomialPowerSums.SeedJetEvaluation,
     `BinomialPowerSums.SeedJetRelations,
     `BinomialPowerSums.SeedPropagationCyclic,
+    `BinomialPowerSums.SeedPropagationFactors,
     `BinomialPowerSums.SeedPropagationLift,
     `BinomialPowerSums.SeedPropagationLine,
     `BinomialPowerSums.SeedPropagationMinors,
@@ -481,7 +499,13 @@ run_cmd do
     `BinomialPowerSums.SeedPropagationNormal,
     `BinomialPowerSums.SeedPropagationOperator,
     `BinomialPowerSums.SeedPropagationPair,
+    `BinomialPowerSums.SeedPropagationScaled,
     `BinomialPowerSums.SeedPropagationTensor,
+    `BinomialPowerSums.SeedPropagationVector,
+    `BinomialPowerSums.SeedSharpOrders,
+    `BinomialPowerSums.SeedSharpPropagation,
+    `BinomialPowerSums.SeedSharpReverse,
+    `BinomialPowerSums.SeedSharpTaylor,
 
     `BinomialPowerSums.FifthCompanionRelativeOrbit,
     `BinomialPowerSums.FifthConifoldOrdinaryPointContinuation,
