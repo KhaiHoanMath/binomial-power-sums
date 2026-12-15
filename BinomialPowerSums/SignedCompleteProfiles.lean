@@ -30,11 +30,11 @@ private theorem even_product (s n : ℕ) (f g : ℚ⟦X⟧)
   · simp only [coeff_evenExpansion_odd,zero_mul]
   · simp only [h]
 
-private theorem odd_low_even (s n : ℕ) :
+theorem odd_low_even (s n : ℕ) :
     coeff (2*n) (inverse s * mk (oddH (s+1))) = 0 := by
   rw [even_product s n _ 0 (by intro i; rw [coeff_mk,oddH_even,map_zero]),mul_zero,map_zero]
 
-private theorem log_low_even (s n : ℕ) :
+theorem log_low_even (s n : ℕ) :
     coeff (2*n) (inverse s * mk (evenH (s+1))) =
       (-1:ℚ)^n * coeff n (logNormalized s) := by
   have he (i : ℕ) :

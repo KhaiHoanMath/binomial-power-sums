@@ -27,7 +27,7 @@ variable {σ ι : Type*}
 private def asRat {R : Type*} [Ring R] [Algebra ℚ R] (f : ℚ⟦X⟧ →+* R) : ℚ⟦X⟧ →ₐ[ℚ] R :=
   { f with commutes' := f.map_rat_algebraMap }
 
-private theorem remove (P : MvPolynomial σ ℚ) (B : Set σ) (x : σ → ℚ⟦X⟧)
+theorem remove (P : MvPolynomial σ ℚ) (B : Set σ) (x : σ → ℚ⟦X⟧)
     (hx : AlgebraicIndependent ℚ (fun i : B ↦ x i.val))
     (hp : aeval x P = 0) (hd : ∀ i ∉ B, pderiv i P = 0) : P = 0 := by
   classical
@@ -52,7 +52,7 @@ private theorem det_ne_of_ne {s j k : ℕ} (hs : 3 ≤ s) (hj : 0 < j) (hk : 0 <
   · intro hz
     exact det_ne hs hk h hjs (sub_eq_zero.mpr (sub_eq_zero.mp hz).symm)
 
-private theorem extract [Fintype σ] [DecidableEq ι] (e : ι → ℕ) (l : σ → ι)
+theorem extract [Fintype σ] [DecidableEq ι] (e : ι → ℕ) (l : σ → ι)
     (j : σ → ℕ) (g : σ → ℚ⟦X⟧)
     (hj : ∀ i, 0 < j i) (hw : ∀ i, j i < (e (l i)+1)/2)
     (hi : ∀ i k, l i=l k → j i=j k → i=k)

@@ -126,7 +126,9 @@ private theorem jet_space (u : ℕ → ℂ)
     | zero => exact hv 0 (by omega)
     | succ k ih => rw [← hv']; exact hd _ ih
 
-private theorem fixed_solutions (u : ℕ → ℂ) (hm : Least u n)
+/-- The retained local solutions can be chosen within the original
+constant span, so in particular Taylor solutions remain Taylor. -/
+theorem fixed_solutions_in_span (u : ℕ → ℂ) (hm : Least u n)
     (hc : ∀ a : F, a′ = 0 ↔ ∃ c : ℂ, a = algebraMap ℂ F c)
     (σ : automorphisms F) (y : Fin d → F) (hi : LinearIndependent ℂ y)
     (hy : ∀ i, σ.val (y i) = y i)
@@ -134,7 +136,8 @@ private theorem fixed_solutions (u : ℕ → ℂ) (hm : Least u n)
     (hu : ∑ i,R i • jet u i.val = 0)
     (he : ∀ i, ∑ j, algebraMap K F (R j) * Differential.deriv^[j.val] (y i) = 0) :
     ∃ z : Fin (n-1) → F, LinearIndependent ℂ z ∧ (∀ i, σ.val (z i) = z i) ∧
-      (∀ i, LocalSolution u n (z i)) := by
+      (∀ i, LocalSolution u n (z i)) ∧
+      ∀ i, z i ∈ Submodule.span ℂ (Set.range y) := by
   obtain ⟨S,hS,hb,hv,hd⟩ := jet_space u y R hr hu he
   let : AddCommGroup S := Submodule.addCommGroup _
   let p : S →ₗ[K] L := (LinearMap.fst K L (Fin d → F)).comp S.subtype
@@ -182,7 +185,7 @@ private theorem fixed_solutions (u : ℕ → ℂ) (hm : Least u n)
   obtain ⟨b,hb'⟩ := exists_linearIndependent_of_le_finrank hk
   let f := Fintype.linearCombination ℂ y
   let z := fun i => f (b i).val
-  refine ⟨z,?_,?_,?_⟩
+  refine ⟨z,?_,?_,?_,?_⟩
   · exact hb'.map' (f.comp (LinearMap.ker P).subtype)
       (LinearMap.ker_eq_bot.mpr (hi.fintypeLinearCombination_injective.comp Subtype.val_injective))
   · intro i
@@ -218,6 +221,23 @@ private theorem fixed_solutions (u : ℕ → ℂ) (hm : Least u n)
     simp only [hd',Finset.mul_sum]
     rw [Finset.sum_comm]
     simpa only [Algebra.smul_def,mul_left_comm] using hzero
+
+  · intro i
+    rw [show z i = _ from Fintype.linearCombination_apply ℂ y (b i).val]
+    exact Submodule.sum_mem _ fun j _ => Submodule.smul_mem _ _
+      (Submodule.subset_span ⟨j,rfl⟩)
+
+private theorem fixed_solutions (u : ℕ → ℂ) (hm : Least u n)
+    (hc : ∀ a : F, a′ = 0 ↔ ∃ c : ℂ, a = algebraMap ℂ F c)
+    (σ : automorphisms F) (y : Fin d → F) (hi : LinearIndependent ℂ y)
+    (hy : ∀ i, σ.val (y i) = y i)
+    (R : Fin (d+2) → K) (hr : R (Fin.last (d+1)) ≠ 0)
+    (hu : ∑ i,R i • jet u i.val = 0)
+    (he : ∀ i, ∑ j, algebraMap K F (R j) * Differential.deriv^[j.val] (y i) = 0) :
+    ∃ z : Fin (n-1) → F, LinearIndependent ℂ z ∧ (∀ i, σ.val (z i) = z i) ∧
+      (∀ i, LocalSolution u n (z i)) := by
+  obtain ⟨z,hz,hfix,hz',_⟩ := fixed_solutions_in_span u hm hc σ y hi hy R hr hu he
+  exact ⟨z,hz,hfix,hz'⟩
 
 variable {E : Type} [Field E] [Algebra K E] [Algebra ℂ E] [Differential E]
   [IsScalarTower ℂ K E] [DifferentialAlgebra K E]

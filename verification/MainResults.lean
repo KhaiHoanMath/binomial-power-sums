@@ -8,6 +8,45 @@ and its behavior at a Laurent pole. The commands print the public statements.
 
 open BinomialPowerSums
 
+/-! ## Full images for every exponent, including the rank-one cases -/
+#check SeedGalois.ordinary_all_unipotents
+#check SeedGalois.alternating_all_unipotents
+#check SeedGalois.ordinary_all_variation
+#check SeedGalois.alternating_all_variation
+#check SeedGalois.ordinary_classical_image
+#check SeedGalois.alternating_classical_image
+#check SeedGalois.ordinary_symplectic_conjugacy
+#check SeedGalois.ordinary_orthogonal_conjugacy
+#check SeedGalois.alternating_symplectic_conjugacy
+#check SeedGalois.alternating_orthogonal_conjugacy
+#check SeedGalois.nonsplit_at_radius
+#check SeedGalois.Frame.split_at_larger_radius
+#check SeedGalois.Frame.rank_one_at_place
+
+/-! ## The independent actions on the joint field -/
+#check JetProduct.local_inertia
+#check JetProduct.PV.independentActions
+
+/-! ## Theorems 1.5 and 12.1 with unrestricted labels -/
+#check CompanionJets.Label.classicalImage_all
+#check CompanionJets.independent_actions
+#check CompanionJets.simultaneous_bases
+#check CompanionJets.simultaneous_recurrences
+#check CompanionJets.simultaneous_companions
+#check CompanionJets.simultaneous_iff
+#check CompanionJets.all_degree_steps
+#check CompanionJets.prescribed_increments
+#check CompanionJets.prescribed_independence
+#check CompanionJets.prescribed_basis
+#check CompanionJets.prescribed_trdeg
+#check CompanionJets.shifted_basis
+#check CompanionJets.shifted_steps
+#check CompanionJets.observation_trdeg
+#check CompanionJets.observation_increments
+#check CompanionJets.observation_basis
+#check CompanionJets.observation_independent
+#check CompleteMixed.thirty_seven
+
 /-! ## Theorem 1.4. Pairings, full classical images and local criteria -/
 #check SeedGalois.ordinary_seed_pairing
 #check SeedGalois.alternating_seed_pairing
