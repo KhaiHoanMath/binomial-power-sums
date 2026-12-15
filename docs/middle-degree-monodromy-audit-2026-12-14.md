@@ -5,6 +5,37 @@ does not add an assumed geometric theorem to the Lean development. The
 current unconditional bounds remain degree one or two for the ordinary
 quartic and degree one, two or three for the ordinary fifth-power seed.
 
+## 15 December 2026 update on both seed families
+
+[Seed simplicity](../BinomialPowerSums/SeedPropagationSeeds.lean) now
+holds over $\mathbb Q(z)$ for every $r\ge2$, with
+[irreducibility over $\mathbb C(z)$](../BinomialPowerSums/ComplexSeedSimple.lean).
+[Formal monodromy](../BinomialPowerSums/GeometricObstructionLongBlock.lean)
+gives a length-$r-1$ block on each actual scalar quotient. The alternating
+construction descends to the original variable.
+
+The [residue argument](../BinomialPowerSums/GeometricObstruction.lean)
+provides another way to transfer a degree bound through subquotients.
+It requires no common solution field for the ambient connections.
+In particular, the logarithmic field used for the seed need not
+contain fractional powers of the parameter for ramified ambient solutions.
+
+For a degree-$j$ Gauss–Manin connection with $0<j<r-2$, the missing
+geometric input in [SeedSharpMiddle](../BinomialPowerSums/SeedSharpMiddle.lean)
+is a bounded absorbing set with residue polynomial
+$T^b\prod_i (T-a_i)$, where $b\le j+1$ and the $a_i$ are nonintegral
+rational numbers. [Transfer](../BinomialPowerSums/GeometricObstructionTransfer.lean)
+would force $r-1\le b$, a contradiction. The comparison involves
+the actual rational connection at the origin. The classical numerical
+monodromy estimate alone does not construct this set in Lean.
+
+[SeedProjectiveFiltration](../geometry/BoundaryStrata/SeedProjectiveFiltration.lean)
+gives the affine realization and the single projective upper bound
+unconditionally. With the indicated comparison it gives the specified
+projective resolutions and the lower bound. For $r=2,3$ the comparison
+is vacuous. See the [full report](formalization-derivative-separation-2026-12-15.md)
+for the theorem names.
+
 ## The cited theorem has the required bound
 
 The primary source is Nicholas M. Katz, *Nilpotent connections and the
@@ -30,7 +61,7 @@ The manuscript's numerical bound is therefore appropriate. Its formal
 proof and compatibility with the actual local solution field remain
 to be established.
 
-## What the existing Lean statements already provide
+## Earlier formal ingredients
 
 | Ingredient | Existing formal result |
 | --- | --- |
@@ -45,7 +76,7 @@ to be established.
 | The constituent occurs on the actual ambient compactification or a lower-degree boundary intersection | `DivisorialLog.simple_log_constituent_nonnegative` in [DivisorialMiddleDegree.lean](../BinomialPowerSums/DivisorialMiddleDegree.lean) |
 | Projectivity and a finite projective-space embedding of the chosen compactification | `ClosureResolution.resolved_projective` and `resolved_projective_embedding` in [TorusProjectiveDegree.lean](../geometry/BoundaryStrata/TorusProjectiveDegree.lean) |
 
-## Update of 15 December: complete formal residue comparison
+## Earlier formal residue comparison on 15 December
 
 The new
 [`FormalNilpotentGauge`](../BinomialPowerSums/FormalNilpotentGauge.lean)
@@ -73,9 +104,8 @@ geometric obstruction needed is degree one. For the fifth-power seed,
 degrees one and two remain. At every exponent the bounded finite
 projective-filtration statement is unconditional, by
 [`ProjectiveConnectionFiltration`](../BinomialPowerSums/ProjectiveConnectionFiltration.lean).
-The sharper constituent arguments still distinguish simple and nonscalar
-modules, and the full local block must be connected to the actual minimal
-seed module.
+The update above records the subsequent construction of the full local
+block on each actual minimal seed module.
 
 ## Why the existing residue filtration does not discharge the input
 

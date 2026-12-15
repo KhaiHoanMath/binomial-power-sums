@@ -99,6 +99,51 @@ At $n=0$, [SeedCentralNonscalar](../BinomialPowerSums/SeedCentralNonscalar.lean)
 
 Under the positive-degree residue comparison, `ordinary_minimal_on_resolution` and `alternating_minimal_on_resolution` prove the precise projective assertion for these exponents. A boundary stratum would realize the module in a smaller smooth degree. Excluding this alternative places it on the chosen smooth projective resolution of the original hypersurface, with its dimension and minimal degree both equal to $n$. All four statements are in [SeedProjectiveFiltration](../geometry/BoundaryStrata/SeedProjectiveFiltration.lean).
 
+### The geometric input in the literature
+
+Theorem 14.3 in [Katz, *Publ. Math. IHÉS* **39** (1970), pp. 230–231](https://www.numdam.org/item/PMIHES_1970__39__175_0.pdf#page=57)
+gives Deligne's local monodromy bound for smooth open varieties. The number of nonzero logarithmic Hodge terms in degree $j$ is at most $j+1$. Turning this estimate into the rational residue statement used here is an outstanding formalization step. The [monodromy audit](middle-degree-monodromy-audit-2026-12-14.md) compares the two formulations.
+
 ## Checking the statements
 
+The [checked proof revision](https://github.com/KhaiHoanMath/binomial-power-sums/tree/2a4c6b56d8592f8462d9d03964e83aa73e0dd2d8) uses Lean 4.33.1. All three GitHub Actions workflows passed on this revision.
+
+| Check | Verified scope |
+| --- | --- |
+| [Main project](https://github.com/KhaiHoanMath/binomial-power-sums/actions/runs/49476208600) | The full build and manuscript entry points passed. The axiom audit covered 32,951 serialized entries in 1,437 project modules. |
+| [Continuation kernel replay](https://github.com/KhaiHoanMath/binomial-power-sums/actions/runs/49476208600/job/152308436815) | The kernel rechecked 11,187 declaration types and 11,155 bodies across 472 continuation modules. |
+| [Geometry](https://github.com/KhaiHoanMath/binomial-power-sums/actions/runs/49476208663) | The axiom audit covered 806 entries in 36 geometry modules. The kernel rechecked 530 types and 524 bodies in the 21 modules targeted by the geometry audit. |
+| [Individual components](https://github.com/KhaiHoanMath/binomial-power-sums/actions/runs/49476208621) | All 30 component builds passed with warnings treated as errors. |
+
+A separate local replay restricted to the 73 new core modules checked 1,459 declaration types and 1,450 bodies. These entries are included in the continuation totals. The permitted axioms are `propext`, `Classical.choice` and `Quot.sound`. These audits check dependencies. The hypotheses in a theorem's statement still matter, particularly the geometric comparison above.
+
 The [manuscript entry points](../verification/MainResults.lean) list the public results. The [core audit](../verification/ContinuationAudit.lean) and [geometry audit](../geometry/Audit.lean) inspect serialized declarations and their axiom dependencies. The geometry development uses its own Lake environment. See the [build instructions](../README.md) and [geometry guide](../geometry/README.md).
+
+### Using the results in Lean
+
+At exponent six the two recurrence widths are three. The differential orders are six and nine. The homogeneous Taylor spans have dimension two in both cases. The last example uses the ordinary derivation on $\mathbb C(z)$ supplied by the project.
+
+```lean
+import BinomialPowerSums.ComplexSeedSimple
+import BinomialPowerSums.SeedSharpRepresentatives
+
+open BinomialPowerSums BinomialPowerSums.DifferentialBound BinomialPowerSums.SeedSharp
+  BinomialPowerSums.Companions
+open scoped RatFunc Classical
+attribute [local instance 2000] Ring.toIntAlgebra
+attribute [local instance] FifthComplex.parameter
+
+example : IsLeast {k | HasComplexOrderAtMost k (signedPrimary 6)} 9 :=
+  alternating_least_complex 6 (by decide)
+
+example : IsLeast {k | HasComplexOrderAtMost k (primary 6)} 6 :=
+  ordinary_least_complex 6 (by decide)
+
+example (R : Fin 10 → RatFunc ℚ) (h : ∃ i,R i ≠ 0)
+    (ha : RationalOperatorAnnihilates R (signedPrimary 6)) :
+    SeedSolutionSpan (fun j : Fin 3 => alternatingCompanion 6 j.val) R 1 :=
+  alternating_seedSolutionSpan (r := 6) (by decide) R h ha (by decide)
+
+example : (ComplexSeed.moduleOf (ComplexSeed.alternating_least 12 (by decide))).Simple :=
+  ComplexSeed.alternating_simple 12 (by decide)
+```

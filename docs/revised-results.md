@@ -1,5 +1,7 @@
 # Lean proofs for the revised manuscript
 
+For the current statements, go to the [sharp-order report](formalization-derivative-separation-2026-12-15.md) or the [table of results](#scope-of-the-lean-proofs).
+
 The [13 December formalization update](formalization-2026-12-13.md)
 records the new cubic compactifications, unrestricted companion linear
 independence (including an arbitrary selected derivative per companion),
@@ -88,16 +90,16 @@ system coefficient by coefficient.
 
 ### Differential order of the two seeds
 
-For every $r\ge 2$ the two ordinary generating series
+For every $r\ge 2$ the two generating series
 $f_r=\sum_{n\ge0} F_r(n)z^n$ and $t_r=\sum_{n\ge0} T_r(n)z^n$ satisfy
 
 $$
-\operatorname{ord}_{\mathbb Q(z)}f_r\le\lfloor(r+1)^2/8\rfloor,
+\operatorname{ord}_{\mathbb Q(z)}f_r=\lfloor(r+1)^2/8\rfloor,
 \qquad
-\operatorname{ord}_{\mathbb Q(z)}t_r\le\lfloor r^2/4\rfloor.
+\operatorname{ord}_{\mathbb Q(z)}t_r=\lfloor r^2/4\rfloor.
 $$
 
-The proof in [ReducedSystem](../BinomialPowerSums/ReducedSystem.lean)
+For the upper bounds, [ReducedSystem](../BinomialPowerSums/ReducedSystem.lean)
 works modulo the span of the reduced coordinates. A map intertwining a
 constant endomorphism with multiplication by $1/x$ has zero image,
 by Cayley–Hamilton and transcendence of $1/x$. This gives a
@@ -106,8 +108,10 @@ derivation-stable space of the required dimension.
 the ordinary seed and the signed pullback $t_r(-x^2)$.
 [TensorChainsDescent](../BinomialPowerSums/TensorChainsDescent.lean)
 restricts the Euler equation to even rows and returns to $z$.
-The final declarations are `TensorChains.ordinary_order_upper` and
+The upper-bound declarations are `TensorChains.ordinary_order_upper` and
 `TensorChains.alternating_order_upper`.
+
+The matching general lower bounds and complex irreducibility are proved in [SeedSharpOrders](../BinomialPowerSums/SeedSharpOrders.lean) and [ComplexSeedSimple](../BinomialPowerSums/ComplexSeedSimple.lean). The earlier independent proofs for small exponents are useful checks.
 
 For both families the orders are exactly one at $r=2$ and two at $r=3$.
 [FranelSeedOrder](../BinomialPowerSums/FranelSeedOrder.lean) transfers a
