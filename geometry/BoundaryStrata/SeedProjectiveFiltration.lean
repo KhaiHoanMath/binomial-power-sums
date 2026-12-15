@@ -1,3 +1,5 @@
+import BinomialPowerSums.SeedSharpMiddle
+import BinomialPowerSums.SeedPropagationSeeds
 import BoundaryStrata.TorusProjectiveDegree
 import BinomialPowerSums.ProjectiveConnectionFiltration
 
@@ -10,10 +12,9 @@ in nonnegative degrees at most `r-2`.
 
 The proof uses the actual torus periods and resolved compactifications.
 Finite-dimensional induction removes the simplicity hypothesis from the
-statement about the entire seed connection. The conclusion is a finite
-extension statement; sharp realization in degree `r-2` on one specific
-compactification still requires the missing simplicity and monodromy
-inputs recorded in the scope documentation.
+statement about the entire seed connection. Simplicity then gives one
+projective middle-degree realization for each entire seed. Sharpness
+requires a lower bound on the degree.
 -/
 
 namespace BinomialPowerSums.TorusProjectiveDegree
@@ -152,6 +153,90 @@ theorem seed_minimal_operator_projective_filtration {r : ℕ} (hr : 2 ≤ r)
   have hsub := scalar_module_subquotient hμ hM hl
   exact IteratedExtension.subquotientClosed
     (projectiveDegreeAtMost_subquotientClosed n) hseed hsub
+
+/-- One smooth projective model for the entire ordinary seed module. -/
+theorem ordinary_seed_projective (r : ℕ) (hr : 2 ≤ r) :
+    ProjectiveDegreeAtMost (r-2) (formalDerivativeConnection (SeedSharp.primary r)) := by
+  obtain ⟨n,rfl⟩ : ∃ n : ℕ, r = n+2 := ⟨r-2,by omega⟩
+  exact ordinary_simple_projective_middle_bound _
+    (SeedPropagation.ordinary_simple (n+2) hr) n (.refl _)
+
+/-- One smooth projective model for the entire alternating seed module. -/
+theorem alternating_seed_projective (r : ℕ) (hr : 2 ≤ r) :
+    ProjectiveDegreeAtMost (r-2) (formalDerivativeConnection (SeedSharp.signedPrimary r)) := by
+  obtain ⟨n,rfl⟩ : ∃ n : ℕ, r = n+2 := ⟨r-2,by omega⟩
+  exact alternating_simple_projective_middle_bound _
+    (SeedPropagation.alternating_simple (n+2) hr) n (.refl _)
+
+/-- Every least scalar seed module itself is a subquotient of a single
+smooth projective middle cohomology group in degree at most r−2. -/
+theorem seed_minimal_operator_projective {r : ℕ} (hr : 2 ≤ r)
+    {u : ℕ → ℚ}
+    (hu : u ∈ ({fun k => (ordinary r k : ℚ), fun k => (alternating r k : ℚ)} :
+      Set (ℕ → ℚ)))
+    {μ : ℕ} (hμ : IsLeast {j | HasRationalOrderAtMost j (PowerSeries.mk u)} μ)
+    {M : Fin (μ+1) → K} (hM : RationalOperatorAnnihilates M (PowerSeries.mk u))
+    (hl : M (Fin.last μ) ≠ 0) :
+    ProjectiveDegreeAtMost (r-2)
+      (scalarOperatorConnection (differentialCoefficients M)) := by
+  have hseed : ProjectiveDegreeAtMost (r-2) (formalDerivativeConnection (PowerSeries.mk u)) := by
+    rcases Set.mem_insert_iff.mp hu with rfl | h
+    · exact ordinary_seed_projective r hr
+    · obtain rfl := Set.mem_singleton_iff.mp h
+      exact alternating_seed_projective r hr
+  exact projectiveDegreeAtMost_subquotientClosed (r-2) hseed (scalar_module_subquotient hμ hM hl)
+
+/-- For r ≥ 3 the realizing cohomology degree is strictly positive. -/
+theorem seed_minimal_operator_positive_middle {r : ℕ} (hr : 3 ≤ r)
+    {u : ℕ → ℚ}
+    (hu : u ∈ ({fun k => (ordinary r k : ℚ), fun k => (alternating r k : ℚ)} :
+      Set (ℕ → ℚ)))
+    {μ : ℕ} (hμ : IsLeast {j | HasRationalOrderAtMost j (PowerSeries.mk u)} μ)
+    {M : Fin (μ+1) → K} (hM : RationalOperatorAnnihilates M (PowerSeries.mk u))
+    (hl : M (Fin.last μ) ≠ 0) :
+    ∃ m : ℕ, 1 ≤ m ∧ m ≤ r-2 ∧
+      ∃ (Y : Scheme) (p : Y ⟶ Spec (.of K)) (hs : Smooth p)
+        (n : ℕ) (i : Y ⟶ projectiveSpace (Option (Fin n)) K),
+        IsClosedImmersion i ∧ i ≫ structureMap (Option (Fin n)) K = p ∧
+          SmoothOfRelativeDimension m p ∧
+            (scalarOperatorConnection (differentialCoefficients M)).IsSubquotientOf
+              (@gaussManinConnection Y p hs (m : ℤ)) := by
+  obtain ⟨m,hm,Y,p,hs,n,i,hi,hover,hd,hf⟩ :=
+    seed_minimal_operator_projective (r := r) (by omega) hu hμ hM hl
+  have : IsProper p := by rw [← hover]; infer_instance
+  have hpos := MiddleDescent.positive_degree hr hu hμ hM hl
+    (j := m) ⟨Y,p,hs,inferInstance,inferInstance,hf⟩
+  exact ⟨m,hpos,hm,Y,p,hs,n,i,hi,hover,hd,hf⟩
+
+/-- Only the positive-degree residue estimate remains in the general
+sharpness argument. The seed and projective inputs are unconditional. -/
+theorem seed_sharp_of_residue_bound {r : ℕ} (hr : 2 ≤ r)
+    {u : ℕ → ℚ}
+    (hu : u ∈ ({fun k => (ordinary r k : ℚ), fun k => (alternating r k : ℚ)} :
+      Set (ℕ → ℚ)))
+    {μ : ℕ} (hμ : IsLeast {j | HasRationalOrderAtMost j (PowerSeries.mk u)} μ)
+    {M : Fin (μ+1) → K} (hM : RationalOperatorAnnihilates M (PowerSeries.mk u))
+    (hl : M (Fin.last μ) ≠ 0)
+    (hb : GeometricObstruction.PositiveResidueBoundBelow (r-2)) :
+    ProjectiveDegree (r-2) (scalarOperatorConnection (differentialCoefficients M)) ∧
+    IsLeast {j | SmoothDegree j (scalarOperatorConnection (differentialCoefficients M))}
+      (r-2) := by
+  exact GeometricObstruction.seed_sharp_of_residue_bound hr hu hμ hM hl
+    (seed_minimal_operator_projective hr hu hμ hM hl) hb
+
+/-- Sharpness for both signs at exponents two and three. -/
+theorem seed_sharp_small {r : ℕ} (hr : 2 ≤ r) (hr' : r ≤ 3)
+    {u : ℕ → ℚ}
+    (hu : u ∈ ({fun k => (ordinary r k : ℚ), fun k => (alternating r k : ℚ)} :
+      Set (ℕ → ℚ)))
+    {μ : ℕ} (hμ : IsLeast {j | HasRationalOrderAtMost j (PowerSeries.mk u)} μ)
+    {M : Fin (μ+1) → K} (hM : RationalOperatorAnnihilates M (PowerSeries.mk u))
+    (hl : M (Fin.last μ) ≠ 0) :
+    ProjectiveDegree (r-2) (scalarOperatorConnection (differentialCoefficients M)) ∧
+    IsLeast {j | SmoothDegree j (scalarOperatorConnection (differentialCoefficients M))}
+      (r-2) := by
+  exact seed_sharp_of_residue_bound hr hu hμ hM hl
+    (GeometricObstruction.positiveResidueBoundBelow_small (by omega))
 
 end
 end BinomialPowerSums.TorusProjectiveDegree

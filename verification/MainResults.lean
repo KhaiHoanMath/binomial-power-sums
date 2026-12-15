@@ -1595,3 +1595,58 @@ example : AlgebraicIndependent (PrimeJet.field PrimeJet.seeds)
 #check QuarticFifthAugmentedRelative.mixedDerivativeField_trdeg
 #check QuarticFifthAugmentedRelative.mixed_derivative_increments
 #check CompanionJets.increments_of_independent_initials
+
+/-! ## Sharp orders, canonical solutions and simplicity at every exponent -/
+#check SeedSharp.ordinary_least
+#check SeedSharp.alternating_least
+#check SeedSharp.ordinary_least_complex
+#check SeedSharp.alternating_least_complex
+#check SeedSharp.ordinary_seedSolutionSpan
+#check SeedSharp.alternating_seedSolutionSpan
+#check SeedSharp.ordinary_representative
+#check SeedSharp.alternating_representative
+#check SeedSharp.restored_equation
+#check SeedSharp.ordinary_reverse
+#check SeedSharp.alternating_reverse
+#check SeedIndicialBound.dimension_bound
+#check SeedPropagation.ordinary_simple
+#check SeedPropagation.alternating_simple
+#check SeedPropagation.ordinary_quotient_simple
+#check SeedPropagation.alternating_quotient_simple
+#check SeedPropagation.Descent.complex_ordinary_series
+#check SeedPropagation.Descent.complex_alternating_series
+#check ComplexSeed.spanJets_eq_cyclic
+#check ComplexSeed.vector_independent
+#check ComplexSeed.ordinary_simple
+#check ComplexSeed.alternating_simple
+#check ComplexSeed.ordinary_irreducible
+#check ComplexSeed.alternating_irreducible
+#check SeedJetCommon.ordinary_kernel
+#check SeedJetCommon.alternating_kernel
+#check SeedJetCommon.ordinary_complex_taylor
+#check SeedJetCommon.alternating_complex_taylor
+
+/-! ## Indicial multiplicities, logarithmic blocks and the degree obstruction -/
+#check SeedSharp.ordinary_indicial_exact
+#check SeedSharp.alternating_indicial_exact
+#check GeometricObstruction.ordinary_long_block
+#check GeometricObstruction.alternating_long_block
+#check GeometricObstruction.ordinary_residue_lower_bound
+#check GeometricObstruction.alternating_residue_lower_bound
+#check GeometricObstruction.quartic_least_residue_bound
+#check GeometricObstruction.fifth_least_residue_bound
+#check GeometricObstruction.seed_sharp_of_residue_bound
+
+/-! ## Simultaneous companion families and mixed derivative fields -/
+#check Coincident.CompanionBlocks.two_blocks
+#check Coincident.CompanionBlocks.Rotating.rotating_pairs
+#check Coincident.CompanionBlocks.Rotating.Mixed.at_most_six
+#check Coincident.CompanionBlocks.Rotating.Mixed.batches_with_pairs_and_all_seeds
+#check Coincident.CompanionBlocks.Rotating.Germs.trdeg
+#check Coincident.CompanionBlocks.Rotating.Germs.relative_degree
+#check FifthDerivativeSeparation.field_of_sums
+#check QuarticFifthSpans.shifted_over_quartic
+#check QuarticFifthSpans.mixture_rational
+#check QuarticFifthSpans.mixture_trdeg
+#check QuarticFifthSpans.exact_increments
+#check QuarticFifthSpans.successive_transcendenceBasis
