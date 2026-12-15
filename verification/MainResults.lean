@@ -8,6 +8,118 @@ and its behavior at a Laurent pole. The commands print the public statements.
 
 open BinomialPowerSums
 
+/-! ## Theorem 1.4. Pairings, full classical images and local criteria -/
+#check SeedGalois.ordinary_seed_pairing
+#check SeedGalois.alternating_seed_pairing
+#check SeedGalois.GaloisProperties.orthogonal
+#check SeedGalois.GaloisProperties.full_iff_variation
+#check SeedGalois.ordinary_image_iff
+#check SeedGalois.alternating_image_iff
+#check SeedGalois.alternating_four_variation
+#check SeedGalois.alternating_four_image
+#check SeedGalois.ordinary_five_image
+#check SeedGalois.Frame.compare_action
+#check SeedGalois.Frame.simple_variation_equation
+#check SeedGalois.CriticalEquation.variation
+#check SeedGalois.ordinary_classical_of_critical
+#check SeedGalois.alternating_classical_of_critical
+#check SeedGalois.ordinary_classical_of_critical_small
+#check SeedGalois.alternating_classical_of_critical_small
+#check SeedGalois.ordinary_classical_of_critical_prime
+#check SeedGalois.alternating_classical_of_critical_prime
+#check SeedGalois.ordinary_classical_of_critical_semiprime
+#check SeedGalois.ordinary_classical_of_critical_additional
+#check OrthogonalClosure.all_axes
+#check OrthogonalClosure.generated
+#check UnipotentOrbit.of_mixed
+#check SeedDual.simple_variation
+#check SeedDual.half_integer_variation
+#check SeedDual.integral_variation
+#check SeedDual.critical_variation
+
+/-! ## Theorem 1.5. Repeated companion indices -/
+#check SignedComplete.strict_gap
+#check SignedComplete.all_pairs
+#check SignedComplete.extend
+#check SignedComplete.schedule
+#check SignedComplete.schedule_with_seeds
+#check Coincident.DigitTangent.ordinary_iff_repeated
+#check Coincident.DigitTangent.coordinates_over
+#check Coincident.DigitTangent.rows_over_full_complement
+#check Coincident.DigitTangent.Triples.rectangle
+#check Coincident.DigitTangent.Triples.mixed_with_seeds
+#check Coincident.DigitTangent.Triples.space_of_family
+#check Coincident.DigitTangent.Triples.through_seven
+#check Coincident.DigitTangent.Triples.through_seven_card
+#check Coincident.DigitTangent.Triples.repeated_both_signs_with_seeds
+#check Coincident.DigitTangent.Triples.Seven.independent
+#check Coincident.DigitTangent.Triples.Seven.kept_count
+#check Coincident.DigitTangent.Triples.Seven.all_count
+#check Coincident.DigitTangent.Triples.Seven.trdeg_lower
+#check Coincident.DigitTangent.Triples.Seven.trdeg_upper
+#check Coincident.DigitTangent.Triples.Seven.trdeg_eq_iff
+
+/-! ## Proposition 11.3. Arithmetic obstruction and comparison -/
+#check GeometricObstruction.Ramified.Arithmetic.ordinary_unit_entry
+#check GeometricObstruction.Ramified.Arithmetic.alternating_unit_entry
+#check GeometricObstruction.Ramified.Arithmetic.exists_model
+#check GeometricObstruction.Ramified.Arithmetic.FreeComparisonBelow
+#check GeometricObstruction.Ramified.Arithmetic.seed_sharp_of_free_comparison
+#check GeometricObstruction.Ramified.Arithmetic.Charts.boundary_curvature_exact
+#check GeometricObstruction.Ramified.Arithmetic.Parameter.chart
+#check GeometricObstruction.Ramified.Arithmetic.Restricted.cech_square
+#check GeometricObstruction.Ramified.Arithmetic.Parameter.curve
+#check GeometricObstruction.Ramified.Arithmetic.curve_matrixBound
+
+/-! ## Theorem 12.1. Prescribed jets and the sharp upper bound -/
+#check SeedGalois.GaloisProperties.rational_pairing
+#check SeedGalois.GaloisProperties.initial_bound
+#check SeedGalois.GaloisProperties.classical_relative
+#check SeedGalois.ordinary_seed_dependence
+#check SeedGalois.alternating_seed_dependence
+#check SeedGalois.alternating_four_jets
+#check SeedGalois.alternating_four_dependence
+#check SeedGalois.ordinary_taylor_columns
+#check SeedGalois.alternating_taylor_columns
+#check CompanionJets.jet_basis_of_first_dependence
+#check CompanionJets.le_relativeDepth_iff
+#check CompanionJets.relativeDepth_transport
+#check CompanionJets.alternating_four_seed_basis
+#check CompanionJets.alternating_four_projective
+#check CompanionJets.alternating_four_relativeDepth
+#check CompanionJets.alternating_four_field_bounds
+#check CompanionJets.alternating_four_full_iff
+#check CompanionJets.classical_taylor_basis
+#check CompanionJets.homogeneous_singleton_upper
+#check CompanionJets.homogeneous_singleton_exact
+#check CompanionJets.homogeneous_jets_independent
+#check CompanionJets.TaylorColumns.relative_upper
+#check CompanionJets.TaylorColumns.shifted_increments
+#check CompanionJets.TaylorColumns.basis
+#check CompanionJets.relativeDepth_le_prescribed
+#check CompanionJets.jetField_trdeg_le_prescribed
+#check CompanionJets.basis_inside_prescribed
+#check CompanionJets.jetField_algebraic
+#check CompanionJets.jetTuple_basis_iff
+#check CompanionJets.relativeDepth_eq_of_lower_bound
+#check CompanionJets.increments_iff_lower_bound
+#check CompanionJets.prescribed_iff_trdeg
+#check CompanionJets.degreeSteps_iff_lower_bound
+#check CompanionJets.degreeSteps_iff_finiteJetIndependence
+
+/-! ## Theorem 12.1. Four labels, mixtures and global bases -/
+#check JetExtension.prescribed_independent
+#check JetExtension.twenty_three_jet_basis
+#check JetExtension.exact_steps
+#check JetExtension.Mixtures.rank_formula
+#check JetExtension.Mixtures.exact_increments
+#check JetExtension.Mixtures.transcendence_basis
+#check JetExtension.Mixtures.independent_jets
+#check JetExtension.Infinite.with_companions
+#check JetExtension.Infinite.with_last_companions
+#check JetExtension.global_basis
+#check JetExtension.global_steps
+
 /-! ## Theorem 1.4 and Section 9. Formal solutions and the actual Galois action -/
 #check SeedJordan.formal_monodromy
 #check SeedGalois.ordinary_galois

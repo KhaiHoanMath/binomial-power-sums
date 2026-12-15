@@ -25,7 +25,8 @@ private theorem stable_sup {W T : Submodule ℂ V} (hw : Stable G W) (ht : Stabl
   obtain ⟨w,hw',t,ht',rfl⟩ := Submodule.mem_sup.mp hx
   exact Submodule.mem_sup.mpr ⟨_,hw g hg hu w hw',_,ht g hg hu t ht',(map_add g w t).symm⟩
 
-private theorem stable_killed {u : V ≃ₗ[ℂ] V} (hg : u ∈ G) (hu : Unipotent u)
+/-- Nilpotence on a stable subspace is bounded by its dimension. -/
+theorem stable_killed {u : V ≃ₗ[ℂ] V} (hg : u ∈ G) (hu : Unipotent u)
     {W : Submodule ℂ V} (hw : Stable G W) :
     W ≤ LinearMap.ker ((u.toLinearMap - 1 : End ℂ V)^finrank ℂ W) := by
   let N : End ℂ V := u.toLinearMap - 1
@@ -45,7 +46,8 @@ private theorem stable_killed {u : V ≃ₗ[ℂ] V} (hg : u ∈ G) (hu : Unipote
   exact LinearMap.mem_ker.mpr ((he y _).symm.trans (by rw [hz]; rfl))
 
 omit [FiniteDimensional ℂ V] in
-private theorem translate_spans (hir : GroupIrreducible G)
+/-- In an irreducible representation every nonzero subspace has spanning translates. -/
+theorem translate_spans (hir : GroupIrreducible G)
     (W : Submodule ℂ V) (hw : W ≠ ⊥) (T : Submodule ℂ V)
     (ht : ∀ g ∈ G, W.map g.toLinearMap ≤ T) : T = ⊤ := by
   let S := {x : V | ∃ g ∈ G, ∃ y ∈ W, g y = x}
