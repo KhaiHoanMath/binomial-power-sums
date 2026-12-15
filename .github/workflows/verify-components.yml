@@ -14,6 +14,19 @@ jobs:
       fail-fast: false
       matrix:
         module:
+          - CompanionBlocksGerms
+          - CompanionBlocksSignedInfinite
+          - FifthTaylorCriterion
+          - GeometricObstructionIndicialExact
+          - GeometricObstructionLongBlock
+          - GeometricObstructionSharp
+          - QuarticFifthMixtureTower
+          - SeedJetFullKernel
+          - SeedJetOrdered
+          - SeedPropagationDescent
+          - SeedPropagationSeeds
+          - SeedSharpMiddle
+          - SeedSharpRepresentatives
           - SeedScalarTaylorContinuation
           - QuarticFifthRelativeDerivativeField
           - QuarticFifthRelativeCriterion
@@ -71,6 +84,75 @@ jobs:
           from pathlib import Path
           import hashlib, json, os, re, shutil, subprocess
           modules = [
+              "CompanionBlocksCorrection",
+              "CompanionBlocksDirections",
+              "CompanionBlocksEuler",
+              "CompanionBlocksGerms",
+              "CompanionBlocksInfinite",
+              "CompanionBlocksMixed",
+              "CompanionBlocksRotating",
+              "CompanionBlocksRotatingAll",
+              "CompanionBlocksRotatingCompatible",
+              "CompanionBlocksRotatingInfinite",
+              "CompanionBlocksRotatingMixed",
+              "CompanionBlocksRotatingTower",
+              "CompanionBlocksSignedBatches",
+              "CompanionBlocksSignedExtension",
+              "CompanionBlocksSignedInfinite",
+              "CompanionBlocksSignedPairs",
+              "CompanionBlocksSignedTower",
+              "CompanionBlocksStage",
+              "CompanionBlocksTower",
+              "CompanionBlocksVelocities",
+              "FifthDerivativeSeparation",
+              "FifthTaylorCriterion",
+              "GeometricObstruction",
+              "GeometricObstructionDescent",
+              "GeometricObstructionEuler",
+              "GeometricObstructionExpansion",
+              "GeometricObstructionIndicial",
+              "GeometricObstructionIndicialExact",
+              "GeometricObstructionIndicialPropagation",
+              "GeometricObstructionIndicialSeeds",
+              "GeometricObstructionLattice",
+              "GeometricObstructionLongBlock",
+              "GeometricObstructionSeeds",
+              "GeometricObstructionSharp",
+              "GeometricObstructionTransfer",
+              "QuarticFifthMixtureTower",
+              "QuarticFifthMixtures",
+              "QuarticFifthSpans",
+              "SeedJetCommon",
+              "SeedJetComplex",
+              "SeedJetEvaluation",
+              "SeedJetFullKernel",
+              "SeedJetOrdered",
+              "SeedJetRelations",
+              "SeedPropagationComplex",
+              "SeedPropagationComplexRows",
+              "SeedPropagationCyclic",
+              "SeedPropagationDescent",
+              "SeedPropagationFactors",
+              "SeedPropagationLift",
+              "SeedPropagationLine",
+              "SeedPropagationMinors",
+              "SeedPropagationModule",
+              "SeedPropagationNormal",
+              "SeedPropagationOperator",
+              "SeedPropagationPair",
+              "SeedPropagationRealification",
+              "SeedPropagationScaled",
+              "SeedPropagationSeeds",
+              "SeedPropagationSimple",
+              "SeedPropagationTensor",
+              "SeedPropagationVector",
+              "SeedSharpMiddle",
+              "SeedSharpOrders",
+              "SeedSharpPropagation",
+              "SeedSharpRepresentatives",
+              "SeedSharpReverse",
+              "SeedSharpTaylor",
+
               "FifthCompanionRelativeOrbit",
               "FifthConifoldOrdinaryPointContinuation",
               "GeneralCompanionAnchorAllIndices",
