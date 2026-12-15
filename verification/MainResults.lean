@@ -1563,3 +1563,5 @@ example : AlgebraicIndependent (PrimeJet.field PrimeJet.seeds)
 #check QuarticCompanionAffine.origin_equation
 #check QuarticCompanionAffine.Conifold.equation
 #check QuarticCompanionFifthJoint.origin_conifold_fraction_equivalence
+#check QuarticCompanionFifthRelative.exists_supported_fifth_extension
+#check QuarticCompanionFifthRelative.allDerivativeField_trdeg

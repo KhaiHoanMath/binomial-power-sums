@@ -146,10 +146,9 @@ theorem finite_stages {ι : Type*} [Finite ι]
       rcases z with n | (i | q)
       · fin_cases n
         rfl
-      · simp only [family,Sum.elim_inr,Sum.elim_inl,stage,
-          if_neg (by have := hj i; omega : ¬ j i ≤ 1),
+      · change rationalLift (stage r j 1 i) = rationalLift (stage r j 0 i)
+        simp only [stage,if_neg (by have := hj i; omega : ¬ j i ≤ 1),
           if_neg (by have := hj i; omega : ¬ j i ≤ 0)]
-        rfl
       · rfl
     have hkj : 2 ≤ k+1 := by omega
     let s : Set ι := {i | j i=k+1}
@@ -167,8 +166,10 @@ theorem finite_stages {ι : Type*} [Finite ι]
           (fun z => rationalLift (rest z)) := by
       funext z
       rcases z with i | (n | (i | q))
-      · change rationalLift (stage r j k i.val) = _
-        simp only [stage,if_neg (by have h := i.property; change j i.val=k+1 at h; omega)]
+      · change rationalLift (stage r j k i.val) = rationalLift (affineHarmonic (r i.val))
+        have hi : j i.val=k+1 := i.property
+        have hnot : ¬ j i.val ≤ k := by omega
+        rw [stage,if_neg hnot]
       · rfl
       · rfl
       · rfl
@@ -242,12 +243,14 @@ theorem finite_block_and_variable_indices {ι : Type*} [Finite ι]
     (Finset.le_sup (f := j) (Finset.mem_univ i)).trans (le_max_right _ _)
   let e : Fin n ⊕ ι → Fin N ⊕ (ι ⊕ Fin 2) := Sum.map (Fin.castLE hn) Sum.inl
   have he : Function.Injective e := Sum.map_injective.mpr ⟨
-    fun q p h => Fin.ext (congrArg Fin.val h),Sum.inl_injective⟩
+    fun q p h => Fin.ext (congrArg (fun x : Fin N => x.val) h),Sum.inl_injective⟩
   convert (finite_stages anchor hanchor r j hr hinj hne hj N).comp e he using 1
   funext z
   cases z with
   | inl q => rfl
-  | inr i => simp only [e,family,Sum.map_inr,Sum.elim_inr,Sum.elim_inl,stage,if_pos (hN i)]
+  | inr i =>
+    change rationalLift (U (r i-1) (j i)) = rationalLift (stage r j N i)
+    rw [stage,if_pos (hN i)]
 
 /-- The same theorem for the original rational sequence series. The
 anchor prefix may be taken large enough to contain its entire canonical

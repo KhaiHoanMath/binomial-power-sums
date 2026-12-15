@@ -91,10 +91,10 @@ theorem full_relative_action
     rwa [he] at hm
   have lift_fifth (ρ : FifthSolutionField.Automorphism) :
       ∃ τ : S ≃ₐ[K] S, D τ ∧ I τ ρ := by
-    letI : Algebra FifthSolutionField.Extension S := f.toRingHom.toAlgebra
-    letI : IsScalarTower K FifthSolutionField.Extension S :=
+    let : Algebra FifthSolutionField.Extension S := f.toRingHom.toAlgebra
+    let : IsScalarTower K FifthSolutionField.Extension S :=
       IsScalarTower.of_algebraMap_eq fun a => (f.commutes a).symm
-    letI : DifferentialAlgebra FifthSolutionField.Extension S := ⟨fun x => (hf x).symm⟩
+    let : DifferentialAlgebra FifthSolutionField.Extension S := ⟨fun x => (hf x).symm⟩
     exact exists_differential_automorphism_extension hc hc0 A Y hY ρ.val
       (fun x => (ρ.property x).symm)
   have hconj (ρ π : FifthSolutionField.Automorphism) (hπ : π ∈ H) : ρ*π*ρ⁻¹ ∈ H := by

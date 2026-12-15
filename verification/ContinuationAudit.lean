@@ -6,6 +6,13 @@ import BinomialPowerSums.MixedCompanionNineGerms
 import BinomialPowerSums.QuarticCompanionConifoldContinuation
 import BinomialPowerSums.QuarticCompanionEquationContinuation
 import BinomialPowerSums.QuarticCompanionFifthJointContinuation
+import BinomialPowerSums.QuarticCompanionFifthRelativeDerivativeField
+import BinomialPowerSums.QuarticCompanionFifthRelativeEmbedding
+import BinomialPowerSums.QuarticCompanionFifthRelativeField
+import BinomialPowerSums.QuarticCompanionFifthRelativeJets
+import BinomialPowerSums.QuarticCompanionFifthRelativeStabilizer
+import BinomialPowerSums.QuarticCompanionFifthRelativeSymplectic
+import BinomialPowerSums.QuarticCompanionFifthRelativeTranslations
 import BinomialPowerSums.QuarticCompanionOriginContinuation
 import BinomialPowerSums.QuarticFifthRelativeCriterion
 import BinomialPowerSums.QuarticFifthRelativeDerivativeField
@@ -396,6 +403,13 @@ run_cmd do
     `BinomialPowerSums.QuarticCompanionConifoldContinuation,
     `BinomialPowerSums.QuarticCompanionEquationContinuation,
     `BinomialPowerSums.QuarticCompanionFifthJointContinuation,
+    `BinomialPowerSums.QuarticCompanionFifthRelativeDerivativeField,
+    `BinomialPowerSums.QuarticCompanionFifthRelativeEmbedding,
+    `BinomialPowerSums.QuarticCompanionFifthRelativeField,
+    `BinomialPowerSums.QuarticCompanionFifthRelativeJets,
+    `BinomialPowerSums.QuarticCompanionFifthRelativeStabilizer,
+    `BinomialPowerSums.QuarticCompanionFifthRelativeSymplectic,
+    `BinomialPowerSums.QuarticCompanionFifthRelativeTranslations,
     `BinomialPowerSums.QuarticCompanionOriginContinuation,
     `BinomialPowerSums.QuarticFifthRelativeCriterion,
     `BinomialPowerSums.QuarticFifthRelativeDerivativeField,

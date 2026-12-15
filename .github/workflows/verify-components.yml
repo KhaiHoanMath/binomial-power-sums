@@ -20,6 +20,7 @@ jobs:
           - GeneralCompanionAnchorTower
           - MixedCompanionNineGerms
           - QuarticCompanionFifthJointContinuation
+          - QuarticCompanionFifthRelativeDerivativeField
     steps:
       - uses: actions/checkout@v6
       - name: Install pinned Lean
@@ -53,6 +54,7 @@ jobs:
       - name: Build the complete component
         run: lake --wfail build BinomialPowerSums.${{ matrix.module }}
       - name: Collect checked continuation modules
+        if: always()
         env:
           CHECKED_COMPONENT: BinomialPowerSums.${{ matrix.module }}
         shell: bash
@@ -69,6 +71,13 @@ jobs:
               "QuarticCompanionConifoldContinuation",
               "QuarticCompanionEquationContinuation",
               "QuarticCompanionFifthJointContinuation",
+              "QuarticCompanionFifthRelativeDerivativeField",
+              "QuarticCompanionFifthRelativeEmbedding",
+              "QuarticCompanionFifthRelativeField",
+              "QuarticCompanionFifthRelativeJets",
+              "QuarticCompanionFifthRelativeStabilizer",
+              "QuarticCompanionFifthRelativeSymplectic",
+              "QuarticCompanionFifthRelativeTranslations",
               "QuarticCompanionOriginContinuation",
               "QuarticFifthRelativeCriterion",
               "QuarticFifthRelativeDerivativeField",
@@ -158,6 +167,8 @@ jobs:
               build = Path(".lake/build/lib/lean/BinomialPowerSums")
               if not source.exists() or not (build / (name + ".olean")).exists():
                   continue
+              if (build / (name + ".olean")).stat().st_mtime < source.stat().st_mtime:
+                  continue
               manifest["modules"][name] = hashlib.sha256(source.read_bytes()).hexdigest()
               for artifact in build.glob(name + ".*"):
                   if artifact.is_file():
@@ -166,6 +177,7 @@ jobs:
           (destination / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
           PY
       - name: Save checked continuation modules
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: checked-${{ matrix.module }}

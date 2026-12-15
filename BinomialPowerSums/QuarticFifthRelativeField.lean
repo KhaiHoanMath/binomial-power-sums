@@ -29,7 +29,7 @@ theorem solutionRing_derivative_coe
     (hY : derivative Y.val = A.map (algebraMap K S)*Y.val) :
     letI := ringDifferential A Y hY
     ∀ x : solutionRing (K := K) Y, ((x′ : solutionRing (K := K) Y) : S) = (x : S)′ := by
-  letI := ringDifferential A Y hY
+  let := ringDifferential A Y hY
   intro x
   rfl
 
@@ -48,11 +48,12 @@ theorem solutionRing_inclusion_differential
     letI := ringDifferential B Z hZ
     ∀ x : solutionRing (K := K) Y,
       Subalgebra.inclusion h x′ = (Subalgebra.inclusion h x)′ := by
-  letI := ringDifferential A Y hY
-  letI := ringDifferential B Z hZ
+  let := ringDifferential A Y hY
+  let := ringDifferential B Z hZ
   intro x
   apply Subtype.ext
-  rfl
+  exact (solutionRing_derivative_coe A Y hY x).trans
+    (solutionRing_derivative_coe B Z hZ (Subalgebra.inclusion h x)).symm
 
 end
 end BinomialPowerSums.DifferentialMatrix

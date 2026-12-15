@@ -168,6 +168,7 @@ theorem low_complete_valueField_trdeg :
     Algebra.trdeg K (valueField (canonical 0 1 0 1)) = 21 := by
   rw [complete_valueField_trdeg (by decide : 0 < 1) (by decide : 0 < 1),
     through_six_and_signed_seven_card]
+  norm_num
 
 end
 end BinomialPowerSums.MixedCompanionNineGerms

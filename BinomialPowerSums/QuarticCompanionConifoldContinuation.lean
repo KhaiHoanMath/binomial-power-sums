@@ -103,14 +103,15 @@ theorem localMatrix_map :
         algebraMap K LocalField (systemMatrix i j)
       fin_cases i <;> fin_cases j <;>
         simp [QuarticAtFifthConifold.localMatrix, systemMatrix, ThirdOrderAffine.system,
-          map_mul, map_neg, map_inv₀, map_div₀, embed_C, coefficients_map,
-          leading_inverse_map] <;> field_simp <;> ring
+          map_mul, map_neg, map_inv₀, map_div₀, map_ofNat, embed_C, coefficients_map,
+          leading_inverse_map] <;> field_simp [leading_embed_ne_zero] <;> ring
     | inr j =>
       change 32 * ConifoldField.embed (localForcing i j) =
         algebraMap K LocalField (forcingColumn i j)
       fin_cases i <;>
         simp [localForcing, forcingColumn, ThirdOrderAffine.forcing, map_mul, map_div₀,
-          embed_C, coefficients_map, forcing_map, leading_inverse_map] <;> field_simp <;> ring
+          map_ofNat, embed_C, coefficients_map, forcing_map, leading_inverse_map] <;>
+        field_simp [leading_embed_ne_zero] <;> ring
   | inr i =>
     cases j <;> simp [localMatrix, augmentedMatrix, Matrix.map_apply, Matrix.smul_apply,
       Matrix.fromBlocks, smul_eq_mul]
