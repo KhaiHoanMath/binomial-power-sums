@@ -8,6 +8,90 @@ and its behavior at a Laurent pole. The commands print the public statements.
 
 open BinomialPowerSums
 
+/-! ## Theorem 1.4 and Section 9. Formal solutions and the actual Galois action -/
+#check SeedJordan.formal_monodromy
+#check SeedGalois.ordinary_galois
+#check SeedGalois.alternating_galois
+#check SeedGalois.ordinaryOrigin_injective
+#check SeedGalois.alternatingLocal_injective
+#check SeedGalois.alternating_negative_determinant
+#check SeedJordanQuadratic.ordinaryOrthogonalEquiv
+#check SeedJordanQuadratic.alternatingOrthogonalEquiv
+#check SeedGalois.ordinaryCubicEquiv
+#check SeedGalois.alternatingCubicEquiv
+#check SeedGalois.GaloisProperties.form_unique
+#check SeedGalois.GaloisProperties.ordinary_symmetry
+#check SeedGalois.GaloisProperties.alternating_symmetry
+#check SeedGalois.Frame.unipotent_line
+#check UnipotentOrbit.symplectic
+#check UnipotentOrbit.of_large_block
+#check SeedGalois.ordinary_prime_unipotents
+#check SeedGalois.alternating_prime_unipotents
+#check SeedGalois.ordinary_symplectic_iff
+#check SeedGalois.alternating_symplectic_iff
+#check SeedGalois.ordinary_prime_symplectic_iff
+#check SeedGalois.ordinary_reflection
+#check SeedGalois.alternating_reflection
+
+/-! ## Theorem 1.5. Prescribed positive companions and ordinary quotients -/
+#check SignedFreedom.signed
+#check SignedFreedom.mixed
+#check SignedFreedom.Tower.Later.repeated_with_seeds
+#check SignedFreedom.signed_repeated_all
+#check SignedFreedom.signed_schedule
+#check SignedFreedom.signed_schedule_with_seeds
+#check SignedFreedom.schedule_throughNine
+#check SignedFreedom.complete_spaces
+#check SignedFreedom.through_nine
+#check SignedFreedom.through_nine_card
+#check SignedFreedom.minimal_recurrences
+#check SignedFreedom.Germs.algebraicIndependent_iff
+#check SignedFreedom.Germs.relative_degree
+#check Coincident.DigitTangent.separate
+#check Coincident.DigitTangent.ratio_transfer
+#check Coincident.DigitTangent.coordinates
+
+/-! ## Proposition 11.3. Local monodromy after ramification -/
+#check GeometricObstruction.Ramified.Square.normalForm_iff
+#check GeometricObstruction.Ramified.hasFrameAt_iff
+#check GeometricObstruction.Ramified.ordinary_least_index
+#check GeometricObstruction.Ramified.alternating_least_index
+#check GeometricObstruction.Ramified.ordinary_monodromy_iff
+#check GeometricObstruction.Ramified.alternating_monodromy_iff
+#check GeometricObstruction.Ramified.alternating_full_iff
+#check GeometricObstruction.Ramified.alternating_ambient_even
+#check GeometricObstruction.Ramified.seed_sharp_of_local_monodromy
+#check GeometricObstruction.Ramified.seed_sharp_of_proper_bound
+
+/-! ## Theorem 12.1. Higher derivatives, mixtures and simultaneous pairs -/
+#check SeedMixture.inequivalent
+#check SeedMixture.endomorphism
+#check SeedMixture.field_eq_iSup
+#check SeedMixture.exact_mixed_order
+#check SeedMixture.all_bases_with_one
+#check SeedMixture.all_canonical_with_one
+#check SeedMixture.observed_rank
+#check SeedMixture.initial_blocks
+#check SeedMixture.recover_projections
+#check SeedMixture.initial_generators
+#check SeedMixture.Three.rank_formula
+#check SeedMixture.Three.exact_increments
+#check SeedMixture.Three.transcendence_basis
+#check SeedMixture.seed_derivative_pair
+#check SeedMixture.pair_with_all_others
+#check SeedGalois.ordinary_homogeneous
+#check SeedGalois.alternating_homogeneous
+#check SeedGalois.ordinary_taylor_pair
+#check SeedGalois.alternating_taylor_pair
+#check SeedMixture.OddSeeds.relative_pair
+#check SeedMixture.OddSeeds.simultaneous_pairs
+#check SeedMixture.OddSeeds.pairs_with_remaining_jets
+#check SeedMixture.OddSeeds.with_schedule
+#check SeedMixture.OddSeeds.through_nine
+#check SeedMixture.OddSeeds.mixed_rows
+#check SeedMixture.OddSeeds.independent_sum
+#check SeedMixture.OddSeeds.two_per_seed
+
 /-! ## Quartic structure, factorial restoration, and the fifth-power affine group -/
 #check SeedQuarticContinuation.formal_solution_eq_seed
 #check SeedQuarticContinuation.seedSolutionSpan
