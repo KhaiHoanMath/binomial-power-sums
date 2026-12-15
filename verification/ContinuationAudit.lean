@@ -1,5 +1,6 @@
 import BinomialPowerSums.CompanionBlocksCorrection
 import BinomialPowerSums.CompanionBlocksDirections
+import BinomialPowerSums.CompanionBlocksEuler
 import BinomialPowerSums.CompanionBlocksInfinite
 import BinomialPowerSums.CompanionBlocksMixed
 import BinomialPowerSums.CompanionBlocksSignedPairs
@@ -11,16 +12,22 @@ import BinomialPowerSums.FifthDerivativeSeparation
 import BinomialPowerSums.FifthTaylorCriterion
 import BinomialPowerSums.GeometricObstruction
 import BinomialPowerSums.GeometricObstructionEuler
+import BinomialPowerSums.GeometricObstructionIndicial
 import BinomialPowerSums.GeometricObstructionLattice
 import BinomialPowerSums.GeometricObstructionSeeds
 import BinomialPowerSums.QuarticFifthMixtureTower
 import BinomialPowerSums.QuarticFifthMixtures
 import BinomialPowerSums.QuarticFifthSpans
+import BinomialPowerSums.SeedJetEvaluation
+import BinomialPowerSums.SeedJetRelations
+import BinomialPowerSums.SeedPropagationCyclic
 import BinomialPowerSums.SeedPropagationLift
 import BinomialPowerSums.SeedPropagationLine
 import BinomialPowerSums.SeedPropagationMinors
 import BinomialPowerSums.SeedPropagationModule
 import BinomialPowerSums.SeedPropagationNormal
+import BinomialPowerSums.SeedPropagationOperator
+import BinomialPowerSums.SeedPropagationPair
 import BinomialPowerSums.SeedPropagationTensor
 import BinomialPowerSums.FifthCompanionRelativeOrbit
 import BinomialPowerSums.FifthConifoldOrdinaryPointContinuation
@@ -446,6 +453,7 @@ run_cmd do
   let targets := #[
     `BinomialPowerSums.CompanionBlocksCorrection,
     `BinomialPowerSums.CompanionBlocksDirections,
+    `BinomialPowerSums.CompanionBlocksEuler,
     `BinomialPowerSums.CompanionBlocksInfinite,
     `BinomialPowerSums.CompanionBlocksMixed,
     `BinomialPowerSums.CompanionBlocksSignedPairs,
@@ -457,16 +465,22 @@ run_cmd do
     `BinomialPowerSums.FifthTaylorCriterion,
     `BinomialPowerSums.GeometricObstruction,
     `BinomialPowerSums.GeometricObstructionEuler,
+    `BinomialPowerSums.GeometricObstructionIndicial,
     `BinomialPowerSums.GeometricObstructionLattice,
     `BinomialPowerSums.GeometricObstructionSeeds,
     `BinomialPowerSums.QuarticFifthMixtureTower,
     `BinomialPowerSums.QuarticFifthMixtures,
     `BinomialPowerSums.QuarticFifthSpans,
+    `BinomialPowerSums.SeedJetEvaluation,
+    `BinomialPowerSums.SeedJetRelations,
+    `BinomialPowerSums.SeedPropagationCyclic,
     `BinomialPowerSums.SeedPropagationLift,
     `BinomialPowerSums.SeedPropagationLine,
     `BinomialPowerSums.SeedPropagationMinors,
     `BinomialPowerSums.SeedPropagationModule,
     `BinomialPowerSums.SeedPropagationNormal,
+    `BinomialPowerSums.SeedPropagationOperator,
+    `BinomialPowerSums.SeedPropagationPair,
     `BinomialPowerSums.SeedPropagationTensor,
 
     `BinomialPowerSums.FifthCompanionRelativeOrbit,

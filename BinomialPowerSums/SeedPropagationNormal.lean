@@ -43,9 +43,9 @@ theorem projection_commutes (P M : Matrix ι ι K) (hs : Pᵀ = P) (hp : P * P =
   have h₃ : M * P * (P * Mᵀ) = M * P * Mᵀ := by
     rw [Matrix.mul_assoc, ← Matrix.mul_assoc P, hp, Matrix.mul_assoc]
   rw [h₁, h₂, h₃, sub_self, sub_zero, Matrix.trace_sub,
-    Matrix.mul_assoc, ← Matrix.mul_assoc M, hn, ← Matrix.mul_assoc Mᵀ,
+    Matrix.mul_assoc, ← Matrix.mul_assoc M, hn,
     Matrix.trace_mul_comm P, Matrix.mul_assoc, hp]
-  rw [Matrix.trace_mul_comm Mᵀ, ← Matrix.mul_assoc]
+  rw [Matrix.mul_assoc Mᵀ, Matrix.trace_mul_comm Mᵀ]
   exact sub_self _
 
 /-- A symmetric projection with the specified image, constructed
@@ -66,6 +66,11 @@ theorem exists_projection (U : Submodule K (ι → K)) :
   have he : P * E = E := by
     unfold P
     rw [Matrix.mul_assoc, Matrix.mul_assoc, Matrix.nonsing_inv_mul _ hu, Matrix.mul_one]
+  have hsum (v : Fin (finrank K U) → K) :
+      E *ᵥ v = ∑ i, v i • (b i).val := by
+    funext k
+    simp only [Matrix.mulVec, dotProduct, E, Matrix.of_apply, Finset.sum_apply,
+      Pi.smul_apply, smul_eq_mul, mul_comm]
   refine ⟨P, ?_, ?_, ?_⟩
   · unfold P
     rw [Matrix.transpose_mul, Matrix.transpose_mul, Matrix.transpose_transpose,
@@ -73,12 +78,12 @@ theorem exists_projection (U : Submodule K (ι → K)) :
       Matrix.mul_assoc]
   · intro v
     unfold P
-    rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, Matrix.mulVec_eq_sum]
+    rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, hsum]
     exact U.sum_mem fun j _ => U.smul_mem _ (b j).prop
   · intro v hv
     let w := (⟨v, hv⟩ : U)
     have hw : E *ᵥ (fun i => b.repr w i) = v := by
-      rw [Matrix.mulVec_eq_sum]
+      rw [hsum]
       simpa only [map_sum, map_smul, Submodule.subtype_apply] using
         congrArg U.subtype (b.sum_repr w)
     rw [← hw, Matrix.mulVec_mulVec, he]

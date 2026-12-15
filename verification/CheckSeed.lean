@@ -1,3 +1,4 @@
+import BinomialPowerSums.SeedFactorialContinuation
 import Mathlib.LinearAlgebra.Matrix.DotProduct
 import Mathlib.Algebra.Polynomial.Derivative
 import Mathlib.Tactic.Ring
@@ -8,6 +9,160 @@ import Mathlib.LinearAlgebra.FreeModule.PID
 import Mathlib.LinearAlgebra.Matrix.Rank
 import Mathlib.Algebra.Polynomial.FieldDivision
 import Mathlib.Algebra.Group.Fin.Basic
+
+-- SOURCE: BinomialPowerSums/SeedJetEvaluation.lean
+
+/-!
+# Polynomial evaluation on logarithmic jets
+
+The two polynomial variables play different roles. A coefficient acts by
+shifting the series index, while the Euler operator differentiates the
+logarithm and multiplies each coefficient by its index.
+-/
+
+namespace BinomialPowerSums.SeedJetEvaluation
+
+open Polynomial SeedFactorialContinuation
+noncomputable section
+
+variable {K : Type*} [Field K]
+
+def move : Module.End K (LogSeries K) where
+  toFun := shift 1
+  map_add' f g := by
+    funext n
+    cases n <;> simp [shift]
+  map_smul' c f := by
+    funext n
+    cases n <;> simp [shift]
+
+theorem move_injective : Function.Injective (move (K := K)) := by
+  intro f g h
+  funext n
+  have hn := congrFun h (n+1)
+  change shift 1 f (n+1) = shift 1 g (n+1) at hn
+  simpa [shift] using hn
+
+theorem move_pow (n : ℕ) (f : LogSeries K) :
+    (move ^ n : Module.End K (LogSeries K)) f = shift n f := by
+  induction n with
+  | zero => funext j; simp [shift]
+  | succ n ih =>
+    rw [pow_succ',Module.End.mul_apply,ih]
+    change shift 1 (shift n f) = _
+    funext j
+    cases j <;> simp [shift]
+
+def delta : Module.End K (LogSeries K) where
+  toFun := eulerAction X
+  map_add' f g := by
+    funext n
+    simp [eulerAction]
+    abel
+  map_smul' c f := by funext n; simp [eulerAction]
+
+theorem delta_move (f : LogSeries K) :
+    delta (move f) = move f + move (delta f) := by
+  change eulerAction X (shift 1 f) = shift 1 f + shift 1 (eulerAction X f)
+  funext n
+  cases n with
+  | zero => simp [shift,eulerAction]
+  | succ n =>
+    simp only [shift,eulerAction,Pi.add_apply,Nat.succ_sub_one,
+      Nat.le_add_left,if_true,X_comp,action_add,action_C,action_X,Nat.cast_add,
+      Nat.cast_one,add_smul,one_smul]
+    abel
+
+/-- Polynomials in the series variable act by the forward shift. -/
+def act : K[X] →ₐ[K] Module.End K (LogSeries K) := aeval move
+
+@[simp] theorem act_C (a : K) (f : LogSeries K) : act (C a) f = a • f := by
+  simp only [act,aeval_C,Module.algebraMap_end_apply]
+
+@[simp] theorem act_X (f : LogSeries K) : act X f = move f := by
+  simp only [act,aeval_X]
+
+@[simp] theorem act_X_pow (n : ℕ) (f : LogSeries K) :
+    act (X ^ n) f = shift n f := by
+  simp only [act,map_pow,aeval_X,move_pow]
+
+theorem delta_act (p : K[X]) (f : LogSeries K) :
+    delta (act p f) = act (X * derivative p) f + act p (delta f) := by
+  induction p using Polynomial.induction_on generalizing f with
+  | C a => simp [derivative_C]
+  | add p q hp hq =>
+    simp only [map_add,LinearMap.add_apply,hp,hq,mul_add]
+    abel
+  | monomial n a ih =>
+    rw [pow_succ,← mul_assoc,derivative_mul,derivative_X,mul_one,mul_add,
+      ← mul_assoc, mul_comm X (C a * X ^ n)]
+    rw [map_mul act,Module.End.mul_apply,act_X,ih,delta_move]
+    simp only [map_mul,Module.End.mul_apply,act_X,map_add,LinearMap.add_apply]
+    abel
+
+theorem euler_monomial (n : ℕ) (a : K) (f : LogSeries K) :
+    eulerAction (C a * X^n) f = a • delta^[n] f := by
+  have hh (j : ℕ) : (delta^[n] f) j = action ((X+C (j:K))^n) (f j) := by
+    induction n with
+    | zero => simp [action]
+    | succ n ih =>
+      rw [Function.iterate_succ_apply',pow_succ',action_mul]
+      change action (X.comp (X+C (j:K))) ((delta^[n] f) j) = _
+      rw [X_comp,ih]
+  funext j
+  simp only [Pi.smul_apply,hh,eulerAction,mul_comp,C_comp,pow_comp,X_comp,action_mul,action_C]
+
+theorem euler_expansion (p : K[X]) (f : LogSeries K) :
+    eulerAction p f = ∑ j ∈ p.support, p.coeff j • delta^[j] f := by
+  have h (t : Finset ℕ) : eulerAction (∑ j ∈ t, C (p.coeff j) * X^j) f =
+      ∑ j ∈ t, p.coeff j • delta^[j] f := by
+    induction t using Finset.induction_on with
+    | empty => funext n; simp [eulerAction,action]
+    | @insert i t hi ih =>
+      rw [Finset.sum_insert hi,Finset.sum_insert hi,← ih,← euler_monomial]
+      funext n
+      simp only [eulerAction,add_comp,action_add,Pi.add_apply]
+  conv_lhs => rw [p.as_sum_support_C_mul_X_pow]
+  exact h _
+
+variable {ι : Type*} [Fintype ι]
+
+def value (H : ι → LogSeries K) : (ι → K[X]) →ₗ[K] LogSeries K where
+  toFun p := ∑ i, act (p i) (H i)
+  map_add' p q := by simp only [Pi.add_apply,map_add,LinearMap.add_apply,Finset.sum_add_distrib]
+  map_smul' c p := by
+    simp only [Pi.smul_apply,map_smul,LinearMap.smul_apply,RingHom.id_apply,Finset.smul_sum]
+
+theorem value_smul (H : ι → LogSeries K) (a : K[X]) (p : ι → K[X]) :
+    value H (a • p) = act a (value H p) := by
+  simp only [value,LinearMap.coe_mk,AddHom.coe_mk,Pi.smul_apply,smul_eq_mul,
+    map_mul,Module.End.mul_apply,map_sum]
+
+theorem value_single [DecidableEq ι] (H : ι → LogSeries K) (i : ι) :
+    value H (Pi.single i 1) = H i := by
+  change ∑ j, act ((Pi.single i 1 : ι → K[X]) j) (H j) = _
+  rw [Finset.sum_eq_single i]
+  · simp
+  · intro j _ hj
+    simp [Pi.single_eq_of_ne hj]
+  · simp
+
+def relations (H : ι → LogSeries K) : Submodule K[X] (ι → K[X]) where
+  carrier := {p | value H p = 0}
+  zero_mem' := map_zero _
+  add_mem' {p q} hp hq := by
+    change value H p = 0 at hp
+    change value H q = 0 at hq
+    change value H (p+q) = 0
+    rw [map_add,hp,hq,add_zero]
+  smul_mem' a p hp := by
+    change value H p = 0 at hp
+    change value H (a • p) = 0
+    rw [value_smul,hp,map_zero]
+
+end
+end BinomialPowerSums.SeedJetEvaluation
+
 
 -- SOURCE: BinomialPowerSums/SeedPropagationLine.lean
 
@@ -702,9 +857,9 @@ theorem projection_commutes (P M : Matrix ι ι K) (hs : Pᵀ = P) (hp : P * P =
   have h₃ : M * P * (P * Mᵀ) = M * P * Mᵀ := by
     rw [Matrix.mul_assoc, ← Matrix.mul_assoc P, hp, Matrix.mul_assoc]
   rw [h₁, h₂, h₃, sub_self, sub_zero, Matrix.trace_sub,
-    Matrix.mul_assoc, ← Matrix.mul_assoc M, hn, ← Matrix.mul_assoc Mᵀ,
+    Matrix.mul_assoc, ← Matrix.mul_assoc M, hn,
     Matrix.trace_mul_comm P, Matrix.mul_assoc, hp]
-  rw [Matrix.trace_mul_comm Mᵀ, ← Matrix.mul_assoc]
+  rw [Matrix.mul_assoc Mᵀ, Matrix.trace_mul_comm Mᵀ]
   exact sub_self _
 
 /-- A symmetric projection with the specified image, constructed
@@ -725,6 +880,11 @@ theorem exists_projection (U : Submodule K (ι → K)) :
   have he : P * E = E := by
     unfold P
     rw [Matrix.mul_assoc, Matrix.mul_assoc, Matrix.nonsing_inv_mul _ hu, Matrix.mul_one]
+  have hsum (v : Fin (finrank K U) → K) :
+      E *ᵥ v = ∑ i, v i • (b i).val := by
+    funext k
+    simp only [Matrix.mulVec, dotProduct, E, Matrix.of_apply, Finset.sum_apply,
+      Pi.smul_apply, smul_eq_mul, mul_comm]
   refine ⟨P, ?_, ?_, ?_⟩
   · unfold P
     rw [Matrix.transpose_mul, Matrix.transpose_mul, Matrix.transpose_transpose,
@@ -732,12 +892,12 @@ theorem exists_projection (U : Submodule K (ι → K)) :
       Matrix.mul_assoc]
   · intro v
     unfold P
-    rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, Matrix.mulVec_eq_sum]
+    rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, hsum]
     exact U.sum_mem fun j _ => U.smul_mem _ (b j).prop
   · intro v hv
     let w := (⟨v, hv⟩ : U)
     have hw : E *ᵥ (fun i => b.repr w i) = v := by
-      rw [Matrix.mulVec_eq_sum]
+      rw [hsum]
       simpa only [map_sum, map_smul, Submodule.subtype_apply] using
         congrArg U.subtype (b.sum_repr w)
     rw [← hw, Matrix.mulVec_mulVec, he]
@@ -764,6 +924,329 @@ theorem transpose_invariant {M : Matrix ι ι K} (hn : M * Mᵀ = Mᵀ * M)
 
 end
 end BinomialPowerSums.SeedPropagation
+
+
+-- SOURCE: BinomialPowerSums/SeedPropagationCyclic.lean
+
+/-!
+# Separating the cyclic jet row from the module of relations
+
+Let `N` be a saturated module of polynomial relations, stable under the
+connection. We take the orthogonal complement of every homogeneous part
+of every constant relation. This complement is stable under the transpose
+of the normal total shift. Normality and grading then give stability under
+each shift separately.
+-/
+
+namespace BinomialPowerSums.SeedPropagation
+
+open Matrix Polynomial Finset
+noncomputable section
+
+variable {ι K : Type*} [Fintype ι] [Field K]
+
+def layer (g : ι → ℕ) (d : ℤ) (v : ι → K) : ι → K :=
+  fun i => if (g i : ℤ) = d then v i else 0
+
+/-- The orthogonal complement of the graded hull of the constant relations. -/
+def visible (g : ι → ℕ) (N : Submodule K[X] (ι → K[X])) : Submodule K (ι → K) where
+  carrier := {v | ∀ c : ι → K, (fun i => C (c i)) ∈ N → ∀ d, v ⬝ᵥ layer g d c = 0}
+  zero_mem' _ _ _ := zero_dotProduct _
+  add_mem' hu hv c hc d := by rw [add_dotProduct, hu c hc d, hv c hc d, add_zero]
+  smul_mem' a v hv c hc d := by rw [smul_dotProduct, hv c hc d, smul_zero]
+
+variable {A B : Matrix ι ι K} {g : ι → ℕ} {r : ℕ} {N : Submodule K[X] (ι → K[X])}
+
+theorem visible_layer {v : ι → K} (hv : v ∈ visible g N) (d : ℤ) :
+    layer g d v ∈ visible g N := by
+  intro c hc e
+  by_cases h : d = e
+  · subst e
+    rw [← hv c hc d]
+    refine sum_congr rfl fun i _ => ?_
+    simp only [layer]
+    split <;> simp
+  · refine sum_eq_zero fun i _ => ?_
+    simp only [layer]
+    split_ifs <;> first | omega | simp
+
+theorem layer_shift {M : Matrix ι ι K} {t : ℤ}
+    (hm : ∀ i j, M i j ≠ 0 → (g j : ℤ) + t = (g i : ℤ))
+    (d : ℤ) (v : ι → K) : M *ᵥ layer g d v = layer g (d+t) (M *ᵥ v) := by
+  funext i
+  by_cases hi : (g i : ℤ) = d+t
+  · simp only [Matrix.mulVec, dotProduct, layer, if_pos hi]
+    refine sum_congr rfl fun j _ => ?_
+    by_cases hj : M i j = 0
+    · simp [hj]
+    have := hm i j hj
+    rw [if_pos (show (g j : ℤ) = d by omega)]
+  · simp only [Matrix.mulVec, dotProduct, layer, if_neg hi]
+    refine sum_eq_zero fun j _ => ?_
+    by_cases hj : M i j = 0
+    · simp [hj]
+    have := hm i j hj
+    rw [if_neg (show (g j : ℤ) ≠ d by omega), mul_zero]
+
+theorem Grading.raise_layer (hg : Grading g r A B) (d : ℤ) (v : ι → K) :
+    A *ᵥ layer g d v = layer g (d+1) (A *ᵥ v) :=
+  layer_shift (fun i j h => by have := hg.raise i j h; omega) d v
+
+theorem Grading.wrap_layer (hg : Grading g r A B) (d : ℤ) (v : ι → K) :
+    B *ᵥ layer g d v = layer g (d+(1-(r : ℤ))) (B *ᵥ v) :=
+  layer_shift (fun i j h => by have := hg.wrap i j h; omega) d v
+
+theorem visible_single [DecidableEq ι] (i : ι)
+    (h : ∀ c : ι → K, (fun j => C (c j)) ∈ N → c i = 0) :
+    Pi.single i (1 : K) ∈ visible g N := by
+  intro c hc d
+  simp [single_dotProduct, layer, h c hc]
+
+variable [LinearOrder K] [IsStrictOrderedRing K]
+
+theorem visible_disjoint {v : ι → K} (hv : v ∈ visible g N)
+    (hn : (fun i => C (v i)) ∈ N) : v = 0 := by
+  funext i
+  have hh := hv v hn (g i)
+  have h₀ : layer g (g i) v ⬝ᵥ layer g (g i) v = 0 := by
+    rw [← hh]
+    refine sum_congr rfl fun j _ => ?_
+    simp only [layer]
+    split <;> simp
+  simpa [layer] using congrFun (dotProduct_self_eq_zero.mp h₀) i
+
+theorem Stable.constant_shifts (h : Stable A B N) (hg : Grading g r A B)
+    (hn : (A+B) * (A+B)ᵀ = (A+B)ᵀ * (A+B)) (c : ι → K)
+    (hc : (fun i => C (c i)) ∈ N) :
+    (fun i => C ((A *ᵥ c) i)) ∈ N ∧ (fun i => C ((B *ᵥ c) i)) ∈ N := by
+  have he := h.closed _ hc
+  constructor
+  · simpa only [connection, derivative_C, mul_zero, zero_add, finsetSum_coeff, coeff_add,
+      coeff_C_mul, coeff_C_zero, coeff_X_mul_zero, add_zero, Matrix.mulVec, dotProduct] using
+      h.coefficient hg hn _ he 0
+  · simpa only [connection, derivative_C, mul_zero, zero_add, finsetSum_coeff, coeff_add,
+      coeff_C_mul, coeff_C, if_neg one_ne_zero, if_true, coeff_X_mul, Matrix.mulVec, dotProduct] using
+      h.coefficient hg hn _ he 1
+
+theorem Stable.visible_shifts (h : Stable A B N) (hg : Grading g r A B)
+    (hn : (A+B) * (A+B)ᵀ = (A+B)ᵀ * (A+B))
+    (v : ι → K) (hv : v ∈ visible g N) :
+    A *ᵥ v ∈ visible g N ∧ B *ᵥ v ∈ visible g N := by
+  have ht (u : ι → K) (hu : u ∈ visible g N) : (A+B)ᵀ *ᵥ u ∈ visible g N := by
+    intro c hc d
+    obtain ⟨ha, hb⟩ := h.constant_shifts hg hn c hc
+    rw [Matrix.mulVec_transpose, ← dotProduct_mulVec, Matrix.add_mulVec, hg.raise_layer,
+      hg.wrap_layer, dotProduct_add, hu _ ha, hu _ hb, add_zero]
+  have hm (u : ι → K) (hu : u ∈ visible g N) : (A+B) *ᵥ u ∈ visible g N := by
+    have hn' : (A+B)ᵀ * (A+B)ᵀᵀ = (A+B)ᵀᵀ * (A+B)ᵀ := by
+      rw [Matrix.transpose_transpose, hn]
+    simpa only [Matrix.transpose_transpose] using transpose_invariant hn' _ ht u hu
+  have ha : A *ᵥ v ∈ visible g N := by
+    intro c hc d
+    have hd := hm _ (visible_layer hv (d-1)) c hc d
+    rw [Matrix.add_mulVec, hg.raise_layer, hg.wrap_layer, sub_add_cancel] at hd
+    rw [← hd]
+    refine sum_congr rfl fun i _ => ?_
+    simp only [Pi.add_apply, layer]
+    have := hg.order
+    split_ifs <;> first | omega | simp
+  refine ⟨ha, ?_⟩
+  have hb := (visible g N).sub_mem (hm v hv) ha
+  rwa [Matrix.add_mulVec, add_sub_cancel_left] at hb
+
+end
+end BinomialPowerSums.SeedPropagation
+
+
+-- SOURCE: BinomialPowerSums/SeedPropagationOperator.lean
+
+/-!
+# Propagation of a scalar annihilator by vanishing of its cyclic row
+
+An Euler operator in polynomial normal form has a distinguished row in the
+jet system. This file proves that if the row is a relation for a solution
+detecting the distinguished coordinate, every entry of the row vanishes.
+Thus the relation holds on the entire system. The argument uses neither a
+differential Galois group computation nor analytic continuation.
+-/
+
+namespace BinomialPowerSums.SeedPropagation
+
+open Polynomial Matrix Finset
+noncomputable section
+
+variable {ι K : Type*} [Fintype ι] [Field K]
+
+/-- Coefficients in a given subspace form a polynomial submodule. -/
+def coefficientModule (U : Submodule K (ι → K)) : Submodule K[X] (ι → K[X]) where
+  carrier := {p | ∀ n : ℕ, (fun i => (p i).coeff n) ∈ U}
+  zero_mem' n := by simp only [Pi.zero_apply, coeff_zero]; exact U.zero_mem
+  add_mem' {p q} hp hq n := by
+    simp only [Pi.add_apply, coeff_add]
+    exact U.add_mem (hp n) (hq n)
+  smul_mem' a p hp n := by
+    have he : (fun i => ((a • p) i).coeff n) =
+        ∑ ij ∈ antidiagonal n, a.coeff ij.1 • (fun i => (p i).coeff ij.2) := by
+      funext i
+      simp only [Pi.smul_apply, smul_eq_mul, coeff_mul, Finset.sum_apply]
+    rw [he]
+    exact U.sum_mem fun ij _ => U.smul_mem _ (hp _)
+
+variable {A B : Matrix ι ι K} {g : ι → ℕ} {r : ℕ} {N : Submodule K[X] (ι → K[X])}
+
+theorem connection_mem {U : Submodule K (ι → K)}
+    (hu : ∀ v ∈ U, A *ᵥ v ∈ U ∧ B *ᵥ v ∈ U)
+    {p : ι → K[X]} (hp : p ∈ coefficientModule U) :
+    connection A B p ∈ coefficientModule U := by
+  intro n
+  have hx := (coefficientModule U).smul_mem (X : K[X]) hp
+  have hd (i : ι) : (X * derivative (p i)).coeff n = (n : K) * (p i).coeff n := by
+    cases n with
+    | zero => simp
+    | succ n => rw [coeff_X_mul, coeff_derivative, mul_comm, Nat.cast_succ]
+  simp only [connection, coeff_add, hd, finsetSum_coeff, coeff_C_mul, sum_add_distrib]
+  exact U.add_mem (U.smul_mem (n : K) (hp n)) (U.add_mem (hu _ (hp n)).1 (hu _ (hx n)).2)
+
+variable [DecidableEq ι]
+
+/-- The cyclic row of the normal-form operator `∑ x^j Q_j(δ)`. -/
+def operatorRow (A B : Matrix ι ι K) (i : ι) {d : ℕ} (Q : Fin (d+1) → K[X]) :
+    ι → K[X] :=
+  ∑ j, (X ^ j.val : K[X]) •
+    (Q j).sum (fun k a => C a • (connection A B)^[k] (Pi.single i 1))
+
+/-- If a scalar annihilator gives a relation in the module, it gives the
+identically zero jet row. Only constant relations have to be tested at `i`. -/
+theorem Stable.operatorRow_zero [LinearOrder K] [IsStrictOrderedRing K]
+    (h : Stable A B N) (hg : Grading g r A B) (hn : (A+B) * (A+B)ᵀ = (A+B)ᵀ * (A+B))
+    (i : ι) (hi : ∀ c : ι → K, (fun j => C (c j)) ∈ N → c i = 0)
+    {d : ℕ} (Q : Fin (d+1) → K[X]) (hp : operatorRow A B i Q ∈ N) :
+    operatorRow A B i Q = 0 := by
+  let U := visible g N
+  let V := coefficientModule U
+  have hv (k : ℕ) : (connection A B)^[k] (Pi.single i 1) ∈ V := by
+    induction k with
+    | zero =>
+      intro n
+      have he : (fun j => ((Pi.single i 1 : ι → K[X]) j).coeff n) =
+          (1 : K[X]).coeff n • Pi.single i (1 : K) := by
+        funext j
+        by_cases hij : i = j
+        · subst j
+          simp
+        · simp [Ne.symm hij]
+      rw [Function.iterate_zero_apply, he]
+      exact U.smul_mem _ (visible_single i hi)
+    | succ k ih =>
+      rw [Function.iterate_succ_apply']
+      exact connection_mem (h.visible_shifts hg hn) ih
+  have hv' : operatorRow A B i Q ∈ V := by
+    refine V.sum_mem fun j _ => V.smul_mem _ ?_
+    rw [Polynomial.sum_def]
+    exact V.sum_mem fun k _ => V.smul_mem _ (hv k)
+  funext j
+  ext n
+  rw [Pi.zero_apply, coeff_zero]
+  exact congrFun (visible_disjoint (hv' n) (h.coefficient hg hn _ hp n)) j
+
+end
+end BinomialPowerSums.SeedPropagation
+
+
+-- SOURCE: BinomialPowerSums/SeedJetRelations.lean
+
+/-!
+# Propagating an Euler equation from one solution vector
+
+The logarithmic evaluation kernel is saturated since the forward shift is
+injective. Its stability comes from the jet equations. The distinguished
+constant coefficient detects the cyclic coordinate of every constant row.
+-/
+
+namespace BinomialPowerSums.SeedJetEvaluation
+
+open Polynomial SeedFactorialContinuation SeedPropagation Matrix
+noncomputable section
+
+variable {ι K : Type*} [Fintype ι] [Field K]
+variable {A B : Matrix ι ι K} {H : ι → LogSeries K}
+
+def Horizontal (A B : Matrix ι ι K) (H : ι → LogSeries K) : Prop :=
+  ∀ i, eulerAction X (H i) = ∑ j, (A j i • H j + B j i • shift 1 (H j))
+
+theorem Horizontal.evaluate (h : Horizontal A B H) (p : ι → K[X]) :
+    value H (connection A B p) = delta (value H p) := by
+  have hδ (i) : delta (H i) = ∑ j, (A j i • H j + B j i • move (H j)) := h i
+  change (∑ k, act (connection A B p k) (H k)) = delta (∑ i, act (p i) (H i))
+  rw [map_sum]
+  simp only [connection,map_add,map_sum,LinearMap.add_apply,LinearMap.sum_apply,
+    delta_act,hδ,Finset.sum_add_distrib]
+  congr 1
+  congr 1
+  · rw [Finset.sum_comm]
+    apply Finset.sum_congr rfl
+    intro i _
+    apply Finset.sum_congr rfl
+    intro j _
+    rw [mul_comm (C _),map_mul,Module.End.mul_apply,act_C]
+  · rw [Finset.sum_comm]
+    apply Finset.sum_congr rfl
+    intro i _
+    apply Finset.sum_congr rfl
+    intro j _
+    rw [mul_comm X,mul_comm (C _),mul_assoc,map_mul,Module.End.mul_apply,
+      map_mul,Module.End.mul_apply,act_C,act_X,map_smul]
+
+theorem Horizontal.stable (h : Horizontal A B H) : Stable A B (relations H) where
+  saturated p hp := by
+    change value H (X • p) = 0 at hp
+    rw [value_smul,act_X] at hp
+    exact move_injective (hp.trans (map_zero move).symm)
+  closed p hp := by
+    change value H p = 0 at hp
+    change value H (connection A B p) = 0
+    rw [h.evaluate,hp,map_zero]
+
+variable [DecidableEq ι]
+
+theorem Horizontal.operator (h : Horizontal A B H) (i : ι) {d : ℕ}
+    (Q : Fin (d+1) → K[X]) :
+    value H (operatorRow A B i Q) = applyOperator Q (H i) := by
+  have hi (n : ℕ) : value H ((connection A B)^[n] (Pi.single i 1)) =
+      delta^[n] (H i) := by
+    induction n with
+    | zero => exact value_single H i
+    | succ n ih =>
+      rw [Function.iterate_succ_apply',h.evaluate,ih,Function.iterate_succ_apply']
+  rw [operatorRow,map_sum]
+  have he : applyOperator Q (H i) = ∑ j : Fin (d+1), shift j.val (eulerAction (Q j) (H i)) := by
+    funext n
+    simp only [applyOperator,Finset.sum_apply]
+  rw [he]
+  apply Finset.sum_congr rfl
+  intro j _
+  simp only [value_smul,act_X_pow,Polynomial.sum,map_sum,act_C,hi,euler_expansion]
+
+theorem initial_detects (i : ι) (hi : ∀ j, H j 0 = if j = i then 1 else 0)
+    (c : ι → K) (hc : (fun j => C (c j)) ∈ relations H) : c i = 0 := by
+  change (∑ j, act (C (c j)) (H j)) = 0 at hc
+  have hh := congrFun hc 0
+  simp [act_C,Finset.sum_apply,hi,smul_ite] at hh
+  exact hh
+
+/-- Any equation on the normalized vector holds on every horizontal vector. -/
+theorem propagate [LinearOrder K] [IsStrictOrderedRing K] {g : ι → ℕ} {r : ℕ}
+    (hg : Grading g r A B) (hn : (A+B) * (A+B)ᵀ = (A+B)ᵀ * (A+B))
+    (h : Horizontal A B H) (i : ι) (hi : ∀ j, H j 0 = if j = i then 1 else 0)
+    {d : ℕ} (Q : Fin (d+1) → K[X]) (hp : applyOperator Q (H i) = 0)
+    {G : ι → LogSeries K} (hG : Horizontal A B G) :
+    applyOperator Q (G i) = 0 := by
+  have hz := h.stable.operatorRow_zero hg hn i (initial_detects i hi) Q
+    ((h.operator i Q).trans hp)
+  rw [← hG.operator,hz,map_zero]
+
+end
+end BinomialPowerSums.SeedJetEvaluation
 
 
 -- SOURCE: BinomialPowerSums/SeedPropagationTensor.lean
@@ -916,3 +1399,118 @@ theorem invariant_line_constant [LinearOrder K] [IsStrictOrderedRing K]
 
 end
 end BinomialPowerSums.SeedPropagation.Tensor
+
+
+-- SOURCE: BinomialPowerSums/SeedPropagationPair.lean
+
+/-!
+# The two signed Bessel factors in the usual pair coordinates
+
+The two matrices are the specialization of the finite tensor action to
+a pair. This file records explicit formulas both on polynomial rows and
+on columns with values in an arbitrary module.
+-/
+
+namespace BinomialPowerSums.SeedPropagation.Pair
+
+open Polynomial Matrix Finset
+noncomputable section
+
+variable {K : Type*} [Field K] {s : ℕ}
+
+abbrev Index (s : ℕ) := Fin (s+1) × Fin (s+1)
+
+def toTensor (s : ℕ) : Index s ≃ Tensor.Index Bool s where
+  toFun p b := if b then p.1 else p.2
+  invFun f := (f true, f false)
+  left_inv _ := rfl
+  right_inv f := by funext b; cases b <;> rfl
+
+def signs (ε : K) (b : Bool) := if b then 1 else ε
+
+def raise (s : ℕ) (ε : K) : Matrix (Index s) (Index s) K :=
+  (Tensor.raise s (signs ε)).submatrix (toTensor s) (toTensor s)
+
+def wrap (s : ℕ) (ε : K) : Matrix (Index s) (Index s) K :=
+  (Tensor.wrap s (signs ε)).submatrix (toTensor s) (toTensor s)
+
+theorem grading (hs : 0 < s) (ε : K) :
+    Grading (Tensor.grade ∘ toTensor s) (s+1) (raise s ε) (wrap s ε) := by
+  have h := Tensor.grading hs (signs ε)
+  exact ⟨h.order, fun i j => h.raise _ _, fun i j => h.wrap _ _⟩
+
+theorem normal (s : ℕ) (ε : K) (hε : ε * ε = 1) :
+    (raise s ε + wrap s ε) * (raise s ε + wrap s ε)ᵀ =
+    (raise s ε + wrap s ε)ᵀ * (raise s ε + wrap s ε) := by
+  let M := Tensor.raise s (signs ε) + Tensor.wrap s (signs ε)
+  have hn : M * Mᵀ = Mᵀ * M := by
+    unfold M
+    rw [Tensor.raise_add_wrap]
+    exact Tensor.cycles_normal _ _ (fun j => by cases j <;> simp [signs, hε])
+  let e := toTensor s
+  change M.submatrix e e * Mᵀ.submatrix e e = Mᵀ.submatrix e e * M.submatrix e e
+  rw [Matrix.submatrix_mul_equiv, Matrix.submatrix_mul_equiv, hn]
+
+theorem raise_apply (ε : K) (a b : Fin (s+1)) (j : Index s) :
+    raise s ε (a,b) j =
+      (if (a-1,b) = j then (if a = 0 then 0 else 1) else 0) +
+      (if (a,b-1) = j then (if b = 0 then 0 else 1) else 0) := by
+  have h₁ : Tensor.prev true (toTensor s (a,b)) = toTensor s (a-1,b) := by
+    funext t
+    cases t <;> rfl
+  have h₂ : Tensor.prev false (toTensor s (a,b)) = toTensor s (a,b-1) := by
+    funext t
+    cases t <;> rfl
+  simp only [raise, Matrix.submatrix_apply, Tensor.raise, Matrix.of_apply,
+    Fintype.sum_bool, Tensor.cycle, h₁, h₂, Equiv.apply_eq_iff_eq]
+  change (if a = 0 then 0 else if (a-1,b) = j then (if a = 0 then (1 : K) else 1) else 0) +
+    (if b = 0 then 0 else if (a,b-1) = j then (if b = 0 then ε else 1) else 0) = _
+  split_ifs <;> simp
+
+theorem wrap_apply (ε : K) (a b : Fin (s+1)) (j : Index s) :
+    wrap s ε (a,b) j =
+      (if (a-1,b) = j then (if a = 0 then 1 else 0) else 0) +
+      (if (a,b-1) = j then (if b = 0 then ε else 0) else 0) := by
+  have h₁ : Tensor.prev true (toTensor s (a,b)) = toTensor s (a-1,b) := by
+    funext t
+    cases t <;> rfl
+  have h₂ : Tensor.prev false (toTensor s (a,b)) = toTensor s (a,b-1) := by
+    funext t
+    cases t <;> rfl
+  simp only [wrap, Matrix.submatrix_apply, Tensor.wrap, Matrix.of_apply,
+    Fintype.sum_bool, Tensor.cycle, h₁, h₂, Equiv.apply_eq_iff_eq]
+  change (if a = 0 then (if (a-1,b) = j then (if a = 0 then (1 : K) else 1) else 0) else 0) +
+    (if b = 0 then (if (a,b-1) = j then (if b = 0 then ε else 1) else 0) else 0) = _
+  split_ifs <;> simp
+
+theorem connection_apply (ε : K) (p : Index s → K[X]) (a b : Fin (s+1)) :
+    connection (raise s ε) (wrap s ε) p (a,b) = X * derivative (p (a,b)) +
+      ((if a = 0 then X * p (a-1,b) else p (a-1,b)) +
+       (if b = 0 then C ε * (X * p (a,b-1)) else p (a,b-1))) := by
+  by_cases ha : a = 0 <;> by_cases hb : b = 0 <;>
+    simp [connection, raise_apply, wrap_apply, ha, hb, apply_ite C, ite_mul,
+      add_mul, sum_add_distrib, add_comm]
+
+theorem column {V : Type*} [AddCommGroup V] [Module K V]
+    (ε : K) (H G : Index s → V) (a b : Fin (s+1)) :
+    (∑ j, (raise s ε j (a,b) • H j + wrap s ε j (a,b) • G j)) =
+      (if a+1 = 0 then G (a+1,b) else H (a+1,b)) +
+      (if b+1 = 0 then ε • G (a,b+1) else H (a,b+1)) := by
+  have h₁ (j : Index s) : (j.1-1, j.2) = (a,b) ↔ j = (a+1,b) := by
+    simp [Prod.ext_iff, sub_eq_iff_eq_add]
+  have h₂ (j : Index s) : (j.1, j.2-1) = (a,b) ↔ j = (a,b+1) := by
+    simp [Prod.ext_iff, sub_eq_iff_eq_add]
+  have hr (j : Index s) : raise s ε j (a,b) =
+      (if j = (a+1,b) then (if j.1 = 0 then 0 else 1) else 0) +
+      (if j = (a,b+1) then (if j.2 = 0 then 0 else 1) else 0) := by
+    simpa only [h₁, h₂] using raise_apply ε j.1 j.2 (a,b)
+  have hw (j : Index s) : wrap s ε j (a,b) =
+      (if j = (a+1,b) then (if j.1 = 0 then 1 else 0) else 0) +
+      (if j = (a,b+1) then (if j.2 = 0 then ε else 0) else 0) := by
+    simpa only [h₁, h₂] using wrap_apply ε j.1 j.2 (a,b)
+  simp only [hr, hw, add_smul, ite_smul, zero_smul, sum_add_distrib, sum_ite_eq',
+    mem_univ, if_true, one_smul]
+  split_ifs <;> simp [add_comm]
+
+end
+end BinomialPowerSums.SeedPropagation.Pair

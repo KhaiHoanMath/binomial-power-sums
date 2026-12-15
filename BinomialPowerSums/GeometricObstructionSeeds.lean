@@ -24,7 +24,8 @@ local notation "QK" => RatFunc ℚ
 local instance : Differential L := ⟨laurentD⟩
 local instance : CharZero L := charZero_of_injective_algebraMap (algebraMap ℂ L).injective
 
-local notation "realization" => (algebraMap (Polynomial L) (RatFunc L))
+local notation "realization" => (@algebraMap (Polynomial L) (RatFunc L)
+  (inferInstance : CommSemiring (Polynomial L)) (inferInstance : Semiring (RatFunc L)) inferInstance)
 
 private theorem realization_C (a : L) : realization (C a) = coefficient a :=
   RatFunc.algebraMap_C _

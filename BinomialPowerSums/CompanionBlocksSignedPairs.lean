@@ -140,8 +140,8 @@ theorem tower {ι : Type} (k : ℕ) (hk : 0 < k) (S T J : ι → ℕ)
     have hw' := hw a
     have hs' := hst a
     fin_cases q
-    · exact signed_mem (r:=S a+4) (by omega) hw' ha
-    · exact signed_mem (r:=T a+4) (by omega) (by omega) ha
+    · exact signed_mem (r:=S a+4) (i:=J a) (by omega) hw' ha
+    · exact signed_mem (r:=T a+4) (i:=J a) (by omega) (by omega) ha
 
 end
 end BinomialPowerSums.Coincident.CompanionBlocks.SignedPairs
