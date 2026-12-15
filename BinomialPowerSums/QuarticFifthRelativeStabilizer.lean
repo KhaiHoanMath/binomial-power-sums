@@ -82,8 +82,6 @@ theorem quarticUnit_equation : derivative quarticUnit.val =
   change quarticToFraction.toRingHom.mapMatrix (_*_) = _
   rw [map_mul]
   congr 1
-  ext i j
-  exact quarticToFraction.commutes (QuarticSolutionField.systemMatrix i j)
 
 /-- The complete homogeneous quartic solution algebra in the joint field. -/
 def quarticAlgebra : Subalgebra K Extension := solutionRing (K := K) quarticUnit
@@ -172,7 +170,7 @@ theorem supported_conjugate (σ ρ : FifthSolutionField.Automorphism)
     intertwines_mul (intertwines_mul heυ heτ) (intertwines_inv heυ)⟩
   intro x hx
   change υ (τ (υ.symm x)) = x
-  rw [hqτ _ (quartic_stable υ⁻¹ (differential_inv hυ) x hx),υ.apply_symm_apply]
+  rw [hqτ (υ.symm x) (quartic_stable υ⁻¹ (differential_inv hυ) x hx),υ.apply_symm_apply]
 
 end
 end BinomialPowerSums.QuarticFifthRelative

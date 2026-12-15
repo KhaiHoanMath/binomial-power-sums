@@ -67,7 +67,8 @@ def forcingSeries : ℂ⟦X⟧ :=
 theorem forcing_map : algebraMap K LocalField (forcingPolynomial 1) =
     ConifoldField.embed forcingSeries := by
   have he : forcingPolynomial 1 = (RatFunc.X : K) * algebraMap ℂ K (discrepancy 1 : ℂ) := by
-    simp [forcingPolynomial, RatFunc.algebraMap_eq_C, mul_comm]
+    simp [forcingPolynomial, RatFunc.algebraMap_eq_C]
+    exact mul_comm _ _
   rw [he, map_mul, parameter_map, ← IsScalarTower.algebraMap_apply ℂ K LocalField]
   simp only [forcingSeries, map_mul, embed_C]
 

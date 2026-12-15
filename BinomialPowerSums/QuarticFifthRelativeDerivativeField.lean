@@ -29,9 +29,17 @@ attribute [local instance] FifthSolutionField.differentialAlgebra
 attribute [local instance] FifthSolutionField.constantAlgebra FifthSolutionField.constantTower
 set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 400000
+set_option synthInstance.maxHeartbeats 30000
 
+local instance : CommRing Ring := inferInstance
+local instance : DistribMulAction Ring Ring :=
+  (Semiring.toModule : _root_.Module Ring Ring).toDistribMulAction
+local instance : Field Extension := inferInstance
+local instance : Field quarticField := inferInstance
 local instance : Differential L := ⟨CompanionJets.laurentD⟩
 local instance : Differential E := ⟨QuarticJet.Frobenius.logDerivative⟩
+local instance : CharZero L :=
+  charZero_of_injective_algebraMap (algebraMap ℂ L).injective
 local instance : Algebra quarticField Extension := quarticField.toAlgebra
 
 def seedVector (n : ℕ) : FifthComplex.Module :=
@@ -45,8 +53,12 @@ theorem seedVector_value (n : ℕ) : seedMap (seedVector n) = complexJet n := by
     change CompanionJets.laurentD (seedMap (seedVector n)) = complexJet (n+1)
     rw [ih,complexJet_succ]
 
-def seedFunctional : FifthComplex.Module →ₗ[K] FifthSolutionField.Extension :=
-  (1/6 : FifthSolutionField.Extension) • FifthSolutionField.basisFunctional 3
+def seedFunctional : FifthComplex.Module →ₗ[K] FifthSolutionField.Extension where
+  toFun v := (1/6 : FifthSolutionField.Extension) * FifthSolutionField.basisFunctional 3 v
+  map_add' v w := by rw [map_add,mul_add]
+  map_smul' a v := by
+    simp only [map_smul,RingHom.id_apply,Algebra.smul_def]
+    ring
 
 theorem seedFunctional_origin_value (v : FifthComplex.Module) :
     (seedFunctional v : E) = QuarticJet.Frobenius.coefficient (seedMap v) := by
@@ -111,6 +123,7 @@ theorem shifted_seed_jets_generate (k : ℕ) :
   · apply IntermediateField.adjoin_le_iff.mpr
     rintro _ ⟨n,rfl⟩
     obtain ⟨a,ha⟩ := allSeedJet_linear_combination k n
+    change fifthEmbedding (allSeedJet n) ∈ _
     rw [← ha,map_sum]
     apply IntermediateField.sum_mem
     intro i _
@@ -132,6 +145,10 @@ theorem allDerivativeField_trdeg : Algebra.trdeg quarticField allDerivativeField
 
 local instance : Algebra quarticField allDerivativeField :=
   allDerivativeField.toSubalgebra.algebra
+
+local instance : FaithfulSMul quarticField allDerivativeField :=
+  (faithfulSMul_iff_algebraMap_injective quarticField allDerivativeField).mpr
+    (algebraMap quarticField allDerivativeField).injective
 
 def shiftedSeedJets (k : ℕ) (i : Fin 4) : allDerivativeField :=
   ⟨fifthEmbedding (allSeedJet (k+i.val)),

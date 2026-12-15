@@ -484,8 +484,6 @@ theorem quarticUnit_equation : derivative quarticUnit.val =
   change quarticToFraction.toRingHom.mapMatrix (_*_) = _
   rw [map_mul]
   congr 1
-  ext i j
-  exact quarticToFraction.commutes (QuarticSolutionField.systemMatrix i j)
 
 /-- The complete homogeneous quartic solution algebra in the joint field. -/
 def quarticAlgebra : Subalgebra K Extension := solutionRing (K := K) quarticUnit
@@ -574,7 +572,7 @@ theorem supported_conjugate (σ ρ : FifthSolutionField.Automorphism)
     intertwines_mul (intertwines_mul heυ heτ) (intertwines_inv heυ)⟩
   intro x hx
   change υ (τ (υ.symm x)) = x
-  rw [hqτ _ (quartic_stable υ⁻¹ (differential_inv hυ) x hx),υ.apply_symm_apply]
+  rw [hqτ (υ.symm x) (quartic_stable υ⁻¹ (differential_inv hυ) x hx),υ.apply_symm_apply]
 
 end
 end BinomialPowerSums.QuarticFifthRelative
@@ -660,7 +658,14 @@ theorem ambientTranslation_quarticRing (t : ℂ) (x : QuarticRing) :
     induction ha using Algebra.adjoin_induction with
     | mem a ha =>
       obtain ⟨i,rfl⟩ := ha
-      rw [← coordinates_mapUnit,ambientTranslation_quarticUnit]
+      calc
+        FifthConifoldTranslations.ambientTranslation t
+            (coordinates QuarticAtFifthConifold.fundamentalUnit i) =
+            coordinates (mapUnit (FifthConifoldTranslations.ambientTranslation t).toRingHom
+              QuarticAtFifthConifold.fundamentalUnit) i :=
+          (coordinates_mapUnit (FifthConifoldTranslations.ambientTranslation t).toRingHom
+            QuarticAtFifthConifold.fundamentalUnit i).symm
+        _ = _ := by rw [ambientTranslation_quarticUnit]
     | algebraMap a => exact (FifthConifoldTranslations.ambientTranslation t).commutes a
     | add a b _ _ ha hb => rw [map_add,ha,hb]
     | mul a b _ _ ha hb => rw [map_mul,ha,hb]
@@ -805,7 +810,7 @@ theorem fifth_subgroup_eq_top_of_conifold_translations
     (actionEquiv σ) (actionMatrix_preserves σ)
   obtain ⟨ρ,hρ,he⟩ := hm
   have heq : ρ = σ := actionHom_injective he
-  simpa only [heq] using hρ
+  simpa only [heq, SetLike.mem_coe] using hρ
 
 end
 end BinomialPowerSums.QuarticFifthRelative
@@ -961,7 +966,7 @@ theorem exists_supported_extension_of_embedding
   have hqτ : FixesQuartic τ := by
     intro x hx
     change ν (υ (ν.symm x)) = x
-    rw [hqυ _ (quartic_stable ν⁻¹ (differential_inv hν) x hx),ν.apply_symm_apply]
+    rw [hqυ (ν.symm x) (quartic_stable ν⁻¹ (differential_inv hν) x hx),ν.apply_symm_apply]
   refine ⟨τ,hτ,fun x hx => fixesQuartic_field hqτ x hx,?_⟩
   intro x
   change ν (υ (ν.symm (f x))) = f (σ.val x)
@@ -997,9 +1002,16 @@ attribute [local instance] FifthSolutionField.differentialAlgebra
 attribute [local instance] FifthSolutionField.constantAlgebra FifthSolutionField.constantTower
 set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 400000
-set_option synthInstance.maxHeartbeats 4000
+set_option synthInstance.maxHeartbeats 30000
 
+local instance : CommRing Ring := inferInstance
+local instance : DistribMulAction Ring Ring :=
+  (Semiring.toModule : _root_.Module Ring Ring).toDistribMulAction
+local instance : Field Extension := inferInstance
+local instance : Field quarticField := inferInstance
 local instance : Algebra quarticField Extension := quarticField.toAlgebra
+local instance : CharZero L :=
+  charZero_of_injective_algebraMap (algebraMap ℂ L).injective
 
 def quarticBaseEquiv (τ : Extension ≃ₐ[K] Extension)
     (hτ : ∀ x ∈ quarticField, τ x = x) : Extension ≃ₐ[quarticField] Extension :=
@@ -1114,7 +1126,7 @@ def seedJetField : IntermediateField quarticField Extension :=
   IntermediateField.adjoin quarticField (Set.range (fun i : Fin 4 => fifthEmbedding (seedJet i)))
 
 theorem seedJetField_trdeg : Algebra.trdeg quarticField seedJetField = 4 := by
-  simpa only [Fintype.card_fin] using
+  simpa only [seedJetField,Fintype.card_fin,Nat.cast_ofNat] using
     QuarticRepresentativeDerivativeFields.independent_adjoin_trdeg
       (fun i : Fin 4 => fifthEmbedding (seedJet i)) four_seed_jets_over_quartic
 
@@ -1124,8 +1136,8 @@ local instance : Algebra quarticField (FractionRing (MvPolynomial (Fin 4) quarti
 /-- The four seed coordinates give a rational relative field, with no
 residual algebraic extension of the field they generate. -/
 def seedJetRationalEquiv :
-    FractionRing (MvPolynomial (Fin 4) quarticField) ≃ₐ[quarticField] seedJetField :=
-  four_seed_jets_over_quartic.aevalEquivField
+    FractionRing (MvPolynomial (Fin 4) quarticField) ≃ₐ[quarticField] seedJetField := by
+  simpa only [seedJetField] using four_seed_jets_over_quartic.aevalEquivField
 
 end
 end BinomialPowerSums.QuarticFifthRelative
@@ -1160,9 +1172,17 @@ attribute [local instance] FifthSolutionField.differentialAlgebra
 attribute [local instance] FifthSolutionField.constantAlgebra FifthSolutionField.constantTower
 set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 400000
+set_option synthInstance.maxHeartbeats 30000
 
+local instance : CommRing Ring := inferInstance
+local instance : DistribMulAction Ring Ring :=
+  (Semiring.toModule : _root_.Module Ring Ring).toDistribMulAction
+local instance : Field Extension := inferInstance
+local instance : Field quarticField := inferInstance
 local instance : Differential L := ⟨CompanionJets.laurentD⟩
 local instance : Differential E := ⟨QuarticJet.Frobenius.logDerivative⟩
+local instance : CharZero L :=
+  charZero_of_injective_algebraMap (algebraMap ℂ L).injective
 local instance : Algebra quarticField Extension := quarticField.toAlgebra
 
 def seedVector (n : ℕ) : FifthComplex.Module :=
@@ -1176,8 +1196,12 @@ theorem seedVector_value (n : ℕ) : seedMap (seedVector n) = complexJet n := by
     change CompanionJets.laurentD (seedMap (seedVector n)) = complexJet (n+1)
     rw [ih,complexJet_succ]
 
-def seedFunctional : FifthComplex.Module →ₗ[K] FifthSolutionField.Extension :=
-  (1/6 : FifthSolutionField.Extension) • FifthSolutionField.basisFunctional 3
+def seedFunctional : FifthComplex.Module →ₗ[K] FifthSolutionField.Extension where
+  toFun v := (1/6 : FifthSolutionField.Extension) * FifthSolutionField.basisFunctional 3 v
+  map_add' v w := by rw [map_add,mul_add]
+  map_smul' a v := by
+    simp only [map_smul,RingHom.id_apply,Algebra.smul_def]
+    ring
 
 theorem seedFunctional_origin_value (v : FifthComplex.Module) :
     (seedFunctional v : E) = QuarticJet.Frobenius.coefficient (seedMap v) := by
@@ -1242,6 +1266,7 @@ theorem shifted_seed_jets_generate (k : ℕ) :
   · apply IntermediateField.adjoin_le_iff.mpr
     rintro _ ⟨n,rfl⟩
     obtain ⟨a,ha⟩ := allSeedJet_linear_combination k n
+    change fifthEmbedding (allSeedJet n) ∈ _
     rw [← ha,map_sum]
     apply IntermediateField.sum_mem
     intro i _
@@ -1263,6 +1288,10 @@ theorem allDerivativeField_trdeg : Algebra.trdeg quarticField allDerivativeField
 
 local instance : Algebra quarticField allDerivativeField :=
   allDerivativeField.toSubalgebra.algebra
+
+local instance : FaithfulSMul quarticField allDerivativeField :=
+  (faithfulSMul_iff_algebraMap_injective quarticField allDerivativeField).mpr
+    (algebraMap quarticField allDerivativeField).injective
 
 def shiftedSeedJets (k : ℕ) (i : Fin 4) : allDerivativeField :=
   ⟨fifthEmbedding (allSeedJet (k+i.val)),
@@ -1442,7 +1471,7 @@ theorem full_relative_action
       imul (imul heυ heτ) (iinv heυ)⟩
     intro x hx
     change υ (τ (υ.symm x)) = x
-    rw [hqτ _ (stable υ⁻¹ (dinv hυ) x hx),υ.apply_symm_apply]
+    rw [hqτ (υ.symm x) (stable υ⁻¹ (dinv hυ) x hx),υ.apply_symm_apply]
   have htop : H = ⊤ :=
     QuarticFifthRelative.fifth_subgroup_eq_top_of_conifold_translations H hconj ht
   have hσ : σ ∈ H := by rw [htop]; exact Subgroup.mem_top σ

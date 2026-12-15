@@ -1,4 +1,4 @@
-import BinomialPowerSums.QuarticCompanionFifthRelativeDerivativeField
+import BinomialPowerSums.QuarticCompanionFifthRelativeStabilizer
 
 /-!
 # Transporting the actual quartic companion factor
@@ -140,9 +140,14 @@ theorem actualJet_value (n : ℕ) :
 
 theorem actualJet_derivative (n : ℕ) : (actualJet n)′ = actualJet (n+1) := by
   apply Subtype.ext
-  change (copy (QuarticCompanionAffine.originCompanionJet n))′ =
-    copy (QuarticCompanionAffine.originCompanionJet (n+1))
-  rw [copy_differential, QuarticCompanionAffine.originCompanionJet_derivative]
+  calc
+    (((actualJet n)′ : QuarticRing) : Ambient) = ((actualJet n : QuarticRing) : Ambient)′ :=
+      solutionRing_derivative_coe QuarticCompanionAffine.augmentedMatrix
+        QuarticCompanionFifthJoint.Origin.quarticUnit
+        QuarticCompanionFifthJoint.Origin.quartic_equation (actualJet n)
+    _ = ((actualJet (n+1) : QuarticRing) : Ambient) := by
+      rw [actualJet_value, actualJet_value, copy_differential,
+        QuarticCompanionAffine.originCompanionJet_derivative]
 
 /-- The same original derivative inside the complete joint origin ring. -/
 def jointActualJet (n : ℕ) : Ring := quarticInclusion (actualJet n)

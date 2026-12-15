@@ -41,7 +41,7 @@ theorem coordinate_eq (j s : ℕ) :
     field_simp [h2,ha,hb]
   have h3 : inverse 3*F 2=1 := by rw [seed_eq]; exact inverse_seed 3
   have hs : inverse (s+1)*F s=1 := by rw [seed_eq]; exact inverse_seed (s+1)
-  unfold coordinate scaling W rowScaling
+  unfold coordinate HigherIndex.scaling W rowScaling
   rw [first_amplitude,first_amplitude]
   calc
     _ = (C ((2^(2*j)*amplitude 2 j*amplitude s j)⁻¹)*C (2^(2*j)*amplitude 2 j))*
@@ -116,6 +116,23 @@ theorem relative_first (anchor r : ℕ) (hanchor : 5 ≤ anchor) (hr : 5 ≤ r) 
           (C ((r:ℚ)-3)-C ((anchor:ℚ)-3))*HarmonicDigits.a := by ring
       _ = _ := by rw [hcoef]; ring
 
+private theorem independent_sub_reference
+    {K E ι κ : Type*} [Field K] [Field E] [Algebra K E]
+    [Finite ι] [Finite κ]
+    (x : ι → E) (y : κ → E) (a : E) (ha : ∃ k,y k=a)
+    (hi : AlgebraicIndependent K (Sum.elim x y)) :
+    AlgebraicIndependent K (Sum.elim (fun i => x i-a) y) := by
+  apply independent_of_mem_adjoin hi
+  let A := Algebra.adjoin K (Set.range (Sum.elim (fun i => x i-a) y))
+  have hm (i : ι ⊕ κ) : Sum.elim (fun i => x i-a) y i ∈ A :=
+    Algebra.subset_adjoin (Set.mem_range_self i)
+  obtain ⟨k,hk⟩ := ha
+  have hamem : a ∈ A := hk ▸ hm (Sum.inr k)
+  rintro (i|j)
+  · change x i ∈ A
+    simpa only [sub_add_cancel] using A.add_mem (hm (Sum.inl i)) hamem
+  · exact hm (Sum.inr j)
+
 theorem relative_velocities {ι κ : Type*} [Finite ι] [Finite κ]
     (anchor : ℕ) (r : ι → ℕ) (v : κ → ℚ⟦X⟧)
     (hanchorv : ∃ k,v k=affineHarmonic anchor)
@@ -125,23 +142,11 @@ theorem relative_velocities {ι κ : Type*} [Finite ι] [Finite κ]
     AlgebraicIndependent (field seeds)
       (Sum.elim (fun i => rationalLift (affineHarmonic (r i)-affineHarmonic anchor))
         (fun k => rationalLift (v k))) := by
-  apply independent_of_mem_adjoin hi
-  let A := Algebra.adjoin (field seeds) (Set.range
-    (Sum.elim (fun i => rationalLift (affineHarmonic (r i)-affineHarmonic anchor))
-      (fun k => rationalLift (v k))))
-  have hm (i : ι ⊕ κ) :
-      Sum.elim (fun i => rationalLift (affineHarmonic (r i)-affineHarmonic anchor))
-        (fun k => rationalLift (v k)) i ∈ A :=
-    Algebra.subset_adjoin (Set.mem_range_self i)
-  obtain ⟨a,ha⟩ := hanchorv
-  have hamem : rationalLift (affineHarmonic anchor) ∈ A := ha ▸ hm (Sum.inr a)
-  rintro (i|k)
-  · have he : affineHarmonic (r i) =
-        (affineHarmonic (r i)-affineHarmonic anchor)+affineHarmonic anchor := by ring
-    change rationalLift (affineHarmonic (r i)) ∈ A
-    rw [he,map_add]
-    exact A.add_mem (hm (Sum.inl i)) hamem
-  · exact hm (Sum.inr k)
+  obtain ⟨k,hk⟩ := hanchorv
+  simpa only [map_sub] using independent_sub_reference
+    (fun i => rationalLift (affineHarmonic (r i)))
+    (fun k => rationalLift (v k)) (rationalLift (affineHarmonic anchor))
+    ⟨k,congrArg rationalLift hk⟩ hi
 
 /-- Recover all selected first companions, the anchor first companion,
 and the harmonic reference, while retaining the anchor harmonic velocity

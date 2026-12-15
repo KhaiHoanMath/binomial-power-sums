@@ -1,7 +1,19 @@
 import BinomialPowerSums.QuarticFifthRelativeCore
 import BinomialPowerSums.QuarticCompanionFifthJointContinuation
+import BinomialPowerSums.DifferentialFractionGeneration
+import BinomialPowerSums.DifferentialGaloisExtension
+import BinomialPowerSums.FifthConifoldTranslations
 
-/-! # The actual augmented quartic factor in the joint fifth field -/
+/-!
+# The joint conifold field with its actual quartic and fifth factors
+
+The two fundamental systems at the fifth conifold generate a differential
+fraction field with complex constants.  The published fifth-power field
+embeds through its proved conifold comparison.  Every fifth automorphism
+extends to this actual joint field; no extension assumption is introduced.
+-/
+
+
 
 namespace BinomialPowerSums.QuarticCompanionFifthRelative
 

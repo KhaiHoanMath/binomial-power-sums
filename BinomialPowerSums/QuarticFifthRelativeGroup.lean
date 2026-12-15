@@ -66,7 +66,7 @@ theorem fifth_subgroup_eq_top_of_conifold_translations
     (actionEquiv σ) (actionMatrix_preserves σ)
   obtain ⟨ρ,hρ,he⟩ := hm
   have heq : ρ = σ := actionHom_injective he
-  simpa only [heq] using hρ
+  simpa only [heq, SetLike.mem_coe] using hρ
 
 end
 end BinomialPowerSums.QuarticFifthRelative

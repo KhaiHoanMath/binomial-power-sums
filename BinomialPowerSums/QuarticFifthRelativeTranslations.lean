@@ -79,7 +79,14 @@ theorem ambientTranslation_quarticRing (t : ℂ) (x : QuarticRing) :
     induction ha using Algebra.adjoin_induction with
     | mem a ha =>
       obtain ⟨i,rfl⟩ := ha
-      rw [← coordinates_mapUnit,ambientTranslation_quarticUnit]
+      calc
+        FifthConifoldTranslations.ambientTranslation t
+            (coordinates QuarticAtFifthConifold.fundamentalUnit i) =
+            coordinates (mapUnit (FifthConifoldTranslations.ambientTranslation t).toRingHom
+              QuarticAtFifthConifold.fundamentalUnit) i :=
+          (coordinates_mapUnit (FifthConifoldTranslations.ambientTranslation t).toRingHom
+            QuarticAtFifthConifold.fundamentalUnit i).symm
+        _ = _ := by rw [ambientTranslation_quarticUnit]
     | algebraMap a => exact (FifthConifoldTranslations.ambientTranslation t).commutes a
     | add a b _ _ ha hb => rw [map_add,ha,hb]
     | mul a b _ _ ha hb => rw [map_mul,ha,hb]

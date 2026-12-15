@@ -1,5 +1,7 @@
 import BinomialPowerSums.FifthConifoldOrdinaryPointContinuation
+import BinomialPowerSums.GeneralCompanionAnchorAllIndices
 import BinomialPowerSums.GeneralCompanionAnchorFirst
+import BinomialPowerSums.GeneralCompanionAnchorPositive
 import BinomialPowerSums.GeneralCompanionAnchorStage
 import BinomialPowerSums.GeneralCompanionAnchorTower
 import BinomialPowerSums.MixedCompanionGermFields
@@ -7,6 +9,7 @@ import BinomialPowerSums.MixedCompanionNineGerms
 import BinomialPowerSums.QuarticCompanionConifoldContinuation
 import BinomialPowerSums.QuarticCompanionEquationContinuation
 import BinomialPowerSums.QuarticCompanionFifthJointContinuation
+import BinomialPowerSums.QuarticCompanionFifthOriginBridgeContinuation
 import BinomialPowerSums.QuarticCompanionFifthRelativeDerivativeField
 import BinomialPowerSums.QuarticCompanionFifthRelativeEmbedding
 import BinomialPowerSums.QuarticCompanionFifthRelativeField
@@ -400,7 +403,9 @@ run_cmd do
   let opts ← getOptions
   let targets := #[
     `BinomialPowerSums.FifthConifoldOrdinaryPointContinuation,
+    `BinomialPowerSums.GeneralCompanionAnchorAllIndices,
     `BinomialPowerSums.GeneralCompanionAnchorFirst,
+    `BinomialPowerSums.GeneralCompanionAnchorPositive,
     `BinomialPowerSums.GeneralCompanionAnchorStage,
     `BinomialPowerSums.GeneralCompanionAnchorTower,
     `BinomialPowerSums.MixedCompanionGermFields,
@@ -408,6 +413,7 @@ run_cmd do
     `BinomialPowerSums.QuarticCompanionConifoldContinuation,
     `BinomialPowerSums.QuarticCompanionEquationContinuation,
     `BinomialPowerSums.QuarticCompanionFifthJointContinuation,
+    `BinomialPowerSums.QuarticCompanionFifthOriginBridgeContinuation,
     `BinomialPowerSums.QuarticCompanionFifthRelativeDerivativeField,
     `BinomialPowerSums.QuarticCompanionFifthRelativeEmbedding,
     `BinomialPowerSums.QuarticCompanionFifthRelativeField,

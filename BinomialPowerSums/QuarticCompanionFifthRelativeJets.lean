@@ -27,9 +27,16 @@ attribute [local instance] FifthSolutionField.differentialAlgebra
 attribute [local instance] FifthSolutionField.constantAlgebra FifthSolutionField.constantTower
 set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 400000
-set_option synthInstance.maxHeartbeats 4000
+set_option synthInstance.maxHeartbeats 30000
 
+local instance : CommRing Ring := inferInstance
+local instance : DistribMulAction Ring Ring :=
+  (Semiring.toModule : _root_.Module Ring Ring).toDistribMulAction
+local instance : Field Extension := inferInstance
+local instance : Field quarticField := inferInstance
 local instance : Algebra quarticField Extension := quarticField.toAlgebra
+local instance : CharZero L :=
+  charZero_of_injective_algebraMap (algebraMap ℂ L).injective
 
 def quarticBaseEquiv (τ : Extension ≃ₐ[K] Extension)
     (hτ : ∀ x ∈ quarticField, τ x = x) : Extension ≃ₐ[quarticField] Extension :=
@@ -144,7 +151,7 @@ def seedJetField : IntermediateField quarticField Extension :=
   IntermediateField.adjoin quarticField (Set.range (fun i : Fin 4 => fifthEmbedding (seedJet i)))
 
 theorem seedJetField_trdeg : Algebra.trdeg quarticField seedJetField = 4 := by
-  simpa only [Fintype.card_fin] using
+  simpa only [seedJetField,Fintype.card_fin,Nat.cast_ofNat] using
     QuarticRepresentativeDerivativeFields.independent_adjoin_trdeg
       (fun i : Fin 4 => fifthEmbedding (seedJet i)) four_seed_jets_over_quartic
 
@@ -154,8 +161,8 @@ local instance : Algebra quarticField (FractionRing (MvPolynomial (Fin 4) quarti
 /-- The four seed coordinates give a rational relative field, with no
 residual algebraic extension of the field they generate. -/
 def seedJetRationalEquiv :
-    FractionRing (MvPolynomial (Fin 4) quarticField) ≃ₐ[quarticField] seedJetField :=
-  four_seed_jets_over_quartic.aevalEquivField
+    FractionRing (MvPolynomial (Fin 4) quarticField) ≃ₐ[quarticField] seedJetField := by
+  simpa only [seedJetField] using four_seed_jets_over_quartic.aevalEquivField
 
 end
 end BinomialPowerSums.QuarticCompanionFifthRelative

@@ -1566,3 +1566,9 @@ example : AlgebraicIndependent (PrimeJet.field PrimeJet.seeds)
 #check QuarticCompanionFifthRelative.exists_supported_fifth_extension
 #check QuarticCompanionFifthRelative.allDerivativeField_trdeg
 #check QuarticCompanionFifthTransport.factorFractionMap_fieldRange
+#check QuarticCompanionFifthOriginBridge.four_actual_fifth_jets_independent
+#check Coincident.GeneralCompanionAnchor.Positive.finite_actual_block
+#check Coincident.GeneralCompanionAnchor.Positive.finite_actual_block_and_all_seeds
+#check MixedCompanionNineGerms.algebraicIndependent_iff
+#check MixedCompanionNineGerms.membership_iff
+#check MixedCompanionNineGerms.relative_degree

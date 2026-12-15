@@ -52,7 +52,7 @@ theorem exists_supported_extension_of_embedding
   have hqτ : FixesQuartic τ := by
     intro x hx
     change ν (υ (ν.symm x)) = x
-    rw [hqυ _ (quartic_stable ν⁻¹ (differential_inv hν) x hx),ν.apply_symm_apply]
+    rw [hqυ (ν.symm x) (quartic_stable ν⁻¹ (differential_inv hν) x hx),ν.apply_symm_apply]
   refine ⟨τ,hτ,fun x hx => fixesQuartic_field hqτ x hx,?_⟩
   intro x
   change ν (υ (ν.symm (f x))) = f (σ.val x)

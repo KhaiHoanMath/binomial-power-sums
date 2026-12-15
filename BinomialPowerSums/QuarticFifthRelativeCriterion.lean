@@ -105,7 +105,7 @@ theorem full_relative_action
       imul (imul heυ heτ) (iinv heυ)⟩
     intro x hx
     change υ (τ (υ.symm x)) = x
-    rw [hqτ _ (stable υ⁻¹ (dinv hυ) x hx),υ.apply_symm_apply]
+    rw [hqτ (υ.symm x) (stable υ⁻¹ (dinv hυ) x hx),υ.apply_symm_apply]
   have htop : H = ⊤ :=
     QuarticFifthRelative.fifth_subgroup_eq_top_of_conifold_translations H hconj ht
   have hσ : σ ∈ H := by rw [htop]; exact Subgroup.mem_top σ
