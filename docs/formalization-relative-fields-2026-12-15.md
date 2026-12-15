@@ -404,6 +404,35 @@ and Mathlib versions, warnings as errors, the complete declaration-axiom
 audit, and the explicit continuation kernel recheck. Diagnostic bundles
 are excluded from the release.
 
+The checked proof snapshot is
+[`3917d703d222`](https://github.com/KhaiHoanMath/binomial-power-sums/tree/3917d703d222095e0a9811e4a96f4d64a5b5082a).
+All three verification workflows completed successfully for that exact revision:
+
+| Verification | Result |
+| --- | --- |
+| [Full library, manuscript entry points, declaration audit, and kernel recheck](https://github.com/KhaiHoanMath/binomial-power-sums/actions/runs/49463941744) | Passed |
+| [Sixteen strict component builds](https://github.com/KhaiHoanMath/binomial-power-sums/actions/runs/49463941637) | Passed |
+| [Boundary-resolution verification and its axiom audit](https://github.com/KhaiHoanMath/binomial-power-sums/actions/runs/49463941635) | Passed |
+
+The declaration audit checked **31,492 serialized entries** in **1,364
+project modules** (31,424 distinct declaration names). The independent
+continuation audit kernel-checked **9,728 declaration types** and **9,705
+bodies** in **399 continuation modules** (9,719 distinct names). Its only
+permitted axiom dependencies are `propext`, `Classical.choice`, and
+`Quot.sound`. All **54 new proof modules** are covered by that recheck,
+and all are covered by the strict component dependency graph. The
+main-result file adds **40 public endpoint checks**. No proof admission,
+project axiom, or native-decision shortcut was added.
+
+The core checks are reproducible from the pinned dependencies:
+
+```sh
+lake --wfail build
+lake env lean -DwarningAsError=true verification/MainResults.lean
+lake env lean -DwarningAsError=true verification/Audit.lean
+lake env lean -DwarningAsError=true verification/ContinuationAudit.lean
+```
+
 | Result | Remaining general formalization |
 | --- | --- |
 | Theorem 1.4 | Seed-annihilator propagation; all-exponent sharp orders, simplicity, classical Galois groups, and canonical homogeneous-solution criterion. |
