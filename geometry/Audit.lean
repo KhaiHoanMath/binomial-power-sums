@@ -136,6 +136,10 @@ run_cmd do
       ``BinomialPowerSums.PeriodSubquotient.boundedProjectiveConnection_serreClosed,
       ``BinomialPowerSums.TorusProjectiveDegree.ordinary_simple_projective_middle_bound,
       ``BinomialPowerSums.TorusProjectiveDegree.alternating_simple_projective_middle_bound,
+      ``BinomialPowerSums.TorusProjectiveDegree.ordinary_seed_projective,
+      ``BinomialPowerSums.TorusProjectiveDegree.alternating_seed_projective,
+      ``BinomialPowerSums.TorusProjectiveDegree.seed_minimal_operator_projective,
+      ``BinomialPowerSums.TorusProjectiveDegree.seed_minimal_operator_positive_middle,
       ``BinomialPowerSums.TorusProjectiveDegree.ordinary_seed_projective_filtration,
       ``BinomialPowerSums.TorusProjectiveDegree.alternating_seed_projective_filtration,
       ``BinomialPowerSums.TorusProjectiveDegree.seed_minimal_operator_projective_filtration] do

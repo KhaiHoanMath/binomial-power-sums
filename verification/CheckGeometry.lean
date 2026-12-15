@@ -2,6 +2,7 @@ import BinomialPowerSums.QuarticMonodromy
 import BinomialPowerSums.HigherLogConstants
 import BinomialPowerSums.FrobeniusVariationIndependence
 import Mathlib.Tactic.Module
+import BinomialPowerSums.FifthFrobeniusBlock
 import BinomialPowerSums.SeedFactorialContinuation
 import Mathlib.Algebra.Polynomial.Roots
 import Mathlib.LinearAlgebra.Matrix.DotProduct
@@ -18,7 +19,6 @@ import BinomialPowerSums.SeedBesselProductContinuation
 import BinomialPowerSums.SeedAlternatingTaylorContinuation
 import BinomialPowerSums.RationalDifferentialOrder
 import BinomialPowerSums.SeedJetEquation
-import BinomialPowerSums.FifthFrobeniusBlock
 
 -- SOURCE: BinomialPowerSums/GeometricObstruction.lean
 
@@ -662,6 +662,152 @@ end
 end BinomialPowerSums.GeometricObstruction
 
 
+-- SOURCE: BinomialPowerSums/GeometricObstructionSeeds.lean
+
+/-! # Lower bounds for the zero-exponent blocks of ambient connections
+
+The ordinary quartic and fifth-power minimal modules force multiplicities
+at least three and four respectively in any normalized indicial bound
+on any ambient connection. The two witnesses use the actual scalar
+operators and their existing Frobenius series.
+-/
+
+namespace BinomialPowerSums.GeometricObstruction
+
+open QuarticJet QuarticJet.Frobenius PrimeJet CompanionJets PeriodSubquotient
+open DifferentialBound RelativePeriodAlgebra PrincipalAnnihilator Polynomial
+open HarmonicPeriods DifferentialEquation
+open scoped Differential PowerSeries LaurentSeries RatFunc Polynomial
+noncomputable section
+attribute [local instance 2000] Ring.toIntAlgebra
+attribute [local instance] rationalParameter baseAlgebra logBaseAlgebra
+set_option backward.isDefEq.respectTransparency false
+set_option maxHeartbeats 600000
+local notation "QK" => RatFunc ℚ
+local instance : Differential L := ⟨laurentD⟩
+local instance : CharZero L := charZero_of_injective_algebraMap (algebraMap ℂ L).injective
+
+local notation "realization" => (@algebraMap (Polynomial L) (RatFunc L)
+  (inferInstance : CommSemiring (Polynomial L)) (inferInstance : Semiring (RatFunc L)) inferInstance)
+
+private theorem realization_C (a : L) : realization (C a) = coefficient a :=
+  RatFunc.algebraMap_C _
+
+private theorem realization_X : realization X = logarithm := RatFunc.algebraMap_X
+
+theorem realization_scalar (a : QK) :
+    realization (algebraMap QK L[X] a) = algebraMap QK LogField a := by
+  rw [Polynomial.algebraMap_apply,realization_C]
+  rfl
+
+theorem realization_derivative (p : L[X]) :
+    realization (Differential.implicitDeriv (C x⁻¹) p) = logDerivative (realization p) :=
+  (FormalLog.derivative_polynomial L x⁻¹ p).symm
+
+/-- The coefficientwise logarithmic derivative defines a connection before
+passing to the field of rational functions in the logarithm. -/
+def polynomialConnection : Connection QK L[X] where
+  deriv := (Differential.implicitDeriv (C x⁻¹)).toAddMonoidHom
+  leibniz a p := by
+    change Differential.implicitDeriv (C x⁻¹) (a • p) =
+      a′ • p + a • Differential.implicitDeriv (C x⁻¹) p
+    have ha : (algebraMap QK L a)′ = algebraMap QK L a′ := baseMap_derivative a
+    rw [Algebra.smul_def,Algebra.smul_def a′,Algebra.smul_def a,
+      Polynomial.algebraMap_apply,Polynomial.algebraMap_apply,Derivation.leibniz,
+      Differential.implicitDeriv_C,ha,smul_eq_mul,smul_eq_mul]
+    ring
+
+/-- A scalar logarithmic solution yields a polynomial-valued horizontal
+functional on the entire operator module. -/
+theorem scalar_log_solution {d : ℕ} {P : Fin (d+1) → QK} (p : L[X])
+    (hp : ∑ i, algebraMap QK LogField (P i) *
+      (logDerivative^[i.val]) (realization p) = 0) :
+    ∃ f, LogSolution (scalarOperatorConnection (differentialCoefficients P)) f ∧
+      f (Submodule.Quotient.mk (Finsupp.single 0 (1 : QK))) = p := by
+  let M := differentialCoefficients P
+  let D := polynomialConnection
+  let g := classJetMap D p
+  have hg : operatorConnection.Horizontal D g := fun R => (classJetMap_deriv D p R).symm
+  have hder (j : ℕ) : realization ((D.deriv^[j]) p) = (logDerivative^[j]) (realization p) := by
+    induction j with
+    | zero => rfl
+    | succ j ih =>
+      rw [Function.iterate_succ_apply',Function.iterate_succ_apply',← ih]
+      exact realization_derivative _
+  have hz : g M = 0 := by
+    apply RatFunc.algebraMap_injective L
+    change realization (g M) = realization 0
+    simpa only [g,M,classJetMap,differentialCoefficients,map_sum,
+      Finsupp.linearCombination_single,Algebra.smul_def,map_mul,realization_scalar,
+      hder,map_zero] using hp
+  have hk : (differentialRightProduct M).range ≤ LinearMap.ker g := by
+    change (classJetMap operatorConnection M).range ≤ _
+    rw [classJetMap_range]
+    apply Submodule.span_le.mpr
+    rintro _ ⟨n,rfl⟩
+    induction n with
+    | zero => exact hz
+    | succ n ih =>
+      change (operatorConnection.deriv^[n+1]) M ∈ LinearMap.ker g
+      rw [Function.iterate_succ_apply']
+      exact hg.ker_stable _ ih
+  refine ⟨(differentialRightProduct M).range.liftQ (M₂ := Polynomial L) (τ₁₂ := RingHom.id QK) g hk,?_,?_⟩
+  · intro y
+    obtain ⟨R,rfl⟩ := Submodule.Quotient.mk_surjective _ y
+    exact hg R
+  · rw [Submodule.liftQ_apply]
+    simp [g,classJetMap]
+
+variable {V : Type} [AddCommGroup V] [Module QK V] {D : Connection QK V} {b : ℕ}
+
+/-- Every ambient realization of the ordinary quartic minimal module
+forces a block of size at least three at exponent zero. -/
+theorem quartic_residue_lower_bound (h : ResidueBound D b)
+    (hsub : (scalarOperatorConnection (differentialCoefficients
+      QuarticJet.Frobenius.rationalOperator)).IsSubquotientOf D) : 3 ≤ b := by
+  let p : L[X] := C (emb f₀) * X^2 + C (emb logarithmicOne) * X + C (emb logarithmicZero)
+  have he : realization p = logarithmicSolution := by
+    simp only [p,map_add,map_mul,map_pow,realization_C,realization_X]
+    rfl
+  obtain ⟨f,hf,hev⟩ := scalar_log_solution
+    (P := QuarticJet.Frobenius.rationalOperator) p (by
+      rw [he,rationalOperator_action,logarithmicSolution_equation])
+  by_contra! hb
+  have hz := (h.subquotient hsub).coeff_eq_zero hf
+    (Submodule.Quotient.mk (Finsupp.single 0 (1 : QK))) 2 (by omega)
+  rw [hev] at hz
+  have hp : p.coeff 2 = emb f₀ := by simp [p,Polynomial.coeff_X_pow]
+  rw [hp,emb_f] at hz
+  exact f_ne hz
+
+/-- Every ambient realization of the ordinary fifth-power minimal module
+forces a block of size at least four at exponent zero. -/
+theorem fifth_residue_lower_bound (h : ResidueBound D b)
+    (hsub : (scalarOperatorConnection (differentialCoefficients
+      FifthFrobenius.rationalOperator)).IsSubquotientOf D) : 4 ≤ b := by
+  let u := fun i => emb (PowerSeries.map (Rat.castHom ℂ) (FifthFrobenius.solution i))
+  let p : L[X] := C (u 0) + C (u 1) * X + C (u 2) * X^2 + C (u 3) * X^3
+  have he : realization p = FifthFrobenius.logarithmicSolution := by
+    simp only [p,map_add,map_mul,map_pow,realization_C,realization_X]
+    rfl
+  obtain ⟨f,hf,hev⟩ := scalar_log_solution (P := FifthFrobenius.rationalOperator) p
+    (by rw [he]; exact FifthFrobenius.logarithmicSolution_equation)
+  by_contra! hb
+  have hz := (h.subquotient hsub).coeff_eq_zero hf
+    (Submodule.Quotient.mk (Finsupp.single 0 (1 : QK))) 3 (by omega)
+  rw [hev] at hz
+  have hp : p.coeff 3 = u 3 := by simp [p,Polynomial.coeff_X_pow]
+  rw [hp] at hz
+  apply FifthFrobenius.leading_ne_zero
+  apply PowerSeries.map_injective (Rat.castHom ℂ) (Rat.castHom ℂ).injective
+  apply emb_injective
+  rw [map_zero,map_zero]
+  exact hz
+
+end
+end BinomialPowerSums.GeometricObstruction
+
+
 -- SOURCE: BinomialPowerSums/GeometricObstructionIndicial.lean
 
 
@@ -991,6 +1137,305 @@ def relations (H : ι → LogSeries K) : Submodule K[X] (ι → K[X]) where
 
 end
 end BinomialPowerSums.SeedJetEvaluation
+
+
+-- SOURCE: BinomialPowerSums/SeedPropagationFactors.lean
+
+/-!
+# Composition and detection of proper right factors
+
+Distribute two polynomial Euler operators, translating each left symbol
+by the shift contributed by the right symbol. On a full space of formal
+logarithmic solutions, a left factor of smaller order cannot annihilate
+the image of an injective right factor.
+-/
+
+namespace BinomialPowerSums.SeedPropagation
+
+open SeedIndicialBound SeedFactorialContinuation Polynomial Finset
+noncomputable section
+
+variable {K : Type*} [Field K] {d e : ℕ}
+
+/-- The linear action of a polynomial Euler operator. -/
+def evaluate (P : Fin (d+1) → K[X]) : Module.End K (LogSeries K) where
+  toFun := applyOperator P
+  map_add' f g := by
+    funext n
+    simp only [applyOperator, Pi.add_apply, ← sum_add_distrib]
+    refine sum_congr rfl fun i _ => ?_
+    by_cases hi : i.val ≤ n <;> simp [shift, hi, eulerAction]
+  map_smul' a f := by
+    funext n
+    simp only [applyOperator, Pi.smul_apply, Finset.smul_sum, RingHom.id_apply]
+    refine sum_congr rfl fun i _ => ?_
+    by_cases hi : i.val ≤ n <;> simp [shift, hi, eulerAction]
+
+theorem euler_shift (q p : K[X]) (i j : ℕ) (f : LogSeries K) :
+    shift i (eulerAction q (shift j (eulerAction p f))) =
+      shift (i+j) (eulerAction (q.comp (X+C (j : K)) * p) f) := by
+  funext n
+  by_cases hn : i+j ≤ n
+  · have hc : ((n-i-j : ℕ) : K) + (j : K) = ((n-i : ℕ) : K) := by
+      rw [Nat.cast_sub (by omega : j ≤ n-i), sub_add_cancel]
+    simp only [shift, if_pos (by omega : i ≤ n), if_pos (by omega : j ≤ n-i),
+      if_pos hn, eulerAction, ← Nat.sub_sub, mul_comp, comp_assoc,
+      add_comp, X_comp, C_comp, add_assoc, ← map_add, hc, action_mul]
+  · by_cases hi : i ≤ n
+    · simp [shift, hi, hn, show ¬ j ≤ n-i by omega, eulerAction]
+    · simp [shift, hi, hn]
+
+theorem shift_sum {J : Type*} [Fintype J] (i : ℕ) (f : J → LogSeries K) :
+    shift i (∑ j, f j) = ∑ j, shift i (f j) := by
+  funext n
+  by_cases hi : i ≤ n <;> simp [shift, hi, Finset.sum_apply]
+
+theorem row_sum {J : Type*} [Fintype J] (p : J → K[X]) (f : LogSeries K) :
+    eulerAction (∑ j, p j) f = ∑ j, eulerAction (p j) f := by
+  funext n
+  simp only [eulerAction, Polynomial.sum_comp, action, map_sum, LinearMap.sum_apply,
+    Finset.sum_apply]
+
+/-- Coefficients in the normal form of `Q ∘ P`. -/
+def compose (Q : Fin (e+1) → K[X]) (P : Fin (d+1) → K[X]) (k : Fin (e+d+1)) : K[X] :=
+  ∑ i, ∑ j, if i.val+j.val = k.val then (Q i).comp (X+C (j.val : K)) * P j else 0
+
+theorem as_sum (P : Fin (d+1) → K[X]) (f : LogSeries K) :
+    applyOperator P f = ∑ j, shift j.val (eulerAction (P j) f) := by
+  funext n
+  simp only [applyOperator, Finset.sum_apply]
+
+theorem composition (Q : Fin (e+1) → K[X]) (P : Fin (d+1) → K[X]) (f : LogSeries K) :
+    applyOperator (compose Q P) f = applyOperator Q (applyOperator P f) := by
+  rw [as_sum, as_sum Q, as_sum P]
+  simp only [compose, row_sum, shift_sum]
+  rw [sum_comm]
+  refine sum_congr rfl fun i _ => ?_
+  have he : eulerAction (Q i) (∑ j, shift j.val (eulerAction (P j) f)) =
+      ∑ j, eulerAction (Q i) (shift j.val (eulerAction (P j) f)) := by
+    funext n
+    simp only [eulerAction, Finset.sum_apply, map_sum]
+  rw [he, shift_sum, sum_comm]
+  refine sum_congr rfl fun j _ => ?_
+  let k : Fin (e+d+1) := ⟨i.val+j.val, by omega⟩
+  rw [sum_eq_single k]
+  · rw [if_pos (show i.val+j.val = k.val from rfl), euler_shift]
+  · intro l _ hl
+    rw [if_neg (show i.val+j.val ≠ l.val from fun h => hl (Fin.ext h.symm))]
+    funext n
+    simp [shift, eulerAction, action]
+  · exact fun h => (h (mem_univ _)).elim
+
+/-- Two-way transfer of annihilators between one seed and each nonzero
+member of the candidate full logarithmic solution space. -/
+structure CommonEquations (f : LogSeries K) (W : Submodule K (LogSeries K)) : Prop where
+  forward : ∀ {d : ℕ} (P : Fin (d+1) → K[X]), applyOperator P f = 0 → W ≤ solutionSpace P
+  backward : ∀ {d : ℕ} (P : Fin (d+1) → K[X]) (w : LogSeries K),
+    w ∈ W → w ≠ 0 → applyOperator P w = 0 → applyOperator P f = 0
+
+/-- If a left factor of order less than the solution rank kills the image
+of the seed under the right factor, the right factor already kills the seed. -/
+theorem CommonEquations.factor [CharZero K] {f : LogSeries K} {W : Submodule K (LogSeries K)}
+    (h : CommonEquations f W) {m : ℕ} (hm : m < Module.finrank K W)
+    (Q : Fin (e+1) → K[X]) (hQ : Q ≠ 0) (hd : ∀ i, (Q i).natDegree ≤ m)
+    (P : Fin (d+1) → K[X]) (hQP : applyOperator Q (applyOperator P f) = 0) :
+    applyOperator P f = 0 := by
+  have hall := h.forward (compose Q P) ((composition Q P f).trans hQP)
+  let F : W →ₗ[K] solutionSpace Q :=
+    ((evaluate P).comp W.subtype).codRestrict _ (fun w => by
+      change applyOperator Q (applyOperator P w.val) = 0
+      rw [← composition]
+      exact hall w.prop)
+  by_contra hne
+  have hi : Function.Injective F := by
+    apply (injective_iff_map_eq_zero _).mpr
+    intro w hw
+    by_contra hne'
+    exact hne (h.backward P w.val w.prop (fun hz => hne' (Subtype.ext hz)) (congrArg Subtype.val hw))
+  obtain ⟨hfin, hb⟩ := dimension_bound hQ hd
+  exact hm.not_ge ((LinearMap.finrank_le_finrank_of_injective hi).trans hb)
+
+end
+end BinomialPowerSums.SeedPropagation
+
+
+-- SOURCE: BinomialPowerSums/GeometricObstructionExpansion.lean
+
+/-! # Comparing the two formal logarithmic models
+
+A coefficientwise logarithmic Taylor series with bounded logarithmic
+degree defines a polynomial in the logarithm over the Laurent field.
+This comparison intertwines the coefficient variable and the falling
+factorials in the Euler operator, including all initial rows.
+-/
+
+namespace BinomialPowerSums.GeometricObstruction
+
+open QuarticJet QuarticJet.Frobenius PrimeJet PeriodSubquotient RelativePeriodAlgebra
+open DifferentialBound DifferentialEquation HarmonicPeriods Polynomial
+open SeedFactorialContinuation SeedJetEvaluation
+open scoped Differential PowerSeries LaurentSeries RatFunc Polynomial
+noncomputable section
+attribute [local instance 2000] Ring.toIntAlgebra
+attribute [local instance] rationalParameter baseAlgebra logBaseAlgebra
+set_option backward.isDefEq.respectTransparency false
+set_option backward.isDefEq.respectTransparency.types false
+set_option maxHeartbeats 800000
+local notation "QK" => RatFunc ℚ
+local notation "z" => (RatFunc.X : QK)
+local notation "incQ" => (algebraMap ℚ[X] QK)
+local notation "D" => polynomialConnection
+local instance : Differential L := ⟨laurentD⟩
+local instance : CharZero L := charZero_of_injective_algebraMap (algebraMap ℂ L).injective
+
+/-- The Taylor coefficients of a polynomial in the logarithm with no
+negative Laurent powers. -/
+def Expansion (p : L[X]) (f : LogSeries ℚ) : Prop :=
+  ∀ (n : ℤ) (i : ℕ), (p.coeff i).coeff n =
+    if n < 0 then 0 else ((f n.toNat).coeff i : ℂ)
+
+variable {p q : L[X]} {f g : LogSeries ℚ}
+
+theorem Expansion.nat (h : Expansion p f) (n i : ℕ) :
+    (p.coeff i).coeff n = ((f n).coeff i : ℂ) := by simpa using h n i
+
+theorem Expansion.zero_iff (h : Expansion p f) : p = 0 ↔ f = 0 := by
+  constructor
+  · rintro rfl
+    funext n
+    ext i
+    simpa using (h.nat n i).symm
+  · rintro rfl
+    ext i n
+    simp [h n i]
+
+theorem Expansion.exists_of_bound {k : ℕ} (hf : ∀ n i, k ≤ i → (f n).coeff i = 0) :
+    ∃ p, Expansion p f := by
+  let a : ℕ → L := fun i => emb (PowerSeries.mk fun n => ((f n).coeff i : ℂ))
+  refine ⟨∑ i ∈ Finset.range k, C (a i) * X ^ i, fun n i => ?_⟩
+  by_cases hi : i < k
+  · have he : (∑ j ∈ Finset.range k, C (a j) * X ^ j).coeff i = a i := by
+      simp [finsetSum_coeff,coeff_C_mul_X_pow,hi]
+    rw [he]
+    change ((PowerSeries.mk (fun m => ((f m).coeff i : ℂ)) : ℂ⟦X⟧) : L).coeff n = _
+    rw [PowerSeries.coeff_coe,PowerSeries.coeff_mk]
+    split
+    · rfl
+    · rw [show n.natAbs = n.toNat by omega]
+  · simp [finsetSum_coeff,coeff_C_mul_X_pow,hi,hf _ i (by omega : k ≤ i)]
+
+theorem Expansion.add (hp : Expansion p f) (hq : Expansion q g) :
+    Expansion (p+q) (f+g) := by
+  intro n i
+  simp only [coeff_add,HahnSeries.coeff_add,hp n i,hq n i,Pi.add_apply,Rat.cast_add]
+  split <;> simp
+
+theorem Expansion.sum {ι : Type} {a : ι → L[X]} {b : ι → LogSeries ℚ}
+    (t : Finset ι) (h : ∀ i, Expansion (a i) (b i)) :
+    Expansion (∑ i ∈ t, a i) (∑ i ∈ t, b i) := by
+  classical
+  induction t using Finset.induction_on with
+  | empty => simp [Expansion]
+  | @insert i t hi ih =>
+    rw [Finset.sum_insert hi,Finset.sum_insert hi]
+    exact (h i).add ih
+
+theorem Expansion.rat (h : Expansion p f) (a : ℚ) :
+    Expansion ((a : QK) • p) (a • f) := by
+  intro n i
+  have hr : algebraMap QK L (a : QK) = algebraMap ℂ L (a : ℂ) := by
+    rw [map_ratCast,map_ratCast]
+  rw [coeff_smul,Algebra.smul_def,hr,LaurentSeries.algebraMap_apply,
+    HahnSeries.C_apply,HahnSeries.coeff_single_mul,sub_zero,h n i]
+  simp only [Pi.smul_apply,coeff_smul,smul_eq_mul,Rat.cast_mul]
+  split <;> simp
+
+theorem Expansion.move (h : Expansion p f) :
+    Expansion (z • p) (SeedJetEvaluation.move f) := by
+  have hz : algebraMap QK L z = HahnSeries.single 1 1 := by
+    change baseMap z = _
+    rw [← RatFunc.algebraMap_X,baseMap_polynomial,Polynomial.map_X,Polynomial.coe_X]
+    exact PowerSeries.coe_X
+  intro n i
+  rw [coeff_smul,Algebra.smul_def,hz,HahnSeries.coeff_single_mul,one_mul,h (n-1) i]
+  change _ = if n < 0 then 0 else
+    ((SeedFactorialContinuation.shift 1 f n.toNat).coeff i : ℂ)
+  rw [SeedFactorialContinuation.shift]
+  by_cases hn : n < 0
+  · rw [if_pos hn,if_pos (by omega : n-1 < 0)]
+  by_cases h0 : n = 0
+  · subst n; norm_num
+  rw [if_neg hn,if_neg (by omega : ¬n-1 < 0),if_pos (by omega : 1 ≤ n.toNat),
+    show (n-1).toNat = n.toNat-1 by omega]
+
+theorem Expansion.polynomial (h : Expansion p f) (a : ℚ[X]) :
+    Expansion (incQ a • p) (act a f) := by
+  induction a using Polynomial.induction_on with
+  | C a =>
+    rw [RatFunc.algebraMap_C, map_ratCast, act_C]
+    exact h.rat a
+  | add a b ha hb =>
+    rw [map_add,add_smul,map_add,LinearMap.add_apply]
+    exact ha.add hb
+  | monomial n a ih =>
+    rw [pow_succ',← mul_assoc, mul_comm (C a) X,mul_assoc,map_mul,RatFunc.algebraMap_X,
+      mul_smul,map_mul,Module.End.mul_apply,act_X]
+    exact ih.move
+
+theorem Expansion.shifted (h : Expansion p f) (a : ℚ) :
+    Expansion (shift D a p) (delta f - a • f) := by
+  have hid : LogSolution D (LinearMap.id : L[X] →ₗ[QK] L[X]) := fun _ => rfl
+  intro n i
+  have he := hid.coeff_shift p a n i
+  simp only [LinearMap.id_apply,h n i,h n (i+1)] at he
+  rw [he]
+  by_cases hn : n < 0
+  · simp [hn]
+  have hn' : (n : ℂ) = (n.toNat : ℂ) := by exact_mod_cast (Int.toNat_of_nonneg (by omega : 0 ≤ n)).symm
+  change _ = if n < 0 then 0 else (((eulerAction X f - a • f) n.toNat).coeff i : ℂ)
+  simp only [if_neg hn,hn',Pi.sub_apply,Pi.smul_apply,eulerAction,X_comp,action_add,
+    action_X,action_C,coeff_sub,coeff_add,coeff_smul,coeff_derivative,smul_eq_mul,
+    Rat.cast_sub,Rat.cast_add,Rat.cast_mul,Rat.cast_natCast,Rat.cast_one]
+  ring
+
+private theorem z_deriv_pow (k : ℕ) : z * (z^k)′ = (k:QK)*z^k := by
+  induction k with
+  | zero => simp
+  | succ k ih =>
+    rw [pow_succ',Derivation.leibniz,show Differential.deriv z = 1 from rationalParameter_X,
+      smul_eq_mul,smul_eq_mul,Nat.cast_succ]
+    linear_combination z * ih
+
+private theorem euler_step (f : LogSeries ℚ) (k : ℕ) :
+    eulerAction (descPochhammer ℚ (k+1)) f =
+      delta (eulerAction (descPochhammer ℚ k) f) - (k:ℚ) • eulerAction (descPochhammer ℚ k) f := by
+  funext n
+  change _ = (eulerAction X (eulerAction (descPochhammer ℚ k) f) -
+    (k:ℚ) • eulerAction (descPochhammer ℚ k) f) n
+  rw [descPochhammer_succ_right,mul_comm,← map_natCast (C : ℚ →+* ℚ[X])]
+  have hsub (a b c : ℚ[X]) : action (a-b) c = action a c - action b c := by
+    simp only [action,map_sub,LinearMap.sub_apply]
+  simp only [eulerAction,mul_comp,sub_comp,X_comp,C_comp,action_mul,
+    Pi.sub_apply,Pi.smul_apply,hsub,action_C]
+
+/-- Falling factorials in θ correspond to ordinary derivatives with
+their poles removed by the same power of the parameter. -/
+theorem Expansion.falling (h : Expansion p f) (k : ℕ) :
+    Expansion (z^k • (polynomialConnection.deriv^[k]) p) (eulerAction (descPochhammer ℚ k) f) := by
+  induction k with
+  | zero =>
+    have he : eulerAction (1 : ℚ[X]) f = f := by funext n; simp [eulerAction,action]
+    simpa only [pow_zero,one_smul,Function.iterate_zero_apply,descPochhammer_zero,he] using h
+  | succ k ih =>
+    have he (u : L[X]) : shift D (k:ℚ) (z^k • u) = z^(k+1) • polynomialConnection.deriv u := by
+      rw [shift,polynomialConnection.leibniz,smul_add,smul_smul,smul_smul,smul_smul,
+        Rat.cast_natCast,z_deriv_pow,pow_succ']
+      abel
+    rw [Function.iterate_succ_apply',euler_step,← he]
+    exact ih.shifted (k:ℚ)
+
+end
+end BinomialPowerSums.GeometricObstruction
 
 
 -- SOURCE: BinomialPowerSums/SeedPropagationLine.lean
@@ -3126,152 +3571,6 @@ end
 end BinomialPowerSums.SeedSharp
 
 
--- SOURCE: BinomialPowerSums/GeometricObstructionSeeds.lean
-
-/-! # Lower bounds for the zero-exponent blocks of ambient connections
-
-The ordinary quartic and fifth-power minimal modules force multiplicities
-at least three and four respectively in any normalized indicial bound
-on any ambient connection. The two witnesses use the actual scalar
-operators and their existing Frobenius series.
--/
-
-namespace BinomialPowerSums.GeometricObstruction
-
-open QuarticJet QuarticJet.Frobenius PrimeJet CompanionJets PeriodSubquotient
-open DifferentialBound RelativePeriodAlgebra PrincipalAnnihilator Polynomial
-open HarmonicPeriods DifferentialEquation
-open scoped Differential PowerSeries LaurentSeries RatFunc Polynomial
-noncomputable section
-attribute [local instance 2000] Ring.toIntAlgebra
-attribute [local instance] rationalParameter baseAlgebra logBaseAlgebra
-set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 600000
-local notation "QK" => RatFunc ℚ
-local instance : Differential L := ⟨laurentD⟩
-local instance : CharZero L := charZero_of_injective_algebraMap (algebraMap ℂ L).injective
-
-local notation "realization" => (@algebraMap (Polynomial L) (RatFunc L)
-  (inferInstance : CommSemiring (Polynomial L)) (inferInstance : Semiring (RatFunc L)) inferInstance)
-
-private theorem realization_C (a : L) : realization (C a) = coefficient a :=
-  RatFunc.algebraMap_C _
-
-private theorem realization_X : realization X = logarithm := RatFunc.algebraMap_X
-
-theorem realization_scalar (a : QK) :
-    realization (algebraMap QK L[X] a) = algebraMap QK LogField a := by
-  rw [Polynomial.algebraMap_apply,realization_C]
-  rfl
-
-theorem realization_derivative (p : L[X]) :
-    realization (Differential.implicitDeriv (C x⁻¹) p) = logDerivative (realization p) :=
-  (FormalLog.derivative_polynomial L x⁻¹ p).symm
-
-/-- The coefficientwise logarithmic derivative defines a connection before
-passing to the field of rational functions in the logarithm. -/
-def polynomialConnection : Connection QK L[X] where
-  deriv := (Differential.implicitDeriv (C x⁻¹)).toAddMonoidHom
-  leibniz a p := by
-    change Differential.implicitDeriv (C x⁻¹) (a • p) =
-      a′ • p + a • Differential.implicitDeriv (C x⁻¹) p
-    have ha : (algebraMap QK L a)′ = algebraMap QK L a′ := baseMap_derivative a
-    rw [Algebra.smul_def,Algebra.smul_def a′,Algebra.smul_def a,
-      Polynomial.algebraMap_apply,Polynomial.algebraMap_apply,Derivation.leibniz,
-      Differential.implicitDeriv_C,ha,smul_eq_mul,smul_eq_mul]
-    ring
-
-/-- A scalar logarithmic solution yields a polynomial-valued horizontal
-functional on the entire operator module. -/
-theorem scalar_log_solution {d : ℕ} {P : Fin (d+1) → QK} (p : L[X])
-    (hp : ∑ i, algebraMap QK LogField (P i) *
-      (logDerivative^[i.val]) (realization p) = 0) :
-    ∃ f, LogSolution (scalarOperatorConnection (differentialCoefficients P)) f ∧
-      f (Submodule.Quotient.mk (Finsupp.single 0 (1 : QK))) = p := by
-  let M := differentialCoefficients P
-  let D := polynomialConnection
-  let g := classJetMap D p
-  have hg : operatorConnection.Horizontal D g := fun R => (classJetMap_deriv D p R).symm
-  have hder (j : ℕ) : realization ((D.deriv^[j]) p) = (logDerivative^[j]) (realization p) := by
-    induction j with
-    | zero => rfl
-    | succ j ih =>
-      rw [Function.iterate_succ_apply',Function.iterate_succ_apply',← ih]
-      exact realization_derivative _
-  have hz : g M = 0 := by
-    apply RatFunc.algebraMap_injective L
-    change realization (g M) = realization 0
-    simpa only [g,M,classJetMap,differentialCoefficients,map_sum,
-      Finsupp.linearCombination_single,Algebra.smul_def,map_mul,realization_scalar,
-      hder,map_zero] using hp
-  have hk : (differentialRightProduct M).range ≤ LinearMap.ker g := by
-    change (classJetMap operatorConnection M).range ≤ _
-    rw [classJetMap_range]
-    apply Submodule.span_le.mpr
-    rintro _ ⟨n,rfl⟩
-    induction n with
-    | zero => exact hz
-    | succ n ih =>
-      change (operatorConnection.deriv^[n+1]) M ∈ LinearMap.ker g
-      rw [Function.iterate_succ_apply']
-      exact hg.ker_stable _ ih
-  refine ⟨(differentialRightProduct M).range.liftQ (M₂ := Polynomial L) (τ₁₂ := RingHom.id QK) g hk,?_,?_⟩
-  · intro y
-    obtain ⟨R,rfl⟩ := Submodule.Quotient.mk_surjective _ y
-    exact hg R
-  · rw [Submodule.liftQ_apply]
-    simp [g,classJetMap]
-
-variable {V : Type} [AddCommGroup V] [Module QK V] {D : Connection QK V} {b : ℕ}
-
-/-- Every ambient realization of the ordinary quartic minimal module
-forces a block of size at least three at exponent zero. -/
-theorem quartic_residue_lower_bound (h : ResidueBound D b)
-    (hsub : (scalarOperatorConnection (differentialCoefficients
-      QuarticJet.Frobenius.rationalOperator)).IsSubquotientOf D) : 3 ≤ b := by
-  let p : L[X] := C (emb f₀) * X^2 + C (emb logarithmicOne) * X + C (emb logarithmicZero)
-  have he : realization p = logarithmicSolution := by
-    simp only [p,map_add,map_mul,map_pow,realization_C,realization_X]
-    rfl
-  obtain ⟨f,hf,hev⟩ := scalar_log_solution
-    (P := QuarticJet.Frobenius.rationalOperator) p (by
-      rw [he,rationalOperator_action,logarithmicSolution_equation])
-  by_contra! hb
-  have hz := (h.subquotient hsub).coeff_eq_zero hf
-    (Submodule.Quotient.mk (Finsupp.single 0 (1 : QK))) 2 (by omega)
-  rw [hev] at hz
-  have hp : p.coeff 2 = emb f₀ := by simp [p,Polynomial.coeff_X_pow]
-  rw [hp,emb_f] at hz
-  exact f_ne hz
-
-/-- Every ambient realization of the ordinary fifth-power minimal module
-forces a block of size at least four at exponent zero. -/
-theorem fifth_residue_lower_bound (h : ResidueBound D b)
-    (hsub : (scalarOperatorConnection (differentialCoefficients
-      FifthFrobenius.rationalOperator)).IsSubquotientOf D) : 4 ≤ b := by
-  let u := fun i => emb (PowerSeries.map (Rat.castHom ℂ) (FifthFrobenius.solution i))
-  let p : L[X] := C (u 0) + C (u 1) * X + C (u 2) * X^2 + C (u 3) * X^3
-  have he : realization p = FifthFrobenius.logarithmicSolution := by
-    simp only [p,map_add,map_mul,map_pow,realization_C,realization_X]
-    rfl
-  obtain ⟨f,hf,hev⟩ := scalar_log_solution (P := FifthFrobenius.rationalOperator) p
-    (by rw [he]; exact FifthFrobenius.logarithmicSolution_equation)
-  by_contra! hb
-  have hz := (h.subquotient hsub).coeff_eq_zero hf
-    (Submodule.Quotient.mk (Finsupp.single 0 (1 : QK))) 3 (by omega)
-  rw [hev] at hz
-  have hp : p.coeff 3 = u 3 := by simp [p,Polynomial.coeff_X_pow]
-  rw [hp] at hz
-  apply FifthFrobenius.leading_ne_zero
-  apply PowerSeries.map_injective (Rat.castHom ℂ) (Rat.castHom ℂ).injective
-  apply emb_injective
-  rw [map_zero,map_zero]
-  exact hz
-
-end
-end BinomialPowerSums.GeometricObstruction
-
-
 -- SOURCE: BinomialPowerSums/GeometricObstructionSharp.lean
 
 /-! # Exact normalized residue bounds for the ordinary quartic and fifth power
@@ -3328,14 +3627,9 @@ private theorem quartic_equation
     incQ (1-12*X-64*X^2) • (euler D)^[3] v =
       z • (∑ i : Fin 3, incQ (![2+60*X,10+188*X,18+192*X] i) • (euler D)^[i.val] v) := by
   rw [← sub_eq_zero,← he]
-  simp only [Fin.sum_univ_three,Fin.sum_univ_four,QuarticJet.Frobenius.rationalOperator,
-    polynomialOperator,Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.cons_val_two,
-    Matrix.cons_val_three,Fin.val_zero,Fin.val_one,show (2 : Fin 3).val = 2 by rfl,
-    show (2 : Fin 4).val = 2 by rfl,show (3 : Fin 4).val = 3 by rfl,
-    map_one,map_mul,map_pow,map_ofNat,map_add,map_sub,map_neg,RatFunc.algebraMap_X,
-    Function.iterate_succ_apply',Function.iterate_zero_apply,euler,D.leibniz,
-    show Differential.deriv z = 1 from rationalParameter_X,one_smul]
-  trace_state
+  simp [Fin.sum_univ_succ,QuarticJet.Frobenius.rationalOperator,polynomialOperator,
+    map_ofNat,Function.iterate_succ_apply',euler,D.leibniz,
+    show Differential.deriv z = 1 from rationalParameter_X]
   module
 
 /-- A lattice realizing the least normalized origin bound of the
@@ -3362,9 +3656,8 @@ private theorem fifth_equation
       z • (∑ i : Fin 4, incQ (fifthTail i) • (euler D)^[i.val] v) := by
   rw [← sub_eq_zero,← he]
   simp [Fin.sum_univ_succ,FifthFrobenius.rationalOperator,FifthLocal.ordinaryPolynomials,
-    fifthLeading,fifthTail,Function.iterate_succ_apply',euler,D.leibniz,
+    fifthLeading,fifthTail,map_ofNat,Function.iterate_succ_apply',euler,D.leibniz,
     show Differential.deriv z = 1 from rationalParameter_X]
-  trace_state
   module
 
 /-- Exact least normalized origin bound of the ordinary fifth power. -/
@@ -3375,6 +3668,170 @@ theorem fifth_least_residue_bound :
   exact residueBound_of_equation (by decide : 0 < 4) (generator_cyclic _)
     fifthLeading (by norm_num [fifthLeading]) fifthTail
     (fifth_equation (generator_equation FifthFrobenius.rationalOperator))
+
+end
+end BinomialPowerSums.GeometricObstruction
+
+
+-- SOURCE: BinomialPowerSums/GeometricObstructionTransfer.lean
+
+/-! # Uniform transfer to every rational differential operator
+
+One finite Euler operator represents a given rational differential
+operator on every logarithmic Taylor input, after clearing the same
+denominators. Thus formal logarithmic solutions from the tensor chains
+give actual solutions on the cyclic operator quotient.
+-/
+
+namespace BinomialPowerSums.GeometricObstruction
+
+open QuarticJet QuarticJet.Frobenius PrimeJet PeriodSubquotient RelativePeriodAlgebra
+open DifferentialBound DifferentialEquation HarmonicPeriods Polynomial
+open SeedFactorialContinuation SeedJetEvaluation SeedPropagation
+open SeedBesselProductContinuation SeedSharp SeedRestoredTaylorContinuation
+open scoped Differential PowerSeries LaurentSeries RatFunc Polynomial
+noncomputable section
+attribute [local instance 2000] Ring.toIntAlgebra
+attribute [local instance] rationalParameter baseAlgebra logBaseAlgebra
+set_option backward.isDefEq.respectTransparency false
+set_option backward.isDefEq.respectTransparency.types false
+set_option maxHeartbeats 800000
+local notation "QK" => RatFunc ℚ
+local notation "z" => (RatFunc.X : QK)
+local notation "incQ" => (algebraMap ℚ[X] QK)
+local notation "D" => polynomialConnection
+local instance : Differential L := ⟨laurentD⟩
+local instance : CharZero L := charZero_of_injective_algebraMap (algebraMap ℂ L).injective
+
+
+variable {d m : ℕ}
+
+private theorem as_row (P q : ℚ[X]) (hd : P.natDegree < d+1) (f : LogSeries ℚ) :
+    act P (eulerAction q f) = ∑ i : Fin (d+1),
+      SeedFactorialContinuation.shift i.val (eulerAction (C (P.coeff i.val)*q) f) := by
+  have he : P = ∑ i : Fin (d+1), C (P.coeff i.val)*X^i.val :=
+    (P.as_sum_range_C_mul_X_pow' hd).trans
+      (Fin.sum_univ_eq_sum_range (fun i => C (P.coeff i)*X^i) _).symm
+  conv_lhs => rw [he]
+  rw [map_sum,LinearMap.sum_apply]
+  apply Finset.sum_congr rfl
+  intro i _
+  rw [map_mul,Module.End.mul_apply,act_C,act_X_pow]
+  funext n
+  by_cases hi : i.val ≤ n <;> simp [SeedFactorialContinuation.shift,hi,eulerAction]
+
+private theorem euler_form (P q : Fin (m+1) → ℚ[X]) :
+    ∃ (d : ℕ) (Q : Fin (d+1) → ℚ[X]), ∀ f : LogSeries ℚ,
+      applyOperator Q f = ∑ i, act (P i) (eulerAction (q i) f) := by
+  let d := Finset.univ.sup fun i => (P i).natDegree
+  refine ⟨d,fun j => ∑ i, C ((P i).coeff j.val)*q i,fun f => ?_⟩
+  rw [as_sum]
+  simp only [row_sum,shift_sum]
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun i _ => Eq.symm (as_row (P i) (q i) ?_ f)
+  exact Nat.lt_succ_of_le (Finset.le_sup (f := fun i => (P i).natDegree) (Finset.mem_univ i))
+
+/-- Clear the denominators and derivative poles uniformly on all
+logarithmic Taylor solutions of one scalar differential operator. -/
+theorem logarithmic_transfer (R : Fin (m+1) → QK) :
+    ∃ (d : ℕ) (Q : Fin (d+1) → ℚ[X]),
+    ∀ (p : L[X]) (f : LogSeries ℚ), Expansion p f →
+      ((∑ i, R i • (polynomialConnection.deriv^[i.val]) p) = 0 ↔ applyOperator Q f = 0) := by
+  obtain ⟨A,P,hA,hP,_⟩ := exists_polynomial_operator R
+  obtain ⟨d,Q,hQ⟩ := euler_form (fun i => P i * X^(m-i.val))
+    (fun i => descPochhammer ℚ i.val)
+  refine ⟨d,Q,fun p f h => ?_⟩
+  have hn : incQ A * z^m ≠ 0 := mul_ne_zero
+    ((map_ne_zero_iff _ (RatFunc.algebraMap_injective ℚ)).mpr hA) (pow_ne_zero _ RatFunc.X_ne_zero)
+  rw [← smul_eq_zero_iff_right hn,Finset.smul_sum,hQ]
+  apply Expansion.zero_iff
+  refine Expansion.sum _ fun i => ?_
+  have he := (h.falling i.val).polynomial (P i * X^(m-i.val))
+  rw [map_mul,map_pow,RatFunc.algebraMap_X,hP,smul_smul,
+    mul_assoc _ (z^(m-i.val)),← pow_add,Nat.sub_add_cancel (by omega : i.val ≤ m)] at he
+  rw [smul_smul,mul_right_comm]
+  exact he
+
+private theorem constant_solution {R : Fin (m+1) → QK} {u : ℕ → ℚ}
+    (h : RationalOperatorAnnihilates R (PowerSeries.mk u)) :
+    ∃ p : L[X], Expansion p (constantSeries u) ∧ (∑ i, R i • (polynomialConnection.deriv^[i.val]) p) = 0 := by
+  let g := PowerSeries.map (Rat.castHom ℂ) (PowerSeries.mk u)
+  let p : L[X] := C (emb g)
+  refine ⟨p,?_,?_⟩
+  · intro n i
+    by_cases hi : i = 0
+    · subst i
+      rw [show p.coeff 0 = (g:L) from (by simp [p] : p.coeff 0 = emb g),PowerSeries.coeff_coe]
+      by_cases hn : n < 0
+      · simp [hn]
+      · simp [g,constantSeries_apply,hn,show n.natAbs = n.toNat by omega]
+    · simp [p,constantSeries_apply,coeff_C,hi]
+  · have hd (j : ℕ) : (polynomialConnection.deriv^[j]) p = C (emb ((PowerSeries.derivative ℂ)^[j] g)) := by
+      induction j with
+      | zero => rfl
+      | succ j ih =>
+        rw [Function.iterate_succ_apply',ih,Function.iterate_succ_apply']
+        change Differential.implicitDeriv (C x⁻¹) (C _) = _
+        rw [Differential.implicitDeriv_C]
+        exact congrArg C (deriv_emb _)
+    have hc := operatorValue_complex (R := R) (f := PowerSeries.mk u) (z := 0)
+      (by rw [map_zero]; exact h)
+    rw [map_zero,map_zero] at hc
+    simp only [hd,Algebra.smul_def,Polynomial.algebraMap_apply,← map_mul,← map_sum]
+    exact (congrArg C hc).trans (map_zero C)
+
+local notation "realization" => (@algebraMap (Polynomial L) (RatFunc L)
+  (inferInstance : CommSemiring (Polynomial L)) (inferInstance : Semiring (RatFunc L)) inferInstance)
+
+variable {V : Type} [AddCommGroup V] [Module QK V] {E : Connection QK V} {b : ℕ}
+
+theorem residue_bound_transfer (h : ResidueBound E b) {R : Fin (m+1) → QK}
+    (hsub : (scalarOperatorConnection (differentialCoefficients R)).IsSubquotientOf E)
+    (p : L[X]) (hp : (∑ i, R i • (polynomialConnection.deriv^[i.val]) p) = 0) (i : ℕ) (hi : b ≤ i) :
+    p.coeff i = 0 := by
+  have hd (j : ℕ) : realization ((polynomialConnection.deriv^[j]) p) =
+      (QuarticJet.Frobenius.logDerivative^[j]) (realization p) := by
+    induction j with
+    | zero => rfl
+    | succ j ih =>
+      rw [Function.iterate_succ_apply',Function.iterate_succ_apply',← ih]
+      exact realization_derivative _
+  have hv := congrArg realization hp
+  simp only [map_sum,Algebra.smul_def,map_mul,realization_scalar,hd,map_zero] at hv
+  obtain ⟨f,hf,he⟩ := scalar_log_solution (P := R) p hv
+  rw [← he]
+  exact (h.subquotient hsub).coeff_eq_zero hf _ i hi
+
+/-- Every ordinary seed, in any exponent at least two, forces
+a normalized zero-exponent block of size at least r−1 on each
+ambient connection containing its scalar equation as a subquotient. -/
+theorem ordinary_residue_lower_bound {r : ℕ} (hr : 2 ≤ r) (h : ResidueBound E b)
+    {R : Fin (m+1) → QK} (hR : RationalOperatorAnnihilates R (primary r))
+    (hsub : (scalarOperatorConnection (differentialCoefficients R)).IsSubquotientOf E) :
+    r-1 ≤ b := by
+  obtain ⟨s,rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : r ≠ 0)
+  obtain ⟨p,hp,he⟩ := constant_solution (u := fun n => (ordinary (s+1) n : ℚ)) hR
+  obtain ⟨d,Q,hQ⟩ := logarithmic_transfer R
+  have h0 := (hQ _ _ hp).mp he
+  rw [ordinary_input] at h0
+  obtain ⟨f,c,hc,hf,hc0,hs⟩ := longest_solution (by omega : 0 < s) (by norm_num) h0
+  have hdeg (n : ℕ) : f n = 0 ∨ (f n).natDegree < s := by
+    rw [← iterate_derivative_zero_iff,← iterate_logDerivative_apply,hs]
+    rfl
+  obtain ⟨q,hq⟩ := Expansion.exists_of_bound (f := f) (k := s) (fun n i hi => by
+    rcases hdeg n with hn|hn
+    · rw [hn,coeff_zero]
+    · exact coeff_eq_zero_of_natDegree_lt (by omega))
+  have heq := residue_bound_transfer h hsub q ((hQ _ _ hq).mpr hf)
+  by_contra! hlt
+  have hz : derivative^[s-1] (f 0) = 0 := by
+    ext i
+    have hv := hq.nat 0 (i+(s-1))
+    rw [heq _ (by omega),HahnSeries.coeff_zero] at hv
+    have hv' : (f 0).coeff (i+(s-1)) = 0 := by exact_mod_cast hv.symm
+    rw [coeff_iterate_derivative,hv',coeff_zero,smul_zero]
+  rw [← iterate_logDerivative_apply,hc0,← ordinary_input,Pi.smul_apply,constantSeries_apply] at hz
+  exact hc ((smul_eq_zero.mp hz).resolve_right (by simp [ordinary]))
 
 end
 end BinomialPowerSums.GeometricObstruction

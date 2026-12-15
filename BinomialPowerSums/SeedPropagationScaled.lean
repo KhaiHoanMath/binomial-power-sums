@@ -17,6 +17,9 @@ open scoped LaurentSeries RatFunc HahnSeries PowerSeries
 noncomputable section
 attribute [local instance 2000] Ring.toIntAlgebra
 
+set_option backward.isDefEq.respectTransparency false
+set_option maxHeartbeats 1500000
+
 local notation "F" => RatFunc ℚ
 local notation "L" => LaurentSeries ℚ
 
@@ -102,9 +105,11 @@ theorem scaled_value (u : ℕ → ℚ) {m : ℕ} (R : Fin (m+1) → F) :
     (mul_ne_zero (pow_ne_zero _ X_ne_zero) hD), d, Q, ?_⟩
   have hp (p : ℚ[X]) : HahnSeries.ofPowerSeries ℤ ℚ (p : Series) = ψ (φ p) :=
     RatFunc.coe_coe p
+  rw [← hQ, map_sum, map_sum]
+  have hs (z : F) (v : L) : z • v = ψ z * v := Algebra.smul_def z v
+  simp only [hs, Finset.mul_sum]
   refine sum_congr rfl fun i _ => ?_
-  rw [hT, ← Polynomial.coe_X, ← Polynomial.coe_pow, map_mul, map_mul, hp, hp,
-    smul_smul, Algebra.smul_def]
+  rw [hT, ← Polynomial.coe_X, ← Polynomial.coe_pow, map_mul, map_mul, hp, hp]
   simp only [φ, ψ, hP, map_mul, mul_assoc]
   rfl
 
@@ -120,8 +125,8 @@ theorem scaled_vector {m : ℕ} {u : ℕ → ℚ}
   let R : Fin (m+1) → F := Fin.snoc (α := fun _ => F) a 0
   have he : ∑ i, R i • laurentJet (PowerSeries.mk u) i.val = x.val := by
     rw [Fin.sum_univ_castSucc]
-    simpa only [R, Fin.snoc_castSucc, Fin.snoc_last, zero_smul, add_zero,
-      Fin.val_castSucc] using ha
+    have hz (v : L) : (0 : F) • v = 0 := zero_smul _ _
+    simpa only [R, Fin.snoc_castSucc, Fin.snoc_last, hz, add_zero, Fin.val_castSucc] using ha
   simpa only [he] using scaled_value u R
 
 end

@@ -13,6 +13,8 @@ import BinomialPowerSums.SeedBesselProductContinuation
 import Mathlib.Algebra.Polynomial.Roots
 import BinomialPowerSums.SeedAlternatingTaylorContinuation
 import BinomialPowerSums.SeedScalarTaylorContinuation
+import Mathlib.Data.Complex.Basic
+import Mathlib.Data.Matrix.Block
 import BinomialPowerSums.RationalDifferentialOrder
 import BinomialPowerSums.MinimalDerivativeBasis
 import BinomialPowerSums.MinimalOperatorQuotient
@@ -2394,6 +2396,331 @@ end
 end BinomialPowerSums.SeedJetCommon
 
 
+-- SOURCE: BinomialPowerSums/SeedPropagationRealification.lean
+
+/-!
+# Realification of a complex relation space
+
+For a connection with real matrices, a complex polynomial row is the
+sum of two real rows with coefficients 1 and i. Pull a stable complex
+submodule back to this doubled real system. This retains both grading
+and normality, including for relations with genuinely complex entries.
+-/
+
+namespace BinomialPowerSums.SeedPropagation.Realification
+
+open Matrix Polynomial Finset
+noncomputable section
+
+variable {ι : Type*}
+
+def dup (A : Matrix ι ι ℝ) : Matrix (ι × Bool) (ι × Bool) ℝ :=
+  blockDiagonal fun _ => A
+
+def ofR : ℝ[X] →+* ℂ[X] := Polynomial.mapRingHom Complex.ofRealHom
+
+theorem ofR_C (a : ℝ) : ofR (C a) = C (a : ℂ) := by simp [ofR]
+
+theorem ofR_X : ofR X = X := by simp [ofR]
+
+def join : (ι × Bool → ℝ[X]) →+ (ι → ℂ[X]) where
+  toFun p i := ofR (p (i,true)) + C Complex.I * ofR (p (i,false))
+  map_zero' := by ext1; simp
+  map_add' p q := by ext1; simp; ring
+
+theorem join_apply (p : ι × Bool → ℝ[X]) (i : ι) :
+    join p i = ofR (p (i,true)) + C Complex.I * ofR (p (i,false)) := rfl
+
+theorem join_smul (a : ℝ[X]) (p : ι × Bool → ℝ[X]) :
+    join (a • p) = ofR a • join p := by
+  funext i
+  simp only [join_apply, Pi.smul_apply, smul_eq_mul, map_mul]
+  ring
+
+def pre (N : Submodule ℂ[X] (ι → ℂ[X])) : Submodule ℝ[X] (ι × Bool → ℝ[X]) where
+  carrier := {p | join p ∈ N}
+  zero_mem' := by simpa only [Set.mem_ofPred_eq, map_zero] using N.zero_mem
+  add_mem' {p q} hp hq := by
+    change join (p+q) ∈ N
+    rw [map_add]
+    exact N.add_mem hp hq
+  smul_mem' a p hp := by
+    change join (a • p) ∈ N
+    rw [join_smul]
+    exact N.smul_mem _ hp
+
+variable {A B : Matrix ι ι ℝ} {g : ι → ℕ} {r : ℕ}
+
+theorem grading (hg : Grading g r A B) :
+    Grading (fun i => g i.1) r (dup A) (dup B) := by
+  refine ⟨hg.order, fun i j hij => hg.raise i.1 j.1 ?_, fun i j hij => hg.wrap i.1 j.1 ?_⟩
+  · exact fun h => hij (by simp [dup, blockDiagonal_apply, h])
+  · exact fun h => hij (by simp [dup, blockDiagonal_apply, h])
+
+variable [Fintype ι]
+
+theorem normal (h : (A+B) * (A+B)ᵀ = (A+B)ᵀ * (A+B)) :
+    (dup A + dup B) * (dup A + dup B)ᵀ = (dup A + dup B)ᵀ * (dup A + dup B) := by
+  have he : dup A + dup B = dup (A+B) := (blockDiagonal_add _ _).symm
+  rw [he]
+  simp only [dup, blockDiagonal_transpose, ← blockDiagonal_mul, h]
+
+theorem dup_mulVec (A : Matrix ι ι ℝ) (c : ι × Bool → ℝ) (i : ι) (b : Bool) :
+    (dup A *ᵥ c) (i,b) = (A *ᵥ fun j => c (j,b)) i := by
+  cases b <;> simp [dup, mulVec, dotProduct, Fintype.sum_prod_type, blockDiagonal_apply']
+
+theorem dup_connection (p : ι × Bool → ℝ[X]) (i : ι) (b : Bool) :
+    connection (dup A) (dup B) p (i,b) = connection A B (fun j => p (j,b)) i := by
+  cases b <;> simp [dup, connection, Fintype.sum_prod_type, blockDiagonal_apply']
+
+theorem join_connection (p : ι × Bool → ℝ[X]) :
+    join (connection (dup A) (dup B) p) =
+      connection (A.map Complex.ofRealHom) (B.map Complex.ofRealHom) (join p) := by
+  have hd (q : ℝ[X]) : ofR (derivative q) = derivative (ofR q) :=
+    (Polynomial.derivative_map _ _).symm
+  funext i
+  rw [join_apply, dup_connection, dup_connection]
+  simp only [connection, join_apply, map_add, map_sum, map_mul, ofR_C, ofR_X, hd,
+    derivative_mul, derivative_C, Matrix.map_apply, Complex.ofRealHom_eq_coe]
+  rw [mul_add (C Complex.I), Finset.mul_sum, ← add_assoc,
+    add_right_comm _ (∑ _, _), add_assoc, ← sum_add_distrib]
+  congr 1
+  · ring
+  · exact sum_congr rfl fun j _ => by ring
+
+theorem stable {N : Submodule ℂ[X] (ι → ℂ[X])}
+    (h : Stable (A.map Complex.ofRealHom) (B.map Complex.ofRealHom) N) :
+    Stable (dup A) (dup B) (pre N) := by
+  refine ⟨fun p hp => h.saturated _ ?_, fun p hp => ?_⟩
+  · change join (X • p) ∈ N at hp
+    rwa [join_smul, ofR_X] at hp
+  · change join (connection (dup A) (dup B) p) ∈ N
+    rw [join_connection]
+    exact h.closed _ hp
+
+end
+end BinomialPowerSums.SeedPropagation.Realification
+
+
+-- SOURCE: BinomialPowerSums/SeedPropagationComplexRows.lean
+
+/-!
+# Complex cyclic rows in the doubled real system
+
+Lift each constant multiple of a jet row to the real visible subspace
+and then assemble the polynomial operator there. Its intersection with
+the pulled-back relation space is zero.
+-/
+
+namespace BinomialPowerSums.SeedPropagation.Realification
+
+open Matrix Polynomial Finset
+noncomputable section
+
+variable {ι : Type*} [Fintype ι] {A B : Matrix ι ι ℝ}
+  {N : Submodule ℂ[X] (ι → ℂ[X])} {g : ι → ℕ} {r : ℕ}
+
+theorem connection_C_smul (M T : Matrix ι ι ℂ) (a : ℂ) (p : ι → ℂ[X]) :
+    connection M T (C a • p) = C a • connection M T p := by
+  funext i
+  simp only [Pi.smul_apply, smul_eq_mul, connection, derivative_mul, derivative_C]
+  rw [mul_add (C a), Finset.mul_sum]
+  congr 1
+  · ring
+  · exact sum_congr rfl fun j _ => by ring
+
+variable [DecidableEq ι]
+
+theorem operatorRow_zero
+    (h : Stable (A.map Complex.ofRealHom) (B.map Complex.ofRealHom) N)
+    (hg : Grading g r A B) (hn : (A+B) * (A+B)ᵀ = (A+B)ᵀ * (A+B))
+    (i : ι) (hi : ∀ b : Bool, ∀ c : ι × Bool → ℝ, (fun j => C (c j)) ∈ pre N → c (i,b) = 0)
+    {d : ℕ} (Q : Fin (d+1) → ℂ[X])
+    (hp : operatorRow (A.map Complex.ofRealHom) (B.map Complex.ofRealHom) i Q ∈ N) :
+    operatorRow (A.map Complex.ofRealHom) (B.map Complex.ofRealHom) i Q = 0 := by
+  let U := visible (fun j => g j.1) (pre N)
+  let V := coefficientModule U
+  let D := connection (A.map Complex.ofRealHom) (B.map Complex.ofRealHom)
+  have he (b : Bool) : Pi.single (i,b) (1 : ℝ[X]) ∈ V := by
+    intro n
+    have hcoeff : (fun j => ((Pi.single (i,b) 1 : ι × Bool → ℝ[X]) j).coeff n) =
+        (1 : ℝ[X]).coeff n • Pi.single (i,b) (1 : ℝ) := by
+      funext j
+      by_cases hj : j = (i,b)
+      · simp [hj]
+      · simp [hj]
+    rw [hcoeff]
+    exact U.smul_mem _ (visible_single _ (hi b))
+  have hv (a : ℂ) (k : ℕ) : ∃ v ∈ V, join v = C a • D^[k] (Pi.single i 1) := by
+    induction k with
+    | zero =>
+      refine ⟨_, V.add_mem (V.smul_mem (C a.re) (he true)) (V.smul_mem (C a.im) (he false)), ?_⟩
+      funext j
+      by_cases hj : j = i
+      · subst j
+        have ha : C (a.re : ℂ) + C (a.im : ℂ) * C Complex.I = C a := by
+          rw [← map_mul, ← map_add, Complex.re_add_im]
+        simp [join_apply, ofR_C, mul_comm (C Complex.I), ha]
+      · simp [join_apply, hj]
+    | succ k ih =>
+      obtain ⟨v, hv, hv'⟩ := ih
+      refine ⟨_, connection_mem ((stable h).visible_shifts (grading hg) (normal hn)) hv, ?_⟩
+      rw [join_connection, hv', connection_C_smul, Function.iterate_succ_apply']
+  choose v hv hv' using hv
+  let w := ∑ j : Fin (d+1), (X ^ j.val : ℝ[X]) •
+    ∑ k ∈ (Q j).support, v ((Q j).coeff k) k
+  have hw : w ∈ V := V.sum_mem fun j _ => V.smul_mem _ (V.sum_mem fun k _ => hv _ k)
+  have hrow : join w = operatorRow (A.map Complex.ofRealHom) (B.map Complex.ofRealHom) i Q := by
+    simp only [w, map_sum, join_smul, map_pow, ofR_X, hv', D, operatorRow, Polynomial.sum_def]
+  have hw' : w ∈ pre N := by
+    change join w ∈ N
+    rwa [hrow]
+  have hz : w = 0 := by
+    funext j
+    ext n
+    rw [Pi.zero_apply, coeff_zero]
+    exact congrFun (visible_disjoint (hw n) ((stable h).coefficient
+      (grading hg) (normal hn) _ hw' n)) j
+  rw [← hrow, hz, map_zero]
+
+end
+end BinomialPowerSums.SeedPropagation.Realification
+
+
+-- SOURCE: BinomialPowerSums/SeedPropagationComplex.lean
+
+/-!
+# Propagation from any nonzero scalar solution over the complex numbers
+
+Realifying the entire polynomial relation space permits arbitrary complex
+coefficients in both the operator and the two solution columns. The same
+two wrap steps detect the two real coordinates at the origin.
+-/
+
+namespace BinomialPowerSums.SeedPropagation.Pair
+
+open Matrix Polynomial Finset SeedFactorialContinuation SeedJetEvaluation
+open Realification (dup pre dup_mulVec join_apply ofR_C)
+noncomputable section
+
+variable {s : ℕ} {η : ℝ} {H : Index s → LogSeries ℂ}
+
+theorem complex_detect (hs : 0 < s) (hη : η * η = 1)
+    (h : Stable ((raise s η).map Complex.ofRealHom) ((wrap s η).map Complex.ofRealHom)
+      (relations H)) (h₀ : H (0,0) ≠ 0)
+    (b : Bool) (c : Index s × Bool → ℝ) (hc : (fun i => C (c i)) ∈ pre (relations H)) :
+    c ((0,0),b) = 0 := by
+  have hrel := (Realification.stable h).constant_shifts (Realification.grading (grading hs η))
+    (Realification.normal (normal s η hη))
+  let A := dup (raise s η)
+  let B := dup (wrap s η)
+  have ha (n : ℕ) : (fun i => C ((A.mulVec^[n] c) i)) ∈ pre (relations H) := by
+    induction n with
+    | zero => exact hc
+    | succ n ih =>
+      rw [Function.iterate_succ_apply']
+      exact (hrel _ ih).1
+  have hei (n : ℕ) (t : Bool) : (fun i => (A.mulVec^[n] c) (i,t)) =
+      (raise s η).mulVec^[n] (fun i => c (i,t)) := by
+    induction n with
+    | zero => rfl
+    | succ n ih =>
+      funext i
+      rw [Function.iterate_succ_apply', Function.iterate_succ_apply', ← ih]
+      exact dup_mulVec _ _ _ _
+  let v := A.mulVec^[2*s] c
+  let u (t : Bool) := 2 * η * v ((Fin.last s,Fin.last s),t)
+  have he (i : Index s) (t : Bool) :
+      (B *ᵥ (B *ᵥ v)) (i,t) = (Pi.single (0,0) (u t) : Index s → ℝ) i := by
+    simp only [B, dup_mulVec, wrap_twice hs, u]
+  have hw := (hrel _ (hrel _ (ha (2*s))).2).2
+  have hval : ((u true : ℂ) + Complex.I * (u false : ℂ)) • H (0,0) = 0 := by
+    change (∑ i, act (Realification.join (fun j => C ((B *ᵥ (B *ᵥ v)) j)) i) (H i)) = 0 at hw
+    rw [Finset.sum_eq_single (0,0)] at hw
+    · simpa only [join_apply, he, Pi.single_eq_same, ofR_C, ← map_mul, ← map_add, act_C] using hw
+    · intro i _ hi
+      simp [join_apply, he, Pi.single_eq_of_ne hi]
+    · simp
+  have hu := (smul_eq_zero.mp hval).resolve_right h₀
+  have huz : u b = 0 := by
+    cases b
+    · simpa using congrArg Complex.im hu
+    · simpa using congrArg Complex.re hu
+  obtain ⟨m, hm, hm'⟩ := raise_paths η (fun i => c (i,b)) (2*s) (Fin.last s) (Fin.last s)
+    (by rw [Fin.val_last, two_mul])
+  have hv : v ((Fin.last s,Fin.last s),b) = (m : ℝ) * c ((0,0),b) :=
+    (congrFun (hei (2*s) b) _).trans hm'
+  have hη' : η ≠ 0 := by intro hz; simp [hz] at hη
+  unfold u at huz
+  rw [hv] at huz
+  exact (mul_eq_zero.mp ((mul_eq_zero.mp huz).resolve_left
+    (mul_ne_zero two_ne_zero hη'))).resolve_left (Nat.cast_ne_zero.mpr hm.ne')
+
+theorem complex_propagate {d : ℕ} {ε : ℂ} {G : Index s → LogSeries ℂ}
+    (hs : 0 < s) (hε : ε*ε=1) (h : Horizontal (raise s ε) (wrap s ε) H)
+    (h₀ : H (0,0) ≠ 0) (Q : Fin (d+1) → ℂ[X]) (hp : applyOperator Q (H (0,0)) = 0)
+    (hG : Horizontal (raise s ε) (wrap s ε) G) : applyOperator Q (G (0,0)) = 0 := by
+  obtain ⟨a, ha, he⟩ : ∃ a : ℝ, a*a=1 ∧ (a : ℂ) = ε := by
+    rcases mul_self_eq_one_iff.mp hε with hh | hh
+    · exact ⟨1, by simp, by simp [hh]⟩
+    · exact ⟨-1, by simp, by simp [hh]⟩
+  have hA : (raise s a).map Complex.ofRealHom = raise s ε := by
+    ext ⟨i,j⟩ k
+    simp only [Matrix.map_apply, raise_apply]
+    split_ifs <;> simp
+  have hB : (wrap s a).map Complex.ofRealHom = wrap s ε := by
+    ext ⟨i,j⟩ k
+    simp only [Matrix.map_apply, wrap_apply]
+    split_ifs <;> simp [he]
+  have hr := h.stable
+  rw [← hA, ← hB] at hr
+  have hz := Realification.operatorRow_zero hr (grading hs a) (normal s a ha)
+    (0,0) (complex_detect hs ha hr h₀) Q
+  rw [hA, hB] at hz
+  rw [← hG.operator, hz ((h.operator _ _).trans hp), map_zero]
+
+end
+end BinomialPowerSums.SeedPropagation.Pair
+
+
+-- SOURCE: BinomialPowerSums/SeedJetComplex.lean
+
+/-!
+# Complex Euler operators on the full restored solution spaces
+
+The alternating assertion uses the variable x after z = -x².
+-/
+
+namespace BinomialPowerSums.SeedJetCommon
+
+open SeedPropagation SeedScalarProductRankContinuation
+noncomputable section
+
+theorem complex_transfers {s : ℕ} (hs : 0 < s) (ε : ℂ) (hε : ε * ε = 1) :
+    Transfers s ε := by
+  intro d H G h hh Q hp hG
+  exact Pair.complex_propagate hs hε h hh Q hp hG
+
+theorem complex_ordinary (r : ℕ) (hr : 2 ≤ r) :
+    CommonEquations (seed r (1 : ℂ)) (restoredProductSpace r) ∧
+      NoFactorization (seed r (1 : ℂ)) ((r+1)^2/8) := by
+  obtain ⟨s,rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : r ≠ 0)
+  have hs : 0 < s := by omega
+  have ht : Transfers s (1 : ℂ) := complex_transfers hs (1 : ℂ) (by simp)
+  exact ⟨ordinary_common hs ht,ordinary_noFactorization hs ht⟩
+
+theorem complex_alternating (r : ℕ) (hr : 2 ≤ r) :
+    CommonEquations (seed r (-1 : ℂ)) (restoredAlternatingProductSpace r) ∧
+      NoFactorization (seed r (-1 : ℂ)) (r^2/4) := by
+  obtain ⟨s,rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : r ≠ 0)
+  have hs : 0 < s := by omega
+  have ht : Transfers s (-1 : ℂ) := complex_transfers hs (-1 : ℂ) (by simp)
+  exact ⟨alternating_common hs ht,alternating_noFactorization hs ht⟩
+
+end
+end BinomialPowerSums.SeedJetCommon
+
+
 -- SOURCE: BinomialPowerSums/SeedJetOrdered.lean
 
 /-!
@@ -2424,7 +2751,7 @@ theorem ordered_ordinary (r : ℕ) (hr : 2 ≤ r) :
       NoFactorization (seed r (1 : K)) ((r+1)^2/8) := by
   obtain ⟨s,rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : r ≠ 0)
   have hs : 0 < s := by omega
-  have ht := ordered_transfers hs (1 : K) (by simp)
+  have ht : Transfers s (1 : K) := ordered_transfers hs (1 : K) (by simp)
   exact ⟨ordinary_common hs ht,ordinary_noFactorization hs ht⟩
 
 theorem ordered_alternating (r : ℕ) (hr : 2 ≤ r) :
@@ -2432,7 +2759,7 @@ theorem ordered_alternating (r : ℕ) (hr : 2 ≤ r) :
       NoFactorization (seed r (-1 : K)) (r^2/4) := by
   obtain ⟨s,rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : r ≠ 0)
   have hs : 0 < s := by omega
-  have ht := ordered_transfers hs (-1 : K) (by simp)
+  have ht : Transfers s (-1 : K) := ordered_transfers hs (-1 : K) (by simp)
   exact ⟨alternating_common hs ht,alternating_noFactorization hs ht⟩
 
 end
@@ -2705,6 +3032,9 @@ open scoped LaurentSeries RatFunc HahnSeries PowerSeries
 noncomputable section
 attribute [local instance 2000] Ring.toIntAlgebra
 
+set_option backward.isDefEq.respectTransparency false
+set_option maxHeartbeats 1500000
+
 local notation "F" => RatFunc ℚ
 local notation "L" => LaurentSeries ℚ
 
@@ -2790,9 +3120,11 @@ theorem scaled_value (u : ℕ → ℚ) {m : ℕ} (R : Fin (m+1) → F) :
     (mul_ne_zero (pow_ne_zero _ X_ne_zero) hD), d, Q, ?_⟩
   have hp (p : ℚ[X]) : HahnSeries.ofPowerSeries ℤ ℚ (p : Series) = ψ (φ p) :=
     RatFunc.coe_coe p
+  rw [← hQ, map_sum, map_sum]
+  have hs (z : F) (v : L) : z • v = ψ z * v := Algebra.smul_def z v
+  simp only [hs, Finset.mul_sum]
   refine sum_congr rfl fun i _ => ?_
-  rw [hT, ← Polynomial.coe_X, ← Polynomial.coe_pow, map_mul, map_mul, hp, hp,
-    smul_smul, Algebra.smul_def]
+  rw [hT, ← Polynomial.coe_X, ← Polynomial.coe_pow, map_mul, map_mul, hp, hp]
   simp only [φ, ψ, hP, map_mul, mul_assoc]
   rfl
 
@@ -2808,8 +3140,8 @@ theorem scaled_vector {m : ℕ} {u : ℕ → ℚ}
   let R : Fin (m+1) → F := Fin.snoc (α := fun _ => F) a 0
   have he : ∑ i, R i • laurentJet (PowerSeries.mk u) i.val = x.val := by
     rw [Fin.sum_univ_castSucc]
-    simpa only [R, Fin.snoc_castSucc, Fin.snoc_last, zero_smul, add_zero,
-      Fin.val_castSucc] using ha
+    have hz (v : L) : (0 : F) • v = 0 := zero_smul _ _
+    simpa only [R, Fin.snoc_castSucc, Fin.snoc_last, hz, add_zero, Fin.val_castSucc] using ha
   simpa only [he] using scaled_value u R
 
 end
@@ -2838,7 +3170,7 @@ attribute [local instance 2000] Ring.toIntAlgebra
 attribute [local instance] rationalParameter
 
 set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 1000000
+set_option maxHeartbeats 3600000
 
 local notation "F" => RatFunc ℚ
 local notation "L" => LaurentSeries ℚ
@@ -2937,7 +3269,7 @@ changing the coefficient field. -/
 theorem simple_of_equiv {V W : Type*} [AddCommGroup V] [Module F V]
     [AddCommGroup W] [Module F W] {D : Connection F V} {E : Connection F W}
     (e : V ≃ₗ[F] W) (he : D.Horizontal E e.toLinearMap) (h : E.Simple) : D.Simple := by
-  haveI := h.1
+  have := h.1
   refine ⟨e.surjective.nontrivial, ?_⟩
   intro S hS
   have ht : E.Stable (S.map e.toLinearMap) := by
@@ -2949,7 +3281,8 @@ theorem simple_of_equiv {V W : Type*} [AddCommGroup V] [Module F V]
     intro x hx
     have h0 : e.toLinearMap x ∈ S.map e.toLinearMap := ⟨x,hx,rfl⟩
     rw [hb, Submodule.mem_bot] at h0
-    exact Submodule.mem_bot.mpr (e.injective (h0.trans (map_zero e).symm))
+    rw [Submodule.mem_bot]
+    exact e.injective (h0.trans (map_zero e).symm)
   · right
     apply top_unique
     intro x _

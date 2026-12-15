@@ -55,14 +55,9 @@ private theorem quartic_equation
     incQ (1-12*X-64*X^2) • (euler D)^[3] v =
       z • (∑ i : Fin 3, incQ (![2+60*X,10+188*X,18+192*X] i) • (euler D)^[i.val] v) := by
   rw [← sub_eq_zero,← he]
-  simp only [Fin.sum_univ_three,Fin.sum_univ_four,QuarticJet.Frobenius.rationalOperator,
-    polynomialOperator,Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.cons_val_two,
-    Matrix.cons_val_three,Fin.val_zero,Fin.val_one,show (2 : Fin 3).val = 2 by rfl,
-    show (2 : Fin 4).val = 2 by rfl,show (3 : Fin 4).val = 3 by rfl,
-    map_one,map_mul,map_pow,map_ofNat,map_add,map_sub,map_neg,RatFunc.algebraMap_X,
-    Function.iterate_succ_apply',Function.iterate_zero_apply,euler,D.leibniz,
-    show Differential.deriv z = 1 from rationalParameter_X,one_smul]
-  trace_state
+  simp [Fin.sum_univ_succ,QuarticJet.Frobenius.rationalOperator,polynomialOperator,
+    map_ofNat,Function.iterate_succ_apply',euler,D.leibniz,
+    show Differential.deriv z = 1 from rationalParameter_X]
   module
 
 /-- A lattice realizing the least normalized origin bound of the
@@ -89,9 +84,8 @@ private theorem fifth_equation
       z • (∑ i : Fin 4, incQ (fifthTail i) • (euler D)^[i.val] v) := by
   rw [← sub_eq_zero,← he]
   simp [Fin.sum_univ_succ,FifthFrobenius.rationalOperator,FifthLocal.ordinaryPolynomials,
-    fifthLeading,fifthTail,Function.iterate_succ_apply',euler,D.leibniz,
+    fifthLeading,fifthTail,map_ofNat,Function.iterate_succ_apply',euler,D.leibniz,
     show Differential.deriv z = 1 from rationalParameter_X]
-  trace_state
   module
 
 /-- Exact least normalized origin bound of the ordinary fifth power. -/

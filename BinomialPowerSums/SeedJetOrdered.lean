@@ -28,7 +28,7 @@ theorem ordered_ordinary (r : ℕ) (hr : 2 ≤ r) :
       NoFactorization (seed r (1 : K)) ((r+1)^2/8) := by
   obtain ⟨s,rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : r ≠ 0)
   have hs : 0 < s := by omega
-  have ht := ordered_transfers hs (1 : K) (by simp)
+  have ht : Transfers s (1 : K) := ordered_transfers hs (1 : K) (by simp)
   exact ⟨ordinary_common hs ht,ordinary_noFactorization hs ht⟩
 
 theorem ordered_alternating (r : ℕ) (hr : 2 ≤ r) :
@@ -36,7 +36,7 @@ theorem ordered_alternating (r : ℕ) (hr : 2 ≤ r) :
       NoFactorization (seed r (-1 : K)) (r^2/4) := by
   obtain ⟨s,rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : r ≠ 0)
   have hs : 0 < s := by omega
-  have ht := ordered_transfers hs (-1 : K) (by simp)
+  have ht : Transfers s (-1 : K) := ordered_transfers hs (-1 : K) (by simp)
   exact ⟨alternating_common hs ht,alternating_noFactorization hs ht⟩
 
 end

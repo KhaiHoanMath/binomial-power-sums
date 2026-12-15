@@ -89,7 +89,7 @@ private theorem velocity_adjoin {κ : Type*} {p q a : ℕ} (hpq : p < q)
   · exact hu
   · have he := hv i
     rw [hi,remainder_eq _ _ _ hpq,map_sub,map_mul] at he
-    simpa only [sub_add_cancel] using A.add_mem he (A.mul_mem (scalar_mem A _) hu)
+    simpa only [sub_add_cancel] using A.add_mem he (A.mul_mem (scalar_mem A (slope p q a)) hu)
 
 private theorem velocity_diff (p a b : ℕ) :
     velocity a b=velocity p b-velocity p a := by

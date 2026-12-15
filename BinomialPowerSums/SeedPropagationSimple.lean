@@ -23,7 +23,7 @@ attribute [local instance 2000] Ring.toIntAlgebra
 attribute [local instance] rationalParameter
 
 set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 1000000
+set_option maxHeartbeats 3600000
 
 local notation "F" => RatFunc ℚ
 local notation "L" => LaurentSeries ℚ
@@ -122,7 +122,7 @@ changing the coefficient field. -/
 theorem simple_of_equiv {V W : Type*} [AddCommGroup V] [Module F V]
     [AddCommGroup W] [Module F W] {D : Connection F V} {E : Connection F W}
     (e : V ≃ₗ[F] W) (he : D.Horizontal E e.toLinearMap) (h : E.Simple) : D.Simple := by
-  haveI := h.1
+  have := h.1
   refine ⟨e.surjective.nontrivial, ?_⟩
   intro S hS
   have ht : E.Stable (S.map e.toLinearMap) := by
@@ -134,7 +134,8 @@ theorem simple_of_equiv {V W : Type*} [AddCommGroup V] [Module F V]
     intro x hx
     have h0 : e.toLinearMap x ∈ S.map e.toLinearMap := ⟨x,hx,rfl⟩
     rw [hb, Submodule.mem_bot] at h0
-    exact Submodule.mem_bot.mpr (e.injective (h0.trans (map_zero e).symm))
+    rw [Submodule.mem_bot]
+    exact e.injective (h0.trans (map_zero e).symm)
   · right
     apply top_unique
     intro x _
