@@ -93,7 +93,9 @@ The [residue condition](../BinomialPowerSums/GeometricObstruction.lean) uses a b
 
 ### Which compactification occurs?
 
-For $n=r-2>0$ the results `ordinary_minimal_affine` and `alternating_minimal_affine` put the entire least scalar modules on the specified smooth **affine** torus hypersurfaces, in degree $n$, without a monodromy hypothesis. Indeed, simplicity lets the residue argument apply to the whole module. The ambient torus alternative is scalar and would give a degree-zero realization.
+For $n=r-2\ge0$ the results `ordinary_minimal_affine` and `alternating_minimal_affine` put the entire least scalar modules on the specified smooth **affine** torus hypersurfaces, in degree $n$, without a monodromy hypothesis. Indeed, simplicity lets the residue argument apply to the whole module. The ambient torus alternative is scalar and would give a degree-zero realization, impossible for $n>0$.
+
+At $n=0$, [SeedCentralNonscalar](../BinomialPowerSums/SeedCentralNonscalar.lean) handles the rank-one exception. A subquotient of the coefficient connection would force the series to belong to $\mathbb Q(z)$, since Laurent constants are rational. Writing the central binomial series as $A/B$ gives $(1-4z)A^2=B^2$, contradicting the parity of the degrees.
 
 Under the positive-degree residue comparison, `ordinary_minimal_on_resolution` and `alternating_minimal_on_resolution` prove the precise projective assertion for these exponents. A boundary stratum would realize the module in a smaller smooth degree. Excluding this alternative places it on the chosen smooth projective resolution of the original hypersurface, with its dimension and minimal degree both equal to $n$. All four statements are in [SeedProjectiveFiltration](../geometry/BoundaryStrata/SeedProjectiveFiltration.lean).
 

@@ -1636,6 +1636,8 @@ example : AlgebraicIndependent (PrimeJet.field PrimeJet.seeds)
 #check GeometricObstruction.quartic_least_residue_bound
 #check GeometricObstruction.fifth_least_residue_bound
 #check GeometricObstruction.seed_sharp_of_residue_bound
+#check CentralBinomialGeometry.central_not_rational
+#check CentralBinomialGeometry.central_minimal_nonscalar
 
 /-! ## Simultaneous companion families and mixed derivative fields -/
 #check Coincident.CompanionBlocks.two_blocks

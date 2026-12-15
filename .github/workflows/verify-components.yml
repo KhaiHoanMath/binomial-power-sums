@@ -22,6 +22,7 @@ jobs:
           - GeometricObstructionLongBlock
           - GeometricObstructionSharp
           - QuarticFifthMixtureTower
+          - SeedCentralNonscalar
           - SeedJetFullKernel
           - SeedJetOrdered
           - SeedPropagationSeeds
@@ -126,6 +127,7 @@ jobs:
               "QuarticFifthMixtureTower",
               "QuarticFifthMixtures",
               "QuarticFifthSpans",
+              "SeedCentralNonscalar",
               "SeedJetCommon",
               "SeedJetComplex",
               "SeedJetEvaluation",

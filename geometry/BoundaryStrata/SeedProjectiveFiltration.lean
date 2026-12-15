@@ -1,3 +1,4 @@
+import BinomialPowerSums.SeedCentralNonscalar
 import BinomialPowerSums.SeedSharpMiddle
 import BinomialPowerSums.SeedPropagationSeeds
 import BoundaryStrata.TorusProjectiveDegree
@@ -245,9 +246,9 @@ attribute [local instance] ordinary_smooth alternating_smooth
 set_option maxRecDepth 8000
 set_option maxHeartbeats 1400000
 
-/-- A least seed module at exponent at least three cannot come from
+/-- A least seed module at exponent at least two cannot come from
 the scalar coefficient connection, which has a degree-zero model. -/
-private theorem seed_nonscalar {r : ℕ} (hr : 3 ≤ r)
+private theorem seed_nonscalar {r : ℕ} (hr : 2 ≤ r)
     {u : ℕ → ℚ}
     (hu : u ∈ ({fun k => (ordinary r k : ℚ), fun k => (alternating r k : ℚ)} :
       Set (ℕ → ℚ)))
@@ -256,14 +257,17 @@ private theorem seed_nonscalar {r : ℕ} (hr : 3 ≤ r)
     (hl : M (Fin.last μ) ≠ 0) :
     ¬ (scalarOperatorConnection (differentialCoefficients M)).IsSubquotientOf
       (TorusResidue.scalarConnection («K» := K)) := by
+  by_cases he : r = 2
+  · subst r
+    exact CentralBinomialGeometry.central_minimal_nonscalar hu hμ hM hl
   intro h
-  have := MiddleDescent.positive_degree hr hu hμ hM hl
+  have := MiddleDescent.positive_degree (r := r) (by omega) hu hμ hM hl
     (j := 0) (scalar_projective_degree_zero.subquotient h).smooth
   omega
 
 /-- The actual ordinary scalar module occurs on the literal smooth
 affine hypersurface, unconditionally, in degree n = r−2. -/
-theorem ordinary_minimal_affine {n : ℕ} (hn : 0 < n)
+theorem ordinary_minimal_affine {n : ℕ}
     {μ : ℕ} (hμ : IsLeast {j | HasRationalOrderAtMost j (SeedSharp.primary (n+2))} μ)
     {M : Fin (μ+1) → K} (hM : RationalOperatorAnnihilates M (SeedSharp.primary (n+2)))
     (hl : M (Fin.last μ) ≠ 0) :
@@ -280,7 +284,7 @@ theorem ordinary_minimal_affine {n : ℕ} (hn : 0 < n)
 
 /-- Under the residue comparison the middle degree occurs on the
 chosen resolution of the ordinary hypersurface itself. -/
-theorem ordinary_minimal_on_resolution {n : ℕ} (hn : 0 < n)
+theorem ordinary_minimal_on_resolution {n : ℕ}
     {μ : ℕ} (hμ : IsLeast {j | HasRationalOrderAtMost j (SeedSharp.primary (n+2))} μ)
     {M : Fin (μ+1) → K} (hM : RationalOperatorAnnihilates M (SeedSharp.primary (n+2)))
     (hl : M (Fin.last μ) ≠ 0)
@@ -301,11 +305,11 @@ theorem ordinary_minimal_on_resolution {n : ℕ} (hn : 0 < n)
     ordinary_modification_dimension n, ?_, hleast⟩
   exact (ordinaryClosureResolution n).resolved.simple_affine_in_ambient_of_minimal
     (OrdinaryRing (n+1)) (ordinaryClosureResolution n).over_base n hG
-    (ordinary_minimal_affine hn hμ hM hl) (fun _ hj h => hj.not_ge (hleast.2 h))
+    (ordinary_minimal_affine (n := n) hμ hM hl) (fun _ hj h => hj.not_ge (hleast.2 h))
 
 /-- The actual alternating scalar module occurs on the literal smooth
 affine hypersurface, unconditionally, in degree n = r−2. -/
-theorem alternating_minimal_affine {n : ℕ} (hn : 0 < n)
+theorem alternating_minimal_affine {n : ℕ}
     {μ : ℕ} (hμ : IsLeast {j | HasRationalOrderAtMost j (SeedSharp.signedPrimary (n+2))} μ)
     {M : Fin (μ+1) → K} (hM : RationalOperatorAnnihilates M (SeedSharp.signedPrimary (n+2)))
     (hl : M (Fin.last μ) ≠ 0) :
@@ -322,7 +326,7 @@ theorem alternating_minimal_affine {n : ℕ} (hn : 0 < n)
 
 /-- Under the residue comparison the middle degree occurs on the
 chosen resolution of the alternating hypersurface itself. -/
-theorem alternating_minimal_on_resolution {n : ℕ} (hn : 0 < n)
+theorem alternating_minimal_on_resolution {n : ℕ}
     {μ : ℕ} (hμ : IsLeast {j | HasRationalOrderAtMost j (SeedSharp.signedPrimary (n+2))} μ)
     {M : Fin (μ+1) → K} (hM : RationalOperatorAnnihilates M (SeedSharp.signedPrimary (n+2)))
     (hl : M (Fin.last μ) ≠ 0)
@@ -343,7 +347,7 @@ theorem alternating_minimal_on_resolution {n : ℕ} (hn : 0 < n)
     alternating_modification_dimension n, ?_, hleast⟩
   exact (alternatingClosureResolution n).resolved.simple_affine_in_ambient_of_minimal
     (AlternatingRing (n+1)) (alternatingClosureResolution n).over_base n hG
-    (alternating_minimal_affine hn hμ hM hl) (fun _ hj h => hj.not_ge (hleast.2 h))
+    (alternating_minimal_affine (n := n) hμ hM hl) (fun _ hj h => hj.not_ge (hleast.2 h))
 
 end ActualCompactifications
 

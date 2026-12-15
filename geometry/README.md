@@ -185,7 +185,7 @@ in positive degrees $j<r-2$ to deduce the sharp projective degree and
 minimality among smooth models. The comparison is an explicit hypothesis.
 For $r=2,3$ it is vacuous and `seed_sharp_small` is unconditional.
 
-For $r=n+2$ with $n>0$, `ordinary_minimal_affine` and
+For $r=n+2$ with $n\ge0$, `ordinary_minimal_affine` and
 `alternating_minimal_affine` put the least scalar modules in degree $n$
 on the corresponding smooth affine torus hypersurfaces unconditionally.
 The theorems `ordinary_minimal_on_resolution` and

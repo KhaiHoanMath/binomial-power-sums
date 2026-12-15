@@ -40,6 +40,7 @@ import BinomialPowerSums.GeometricObstructionTransfer
 import BinomialPowerSums.QuarticFifthMixtureTower
 import BinomialPowerSums.QuarticFifthMixtures
 import BinomialPowerSums.QuarticFifthSpans
+import BinomialPowerSums.SeedCentralNonscalar
 import BinomialPowerSums.SeedJetCommon
 import BinomialPowerSums.SeedJetComplex
 import BinomialPowerSums.SeedJetEvaluation
@@ -534,6 +535,7 @@ run_cmd do
     `BinomialPowerSums.QuarticFifthMixtureTower,
     `BinomialPowerSums.QuarticFifthMixtures,
     `BinomialPowerSums.QuarticFifthSpans,
+    `BinomialPowerSums.SeedCentralNonscalar,
     `BinomialPowerSums.SeedJetCommon,
     `BinomialPowerSums.SeedJetComplex,
     `BinomialPowerSums.SeedJetEvaluation,
