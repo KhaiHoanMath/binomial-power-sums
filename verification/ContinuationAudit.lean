@@ -1,3 +1,12 @@
+import BinomialPowerSums.CompanionBlocksCorrection
+import BinomialPowerSums.CompanionBlocksDirections
+import BinomialPowerSums.CompanionBlocksVelocities
+import BinomialPowerSums.FifthDerivativeSeparation
+import BinomialPowerSums.GeometricObstruction
+import BinomialPowerSums.GeometricObstructionSeeds
+import BinomialPowerSums.QuarticFifthSpans
+import BinomialPowerSums.SeedPropagationLine
+import BinomialPowerSums.SeedPropagationTensor
 import BinomialPowerSums.FifthCompanionRelativeOrbit
 import BinomialPowerSums.FifthConifoldOrdinaryPointContinuation
 import BinomialPowerSums.GeneralCompanionAnchorAllIndices
@@ -420,6 +429,16 @@ run_cmd do
   let env := (← getEnv).setExporting false
   let opts ← getOptions
   let targets := #[
+    `BinomialPowerSums.CompanionBlocksCorrection,
+    `BinomialPowerSums.CompanionBlocksDirections,
+    `BinomialPowerSums.CompanionBlocksVelocities,
+    `BinomialPowerSums.FifthDerivativeSeparation,
+    `BinomialPowerSums.GeometricObstruction,
+    `BinomialPowerSums.GeometricObstructionSeeds,
+    `BinomialPowerSums.QuarticFifthSpans,
+    `BinomialPowerSums.SeedPropagationLine,
+    `BinomialPowerSums.SeedPropagationTensor,
+
     `BinomialPowerSums.FifthCompanionRelativeOrbit,
     `BinomialPowerSums.FifthConifoldOrdinaryPointContinuation,
     `BinomialPowerSums.GeneralCompanionAnchorAllIndices,
